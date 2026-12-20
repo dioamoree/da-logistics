@@ -443,7 +443,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 </section>
 
 <section data-view="money">
-<div class="jump" id="mJump"><a href="#money" data-jump="anCard">Analytics</a><a href="#money" data-jump="simCard">Growth</a><a href="#money" data-jump="payouts">Payouts</a><a href="#money" data-jump="acTable">Accounts</a><a href="#money" data-jump="trTable">Payback</a><a href="#money" data-jump="exTable">Expenses</a><a href="#money" data-jump="rForm">Rates</a><a href="#money" data-jump="histList" class="own">History</a></div>
+<div class="jump" id="mJump"><a href="#money" data-jump="anCard">Analytics</a><a href="#money" data-jump="simCard">Growth</a><a href="#money" data-jump="payouts">Payouts</a><a href="#money" data-jump="acTable">Accounts</a><a href="#money" data-jump="trTable">Payback</a><a href="#money" data-jump="exTable">Expenses</a><a href="#money" data-jump="rForm">Rates</a><a href="#money" data-jump="taxCard">1099s</a><a href="#money" data-jump="histList" class="own">History</a></div>
 <div class="mtab on" data-tab="anCard"><div class="card chartcard" id="anCard"><div class="row" style="justify-content:space-between"><h3>Revenue, costs &amp; profit</h3><div class="seg sm" id="anSel"><button type="button" data-g="day">Days</button><button type="button" data-g="week" aria-pressed="true">Weeks</button><button type="button" data-g="month">Months</button></div></div>
 <div class="antot" id="anTot"></div><div id="anChart"></div><p class="cap" id="anCap"></p></div>
 </div>
@@ -487,6 +487,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <form class="grid" id="rForm"></form>
 <p class="note" id="rNote"></p>
 </div>
+<div class="mtab" data-tab="taxCard"><h2 style="margin-top:28px">1099s</h2><div class="card" id="taxCard"></div></div>
 <div class="mtab" data-tab="histList"><div class="own">
 <h2 style="margin-top:28px">Edit history</h2>
 <p class="note">Every change made in the app: who made it, when, and what it was before.</p>
@@ -499,6 +500,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <dialog id="cfm" aria-labelledby="cfmT"><h3 id="cfmT" style="font-size:22px"></h3><div id="cfmB" style="margin:10px 0 16px"></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="cfmNo">Cancel</button><button type="button" class="btn" id="cfmYes">Confirm</button></div></dialog>
 <dialog id="srch" aria-label="Search"><div class="srow"><input type="search" id="sQ" placeholder="Search drivers, accounts, deliveries, money…" autocomplete="off"><button type="button" class="btn ghost sm" id="sClose">Close</button></div><div id="sRes"><p class="muted">Try a name, an account, a date like “Dec 14”, or an amount.</p></div></dialog>
 <dialog id="alerts" aria-labelledby="alTitle"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 id="alTitle" style="font-size:22px">Alerts</h3><button type="button" class="btn ghost sm" id="alClose">Close</button></div><div id="alertsList"></div></dialog>
+<dialog id="imgView" aria-label="Document photo"><img id="imgViewI" alt="" style="display:block;max-width:100%;max-height:75vh;margin:0 auto;border-radius:10px;background:#fff"><p class="note" id="imgViewT" style="margin:10px 0"></p><button type="button" class="btn ghost" id="imgClose">Close</button></dialog>
 <dialog id="cView" aria-label="Signed agreement"><div class="cdoc" id="cDoc"></div><div class="row" style="margin-top:14px;gap:8px"><button type="button" class="btn" id="cPrint">Save or print</button><button type="button" class="btn ghost" id="cClose">Close</button></div></dialog>
 <dialog id="stub" aria-labelledby="stubTitle"><div id="stubBody"></div><div class="row" style="margin-top:16px"><button type="button" class="btn" id="stubCopy">Copy as text</button><button type="button" class="btn ghost" id="stubClose">Close</button></div></dialog>
 <style>
@@ -545,6 +547,9 @@ dialog#alerts::backdrop{background:rgba(0,0,0,.7)}
 .late{color:var(--bad)}
 .acat{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:14px 0 2px;display:flex;gap:6px}.acat span{color:var(--gold)}
 .attn li{padding-left:8px;border-left:3px solid transparent}
+dialog#imgView{background:var(--bg);color:var(--ink);border:2px solid var(--gold);border-radius:18px;padding:14px;width:min(760px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto}dialog#imgView::backdrop{background:rgba(0,0,0,.85)}
+.upth{width:64px;height:64px;object-fit:cover;border-radius:8px;background:#fff;cursor:pointer;flex:none;border:0;padding:0}
+.uprow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 dialog#cView{background:var(--bg);color:var(--ink);border:2px solid var(--gold);border-radius:18px;padding:16px;width:min(760px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto}
 dialog#cView::backdrop{background:rgba(0,0,0,.8)}
 .cdoc{background:#f7f5ef;color:#151515;border-radius:12px;padding:20px 16px;font-size:14px;line-height:1.5}.cdoc h1{font-size:22px;margin:0 0 10px;color:#151515}.cdoc h2{font-size:17px;margin:18px 0 6px;color:#151515}.cdoc p,.cdoc li{margin:0 0 7px}.cdoc ul,.cdoc ol{padding-left:22px}.cdoc table{border-collapse:collapse;width:100%;margin:6px 0 10px}.cdoc th,.cdoc td{border:1px solid #cfcabb;padding:5px 7px;text-align:left;vertical-align:top;color:#151515}.cdoc .audit{font-size:12px;color:#555}
@@ -615,7 +620,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
 
 const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:0.5,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}]};
-const S={contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
+const S={portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
 let db=null,user=null,myId=null,editId=null,wk=monday(today()),range='7',dFilter='cur',hFilter='others',aRange='month',lbRange='30',bulk=[],sheetText='';
 const hrsOf=h=>{if(!h.start||!h.end)return +h.hours||0;const [a,b]=h.start.split(':').map(Number),[c,d]=h.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return Math.round(m/60*100)/100};
 const hrRate=(n,dt=today())=>{const r=R();return+rateAt((r.hrRates||{})[n],(r.hrRateChanges||{})[n],dt)||0};
@@ -793,6 +798,7 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
  {const nowMs=Date.now();S.contracts.forEach(c=>{const d=S.drivers.find(x=>x.id===c.driverId);if(!d)return;
   if(c.status==='signed'&&c.signedAt&&nowMs-c.signedAt<3*864e5)A('Drivers',`<strong>${esc(c.signedName||d.name)}</strong> signed the contractor agreement. <a href="#driver/${encodeURIComponent(d.id)}">View it</a>`,false);
   else if(c.status==='sent'&&c.sentAt&&nowMs-c.sentAt>2*864e5&&current(d))A('Drivers',`<strong>${esc(d.name)}</strong> hasn't signed the contract sent ${esc(new Date(c.sentAt).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'}))}. <a href="#driver/${encodeURIComponent(d.id)}">Text it again</a>`,false)})}
+ S.uploads.filter(u=>!u.status).forEach(u=>{const d=S.drivers.find(x=>x.id===u.driverId);if(d)A('Drivers',`<strong>${esc(d.name)}</strong> sent a photo of their ${esc((UPN[u.kind]||'document').toLowerCase())}. <a href="#driver/${encodeURIComponent(d.id)}">Review it</a>`,false)});
  if(S.applications.length)A('Drivers',`${S.applications.length===1?'<strong>'+esc(S.applications[0].name||'Someone')+'</strong> sent an application':S.applications.length+' new applications'}. Add or dismiss ${S.applications.length===1?'it':'them'}. <a href="#drivers">Open applications</a>`,false);
  S.drivers.filter(d=>d.status==='Applicant').forEach(d=>A('Drivers',d.screen==='passed'?`<strong>${esc(d.name)}</strong> passed screening and is waiting for Konnor's approval. <a href="#drivers">Review</a>`:`New application from <strong>${esc(d.name)}</strong> to screen. <a href="#drivers">Review</a>`));
  if(S.owner&&S.loaded&&S.deliveries.length){const t0=bkAt(),dd=t0?Math.floor((Date.now()-t0)/864e5):null;if(!t0||dd>=7)A('Team',`${t0?'Your last backup on this phone was '+dd+' days ago':'You haven\'t downloaded a backup on this phone yet'}. <a href="#team">Download one</a>`,false)}
@@ -896,10 +902,12 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
  <div class="card"><h3>Bonuses &amp; adjustments</h3><div class="mixleg" style="margin-top:10px;grid-template-columns:1fr">
   <div>Show-up bonuses<b>${money(show)}</b></div><div>Weekly volume &amp; clean bonuses<b>${money(wkb)}</b></div><div>Extra pay<b>${money(exPos)}</b></div><div>Deductions<b>${money(exNeg)}</b></div><div>Failed-package fines<b>${money(-fines)}</b></div></div>
   ${ex.length?`<div style="margin-top:10px">${ex.sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="note">${esc(nice(x.date))}: ${money(+x.amount||0)} ${esc(x.note||'')}</div>`).join('')}</div>`:''}</div>
- <div class="card"><h3>Paperwork</h3><div style="margin-top:8px">${contractBox(d)}</div><div class="row" style="margin-top:6px">${[['contract','Contract'],['license','License'],['insurance','Insurance']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-dchk="${esc(d.id)}|${k}" ${d[k]?'checked':''}>${l}</label>`).join('')}</div><div class="row" style="margin-top:8px"><label style="flex:1 1 150px">License expires<input type="date" data-dfield="${esc(d.id)}|licenseExp" value="${esc(d.licenseExp||'')}"></label><label style="flex:1 1 150px">Insurance expires<input type="date" data-dfield="${esc(d.id)}|insuranceExp" value="${esc(d.insuranceExp||'')}"></label></div>${docDates(d).filter(x=>x.days<=30).map(x=>`<p class="note" style="margin:6px 0 0;color:var(--bad)">${esc(x.label[0].toUpperCase()+x.label.slice(1))} ${x.days<0?'expired':'expires'} ${esc(nice(x.date))}</p>`).join('')}${remindLink(d)?`<div style="margin-top:8px">${remindLink(d)}</div>`:''}
+ ${portalBox(d)}<div class="card"><h3>Paperwork</h3><div style="margin-top:8px">${contractBox(d)}</div><div class="row" style="margin-top:6px">${[['contract','Contract'],['license','License'],['insurance','Insurance'],['w9','W-9'],['declaration','Exhibit A']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-dchk="${esc(d.id)}|${k}" ${d[k]?'checked':''}>${l}</label>`).join('')}</div><div class="row" style="margin-top:8px"><label style="flex:1 1 150px">License expires<input type="date" data-dfield="${esc(d.id)}|licenseExp" value="${esc(d.licenseExp||'')}"></label><label style="flex:1 1 150px">Insurance expires<input type="date" data-dfield="${esc(d.id)}|insuranceExp" value="${esc(d.insuranceExp||'')}"></label></div>${docDates(d).filter(x=>x.days<=30).map(x=>`<p class="note" style="margin:6px 0 0;color:var(--bad)">${esc(x.label[0].toUpperCase()+x.label.slice(1))} ${x.days<0?'expired':'expires'} ${esc(nice(x.date))}</p>`).join('')}${remindLink(d)?`<div style="margin-top:8px">${remindLink(d)}</div>`:''}
+  ${uploadsBox(d)}
   <details class="edit"><summary>Edit status, phone and notes</summary>
   <label>Status<select data-dstat="${esc(d.id)}">${['Applicant','Trial','Active','Inactive','Blacklisted'].map(x=>`<option ${x===d.status?'selected':''}>${x}</option>`).join('')}</select></label>
   <label style="margin-top:8px">Phone<input data-dphone="${esc(d.id)}" value="${esc(d.phone||'')}" inputmode="tel"></label>
+  <label style="margin-top:8px">Home address (for 1099s)<input data-dfield="${esc(d.id)}|address" value="${esc(d.address||'')}" placeholder="Street, city, state, ZIP" autocomplete="off"></label>
   <label style="margin-top:8px">Why they left (if let go)<input data-dfield="${esc(d.id)}|reason" value="${esc(d.reason||'')}"></label>
   <label style="margin-top:8px">Last day<input type="date" data-dfield="${esc(d.id)}|endDate" value="${esc(d.endDate||'')}"></label></details></div>
  <div class="card"><h3>Pay history</h3>${wp.length?wp.map(x=>`<div class="prow" style="padding-left:0;padding-right:0"><div><strong>${esc(nice(x.w))} – ${esc(nice(addDays(x.w,6)))}</strong><div class="pmeta"><span class="spill st-${x.st}"><i class="dot"></i>${SNAME[x.st]}</span><span class="note">${x.pk} packages</span>${payNote(x)}</div></div><div class="amt">${money(x.st==='paid'?x.owed:x.bal)}</div><div class="acts"><button type="button" class="btn ghost sm" data-pstub="${esc(n+'|'+x.w)}">Stub</button></div></div>`).join(''):'<p class="muted">No pay yet.</p>'}</div>
@@ -1031,6 +1039,72 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-csen
  if(t.dataset.ccancel){const c=S.contracts.find(x=>x.id===t.dataset.ccancel);if(!c)return;if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again to cancel';return}
   try{await db.doc('contracts/'+c.id).delete();toast('Contract link cancelled')}catch(x){status('That could not be cancelled.',true)}return}
  const d=S.drivers.find(x=>x.id===t.dataset.csend);if(!d)return;t.disabled=true;await sendContract(d);t.disabled=false});
+// Driver page: a private read-only page per driver (driver.html?k=...). The app keeps a summary of that driver's
+// own records in portal/<key> and refreshes it whenever someone on the team has the app open.
+const portalUrl=k=>new URL('driver.html?k='+k,location.href).href;
+const daysTo=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?Math.round((parse(x)-parse(today()))/864e5):null;
+const upsOf=(d,k)=>S.uploads.filter(u=>u.driverId===d.id&&(!k||u.kind===k)).sort((a,b)=>(b.at||0)-(a.at||0));
+const UPN={license:'Driver\'s license',insurance:'Car insurance',declaration:'Exhibit A declaration',other:'Other document'};
+function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.filter(x=>x.driver===d.name);
+ const weeks=L.map(x=>{const s=weekDetail(d.name,x.w),st=x.st||'pending';return{w:x.w,end:addDays(x.w,6),st,pk:+s.pk||0,f:+s.f||0,total:cents(st==='paid'?x.owed:(x.bal!=null?x.bal:s.total)),
+  rows:s.rows.map(r=>({date:r.d.date,pk:+r.d.packages||0,f:+r.d.failed||0,pay:cents(+r.pay||0)})),lines:s.lines.map(l=>({label:String(l[0]),amount:cents(+l[1]||0)})),payday:st!=='paid'&&st!=='carried'?paydayOf(x):'',paidOn:x.paidOn||''}});
+ const unpaid=L.filter(x=>x.st!=='paid'&&x.st!=='carried'&&x.owed>0),paid=L.filter(x=>x.st==='paid'&&x.owed>0);
+ const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
+ const c=contractOf(d);
+ return{first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
+  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance')},contract:c?{id:c.id,status:c.status}:null}}
+let portT,portBusy=new Set();
+function syncPortals(now){clearTimeout(portT);portT=setTimeout(()=>{if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal))return;let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
+  const cur=S.portal.find(p=>p.id===d.portal);if(cur&&cur.json===json&&cur.driverId===d.id)return;portBusy.add(d.portal);
+  db.doc('portal/'+d.portal).set({driverId:d.id,name:d.name,json,updatedAt:Date.now()}).catch(()=>{}).finally(()=>portBusy.delete(d.portal))})},now?0:1500)}
+const portText=d=>`Hi ${d.name.split(' ')[0]}, here's your D.A. Logistics driver page. See your packages, pay and pay stubs, and send photos of your license and insurance: ${portalUrl(d.portal)}`;
+function portalBox(d){if(!d.portal)return`<div class="card"><h3>Driver page</h3><p class="note" style="margin:4px 0 10px">A private page where ${esc(d.name.split(' ')[0])} can see their packages, weekly pay and pay stubs, and send photos of their license and insurance.</p><button type="button" class="btn sm" data-pmake="${esc(d.id)}">Create and text the link</button></div>`;
+ const p=S.portal.find(x=>x.id===d.portal);
+ return`<div class="card"><h3>Driver page</h3><p class="note" style="margin:4px 0 10px">${p?'Updated '+esc(new Date(p.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Phoenix'}))+'. It updates whenever the app is open.':'Setting up…'}</p>
+ <div class="row" style="gap:8px"><button type="button" class="btn sm" data-ptext="${esc(d.id)}">Text the link</button><button type="button" class="btn ghost sm" data-pcopy="${esc(d.id)}">Copy link</button><a class="btn ghost sm" href="${esc(portalUrl(d.portal))}" target="_blank" rel="noopener">Preview</a>${S.owner?`<button type="button" class="btn ghost sm" data-preset="${esc(d.id)}">New link</button>`:''}</div></div>`}
+function uploadsBox(d){const L=upsOf(d),dt=ms=>ms?esc(new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'})):'';
+ const ok=u=>typeof u.img==='string'&&u.img.startsWith('data:image/jpeg;base64,');
+ return`<div style="margin-top:10px">${L.length?L.map(u=>`<div class="uprow">${ok(u)?`<button type="button" class="upth" data-uview="${esc(u.id)}" aria-label="View ${esc(UPN[u.kind]||'document')} photo"><img src="${esc(u.img)}" alt="" class="upth"></button>`:'<span class="upth"></span>'}<div style="flex:1"><b>${esc(UPN[u.kind]||'Document')}</b><div class="note">${u.by==='driver'?'Sent by driver':'Added by team'} ${dt(u.at)}${u.exp?' · expires '+esc(nice(u.exp)):''}</div>
+ ${!u.status?`<div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm" data-uok="${esc(u.id)}">Accept</button><button type="button" class="btn ghost sm" data-unot="${esc(u.id)}">Can't use it</button></div>`:`<span class="pill ${u.status==='accepted'?'ok':'warn'}">${u.status==='accepted'?'Accepted':'Not usable'}</span>`}</div></div>`).join(''):''}
+ <details style="margin-top:8px"><summary class="note" style="cursor:pointer;color:var(--gold)">+ Add a document photo</summary><div class="row" style="gap:8px;margin-top:8px"><label style="flex:1 1 150px">Document<select id="upKind"><option value="license">Driver's license</option><option value="insurance">Car insurance</option><option value="declaration">Exhibit A declaration</option><option value="other">Other</option></select></label><label style="flex:1 1 150px">Expires (if any)<input type="date" id="upExp"></label></div>
+ <label class="btn ghost sm" style="display:inline-flex;cursor:pointer;margin-top:6px">Take or choose a photo<input type="file" accept="image/*" id="upFile" data-upfor="${esc(d.id)}" hidden></label></details></div>`}
+async function shrinkImg(file){const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+ for(const [max,q] of [[1600,.72],[1400,.62],[1200,.55],[1000,.5],[800,.5]]){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);if(u.length<700000)return u}throw new Error('too big')}
+async function acceptUpload(u,d){const k=u.kind,patch={};if(k==='license'||k==='insurance'){patch[k]=true;if(u.exp)patch[k+'Exp']=u.exp}else if(k==='declaration')patch.declaration=true;
+ if(Object.keys(patch).length&&!await save('drivers/'+d.id,{...d,...patch}))return false;return true}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-pmake],[data-ptext],[data-pcopy],[data-preset],[data-uview],[data-uok],[data-unot]');if(!t)return;
+ if(t.dataset.uview){const u=S.uploads.find(x=>x.id===t.dataset.uview);if(!u||!String(u.img).startsWith('data:image/jpeg;base64,'))return;$('#imgViewI').src=u.img;$('#imgViewT').textContent=(UPN[u.kind]||'Document')+(u.exp?' · expires '+nice(u.exp):'');$('#imgView').showModal();return}
+ if(t.dataset.uok||t.dataset.unot){const u=S.uploads.find(x=>x.id===(t.dataset.uok||t.dataset.unot)),d=u&&S.drivers.find(x=>x.id===u.driverId);if(!u||!d)return;
+  if(t.dataset.unot&&t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again';return}t.disabled=true;
+  if(t.dataset.uok&&!await acceptUpload(u,d)){t.disabled=false;return}
+  if(await save('uploads/'+u.id,{...u,status:t.dataset.uok?'accepted':'rejected',reviewedAt:Date.now()}))toast(t.dataset.uok?'Accepted '+(UPN[u.kind]||'document').toLowerCase()+' for '+d.name:'Marked not usable. Their page asks for a new photo');else t.disabled=false;return}
+ const d=S.drivers.find(x=>x.id===(t.dataset.pmake||t.dataset.ptext||t.dataset.pcopy||t.dataset.preset));if(!d)return;
+ if(t.dataset.preset){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Old link stops working. Tap again';return}const old=d.portal,k=cTok();
+  if(await save('drivers/'+d.id,{...d,portal:k})){db.doc('portal/'+old).delete().catch(()=>{});syncPortals(true);toast('New link made. Text it to '+d.name)}return}
+ if(t.dataset.pmake){t.disabled=true;const k=cTok();if(!await save('drivers/'+d.id,{...d,portal:k})){t.disabled=false;return}d.portal=k;syncPortals(true)}
+ if(t.dataset.pcopy){try{await navigator.clipboard.writeText(portalUrl(d.portal));toast('Link copied')}catch(x){toast(portalUrl(d.portal))}return}
+ const ph=String(d.phone||'').replace(/[^0-9+]/g,'');if(ph){const a=document.createElement('a');a.href=`sms:${ph}?&body=${encodeURIComponent(portText(d))}`;document.body.append(a);a.click();a.remove();toast('Driver page link ready to text')}
+ else{try{await navigator.clipboard.writeText(portalUrl(d.portal));toast(d.name+' has no phone. Link copied')}catch(x){toast(portalUrl(d.portal))}}});
+document.addEventListener('change',async e=>{const f=e.target.closest('#upFile');if(!f||!f.files[0])return;const d=S.drivers.find(x=>x.id===f.dataset.upfor);if(!d)return;
+ const kind=$('#upKind').value,exp=$('#upExp').value||'';toast('Saving photo…');let img;try{img=await shrinkImg(f.files[0])}catch(x){status('That photo is too large. Try a closer photo.',true);return}
+ const id=uid(),u={id,driverId:d.id,kind,img,exp,at:Date.now(),by:'team',status:'accepted'};if(await save('uploads/'+id,u)){await acceptUpload(u,d);toast('Photo saved to '+d.name+'\'s file')}});
+// 1099s: what each driver was actually paid in a calendar year (by the date it was paid).
+let taxYear=null;const t1099=y=>y>=2026?2000:600;
+function taxRows(y){const by={};ledger().filter(x=>x.st==='paid'&&x.owed>0).forEach(x=>{const dt=x.paidOn||addDays(x.w,11);if(+dt.slice(0,4)!==y)return;(by[x.n]=by[x.n]||{n:x.n,total:0,count:0}).total+=x.owed;by[x.n].count++});
+ return Object.values(by).map(r=>{const d=S.drivers.find(x=>x.name===r.n)||{},c=d.id?contractOf(d):null;return{...r,total:cents(r.total),d,address:d.address||(c&&c.address)||'',email:d.email||'',phone:d.phone||'',w9:!!d.w9,need:cents(r.total)>=t1099(y)}}).sort((a,b)=>b.total-a.total)}
+function renderTax(){const el=$('#taxCard');if(!el)return;const t=today(),cy=+t.slice(0,4),def=t.slice(5,7)==='01'?cy-1:cy;if(taxYear==null)taxYear=def;
+ const years=[...new Set([cy,cy-1,...ledger().filter(x=>x.st==='paid'&&x.owed>0).map(x=>+(x.paidOn||addDays(x.w,11)).slice(0,4))])].filter(y=>y>=2025).sort((a,b)=>b-a);
+ const R=taxRows(taxYear),need=R.filter(r=>r.need),tot=cents(R.reduce((a,r)=>a+r.total,0));
+ el.innerHTML=`<div class="chips" id="taxYears" style="margin-bottom:10px">${years.map(y=>`<button type="button" class="chip" data-ty="${y}" aria-pressed="${y===taxYear}">${y}</button>`).join('')}</div>
+ <p class="note" style="margin:0 0 10px">Pay actually paid to each driver in ${taxYear}, by the date it was paid. A 1099-NEC is needed for anyone paid ${money(t1099(taxYear))} or more${taxYear>=2026?' (the limit rose from $600 starting with 2026 payments)':''}. 1099-NECs go to drivers and the IRS by January 31.</p>
+ ${R.length?`<div class="scroll"><table class="stack"><thead><tr><th>Driver</th><th class="num">Paid in ${taxYear}</th><th class="num">Payments</th><th>W-9</th><th>Address</th><th>1099</th></tr></thead><tbody>${R.map(r=>`<tr><td>${r.d.id?`<a class="dl" href="#driver/${encodeURIComponent(r.d.id)}">${esc(r.n)}</a>`:esc(r.n)}</td><td class="num">${money(r.total)}</td><td class="num">${r.count}</td><td>${r.w9?'<span class="pill ok">✓ On file</span>':'<span class="pill warn">✗ Missing</span>'}</td><td>${r.address?esc(r.address):'<span class="note">Not on file</span>'}</td><td>${r.need?'<b style="color:var(--gold)">Needed</b>':'<span class="note">Not needed</span>'}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Total</b></td><td class="num"><b>${money(tot)}</b></td><td class="num">${R.reduce((a,r)=>a+r.count,0)}</td><td colspan="3">${need.length} ${need.length===1?'driver needs':'drivers need'} a 1099</td></tr></tfoot></table></div>
+ ${need.some(r=>!r.w9)?`<p class="note" style="color:var(--bad);margin:10px 0 0">Before you file: get a W-9 from ${esc(need.filter(r=>!r.w9).map(r=>r.n).join(', '))}. It has their tax ID and address.</p>`:''}${need.some(r=>r.w9&&!r.address)?`<p class="note" style="color:var(--bad);margin:6px 0 0">Add the address from the W-9 for ${esc(need.filter(r=>r.w9&&!r.address).map(r=>r.n).join(', '))} (driver profile → Edit).</p>`:''}
+ <div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="taxCsv">Download for my tax preparer</button></div>`:`<p class="muted">No pay was marked paid in ${taxYear} yet.</p>`}`}
+document.addEventListener('click',e=>{const y=e.target.closest('[data-ty]');if(y){taxYear=+y.dataset.ty;renderTax();return}
+ if(e.target.closest('#taxCsv')){const R=taxRows(taxYear),q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const csv=[['Driver','Paid in '+taxYear,'Payments','W-9 on file','Address','Phone','Email','1099-NEC needed'].map(q).join(','),...R.map(r=>[r.n,r.total.toFixed(2),r.count,r.w9?'Yes':'No',r.address,r.phone,r.email,r.need?'Yes':'No'].map(q).join(','))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='DA_Logistics_1099s_'+taxYear+'.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Downloaded the '+taxYear+' 1099 list')}});
 const missingDocs=d=>[!d.contract&&'contract',!d.license&&'license',!d.insurance&&'insurance',!d.phone&&'phone number'].filter(Boolean);
 // Opens a text message on this phone, ready to send. Nothing is sent automatically.
 function remindLink(d){const m=missingDocs(d).filter(x=>x!=='phone number'),ex=docDates(d).filter(x=>x.days<=30);if(!d.phone||(!m.length&&!ex.length))return'';
@@ -1165,7 +1239,7 @@ function renderAnalytics(){document.querySelectorAll('#anSel button').forEach(b=
  $('#anCap').textContent='Cream: revenue · Grey: costs · Gold line: profit · Tap a period for details';
  el.querySelector('svg').onclick=e=>{const a=e.target.closest('[data-i]');if(!a)return;const i=+a.dataset.i,v=V[i],b=B[i];el.querySelectorAll('.ag').forEach(x=>x.style.opacity=x===a?1:.4);
   $('#anCap').textContent=`${anG==='day'?niceDay(b[0]):anG==='week'?'Week of '+nice(b[0]):mName(b[0].slice(0,7))}: revenue ${money(v.rev)}, costs ${money(v.costs)}, profit ${money(v.profit)}${v.rev?` (${Math.round(v.profit/v.rev*100)}%)`:''}`}}
-function renderMoney(){const st=monthStats();renderAccounts();renderAnalytics();renderSim();
+function renderMoney(){const st=monthStats();renderTax();renderAccounts();renderAnalytics();renderSim();
  $('#payouts').innerHTML=[["Profit this month",money(st.profit)],["Konnor's 50%",money(st.k)],["Bryan's 50%",money(st.b)],["Bryan pays Konnor back",money(st.tr)],["Konnor's payout",money(st.kp)],["Bryan's payout",money(st.bp)],...(st.hr?[["Hourly team pay",money(st.hr)]]:[])].map(x=>`<div class="kpi"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('');
  $('#trTable tbody').innerHTML=[...S.transfers].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(nice(x.date))}</td><td>${esc(x.what||'')}</td><td class="num">${money(+x.amount||0)}</td><td class="num">${money((+x.amount||0)/2)}</td><td>${S.owner?`<button class="btn ghost sm" data-deltr="${esc(x.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing yet.</td></tr>';
  $('#exTable tbody').innerHTML=[...S.expenses].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(nice(x.date))}</td><td>${esc(x.category||'')}</td><td class="num">${money(+x.amount||0)}</td><td>${esc(x.paidTo||'')}</td><td>${esc(x.note||'')}</td><td>${S.owner?`<button class="btn ghost sm" data-delex="${esc(x.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No business expenses yet.</td></tr>';
@@ -1215,12 +1289,13 @@ const setHH=()=>document.documentElement.style.setProperty('--hh',document.query
 
 const status=(t,bad)=>{const e=$('#status');e.hidden=!t;e.textContent=t||'';e.style.color=bad?'var(--bad)':'';if(t&&bad)nope(e)};
 let tt;function toast(msg,undo){$('#toastMsg').textContent=msg;$('#toastOk').toggleAttribute('hidden',!/^(Saved|Updated|Paid|Approved|Added|Marked)/.test(msg));if(/^(Choose|Client rate|Nothing|No earlier|This week isn|That isn|Could not)/.test(msg))setTimeout(()=>nope($('#toast')),180);const u=$('#toastUndo');u.hidden=!undo;u.onclick=undo?async()=>{hideToast();await undo()}:null;$('#toast').getAnimations().forEach(a=>a.cancel());$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,undo?7000:3000)}
-const COLN={contracts:'Contract',applications:'Application',schedule:'Schedule',deliveries:'Delivery',drivers:'Driver',team:'Team member',extras:'Bonus/deduction',paid:'Pay status',transfers:'Bryan payback',expenses:'Expense',settings:'Rates',hours:'Hours'};
+const COLN={portal:'Driver page',uploads:'Document photo',contracts:'Contract',applications:'Application',schedule:'Schedule',deliveries:'Delivery',drivers:'Driver',team:'Team member',extras:'Bonus/deduction',paid:'Pay status',transfers:'Bryan payback',expenses:'Expense',settings:'Rates',hours:'Hours'};
 const MONEY=['settings','extras','paid','transfers','expenses'];
 function oldOf(path){const [c,id]=path.split('/');if(c==='settings')return S.settings;if(c==='paid')return S.paidDocs.find(x=>x.id===id)||null;return(S[c]||[]).find(x=>x.id===id)||null}
 function describe(c,d){if(!d)return'';switch(c){
  case'deliveries':return`${d.driver}, ${nice(d.date)}: ${d.packages} packages${+d.failed?`, ${d.failed} failed`:''}`;
  case'drivers':case'team':return d.name||'';
+ case'uploads':return`${({license:'License',insurance:'Insurance',declaration:'Exhibit A',other:'Document'})[d.kind]||'Document'} photo${d.status?' ('+d.status+')':''}`;
  case'contracts':return`${d.signedName||d.name||''} contract${d.status==='signed'?' (signed)':''}`;
  case'extras':return`${d.driver} ${money(+d.amount||0)}${d.note?' ('+d.note+')':''}`;
  case'transfers':return`${d.what||'Item'} ${money(+d.amount||0)}`;
@@ -1317,12 +1392,13 @@ $('#hrTable').addEventListener('click',e=>{const b=e.target.closest('[data-delh]
 $('#wkPrev').addEventListener('click',()=>{wk=addDays(wk,-7);renderDrivers()});$('#wkNext').addEventListener('click',()=>{wk=addDays(wk,7);renderDrivers()});$('#wkNow').addEventListener('click',()=>{wk=monday(today());renderDrivers()});
 $('#attn').addEventListener('click',e=>{const a=e.target.closest('[data-week]');if(a)wk=a.dataset.week;const dy=e.target.closest('[data-day]');if(dy){$('#fDate').value=dy.dataset.day;renderLog()}if(e.target.closest('[data-open-alerts]'))$('#alerts').showModal()});
 $('#bell').addEventListener('click',()=>$('#alerts').showModal());
+$('#imgClose').onclick=()=>$('#imgView').close();$('#imgView').addEventListener('click',e=>{if(e.target.id==='imgView')$('#imgView').close()});
 $('#cClose').onclick=()=>$('#cView').close();$('#cView').addEventListener('click',e=>{if(e.target.id==='cView')$('#cView').close()});
 $('#cPrint').onclick=()=>{const w=window.open('','_blank');const css='body{font:14px/1.5 Georgia,serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px}h1{font-size:22px}h2{font-size:16px;margin:18px 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #bbb;padding:5px 7px;text-align:left;vertical-align:top}.audit{font-size:11px;color:#555}';
  if(w){w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signed agreement</title><style>'+css+'</style></head><body>'+$('#cDoc').innerHTML+'</body></html>');w.document.close();setTimeout(()=>w.print(),400)}
  else window.print()};
 $('#bkBtn').addEventListener('click',async e=>{const b=e.target;b.disabled=true;b.textContent='Preparing…';
- try{const cols=await user.exportAll(['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','contracts']),n=Object.values(cols).reduce((a,l)=>a+l.length,0),day=today();
+ try{const cols=await user.exportAll(['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','contracts','uploads']),n=Object.values(cols).reduce((a,l)=>a+l.length,0),day=today();
   const blob=new Blob([JSON.stringify({app:'D.A. Logistics',takenAt:new Date().toISOString(),takenBy:user.email,collections:cols},null,1)],{type:'application/json'});
   const f=new File([blob],'DA_Logistics_backup_'+day+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[f],title:'D.A. Logistics backup'})}catch(x){if(x.name==='AbortError'){b.disabled=false;b.textContent='Download backup';return}throw x}}
@@ -1523,14 +1599,14 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
  S.owner=await user.isOwner();myId=await user.id();
  $('#who').textContent=user.email;$('#outBtn').onclick=()=>user.signOut();
  const timer2=setTimeout(()=>{if(!S.loaded)status('Still connecting to your data. If this keeps up, reopen the app.',true)},10000);
- const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts'],seen=new Set();
+ const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads'],seen=new Set();
  cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>{const v={id:d.id,...d.data()};for(const k in v)if(v[k]&&v[k].toMillis)v[k]=v[k].toMillis();return v});
   if(c==='paid'){S.paidDocs=docs;S.paid={};docs.forEach(d=>{if(d.paid)S.paid[d.driver+'|'+d.week]=true})}
   else if(c==='settings'){const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF}}
   else if(c==='team')S.team=docs.sort((a,b)=>(a.order??99)-(b.order??99));
   else S[c]=docs;
   seen.add(c);const first=seen.size===cols.length&&!S.loaded;if(first){S.loaded=1;clearTimeout(timer2);status('');importCheck()}
-  render();syncSigned();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
+  render();syncSigned();syncPortals();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
 })();
 }
 </script>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>My D.A. Logistics page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#f5f1e6;--soft:#a8a29a;--line:#2b2b2b;--card:#151515;--gold:#d4af37;--bad:#ff8a80;--ok:#7fd99b;--warn:#f0c674}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;margin:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{background:linear-gradient(160deg,#e0bd4c,#b8931f);color:#0b0b0b;padding:26px 18px 22px}
+.in{max-width:640px;margin:0 auto}
+.brand{font:700 14px 'Space Grotesk',sans-serif;letter-spacing:.02em}
+.hero h1{font-size:clamp(30px,8vw,42px);margin:10px 0 4px}
+.hero p{margin:0;font-size:15px}
+main{padding:18px 14px 60px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 18px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tile span{display:block;color:var(--soft);font-size:13px}.tile b{display:block;font:700 24px 'Space Grotesk',sans-serif;margin:2px 0}.tile small{color:var(--soft);font-size:13px}
+.tile.hot{border-color:var(--gold)}.tile.hot b{color:var(--gold)}
+h2{font-size:22px;margin:24px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px}
+.wk{display:block;width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer;background:none;border:0;padding:0}
+.wk .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.amt{font:700 20px 'Space Grotesk',sans-serif}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;border:1px solid}
+.paid{color:var(--ok);border-color:#2e5b3d}.due,.pending{color:var(--warn);border-color:#5b4c2e}.overdue{color:var(--bad);border-color:#6b2e2e}.carried{color:var(--soft);border-color:#444}
+.meta{color:var(--soft);font-size:14px;margin-top:4px}
+.det{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:15px}
+.det .r{display:flex;justify-content:space-between;gap:10px;padding:3px 0}.det .t{font-weight:700;border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:14px;background:var(--gold);color:#0b0b0b;font:700 16px Inter,sans-serif;text-decoration:none;cursor:pointer;padding:0 18px}
+.btn.ghost{background:none;border:1px solid #4a4a4a;color:var(--gold)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.doc{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+label{display:block;font-weight:600;margin:10px 0}
+input[type=date]{display:block;width:100%;margin-top:6px;background:#0f0f0f;border:1px solid #3a3a3a;border-radius:12px;color:var(--ink);font:inherit;padding:10px 12px}
+.up{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.soft{color:var(--soft)}
+[hidden]{display:none!important}
+.note{color:var(--soft);font-size:14px}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<div class="brand">D.A. LOGISTICS · PHOENIX, AZ</div>
+<h1 id="hi">Your driver page</h1>
+<p id="sub">Loading…</p>
+</div></header>
+<main><div class="in">
+<p class="bad" id="bad" role="alert" hidden></p>
+<div id="app" hidden>
+ <div class="tiles" id="tiles"></div>
+ <section id="todo"></section>
+ <h2>Your documents</h2>
+ <div id="docs"></div>
+ <h2>Weekly pay</h2>
+ <p class="note" style="margin:-4px 0 10px">Tap a week to see your pay stub. Paid every Friday for the week before. See something wrong? Text us within 14 days.</p>
+ <div id="weeks"></div>
+ <p class="note" style="margin-top:24px">Questions about your pay? Text <a href="sms:5203702162" style="color:var(--gold)">520-370-2162</a>. This page is private to you. Please don't share the link.</p>
+</div>
+</div></main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+const fs=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
+const key=new URLSearchParams(location.search).get('k')||'';
+const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const SN={paid:'Paid',due:'Due',pending:'This week',overdue:'Late',carried:'Carried over'};
+const fail=t=>{$('sub').textContent='This link can\'t be used.';$('bad').textContent=t;$('bad').hidden=false};
+let P,sent={};
+function render(){const t=P.totals;
+ $('hi').textContent='Hi, '+P.first+'!';
+ $('sub').textContent='Updated '+new Date(P.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Phoenix'});
+ $('tiles').innerHTML=`<div class="tile${t.owed>0?' hot':''}"><span>Coming to you</span><b>${money(t.owed)}</b><small>${t.nextPayday?'next payday '+e(nice(t.nextPayday)):'all paid up'}</small></div>
+ <div class="tile"><span>Paid so far</span><b>${money(t.paid)}</b><small>${t.paidWeeks} ${t.paidWeeks===1?'week':'weeks'}</small></div>
+ <div class="tile"><span>Packages</span><b>${(t.pk||0).toLocaleString()}</b><small>${t.days} ${t.days===1?'day':'days'} worked</small></div>
+ <div class="tile"><span>Failed</span><b>${(t.f||0).toLocaleString()}</b><small>${t.pk?((t.f/t.pk)*100).toFixed(1)+'% of packages':'—'}</small></div>`;
+ const c=P.contract;$('todo').innerHTML=c&&c.status==='sent'?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
+ $('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
+  const st=pend?'<span class="pill due">Sent, waiting for review</span>':d.onFile?`<span class="pill ${d.expDays!=null&&d.expDays<0?'overdue':d.expDays!=null&&d.expDays<=30?'due':'paid'}">${d.expDays!=null&&d.expDays<0?'Expired':'On file'}${d.exp?' · expires '+e(nice(d.exp)):''}</span>`:'<span class="pill overdue">Needed</span>';
+  return`<div class="card"><div class="doc"><b>${l}</b>${st}</div>${d.rejected&&!pend?'<p class="note bad" style="margin:6px 0 0">Your last photo couldn\'t be used. Please send a clear photo.</p>':''}
+  <details class="up" ${!d.onFile&&!pend?'open':''}><summary style="cursor:pointer;color:var(--gold);font-weight:600">${d.onFile||pend?'Send a new photo':'Upload a photo'}</summary>
+  <label>Expiration date<input type="date" id="x_${k}" value="${e(d.exp||'')}"></label>
+  <label class="btn ghost" style="display:flex;cursor:pointer">Take or choose a photo<input type="file" accept="image/*" id="f_${k}" hidden></label>
+  <p class="note" id="m_${k}" style="margin:8px 0 0">Make sure every word is readable.</p></details></div>`}).join('');
+ [['license'],['insurance']].forEach(([k])=>$('f_'+k).addEventListener('change',ev=>upload(k,ev.target)));
+ $('weeks').innerHTML=P.weeks.length?P.weeks.slice().reverse().map((w,i)=>`<div class="card"><button type="button" class="wk" data-i="${P.weeks.length-1-i}" aria-expanded="false"><div class="top"><div><b>${e(nice(w.w))} – ${e(nice(w.end))}</b><div class="meta"><span class="pill ${e(w.st)}">${SN[w.st]||e(w.st)}</span> ${w.pk} packages${w.f?' · '+w.f+' failed':''}${w.st==='paid'&&w.paidOn?' · paid '+e(nice(w.paidOn)):w.payday&&w.st!=='carried'?' · payday '+e(nice(w.payday)):''}</div></div><div class="amt">${money(w.total)}</div></div></button><div class="det" hidden></div></div>`).join(''):'<p class="note">No deliveries yet.</p>';
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('.wk');if(!b)return;const w=P.weeks[+b.dataset.i],d=b.nextElementSibling,open=d.hidden;
+ d.innerHTML=[...w.rows.map(r=>`<div class="r"><span>${e(nice(r.date))}: ${r.pk} packages${r.f?`, ${r.f} failed`:''}</span><span>${money(r.pay)}</span></div>`),...w.lines.map(l=>`<div class="r"><span>${e(l.label)}</span><span>${money(l.amount)}</span></div>`),`<div class="r t"><span>Total</span><span>${money(w.total)}</span></div>`,w.total<0?'<p class="note">This carries into your next week.</p>':''].join('');
+ d.hidden=!open;b.setAttribute('aria-expanded',String(open))});
+// Shrinks a phone photo so it fits in one database record (about 0.7 MB at most).
+async function shrink(file){const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+ for(const [max,q] of [[1600,.72],[1400,.62],[1200,.55],[1000,.5],[800,.5]]){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);if(u.length<700000)return u}
+ throw new Error('too big')}
+async function upload(k,input){const f=input.files[0],m=$('m_'+k);if(!f)return;m.className='note';m.textContent='Sending…';
+ try{const img=await shrink(f);await addDoc(collection(fs,'uploads'),{driverId:P.driverId,portal:key,kind:k,img,exp:$('x_'+k).value||'',at:serverTimestamp(),by:'driver'});
+  sent[k]=true;render();const n=$('m_'+k);if(n){n.className='note ok';n.textContent='Sent! We\'ll review it soon.'}}
+ catch(x){m.className='note bad';m.textContent=x.message==='too big'?'That photo is too large. Try a closer, simpler photo.':'It didn\'t send. Check your connection and try again.'}
+ input.value=''}
+(async()=>{if(!/^[A-Za-z0-9]{20,40}$/.test(key))return fail('Ask D.A. Logistics to text you a new link.');
+ let s;try{s=await getDoc(doc(fs,'portal/'+key))}catch(x){return fail('We couldn\'t open your page. Check your connection and open the link again.')}
+ if(!s.exists())return fail('This link is no longer active. Ask D.A. Logistics to text you a new one.');
+ try{const r=s.data();P={...JSON.parse(r.json),driverId:r.driverId,updatedAt:r.updatedAt&&r.updatedAt.toMillis?r.updatedAt.toMillis():r.updatedAt}}catch(x){return fail('Your page couldn\'t be read. Ask D.A. Logistics to send a new link.')}
+ $('app').hidden=false;render()})();
+</script>
+</body>
+</html>

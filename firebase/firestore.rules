@@ -73,6 +73,24 @@ service cloud.firestore {
       allow delete: if owner() && resource.data.status != 'signed';
     }
 
+    // Driver pages. The team keeps a summary of each driver's own pay here; the driver opens it with a private link.
+    match /portal/{id} {
+      allow get: if true;
+      allow list, write: if team();
+    }
+
+    // Document photos. A driver can add a license or insurance photo through their own page link; only the team can see them.
+    match /uploads/{id} {
+      allow read, update, delete: if team();
+      allow create: if team() || (d().keys().hasOnly(['driverId','portal','kind','img','exp','at','by'])
+        && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().portal))
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId
+        && d().kind in ['license','insurance'] && d().by == 'driver' && d().at == request.time
+        && d().exp is string && d().exp.size() <= 10
+        && d().img is string && d().img.size() > 1000 && d().img.size() < 1000000);
+    }
+
     // Each person's display name, written by that person
     match /users/{uid} {
       allow read: if team();
