@@ -1,0 +1,52 @@
+rules_version = '2';
+// D.A. Logistics database rules. Everything not listed here is blocked.
+// To add a person, add their email (lowercase) to TEAM. Only OWNER can change money records.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function email() { return request.auth.token.email.lower(); }
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function owner() { return signedIn() && email() == 'konnorcleveland@gmail.com'; }
+    function team() { return signedIn() && email() in [
+      'konnorcleveland@gmail.com',
+      'bryandalogistics@gmail.com'
+    ]; }
+    function d() { return request.resource.data; }
+    function isDate(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+
+    // Everyday records: anyone on the team can add, change and delete
+    match /deliveries/{id} {
+      allow read, delete: if team();
+      allow create, update: if team() && isDate(d().date) && d().packages is number && d().packages >= 0
+        && d().failed is number && d().failed >= 0 && d().driver is string;
+    }
+    match /drivers/{id}  { allow read, write: if team(); }
+    match /team/{id}     { allow read, write: if team(); }
+    match /schedule/{id} { allow read, write: if team(); }
+    match /hours/{id} {
+      allow read, delete: if team();
+      allow create, update: if team() && isDate(d().date) && d().person is string;
+    }
+
+    // Money records: the whole team can see them, only Konnor can change them
+    match /settings/{id}  { allow read: if team(); allow write: if owner(); }
+    match /extras/{id}    { allow read: if team(); allow write: if owner(); }
+    match /paid/{id}      { allow read: if team(); allow write: if owner(); }
+    match /transfers/{id} { allow read: if team(); allow write: if owner(); }
+    match /expenses/{id}  { allow read: if team(); allow write: if owner(); }
+
+    // Edit history: can be added to, never changed or deleted. Each entry must carry
+    // the writer's own id and the current time. Konnor may also import old entries.
+    match /history/{id} {
+      allow read: if team();
+      allow create: if owner() || (team() && d().by == request.auth.uid
+        && d().at is number && d().at > request.time.toMillis() - 600000 && d().at < request.time.toMillis() + 600000);
+      allow update, delete: if false;
+    }
+
+    // Each person's display name, written by that person
+    match /users/{uid} {
+      allow read: if team();
+      allow write: if team() && request.auth.uid == uid;
+    }
+  }
+}
