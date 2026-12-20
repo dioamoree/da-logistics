@@ -38,7 +38,7 @@ h2{font-size:22px;margin:24px 0 10px}
 .btn[disabled]{opacity:.55;cursor:wait}
 .doc{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 label{display:block;font-weight:600;margin:10px 0}
-input[type=date],input[type=text]{display:block;width:100%;margin-top:6px;background:#0f0f0f;border:1px solid #3a3a3a;border-radius:12px;color:var(--ink);font:inherit;padding:10px 12px}
+input[type=date],input[type=text],input[type=number]{display:block;width:100%;margin-top:6px;background:#0f0f0f;border:1px solid #3a3a3a;border-radius:12px;color:var(--ink);font:inherit;padding:10px 12px}
 .up{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.soft{color:var(--soft)}
 [hidden]{display:none!important}
@@ -91,7 +91,7 @@ let P,REP={},repEdit=false,sent={},ans={},INFO=null,CST='',CID='',edit1=false,sc
 const azDay=(add=0)=>{const d=new Date(Date.now()+add*864e5);return d.toLocaleDateString('en-CA',{timeZone:'America/Phoenix'})};
 // Sign-up: ID barcode → license photo → plate → contract filled in from the ID.
 const done1=()=>!!(INFO&&INFO.legalName&&INFO.address),done2=()=>{const d=P.docs.license||{};return!!(d.onFile||d.pending||sent.license||(INFO&&INFO.licPhoto))},
- done3=()=>{const d=P.docs.plate||{};return!!(INFO&&INFO.plateNo&&(d.onFile||d.pending||sent.plate||INFO.platePhoto))},done4=()=>CST==='signed';
+ done3=()=>{const d=P.docs.plate||{};return!!(INFO&&INFO.plateNo&&(d.onFile||d.pending||sent.plate||INFO.platePhoto))},done4=()=>CST==='signed'||!!(P.onFile&&P.onFile.contract);
 function renderStart(){const el=$('start'),all=[done1(),done2(),done3(),done4()],n=all.filter(Boolean).length;
  if(n===4&&!edit1){el.innerHTML=`<div class="card"><b>You're signed up ✓</b><p class="note" style="margin:4px 0 0">ID, plate and agreement are done.${(P.docs.license||{}).onFile&&(P.docs.plate||{}).onFile?'':' We\'ll check your photos soon.'}</p></div>`;return}
  const f=scan1||INFO||{},num=(i,ok)=>`<span class="num${ok?' ok':''}">${ok?'✓':i}</span>`;

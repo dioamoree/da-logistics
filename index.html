@@ -81,6 +81,7 @@ body{background:radial-gradient(1200px 500px at 50% -260px,rgba(212,175,55,.13),
 .hero2{position:relative;overflow:hidden}
 .hero2::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-100%);animation:shine 2.6s .6s ease-in-out 1;pointer-events:none}
 @keyframes shine{to{transform:translateX(100%)}}
+#hero2pad{}.hero2.hasRing>.lbl2,.hero2.hasRing>.big,.hero2.hasRing>.delta{padding-right:92px}
 #gRing{position:absolute;right:18px;top:18px;width:78px;text-align:center;display:flex;flex-direction:column;align-items:center}
 #gRing svg{width:66px;height:66px;transform:rotate(-90deg)}#gRing circle{fill:none;stroke-width:5}#gRing .rbg{stroke:rgba(0,0,0,.18)}#gRing .rfg{stroke:#0b0b0b;stroke-linecap:round;transition:stroke-dashoffset 1.1s cubic-bezier(.2,.8,.3,1)}
 #gRing b{position:absolute;top:21px;width:66px;font:700 15px 'Space Grotesk',sans-serif}#gRing span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.7;margin-top:2px}
@@ -269,7 +270,7 @@ details.edit>summary{cursor:pointer;color:var(--gold);font-size:14px;font-weight
 .quick{display:flex;gap:8px;overflow-x:auto;margin-bottom:16px;padding-bottom:2px;scrollbar-width:none}
 .quick::-webkit-scrollbar,.jump::-webkit-scrollbar{display:none}.jump{scrollbar-width:none}
 .quick .btn{flex:none;text-decoration:none;display:inline-flex;align-items:center}
-.jump{position:sticky;top:var(--hh,64px);z-index:4;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.jump{position:sticky;top:var(--hh,64px);z-index:4;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:8px 0;margin-bottom:8px;border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.jump.end{-webkit-mask-image:none;mask-image:none}
 .jump a{flex:none;padding:6px 12px;border-radius:999px;border:1px solid var(--goldl);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
 .jump a:hover{background:var(--goldt)}
 [id]{scroll-margin-top:130px}
@@ -281,7 +282,7 @@ details.edit>summary{cursor:pointer;color:var(--gold);font-size:14px;font-weight
 .exec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:12px;margin-bottom:12px}
 @media(max-width:860px){.exec{grid-template-columns:1fr}}
 .hero2{background:linear-gradient(145deg,#e0bd4c,#c59f2a);color:#0b0b0b;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:4px;box-shadow:0 10px 30px rgba(212,175,55,.12)}
-.hero2 .big{font:700 clamp(40px,9vw,60px)/1 'Space Grotesk',sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hero2 .big{font:700 clamp(40px,9vw,60px)/1 'Space Grotesk',sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums}
 .lbl2{font-size:14px;font-weight:600;opacity:.8}
 .delta{font-size:14px;font-weight:600}
 .hero2 .track{background:rgba(0,0,0,.18);margin-top:10px}
@@ -950,12 +951,12 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
  const pk=dels.reduce((a,x)=>a+(+x.packages||0),0),f=dels.reduce((a,x)=>a+(+x.failed||0),0),days=new Set(dels.map(x=>x.date)).size;
  const earned=wp.reduce((a,x)=>a+x.live,0),paidT=wp.filter(x=>x.st==='paid').reduce((a,x)=>a+x.owed,0);
  const show=dels.reduce((a,x)=>a+rowCalc(x).show,0),wkb=weeks.reduce((a,w)=>a+weekBonus(n,w),0),ex=S.extras.filter(x=>x.driver===n&&x.kind!=='weekly'),exPos=ex.filter(x=>+x.amount>0).reduce((a,x)=>a+(+x.amount),0),exNeg=ex.filter(x=>+x.amount<0).reduce((a,x)=>a+(+x.amount),0);
- const have=['contract','license','insurance'].filter(k=>d[k]).length;
+ const have=['contract','license','platePhoto','insurance'].filter(k=>d[k]).length;
  const chartW=wp.slice(0,10).reverse(),cmax=Math.max(1,...chartW.map(x=>x.owed));
  const bars=chartW.length?`<div class="wbars">${chartW.map(x=>`<div class="wb"><span class="wv">${esc(money(x.owed).replace('.00',''))}</span><div class="wcol"><i class="st-${x.st}" style="height:${Math.max(2,x.owed/cmax*100)}%"></i></div><span class="wl">${esc(nice(x.w))}</span></div>`).join('')}</div>`:'<p class="muted">No pay weeks yet.</p>';
  el.innerHTML=`<a href="#drivers" class="back">← Drivers</a>
  <div class="phero"><div><h2 style="margin:0">${esc(n)}</h2><div class="pmeta" style="margin-top:8px"><span class="pill ${esc(d.status)}">${esc(d.status)}</span>${d.phone?tel(d.phone):'<span class="pill warn">No phone</span>'}${d.start?`<span class="note">Started ${esc(nice(d.start))}</span>`:''}${d.plate?`<span class="note">Plate ${esc(d.plate)}</span>`:''}</div></div>
- <span class="pill ${have===3?'ok':'warn'}">Paperwork ${have} of 3</span></div>
+ <span class="pill ${have===4?'ok':'warn'}">Paperwork ${have} of 4</span></div>
  ${d.status==='Inactive'||d.status==='Blacklisted'?`<div class="attn" style="border-color:rgba(255,138,128,.5)"><b style="color:var(--bad)">${esc(d.status)}</b>${d.endDate?' since '+esc(nice(d.endDate)):''}. ${esc(d.reason||'No reason noted.')}</div>`:''}
  <div class="ptiles">${[['Total earned',money(earned),`${money(paidT)} paid`],['Packages',pk.toLocaleString(),`${days} ${days===1?'day':'days'} worked`],['Per day',days?Math.round(pk/days):0,'average on days worked'],['Fail rate',pk?(f/pk*100).toFixed(1)+'%':'—',`${f} failed · ${money(fines)} in fines`]].map(([l,v,sub])=>`<div class="pt" style="cursor:default"><span>${esc(l)}</span><b>${esc(String(v))}</b><small>${esc(sub)}</small></div>`).join('')}</div>
  <div class="pgrid">
@@ -967,7 +968,7 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
   ${ns.length?`<h3 style="font-size:16px;margin-top:12px">No-shows</h3>${ns.slice().reverse().map(dt=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span>${esc(niceDay(dt))}</span>${S.owner?`<button type="button" class="btn ghost sm" data-excuse="${esc(dt+'_'+d.id)}">Excuse</button>`:''}</div>`).join('')}`:''}
   <p class="note" style="margin:10px 0 0">A = all goals met. Each missed goal drops one grade. New = fewer than 3 days worked.</p></div>
   <div class="card"><h3>How they're paid</h3><div class="row" style="margin-top:8px"><label style="flex:1 1 140px">Method<select data-dfield="${esc(d.id)}|payMethod">${['','Zelle','Direct deposit','Check','Cash'].map(m=>`<option value="${m}" ${m===(d.payMethod||'')?'selected':''}>${m||'Not set'}</option>`).join('')}</select></label><label style="flex:1 1 160px">Send to<input data-dfield="${esc(d.id)}|payTo" value="${esc(d.payTo||'')}" placeholder="Zelle phone or email, bank note"></label></div></div>`})()}
- <div class="card"><h3>Weekly earnings</h3><p class="note" style="margin:2px 0 0">Last ${chartW.length} ${chartW.length===1?'week':'weeks'} · colour shows pay status</p>${bars}</div>
+ <div class="card"><h3>Weekly earnings</h3><p class="note" style="margin:2px 0 0">Last ${chartW.length} ${chartW.length===1?'week':'weeks'} · color shows pay status</p>${bars}</div>
  <div class="card"><h3>Bonuses &amp; adjustments</h3><div class="mixleg" style="margin-top:10px;grid-template-columns:1fr">
   <div>Show-up bonuses<b>${money(show)}</b></div><div>Weekly volume &amp; clean bonuses<b>${money(wkb)}</b></div><div>Extra pay<b>${money(exPos)}</b></div><div>Deductions<b>${money(exNeg)}</b></div><div>Failed-package fines<b>${money(-fines)}</b></div></div>
   ${ex.length?`<div style="margin-top:10px">${ex.sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<div class="note">${esc(nice(x.date))}: ${money(+x.amount||0)} ${esc(x.note||'')}</div>`).join('')}</div>`:''}</div>
@@ -1122,7 +1123,7 @@ function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
  return{first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
-  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:x.name.split(' ')[0],st:x.status,paid:!!x.refBonusAt})),contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||''}))}}
+  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:x.name.split(' ')[0],st:x.status,paid:!!x.refBonusAt})),contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||''}))}}
 let portT,portBusy=new Set();
 function syncPortals(now){clearTimeout(portT);portT=setTimeout(()=>{if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal))return;let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
   const cur=S.portal.find(p=>p.id===d.portal);if(cur&&cur.json===json&&cur.driverId===d.id)return;portBusy.add(d.portal);
@@ -1338,11 +1339,11 @@ function renderDrivers(){renderPayday();renderBoard();renderHiring();$('#wkLbl')
  const order={Active:0,Trial:1,Applicant:2,Inactive:3,Blacklisted:4};
  const ds=[...S.drivers].filter(d=>dFilter==='all'||current(d)).sort((a,b)=>(order[a.status]??1)-(order[b.status]??1)||(a.start||'').localeCompare(b.start||''));
  $('#driverCards').innerHTML=ds.map((d,i)=>{const tot=S.deliveries.filter(x=>x.driver===d.name).reduce((a,x)=>a+(+x.packages||0),0);
-  const have=['contract','license','insurance'].filter(k=>d[k]).length;
+  const have=['contract','license','platePhoto','insurance'].filter(k=>d[k]).length;
   return`<div class="card"><div class="row" style="justify-content:space-between"><h3>${i+1}. <a class="dl" href="#driver/${encodeURIComponent(d.id)}">${esc(d.name)}</a></h3><span class="pill ${esc(d.status)}">${esc(d.status)}</span></div>
   <p style="margin:6px 0 2px">${d.phone?tel(d.phone):'<span class="pill warn">No phone yet</span>'}</p>
-  <p class="muted" style="margin:0 0 8px;font-size:14px">Started ${d.start?esc(nice(d.start)):'—'} · ${tot.toLocaleString()} packages · <span class="pill ${have===3?'ok':'warn'}">Paperwork ${have} of 3</span></p>
-  <div class="row rchk">${[['contract','Contract'],['license','License'],['insurance','Insurance']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-dchk="${esc(d.id)}|${k}" ${d[k]?'checked':''}>${l}</label>`).join('')}</div>
+  <p class="muted" style="margin:0 0 8px;font-size:14px">Started ${d.start?esc(nice(d.start)):'—'} · ${tot.toLocaleString()} packages · <span class="pill ${have===4?'ok':'warn'}">Paperwork ${have} of 4</span></p>
+  <div class="row rchk">${[['contract','Contract'],['license','License'],['platePhoto','Plate photo'],['insurance','Insurance']].map(([k,l])=>`<label class="chk"><input type="checkbox" data-dchk="${esc(d.id)}|${k}" ${d[k]?'checked':''}>${l}</label>`).join('')}</div>
   ${d.status==='Inactive'||d.status==='Blacklisted'?`<p class="note" style="margin:4px 0;color:var(--bad)">${d.endDate?'Let go '+esc(nice(d.endDate))+'. ':''}${d.reason?esc(d.reason):'No reason noted.'}</p>`:''}
   <details class="edit redit"><summary>Edit status, phone and notes</summary>
   <label>Status<select data-dstat="${esc(d.id)}">${['Applicant','Trial','Active','Inactive','Blacklisted'].map(s=>`<option ${s===d.status?'selected':''}>${s}</option>`).join('')}</select></label>
@@ -1411,7 +1412,7 @@ function renderAnalytics(){document.querySelectorAll('#anSel button').forEach(b=
  const pts=V.map((v,i)=>`${L+i*bw+bw/2},${y(v.profit)}`);g+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linejoin="round"/>`+V.map((v,i)=>`<circle cx="${L+i*bw+bw/2}" cy="${y(v.profit)}" r="${n>20?2.5:4}" fill="${v.profit<0?'#ff8a80':'#d4af37'}"/>`).join('');
  const step=Math.max(1,Math.ceil(n/6));B.forEach((b,i)=>{if(i%step===0){const cx=L+i*bw+bw/2,end=cx>W-30;g+=`<text x="${end?W-8:cx}" y="${H-6}" text-anchor="${end?'end':'middle'}" font-size="11" fill="#8a847c">${esc(b[2])}</text>`}});
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:8px" role="img" aria-label="Revenue, costs and profit">${g}</svg>`;
- $('#anCap').textContent='Cream: revenue · Grey: costs · Gold line: profit · Tap a period for details';
+ $('#anCap').textContent='Cream: revenue · Gray: costs · Gold line: profit · Tap a period for details';
  el.querySelector('svg').onclick=e=>{const a=e.target.closest('[data-i]');if(!a)return;const i=+a.dataset.i,v=V[i],b=B[i];el.querySelectorAll('.ag').forEach(x=>x.style.opacity=x===a?1:.4);
   $('#anCap').textContent=`${anG==='day'?niceDay(b[0]):anG==='week'?'Week of '+nice(b[0]):mName(b[0].slice(0,7))}: revenue ${money(v.rev)}, costs ${money(v.costs)}, profit ${money(v.profit)}${v.rev?` (${Math.round(v.profit/v.rev*100)}%)`:''}`}}
 function renderMoney(){const st=monthStats();renderTax();renderInv();renderAccounts();renderAnalytics();renderSim();
@@ -1454,7 +1455,7 @@ let pendingJump=null;
 // On phones the Money screen shows one tab at a time. On wider screens every part shows and the tabs scroll to it.
 const phone=matchMedia('(max-width:720px)');
 function openTab(el){const t=el.closest('.mtab');if(!t)return null;document.querySelectorAll('.mtab').forEach(x=>x.classList.toggle('on',x===t));
- document.querySelectorAll('#mJump a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.jump===t.dataset.tab));if(t.dataset.tab==='anCard'&&S.loaded)renderAnalytics();return phone.matches?$('#mJump'):null}
+ document.querySelectorAll('#mJump a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.jump===t.dataset.tab));{const on=document.querySelector('#mJump a[aria-current]'),bar=$('#mJump');if(on&&bar){const l=on.offsetLeft-bar.clientWidth/2+on.offsetWidth/2;bar.scrollTo({left:Math.max(0,l),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}if(t.dataset.tab==='anCard'&&S.loaded)renderAnalytics();return phone.matches?$('#mJump'):null}
 document.querySelector('#mJump a').setAttribute('aria-current','');
 document.addEventListener('click',e=>{const a=e.target.closest('[data-jump]');if(!a)return;const id=a.dataset.jump;
  const go=()=>{const el=document.getElementById(id);if(!el)return;if(el.tagName==='DETAILS')el.open=true;const tab=openTab(el);(tab||el.closest('.scroll')||el).scrollIntoView({behavior:tab?'auto':'smooth',block:'start'})};
@@ -1847,6 +1848,7 @@ function countUp(el,to){const from=lastP;lastP=to;if(from===null||from===to||qui
 function homeExtras(){const h=Q('#hProfit');if(!h)return;const v=parseFloat(h.textContent.replace(/[^0-9.\-−]/g,'').replace('−','-'));if(!isNaN(v)&&h.dataset.v!==String(v)){h.dataset.v=v;countUp(h,v)}
  const m=monthStats(),goal=R().goal||0,pct=goal?Math.max(0,m.profit/goal):0,hero=Q('.hero2');
  if(hero&&goal){let r=Q('#gRing');if(!r){r=document.createElement('div');r.id='gRing';r.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="rbg"/><circle cx="22" cy="22" r="18" class="rfg"/></svg><b></b><span>month goal</span>';hero.append(r)}
+  hero.classList.add('hasRing');const gw=Q('#hGoalWrap');if(gw)gw.style.display=homeP==='month'?'none':'';
   const C=2*Math.PI*18,fg=r.querySelector('.rfg');fg.style.strokeDasharray=C;fg.style.strokeDashoffset=C*(1-Math.min(1,pct));r.querySelector('b').textContent=Math.round(pct*100)+'%'}
  const t=today(),dayPk=d=>S.deliveries.filter(x=>x.date===d).reduce((a,x)=>a+(+x.packages||0),0),tp=dayPk(t),lw=dayPk(addDays(t,-7));
  const days={};S.deliveries.forEach(x=>{if(x.date.slice(0,7)===t.slice(0,7))days[x.date]=(days[x.date]||0)+(+x.packages||0)});const best=Object.entries(days).sort((a,b)=>b[1]-a[1])[0];
@@ -1868,6 +1870,10 @@ function celebrate(){const t=today(),byDay={};S.deliveries.forEach(x=>{byDay[x.d
 setInterval(()=>{if(S.loaded&&Q('#stub')?.open)celebrate()},800);
 
 // ---------- After each draw ----------
+// Screens redraw parts of themselves directly (filters, period buttons), so re-run the extras after any change inside the page.
+let apBusy=false,apRaf=0;const apObs=new MutationObserver(()=>{if(apBusy||apRaf)return;apRaf=requestAnimationFrame(()=>{apRaf=0;if(S.loaded&&window.afterPaint){apBusy=true;try{afterPaint()}finally{apObs.takeRecords();apBusy=false}}})});
+setTimeout(()=>{const m=Q('main');if(m)apObs.observe(m,{childList:true,subtree:true})},0);
+{const mj=Q('#mJump'),ed=()=>mj.classList.toggle('end',mj.scrollLeft+mj.clientWidth>=mj.scrollWidth-4);if(mj){mj.addEventListener('scroll',ed,{passive:true});addEventListener('resize',ed);setTimeout(ed,500)}}
 window.afterPaint=function(){hideSplash();try{if(view==='home')homeExtras();
  if(view==='drivers'||view==='payroll')document.querySelectorAll('#lbTable tbody tr').forEach(tr=>{const a=tr.querySelector('a.dl');if(!a||tr.querySelector('.bdg'))return;const b=badgesOf(a.textContent).slice(0,2);if(b.length)a.insertAdjacentHTML('afterend',' '+b.map(bPill).join(' '))});
  if(view==='profile'){const d=S.drivers.find(x=>x.id===profId),el=Q('#profile');if(d&&el&&!Q('#bdgRow')){const b=badgesOf(d.name);if(b.length){const h=el.querySelector('h2');(h||el.firstElementChild)?.insertAdjacentHTML('afterend',`<div id="bdgRow" class="row" style="margin:-4px 0 12px">${b.map(bPill).join('')}</div>`)}}}
