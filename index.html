@@ -1005,7 +1005,7 @@ function drawChart(){const P=periodRange(homeP),t=today(),days=[];for(let d=P.cF
 function renderHome(){const t=today(),P=periodRange(homeP),st=periodStats(P.from,P.to),pv=periodStats(P.prevFrom,P.prevTo),mst=monthStats();renderGrowth(mst);
  document.querySelectorAll('#pSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===homeP));
  document.querySelectorAll('#cSel button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===chartM));
- $('#hLbl').textContent='Net profit · '+P.label;$('#hProfit').textContent=money(st.profit);
+ $('#hLbl').textContent='Net profit · '+P.label;$('#hProfit').textContent=money(st.profit);$('#hProfit').dataset.real=st.profit;
  const dd=st.profit-pv.profit;$('#hDelta').textContent=!st.pk?'No deliveries yet':!pv.pk?`Nothing to compare with ${P.vs}`:`${dd>=0?'▲':'▼'} ${money(Math.abs(dd))} vs ${P.vs}`;
  if(P.month){const g=R().goal?st.profit/R().goal:0;$('#hGoalWrap').hidden=false;$('#hGoalBar').style.width=Math.max(0,Math.min(100,g*100))+'%';$('#hGoal').textContent=Math.round(g*100)+'% of the '+money(R().goal).replace('.00','')+' monthly goal'}
  else{$('#hGoalWrap').hidden=false;$('#hGoalBar').style.width=Math.max(0,Math.min(100,st.rev?st.profit/st.rev*100:0))+'%';$('#hGoal').textContent=(st.rev?Math.round(st.profit/st.rev*100):0)+'% profit margin'}
@@ -1934,10 +1934,11 @@ window.nextBadge=function(name){const ds=S.deliveries.filter(x=>x.driver===name)
 const bPill=b=>`<span class="bdg" title="${esc(b.d)}">★ ${esc(b.l)}</span>`;
 
 // ---------- Home: count-up, goal ring, today vs last week ----------
-let lastP=null;
-function countUp(el,to){const from=lastP;lastP=to;if(from===null||from===to||quiet()){el.textContent=money(to);return}const t0=performance.now(),D=700;
- const f=n=>{const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);el.textContent=money(from+(to-from)*e);if(p<1)requestAnimationFrame(f);else el.textContent=money(to)};requestAnimationFrame(f)}
-function homeExtras(){const h=Q('#hProfit');if(!h)return;const v=parseFloat(h.textContent.replace(/[^0-9.\-−]/g,'').replace('−','-'));if(!isNaN(v)&&h.dataset.v!==String(v)){h.dataset.v=v;countUp(h,v)}
+let lastP=null,cuTok=0;
+// Counts from the last shown amount to the real one. The real amount always comes from the dashboard (data-real), never from the animating text.
+function countUp(el,to){const from=lastP;lastP=to;const tok=++cuTok;if(from===null||from===to||quiet()){el.textContent=money(to);return}const t0=performance.now(),D=700;
+ const f=n=>{if(tok!==cuTok)return;const p=Math.min(1,(n-t0)/D),e=1-Math.pow(1-p,3);el.textContent=money(p<1?from+(to-from)*e:to);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function homeExtras(){const h=Q('#hProfit');if(!h)return;const v=parseFloat(h.dataset.real);if(!isNaN(v)&&h.dataset.v!==String(v)){h.dataset.v=v;countUp(h,v)}
  const m=monthStats(),goal=R().goal||0,pct=goal?Math.max(0,m.profit/goal):0,hero=Q('.hero2');
  if(hero&&goal){let r=Q('#gRing');if(!r){r=document.createElement('div');r.id='gRing';r.innerHTML='<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" class="rbg"/><circle cx="22" cy="22" r="18" class="rfg"/></svg><b></b><span>month goal</span>';hero.append(r)}
   hero.classList.add('hasRing');const gw=Q('#hGoalWrap');if(gw)gw.style.display=homeP==='month'?'none':'';
