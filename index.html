@@ -63,17 +63,60 @@ L('lForgot').addEventListener('click',async()=>{const em=L('lEmail').value.trim(
 </script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="icon-192.png" alt=""><b>D.A. Logistics</b><i></i></div>
+<div id="splash" aria-hidden="true">
+<canvas id="spDust"></canvas>
+<svg class="spMap" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="spV" cx="50%" cy="50%" r="60%"><stop offset="40%" stop-color="#0b0b0b" stop-opacity="0"/><stop offset="100%" stop-color="#0b0b0b"/></radialGradient><filter id="spG" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>
+<g class="spGrid"><path d="M0 0V800"/><path d="M40 0V800"/><path d="M80 0V800"/><path d="M120 0V800"/><path d="M160 0V800"/><path d="M200 0V800"/><path d="M240 0V800"/><path d="M280 0V800"/><path d="M320 0V800"/><path d="M360 0V800"/><path d="M400 0V800"/><path d="M0 0H400"/><path d="M0 40H400"/><path d="M0 80H400"/><path d="M0 120H400"/><path d="M0 160H400"/><path d="M0 200H400"/><path d="M0 240H400"/><path d="M0 280H400"/><path d="M0 320H400"/><path d="M0 360H400"/><path d="M0 400H400"/><path d="M0 440H400"/><path d="M0 480H400"/><path d="M0 520H400"/><path d="M0 560H400"/><path d="M0 600H400"/><path d="M0 640H400"/><path d="M0 680H400"/><path d="M0 720H400"/><path d="M0 760H400"/><path d="M0 800H400"/><path class="maj" d="M0 120L400 520"/><path class="maj" d="M200 0V800"/><path class="maj" d="M0 400H400"/></g>
+<path class="spRoute glow" d="M40 640H160V480H280V320H200V180H360" pathLength="1" filter="url(#spG)"/><path class="spRoute" d="M40 640H160V480H280V320H200V180H360" pathLength="1"/>
+<g class="spPin" style="--d:.69s"><circle class="ring" cx="280" cy="480" r="9"/><circle cx="280" cy="480" r="5"/></g>
+<g class="spPin" style="--d:1.08s"><circle class="ring" cx="200" cy="320" r="9"/><circle cx="200" cy="320" r="5"/></g>
+<g class="spPin" style="--d:1.6s"><circle class="ring" cx="360" cy="180" r="9"/><circle cx="360" cy="180" r="5"/></g>
+<g class="spVan"><circle r="14" class="halo" filter="url(#spG)"/><rect x="-9" y="-6" width="18" height="12" rx="3"/><rect x="3" y="-4" width="4" height="8" rx="1" class="win"/><animateMotion dur="1.3s" begin=".3s" fill="freeze" rotate="auto" path="M40 640H160V480H280V320H200V180H360"/></g>
+<rect width="400" height="800" fill="url(#spV)"/></svg>
+<div class="spBar t"></div><div class="spBar b"></div><div class="spFlash"></div>
+<div class="spCore"><div class="spLogo"><img src="icon-192.png" alt=""><span></span></div><b><span style="--i:0">D</span><span style="--i:1">.</span><span style="--i:2">A</span><span style="--i:3">.</span><span style="--i:4">&nbsp;</span><span style="--i:5">L</span><span style="--i:6">O</span><span style="--i:7">G</span><span style="--i:8">I</span><span style="--i:9">S</span><span style="--i:10">T</span><span style="--i:11">I</span><span style="--i:12">C</span><span style="--i:13">S</span></b><em>Phoenix · every package, every day</em><i class="spProg"><u></u></i><small id="spMsg">Firing up the vans…</small></div>
+<small class="spTap">Tap to skip</small>
+</div>
 <div id="cheer" role="status" hidden></div>
 <style>
 /* ---- cooler ---- */
 body{background:radial-gradient(1200px 500px at 50% -260px,rgba(212,175,55,.13),transparent 70%) no-repeat,var(--bg)}
-#splash{position:fixed;inset:0;z-index:9999;background:#0b0b0b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .4s}
-#splash img{width:96px;height:96px;border-radius:22px;animation:spIn .7s cubic-bezier(.2,.8,.3,1) both;box-shadow:0 10px 50px rgba(212,175,55,.25)}
-#splash b{font:700 22px 'Space Grotesk',sans-serif;color:var(--gold);letter-spacing:.02em;animation:spIn .7s .12s cubic-bezier(.2,.8,.3,1) both}
-#splash i{display:block;width:120px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent);background-size:200% 100%;animation:spLine 1.1s linear infinite}
-#splash.out{opacity:0;pointer-events:none}
-@keyframes spIn{from{opacity:0;transform:scale(.85) translateY(8px)}}@keyframes spLine{from{background-position:200% 0}to{background-position:-200% 0}}
+#splash{position:fixed;inset:0;z-index:9999;background:#0b0b0b;overflow:hidden;cursor:pointer;transition:opacity .7s ease,transform .8s cubic-bezier(.6,0,.2,1),filter .7s}
+#splash.out{opacity:0;transform:scale(1.35);filter:blur(8px);pointer-events:none}
+#spDust,.spMap{position:absolute;inset:0;width:100%;height:100%}
+.spMap{animation:spCam 3.2s cubic-bezier(.3,0,.2,1) both}
+.spGrid path{stroke:rgba(212,175,55,.10);stroke-width:1;fill:none}.spGrid .maj{stroke:rgba(212,175,55,.2);stroke-width:2}
+.spGrid{opacity:0;animation:spFade 1s .15s forwards}
+.spRoute{fill:none;stroke:#f3d77a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:spDraw 1.3s .3s linear forwards}
+.spRoute.glow{stroke:#d4af37;stroke-width:10;opacity:.7}
+.spPin circle{fill:#f3d77a;transform-box:fill-box;transform-origin:center;transform:scale(0);animation:spPop .45s var(--d) cubic-bezier(.3,1.8,.5,1) forwards}
+.spPin .ring{fill:none;stroke:#f3d77a;stroke-width:2;animation:spRing 1s var(--d) ease-out forwards}
+.spVan rect{fill:#f3d77a}.spVan .win{fill:#0b0b0b}.spVan .halo{fill:#d4af37;opacity:.6}.spVan{opacity:0;animation:spFade .2s .3s forwards}
+.spBar{position:absolute;left:0;right:0;height:11vh;background:#000;z-index:3;transition:transform .7s cubic-bezier(.6,0,.2,1)}
+.spBar.t{top:0;transform:translateY(-100%);animation:spBarT .7s cubic-bezier(.2,.8,.3,1) forwards}.spBar.b{bottom:0;transform:translateY(100%);animation:spBarB .7s cubic-bezier(.2,.8,.3,1) forwards}
+#splash.out .spBar.t{animation:none;transform:translateY(-100%)}#splash.out .spBar.b{animation:none;transform:translateY(100%)}
+.spFlash{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle at 50% 46%,rgba(255,240,190,.55),rgba(212,175,55,.12) 35%,transparent 65%);opacity:0;animation:spFlash 1.1s 1.45s ease-out}
+.spCore{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding-bottom:4vh}
+.spCore::before{content:'';position:absolute;inset:0;background:radial-gradient(closest-side at 50% 47%,rgba(11,11,11,.92),rgba(11,11,11,.55) 60%,transparent);opacity:0;animation:spFade .6s 1.4s forwards;z-index:-1}
+.spLogo{position:relative;width:104px;height:104px;border-radius:24px;overflow:hidden;opacity:0;animation:spLogo 1s 1.45s cubic-bezier(.2,.8,.2,1) forwards;box-shadow:0 0 0 1px rgba(212,175,55,.35),0 14px 70px rgba(212,175,55,.45)}
+.spLogo img{width:100%;height:100%;display:block}
+.spLogo span{position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-80%);animation:spShine 1.1s 2.05s ease-in-out forwards}
+.spCore b{font:700 25px 'Space Grotesk',sans-serif;color:#f3d77a;display:flex;margin-top:6px;text-shadow:0 0 24px rgba(212,175,55,.45)}
+.spCore b span{display:inline-block;opacity:0;transform:translateY(14px);filter:blur(6px);animation:spLet .55s calc(1.75s + var(--i)*.045s) cubic-bezier(.2,.8,.3,1) forwards;letter-spacing:.14em}
+.spCore em{font:500 13px Inter,sans-serif;font-style:normal;color:#bfb38a;letter-spacing:.08em;opacity:0;animation:spFade .7s 2.4s forwards}
+.spProg{display:block;width:150px;height:2px;border-radius:2px;background:rgba(212,175,55,.18);overflow:hidden;margin-top:14px;opacity:0;animation:spFade .5s 2.4s forwards}
+.spProg u{display:block;height:100%;width:var(--p,8%);background:linear-gradient(90deg,#b8901f,#f3d77a);box-shadow:0 0 10px #f3d77a;transition:width .5s ease}
+#spMsg{font:500 11px Inter,sans-serif;color:#8d8670;letter-spacing:.12em;text-transform:uppercase;opacity:0;animation:spFade .5s 2.5s forwards;min-height:14px}
+.spTap{position:absolute;z-index:5;bottom:calc(11vh + 12px);left:0;right:0;text-align:center;font:500 11px Inter,sans-serif;color:#6d6656;letter-spacing:.1em;opacity:0;animation:spFade .6s 1s forwards}
+@keyframes spFade{to{opacity:1}}@keyframes spDraw{to{stroke-dashoffset:0}}
+@keyframes spPop{to{transform:scale(1)}}@keyframes spRing{0%{transform:scale(1);opacity:1}100%{transform:scale(4);opacity:0}}
+@keyframes spBarT{to{transform:none}}@keyframes spBarB{to{transform:none}}
+@keyframes spCam{0%{transform:scale(1.25) rotate(-4deg);opacity:.0}12%{opacity:1}55%{transform:scale(1.08) rotate(0);opacity:1}100%{transform:scale(1);opacity:.35}}
+@keyframes spFlash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+@keyframes spLogo{0%{opacity:0;transform:scale(1.9);filter:blur(10px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1)}}
+@keyframes spShine{to{transform:translateX(80%)}}
+@keyframes spLet{to{opacity:1;transform:none;filter:blur(0);letter-spacing:.14em}}
+@media (prefers-reduced-motion:reduce){#splash *,#splash *::before{animation-duration:.01s!important;animation-delay:0s!important}.spVan,.spTap{display:none}#splash.out{transform:none;filter:none}}
 #cheer{position:fixed;left:50%;right:auto;width:max-content;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:9998;background:linear-gradient(145deg,#f0cf62,#c59f2a);color:#0b0b0b;font:700 17px 'Space Grotesk',sans-serif;padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(212,175,55,.35);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #cheer.go{animation:chIn .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes chIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}}
 #confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9997}
@@ -94,7 +137,7 @@ body{background:radial-gradient(1200px 500px at 50% -260px,rgba(212,175,55,.13),
 .card{transition:border-color .2s}.card:hover{border-color:rgba(212,175,55,.28)}
 .btn:not(.ghost){background-image:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0))}
 #nav a[aria-current=page]{box-shadow:0 0 0 1px var(--gold),0 6px 22px rgba(212,175,55,.22)}
-@media (prefers-reduced-motion:reduce){#splash img,#splash b,#splash i,.hero2::after,#cheer.go{animation:none}}
+@media (prefers-reduced-motion:reduce){.hero2::after,#cheer.go{animation:none}}
 #hello{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
 #hello>div{display:flex;flex-direction:column;min-width:0}#hello b{font:700 22px 'Space Grotesk',sans-serif}#hello span{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hello .btn{flex:none;border-radius:999px}
@@ -1819,7 +1862,7 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
   else if(c==='settings'){const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF};const iv=docs.find(d=>d.id==='invoice');S.invDays=iv&&+iv.days>=0?+iv.days:7;const rf=docs.find(d=>d.id==='referral');S.refBonus=rf&&+rf.amount>=0?+rf.amount:50}
   else if(c==='team')S.team=docs.sort((a,b)=>(a.order??99)-(b.order??99));
   else S[c]=docs;
-  seen.add(c);const first=seen.size===cols.length&&!S.loaded;if(first){S.loaded=1;clearTimeout(timer2);status('');importCheck()}
+  seen.add(c);window.spProg&&spProg(seen.size/cols.length);const first=seen.size===cols.length&&!S.loaded;if(first){S.loaded=1;clearTimeout(timer2);status('');importCheck()}
   render();syncSigned();syncReplies();syncInfo();syncTemplate();syncRefs();syncPortals();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
 })();
 /* ---------- Make it feel good: splash, page swipes, pull to refresh, count-ups, goal ring, badges, confetti ---------- */
@@ -1827,10 +1870,23 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
 const calmM=matchMedia('(prefers-reduced-motion:reduce)'),quiet=()=>calmM.matches;
 const Q=s=>document.querySelector(s);
 // Splash: once per session, fades when the data is ready (or after 3s at most).
-const sp=Q('#splash');let spGone=false;
-function hideSplash(){if(spGone||!sp)return;spGone=true;sp.classList.add('out');setTimeout(()=>sp.remove(),450)}
-if(sp){try{if(sessionStorage.daSplash){sp.remove();spGone=true}else sessionStorage.daSplash=1}catch(e){};setTimeout(hideSplash,3000);
- const lg=()=>{const l=Q('#login');if(l&&!l.hidden)hideSplash()};lg();new MutationObserver(lg).observe(Q('#login')||document.body,{attributes:true})}
+const sp=Q('#splash');let spGone=false,spWant=false,spT0=performance.now(),dustRaf=0;
+// Cinematic intro: plays once per session. Holds until the full intro (about 2.9s) has played AND the data is in, at most 8s. Tap skips.
+const SP_MIN=2900,SP_MAX=8000;
+function reallyHide(){if(spGone||!sp)return;spGone=true;sp.classList.add('out');setTimeout(()=>{sp.remove();cancelAnimationFrame(dustRaf)},800)}
+function hideSplash(){if(spGone||!sp||spWant)return;spWant=true;const left=SP_MIN-(performance.now()-spT0);if(left<=0||quiet())done();else setTimeout(done,left)}
+function done(){const m=Q('#spMsg');if(m&&!spGone){m.textContent='Ready';sp.style.setProperty('--p','100%');const u=sp.querySelector('.spProg u');u&&(u.style.width='100%')}setTimeout(reallyHide,quiet()?0:220)}
+window.spProg=f=>{const u=sp&&sp.querySelector('.spProg u');if(u)u.style.width=Math.max(8,Math.round(f*92))+'%'};
+if(sp){try{if(sessionStorage.daSplash){sp.remove();spGone=true}else sessionStorage.daSplash=1}catch(e){}}
+if(sp&&!spGone){setTimeout(reallyHide,SP_MAX);sp.addEventListener('click',reallyHide);
+ const msgs=['Firing up the vans…','Counting packages…','Lining up payday…','Checking the routes…'];let mi=0;
+ const mt=setInterval(()=>{const m=Q('#spMsg');if(spGone||!m||m.textContent==='Ready'){clearInterval(mt);return}m.textContent=msgs[++mi%msgs.length]},700);
+ const lg=()=>{const l=Q('#login');if(l&&!l.hidden)hideSplash()};lg();new MutationObserver(lg).observe(Q('#login')||document.body,{attributes:true});
+ // Drifting gold dust
+ const c=Q('#spDust');if(c&&!quiet()){const x=c.getContext('2d'),k=Math.min(devicePixelRatio||1,2);let W,H;const fit=()=>{W=c.width=innerWidth*k;H=c.height=innerHeight*k};fit();
+  const ps=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:(.6+Math.random()*1.8)*k,v:.0004+Math.random()*.0012,t:Math.random()*6,d:(Math.random()-.5)*.0004}));
+  const tick=()=>{if(spGone&&!document.body.contains(sp))return;x.clearRect(0,0,W,H);for(const p of ps){p.y-=p.v;p.x+=p.d;p.t+=.05;if(p.y<-.02){p.y=1.02;p.x=Math.random()}
+   const a=.25+.35*Math.sin(p.t);x.globalAlpha=Math.max(0,a);x.fillStyle='#f3d77a';x.beginPath();x.arc(p.x*W,p.y*H,p.r,0,7);x.fill()}dustRaf=requestAnimationFrame(tick)};tick()}}
 // Light tap feedback on phones that support it
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const oldToast=toast;toast=function(m,u){if(/^(Saved|Updated|Paid|Approved|Added|Marked|Logged)/.test(m))buzz(12);return oldToast(m,u)};
