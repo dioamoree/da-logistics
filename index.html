@@ -443,7 +443,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 </section>
 
 <section data-view="money">
-<div class="jump" id="mJump"><a href="#money" data-jump="anCard">Analytics</a><a href="#money" data-jump="simCard">Growth</a><a href="#money" data-jump="payouts">Payouts</a><a href="#money" data-jump="acTable">Accounts</a><a href="#money" data-jump="trTable">Payback</a><a href="#money" data-jump="exTable">Expenses</a><a href="#money" data-jump="rForm">Rates</a><a href="#money" data-jump="taxCard">1099s</a><a href="#money" data-jump="histList" class="own">History</a></div>
+<div class="jump" id="mJump"><a href="#money" data-jump="anCard">Analytics</a><a href="#money" data-jump="simCard">Growth</a><a href="#money" data-jump="payouts">Payouts</a><a href="#money" data-jump="acTable">Accounts</a><a href="#money" data-jump="invCard">Invoices</a><a href="#money" data-jump="trTable">Payback</a><a href="#money" data-jump="exTable">Expenses</a><a href="#money" data-jump="rForm">Rates</a><a href="#money" data-jump="taxCard">1099s</a><a href="#money" data-jump="histList" class="own">History</a></div>
 <div class="mtab on" data-tab="anCard"><div class="card chartcard" id="anCard"><div class="row" style="justify-content:space-between"><h3>Revenue, costs &amp; profit</h3><div class="seg sm" id="anSel"><button type="button" data-g="day">Days</button><button type="button" data-g="week" aria-pressed="true">Weeks</button><button type="button" data-g="month">Months</button></div></div>
 <div class="antot" id="anTot"></div><div id="anChart"></div><p class="cap" id="anCap"></p></div>
 </div>
@@ -459,6 +459,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <p class="note" style="margin:0 0 8px">Profit here is per-delivery profit (revenue − driver pay − chargebacks). Weekly bonuses, expenses and hourly pay aren't tied to one account.</p>
 <div class="scroll"><table class="stack" id="acTable"><thead><tr><th>Account</th><th>Share</th><th class="num">Packages</th><th class="num">Client owes</th><th class="num">Profit</th><th class="num">Per package</th><th class="num">Failed</th><th>Who delivered</th></tr></thead><tbody></tbody></table></div>
 </div>
+<div class="mtab" data-tab="invCard"><h2 style="margin-top:28px">Client invoices</h2><div class="card" id="invCard"></div></div>
 <div class="mtab" data-tab="trTable"><h2 style="margin-top:28px">Bryan pays Konnor back</h2>
 <p class="note">Costs Konnor covered that Bryan splits. Bryan's half moves from his payout to Konnor's.</p>
 <div class="scroll"><table class="stack" id="trTable"><thead><tr><th>Date</th><th>What</th><th class="num">Total</th><th class="num">Bryan's half</th><th></th></tr></thead><tbody></tbody></table></div>
@@ -620,7 +621,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
 
 const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:0.5,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}]};
-const S={portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
+const S={replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
 let db=null,user=null,myId=null,editId=null,wk=monday(today()),range='7',dFilter='cur',hFilter='others',aRange='month',lbRange='30',bulk=[],sheetText='';
 const hrsOf=h=>{if(!h.start||!h.end)return +h.hours||0;const [a,b]=h.start.split(':').map(Number),[c,d]=h.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return Math.round(m/60*100)/100};
 const hrRate=(n,dt=today())=>{const r=R();return+rateAt((r.hrRates||{})[n],(r.hrRateChanges||{})[n],dt)||0};
@@ -799,6 +800,7 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
   if(c.status==='signed'&&c.signedAt&&nowMs-c.signedAt<3*864e5)A('Drivers',`<strong>${esc(c.signedName||d.name)}</strong> signed the contractor agreement. <a href="#driver/${encodeURIComponent(d.id)}">View it</a>`,false);
   else if(c.status==='sent'&&c.sentAt&&nowMs-c.sentAt>2*864e5&&current(d))A('Drivers',`<strong>${esc(d.name)}</strong> hasn't signed the contract sent ${esc(new Date(c.sentAt).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'}))}. <a href="#driver/${encodeURIComponent(d.id)}">Text it again</a>`,false)})}
  S.uploads.filter(u=>!u.status).forEach(u=>{const d=S.drivers.find(x=>x.id===u.driverId);if(d)A('Drivers',`<strong>${esc(d.name)}</strong> sent a photo of their ${esc((UPN[u.kind]||'document').toLowerCase())}. <a href="#driver/${encodeURIComponent(d.id)}">Review it</a>`,false)});
+ if(S.owner)invList().filter(x=>x.st==='overdue').forEach(x=>A('Money',`<strong>${esc(x.account)}</strong> owes ${money(x.total)} for ${esc(nice(x.w))}–${esc(nice(x.end))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#money" data-jump="invCard">Open invoices</a>`,true));
  if(S.applications.length)A('Drivers',`${S.applications.length===1?'<strong>'+esc(S.applications[0].name||'Someone')+'</strong> sent an application':S.applications.length+' new applications'}. Add or dismiss ${S.applications.length===1?'it':'them'}. <a href="#drivers">Open applications</a>`,false);
  S.drivers.filter(d=>d.status==='Applicant').forEach(d=>A('Drivers',d.screen==='passed'?`<strong>${esc(d.name)}</strong> passed screening and is waiting for Konnor's approval. <a href="#drivers">Review</a>`:`New application from <strong>${esc(d.name)}</strong> to screen. <a href="#drivers">Review</a>`));
  if(S.owner&&S.loaded&&S.deliveries.length){const t0=bkAt(),dd=t0?Math.floor((Date.now()-t0)/864e5):null;if(!t0||dd>=7)A('Team',`${t0?'Your last backup on this phone was '+dd+' days ago':'You haven\'t downloaded a backup on this phone yet'}. <a href="#team">Download one</a>`,false)}
@@ -825,7 +827,7 @@ function confirmPay(list){return new Promise(res=>{const d=$('#cfm'),tot=list.re
  const done=v=>{d.close();$('#cfmYes').onclick=$('#cfmNo').onclick=d.oncancel=null;res(v)};$('#cfmYes').onclick=()=>done(true);$('#cfmNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#cfmNo').focus()})}
 let bellWas=null;
 function renderAlerts(al){const n=$('#bellN');if(bellWas!==null&&al.length>bellWas&&!calm.matches)$('#bell svg').animate?.({rotate:['0deg','14deg','-12deg','8deg','-4deg','0deg']},{duration:480,easing:'ease-in-out'});bellWas=al.length;n.hidden=!al.length;n.textContent=al.length;n.classList.toggle('hot',al.some(a=>a.hot));
- const cats=['Payroll','Operations','Drivers','Team','Activity'];$('#alertsList').innerHTML=al.length?cats.filter(c=>al.some(a=>a.cat===c)).map(c=>`<h4 class="acat">${c} <span>${al.filter(a=>a.cat===c).length}</span></h4><ul class="alist">${al.filter(a=>a.cat===c).map(a=>`<li class="${a.hot?'hot':''}">${a.html}</li>`).join('')}</ul>`).join(''):'<p class="muted">Nothing needs attention right now.</p>'}
+ const cats=['Payroll','Money','Operations','Drivers','Team','Activity'];$('#alertsList').innerHTML=al.length?cats.filter(c=>al.some(a=>a.cat===c)).map(c=>`<h4 class="acat">${c} <span>${al.filter(a=>a.cat===c).length}</span></h4><ul class="alist">${al.filter(a=>a.cat===c).map(a=>`<li class="${a.hot?'hot':''}">${a.html}</li>`).join('')}</ul>`).join(''):'<p class="muted">Nothing needs attention right now.</p>'}
 let homeP='month',chartM='profit';
 function periodRange(p){const t=today(),m=t.slice(0,7),lastDay=x=>ymd(new Date(+x.slice(0,4),+x.slice(5,7),0));
  const prevM=x=>{const d=parse(x+'-01');d.setMonth(d.getMonth()-1);return ymd(d).slice(0,7)};
@@ -959,7 +961,7 @@ let schDay='tomorrow';
 const schDate=()=>addDays(today(),schDay==='tomorrow'?1:0);
 const schRec=(dt,d)=>S.schedule.find(x=>x.id===dt+'_'+d.id)||{};
 function schText(d,dt){const first=d.name.split(' ')[0],day=parse(dt).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
- return`Hi ${first}, this is D.A. Logistics. Are you able to work ${dt===addDays(today(),1)?'tomorrow, ':'on '}${day}? Please reply YES or NO. Thank you!`}
+ return`Hi ${first}, this is D.A. Logistics. Are you able to work ${dt===addDays(today(),1)?'tomorrow, ':'on '}${day}? Please reply YES or NO${d.portal?', or tap Yes or No on your driver page: '+portalUrl(d.portal):''}. Thank you!`}
 const smsHref=(d,dt)=>`sms:${String(d.phone).replace(/[^0-9+]/g,'')}?&body=${encodeURIComponent(schText(d,dt))}`;
 function renderSched(){const el=$('#schCard');if(!el)return;const dt=schDate(),L=S.drivers.filter(working).sort((a,b)=>a.name.localeCompare(b.name)),R=L.map(d=>({d,r:schRec(dt,d)}));
  const yes=R.filter(x=>x.r.reply==='yes'),no=R.filter(x=>x.r.reply==='no'),wait=R.filter(x=>!x.r.reply&&x.r.asked),todo=R.filter(x=>!x.r.reply&&!x.r.asked&&x.d.phone),next=todo[0];
@@ -967,7 +969,7 @@ function renderSched(){const el=$('#schCard');if(!el)return;const dt=schDate(),L
  el.innerHTML=`<div class="row" style="justify-content:space-between"><h3>${schDay==='tomorrow'?'Tomorrow':'Today'}'s crew</h3><div class="seg sm" id="schSel"><button type="button" data-sd="today" aria-pressed="${schDay==='today'}">Today</button><button type="button" data-sd="tomorrow" aria-pressed="${schDay==='tomorrow'}">Tomorrow</button></div></div>
  <p class="note" style="margin:4px 0 10px">${esc(parse(dt).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))} · <b style="color:var(--gold)">${yes.length} working</b> · ${no.length} off · ${wait.length} waiting${todo.length?' · '+todo.length+' not asked':''}</p>
  ${next?`<a class="btn" style="text-decoration:none;display:flex;justify-content:center;align-items:center;margin-bottom:10px" href="${esc(smsHref(next.d,dt))}" data-schask="${esc(next.d.id)}">Text next driver: ${esc(next.d.name.split(' ')[0])}</a>`:R.length&&!todo.length&&!wait.length?'':''}
- ${R.map(({d,r})=>`<div class="schrow"><div><strong>${dlink(d.name)}</strong><div class="note">${r.reply==='yes'?'<span style="color:var(--gold)">Working</span>':r.reply==='no'?'Off':r.asked?'Asked '+esc(tm(r.asked))+', waiting':d.phone?'Not asked yet':'<span style="color:var(--bad)">No phone number</span>'}</div></div>
+ ${R.map(({d,r})=>`<div class="schrow"><div><strong>${dlink(d.name)}</strong><div class="note">${r.reply==='yes'?'<span style="color:var(--gold)">Working</span>'+(r.via==='page'?' · answered on their page':''):r.reply==='no'?'Off'+(r.via==='page'?' · answered on their page':''):r.asked?'Asked '+esc(tm(r.asked))+', waiting':d.phone?'Not asked yet':'<span style="color:var(--bad)">No phone number</span>'}</div></div>
   <div class="schact">${d.phone?`<a class="btn ghost sm" href="${esc(smsHref(d,dt))}" data-schask="${esc(d.id)}" aria-label="Text ${esc(d.name)}">Text</a>`:''}<button type="button" class="btn sm ${r.reply==='yes'?'':'ghost'}" data-schrep="${esc(d.id)}|yes" aria-pressed="${r.reply==='yes'}">Yes</button><button type="button" class="btn sm ${r.reply==='no'?'':'ghost'}" data-schrep="${esc(d.id)}|no" aria-pressed="${r.reply==='no'}">No</button></div></div>`).join('')||'<p class="muted">No active or trial drivers.</p>'}`}
 function renderLog(){renderSched();renderOps();const opts=[OWNERS,...S.drivers.filter(working).map(d=>d.name)];if(!document.activeElement?.closest('#bRows'))renderBulk();
  let cur=$('#fDriver').value;if(!cur||(!opts.includes(cur)&&!editId))cur=opts[1]||OWNERS;
@@ -1052,11 +1054,15 @@ function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
  return{first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
-  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance')},contract:c?{id:c.id,status:c.status}:null}}
+  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance')},contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||''}))}}
 let portT,portBusy=new Set();
 function syncPortals(now){clearTimeout(portT);portT=setTimeout(()=>{if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal))return;let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
   const cur=S.portal.find(p=>p.id===d.portal);if(cur&&cur.json===json&&cur.driverId===d.id)return;portBusy.add(d.portal);
   db.doc('portal/'+d.portal).set({driverId:d.id,name:d.name,json,updatedAt:Date.now()}).catch(()=>{}).finally(()=>portBusy.delete(d.portal))})},now?0:1500)}
+const repBusy=new Set();
+function syncReplies(){if(!S.loaded||!db)return;S.replies.forEach(r=>{const d=S.drivers.find(x=>x.id===r.driverId);if(!d||!/^\d{4}-\d\d-\d\d$/.test(r.date||''))return;const k=r.date+'_'+d.id;if(repBusy.has(k))return;
+ const rec=S.schedule.find(x=>x.id===k);if(rec&&(rec.reply===r.reply||(rec.repliedAt||0)>=(r.at||0)))return;repBusy.add(k);
+ save('schedule/'+k,{asked:null,reply:'',...(rec||{}),id:k,date:r.date,driverId:d.id,name:d.name,reply:r.reply,repliedAt:r.at||Date.now(),via:'page'}).finally(()=>repBusy.delete(k))})}
 const portText=d=>`Hi ${d.name.split(' ')[0]}, here's your D.A. Logistics driver page. See your packages, pay and pay stubs, and send photos of your license and insurance: ${portalUrl(d.portal)}`;
 function portalBox(d){if(!d.portal)return`<div class="card"><h3>Driver page</h3><p class="note" style="margin:4px 0 10px">A private page where ${esc(d.name.split(' ')[0])} can see their packages, weekly pay and pay stubs, and send photos of their license and insurance.</p><button type="button" class="btn sm" data-pmake="${esc(d.id)}">Create and text the link</button></div>`;
  const p=S.portal.find(x=>x.id===d.portal);
@@ -1089,6 +1095,46 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-pmak
 document.addEventListener('change',async e=>{const f=e.target.closest('#upFile');if(!f||!f.files[0])return;const d=S.drivers.find(x=>x.id===f.dataset.upfor);if(!d)return;
  const kind=$('#upKind').value,exp=$('#upExp').value||'';toast('Saving photo…');let img;try{img=await shrinkImg(f.files[0])}catch(x){status('That photo is too large. Try a closer photo.',true);return}
  const id=uid(),u={id,driverId:d.id,kind,img,exp,at:Date.now(),by:'team',status:'accepted'};if(await save('uploads/'+id,u)){await acceptUpload(u,d);toast('Photo saved to '+d.name+'\'s file')}});
+// Client invoices: one per account per week (Mon–Sun). Packages × the client rate for each day, minus chargebacks.
+const invPath=(a,w)=>'invoices/'+encodeURIComponent(a+'|'+w).replace(/[%.]/g,'_');
+let invShow='unpaid',invEdit='';
+function invList(){const R={};S.deliveries.filter(d=>d.account).forEach(d=>{const w=monday(d.date),k=d.account+'|'+w,x=R[k]||(R[k]={account:d.account,w,days:{},pk:0,f:0,gross:0,cb:0});
+  const pk=+d.packages||0,f=+d.failed||0,rate=rateOf(d),cb=f*ratesOn(d.date).chargeback,day=x.days[d.date]||(x.days[d.date]={date:d.date,pk:0,f:0,amt:0,cb:0,rates:[]});
+  day.pk+=pk;day.f+=f;day.amt+=pk*rate;day.cb+=cb;if(!day.rates.includes(rate))day.rates.push(rate);x.pk+=pk;x.f+=f;x.gross+=pk*rate;x.cb+=cb});
+ const t=today();return Object.values(R).map(x=>{const id=invPath(x.account,x.w).split('/')[1],doc=S.invoices.find(i=>i.id===id),total=cents(x.gross-x.cb),end=addDays(x.w,6),due=addDays(end,S.invDays);
+  const st=doc&&doc.paid?'paid':t<=end?'open':t>due?'overdue':'due';return{...x,id,doc,total,gross:cents(x.gross),cb:cents(x.cb),end,due,st,days:Object.values(x.days).sort((a,b)=>a.date.localeCompare(b.date))}}).sort((a,b)=>b.w.localeCompare(a.w)||a.account.localeCompare(b.account))}
+const INVN={open:'This week',due:'Due',overdue:'Overdue',paid:'Paid'};
+function invText(x){return['D.A. Logistics LLC · Phoenix, AZ','Invoice '+x.id.replace(/_7C/,' ').replace(/_20/g,' '),'Account: '+x.account,'Week: '+nice(x.w)+' – '+nice(x.end)+', '+x.w.slice(0,4),'',
+ ...x.days.map(d=>`${nice(d.date)}: ${d.pk} packages × ${d.rates.map(r=>money(r)).join('/')} = ${money(d.amt)}${d.cb?` (chargebacks −${money(d.cb)})`:''}`),'',`Packages: ${x.pk.toLocaleString()} = ${money(x.gross)}`,...(x.cb?[`Chargebacks: ${x.f} failed = −${money(x.cb)}`]:[]),`Total due: ${money(x.total)}`,'Due by '+nice(x.due)].join('\n')}
+function openInv(id){const x=invList().find(i=>i.id===id);if(!x)return;
+ openSheet(`<div class="stubhd"><b id="stubTitle">Invoice · ${esc(x.account)}</b><span class="note">${esc(nice(x.w))} – ${esc(nice(x.end))}</span></div><p class="note" style="margin:0 0 8px">D.A. Logistics LLC · Phoenix, AZ · due ${esc(nice(x.due))}</p>
+ <table><thead><tr><th>Day</th><th class="num">Packages</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${x.days.map(d=>`<tr><td>${esc(nice(d.date))}</td><td class="num">${d.pk}</td><td class="num">${d.rates.map(r=>money(r)).join('/')}</td><td class="num">${money(d.amt)}</td></tr>${d.cb?`<tr><td colspan="3" class="note">Chargebacks: ${d.f} failed</td><td class="num">−${money(d.cb)}</td></tr>`:''}`).join('')}</tbody>
+ <tfoot><tr><td><b>Total due</b></td><td class="num">${x.pk.toLocaleString()}</td><td></td><td class="num"><b>${money(x.total)}</b></td></tr></tfoot></table>
+ ${x.doc&&x.doc.paid?`<p class="note" style="margin:10px 0 0">Paid ${esc(nice(x.doc.paidOn))}: ${money(+x.doc.received||0)}</p>`:''}`,invText(x))}
+function renderInv(){const el=$('#invCard');if(!el)return;const L=invList(),m=today().slice(0,7);
+ const unpaid=L.filter(x=>x.st==='due'||x.st==='overdue'),over=L.filter(x=>x.st==='overdue'),open=L.filter(x=>x.st==='open'),paidM=L.filter(x=>x.st==='paid'&&(x.doc.paidOn||'').slice(0,7)===m);
+ const sum=a=>cents(a.reduce((s,x)=>s+(x.st==='paid'?+x.doc.received||0:x.total),0)),noAcct=S.deliveries.filter(d=>!d.account).length;
+ const shown=invShow==='all'?L:L.filter(x=>x.st!=='paid');
+ el.innerHTML=`<div class="kpis" style="margin-bottom:12px">
+ <div class="kpi"><span>Owed to you</span><b>${money(sum(unpaid))}</b><span class="note">${unpaid.length} ${unpaid.length===1?'invoice':'invoices'}</span></div>
+ <div class="kpi"><span>Overdue</span><b style="${over.length?'color:var(--bad)':''}">${money(sum(over))}</b><span class="note">${over.length?over.length+' late':'none'}</span></div>
+ <div class="kpi"><span>This week so far</span><b>${money(sum(open))}</b><span class="note">not billed yet</span></div>
+ <div class="kpi"><span>Received this month</span><b>${money(sum(paidM))}</b><span class="note">${paidM.length} paid</span></div></div>
+ ${noAcct?`<p class="note" style="color:var(--bad);margin:0 0 8px">${noAcct} ${noAcct===1?'delivery has':'deliveries have'} no account, so ${noAcct===1?'it isn\'t':'they aren\'t'} on any invoice. <a href="#log">Fill them in</a></p>`:''}
+ <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px"><div class="chips" id="invChips"><button type="button" class="chip" data-inv="unpaid" aria-pressed="${invShow==='unpaid'}">Not paid</button><button type="button" class="chip" data-inv="all" aria-pressed="${invShow==='all'}">All</button></div>
+ ${S.owner?`<label class="note" style="display:flex;align-items:center;gap:6px;margin:0">Client pays within<input type="number" min="0" max="60" id="invDays" value="${S.invDays}" style="width:64px">days</label>`:`<span class="note">Due ${S.invDays} days after each week</span>`}</div>
+ ${shown.length?shown.map(x=>`<div class="prow${x.st==='overdue'?' late-row':''}"><div><strong>${esc(x.account)}</strong> <span class="note">${esc(nice(x.w))} – ${esc(nice(x.end))}</span><div class="pmeta"><span class="spill st-${x.st==='open'?'pending':x.st}"><i class="dot"></i>${INVN[x.st]}</span><span class="note">${x.pk.toLocaleString()} packages${x.cb?' · −'+money(x.cb)+' chargebacks':''}${x.st==='paid'?' · paid '+esc(nice(x.doc.paidOn)):x.st==='open'?' · bill after '+esc(nice(x.end)):' · due '+esc(nice(x.due))}</span>
+ ${x.st==='paid'&&Math.abs((+x.doc.received||0)-x.total)>=0.01?`<span class="note" style="color:var(--bad)">${(+x.doc.received||0)<x.total?'Short '+money(x.total-(+x.doc.received||0)):'Over by '+money((+x.doc.received||0)-x.total)}${x.doc.total!=null&&Math.abs(x.doc.total-x.total)>=0.01?' · deliveries changed after it was paid':''}</span>`:''}</div>
+ ${invEdit===x.id?`<div class="row" style="gap:6px;margin-top:8px"><label style="flex:1 1 110px">Amount received<input type="number" step="0.01" id="invAmt" value="${x.total.toFixed(2)}"></label><label style="flex:1 1 130px">Date received<input type="date" id="invOn" value="${today()}"></label></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm" data-invsave="${esc(x.id)}">Save</button><button type="button" class="btn ghost sm" data-invcancel="1">Cancel</button></div>`:''}</div>
+ <div class="amt">${money(x.st==='paid'?+x.doc.received||0:x.total)}</div><div class="acts"><button type="button" class="btn ghost sm" data-invview="${esc(x.id)}">View</button>${S.owner&&invEdit!==x.id?(x.st==='paid'?`<button type="button" class="btn ghost sm" data-invundo="${esc(x.id)}">Undo</button>`:x.st!=='open'?`<button type="button" class="btn sm" data-invpay="${esc(x.id)}">Mark paid</button>`:''):''}</div></div>`).join(''):`<p class="muted">${invShow==='unpaid'?'Every finished week is paid.':'No invoices yet.'}</p>`}`}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-inv],[data-invview],[data-invpay],[data-invsave],[data-invcancel],[data-invundo]');if(!t)return;
+ if(t.dataset.inv){invShow=t.dataset.inv;renderInv();return}if(t.dataset.invview){openInv(t.dataset.invview);return}
+ if(t.dataset.invpay){invEdit=t.dataset.invpay;renderInv();return}if(t.dataset.invcancel){invEdit='';renderInv();return}
+ const x=invList().find(i=>i.id===(t.dataset.invsave||t.dataset.invundo));if(!x)return;
+ if(t.dataset.invundo){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again';return}if(await del('invoices/'+x.id))toast('Marked not paid');return}
+ const amt=+$('#invAmt').value,on=$('#invOn').value;if(!(amt>=0)||!/^\d{4}-\d\d-\d\d$/.test(on)){toast('Check the amount and date');return}
+ t.disabled=true;if(await save('invoices/'+x.id,{id:x.id,account:x.account,week:x.w,paid:true,paidOn:on,received:cents(amt),total:x.total,pk:x.pk,failed:x.f,chargebacks:x.cb},[['Status','not paid','paid '+money(amt)]])){invEdit='';toast('Marked paid: '+x.account+' '+money(amt))}else t.disabled=false});
+document.addEventListener('change',async e=>{if(e.target.id!=='invDays')return;const v=Math.round(+e.target.value);if(!(v>=0&&v<=60)){toast('Use 0 to 60 days');return}if(await save('settings/invoice',{id:'invoice',days:v}))toast('Clients pay within '+v+' days')});
 // 1099s: what each driver was actually paid in a calendar year (by the date it was paid).
 let taxYear=null;const t1099=y=>y>=2026?2000:600;
 function taxRows(y){const by={};ledger().filter(x=>x.st==='paid'&&x.owed>0).forEach(x=>{const dt=x.paidOn||addDays(x.w,11);if(+dt.slice(0,4)!==y)return;(by[x.n]=by[x.n]||{n:x.n,total:0,count:0}).total+=x.owed;by[x.n].count++});
@@ -1239,7 +1285,7 @@ function renderAnalytics(){document.querySelectorAll('#anSel button').forEach(b=
  $('#anCap').textContent='Cream: revenue · Grey: costs · Gold line: profit · Tap a period for details';
  el.querySelector('svg').onclick=e=>{const a=e.target.closest('[data-i]');if(!a)return;const i=+a.dataset.i,v=V[i],b=B[i];el.querySelectorAll('.ag').forEach(x=>x.style.opacity=x===a?1:.4);
   $('#anCap').textContent=`${anG==='day'?niceDay(b[0]):anG==='week'?'Week of '+nice(b[0]):mName(b[0].slice(0,7))}: revenue ${money(v.rev)}, costs ${money(v.costs)}, profit ${money(v.profit)}${v.rev?` (${Math.round(v.profit/v.rev*100)}%)`:''}`}}
-function renderMoney(){const st=monthStats();renderTax();renderAccounts();renderAnalytics();renderSim();
+function renderMoney(){const st=monthStats();renderTax();renderInv();renderAccounts();renderAnalytics();renderSim();
  $('#payouts').innerHTML=[["Profit this month",money(st.profit)],["Konnor's 50%",money(st.k)],["Bryan's 50%",money(st.b)],["Bryan pays Konnor back",money(st.tr)],["Konnor's payout",money(st.kp)],["Bryan's payout",money(st.bp)],...(st.hr?[["Hourly team pay",money(st.hr)]]:[])].map(x=>`<div class="kpi"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('');
  $('#trTable tbody').innerHTML=[...S.transfers].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(nice(x.date))}</td><td>${esc(x.what||'')}</td><td class="num">${money(+x.amount||0)}</td><td class="num">${money((+x.amount||0)/2)}</td><td>${S.owner?`<button class="btn ghost sm" data-deltr="${esc(x.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Nothing yet.</td></tr>';
  $('#exTable tbody').innerHTML=[...S.expenses].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(nice(x.date))}</td><td>${esc(x.category||'')}</td><td class="num">${money(+x.amount||0)}</td><td>${esc(x.paidTo||'')}</td><td>${esc(x.note||'')}</td><td>${S.owner?`<button class="btn ghost sm" data-delex="${esc(x.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No business expenses yet.</td></tr>';
@@ -1289,13 +1335,14 @@ const setHH=()=>document.documentElement.style.setProperty('--hh',document.query
 
 const status=(t,bad)=>{const e=$('#status');e.hidden=!t;e.textContent=t||'';e.style.color=bad?'var(--bad)':'';if(t&&bad)nope(e)};
 let tt;function toast(msg,undo){$('#toastMsg').textContent=msg;$('#toastOk').toggleAttribute('hidden',!/^(Saved|Updated|Paid|Approved|Added|Marked)/.test(msg));if(/^(Choose|Client rate|Nothing|No earlier|This week isn|That isn|Could not)/.test(msg))setTimeout(()=>nope($('#toast')),180);const u=$('#toastUndo');u.hidden=!undo;u.onclick=undo?async()=>{hideToast();await undo()}:null;$('#toast').getAnimations().forEach(a=>a.cancel());$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,undo?7000:3000)}
-const COLN={portal:'Driver page',uploads:'Document photo',contracts:'Contract',applications:'Application',schedule:'Schedule',deliveries:'Delivery',drivers:'Driver',team:'Team member',extras:'Bonus/deduction',paid:'Pay status',transfers:'Bryan payback',expenses:'Expense',settings:'Rates',hours:'Hours'};
+const COLN={replies:'Driver reply',invoices:'Client invoice',portal:'Driver page',uploads:'Document photo',contracts:'Contract',applications:'Application',schedule:'Schedule',deliveries:'Delivery',drivers:'Driver',team:'Team member',extras:'Bonus/deduction',paid:'Pay status',transfers:'Bryan payback',expenses:'Expense',settings:'Rates',hours:'Hours'};
 const MONEY=['settings','extras','paid','transfers','expenses'];
 function oldOf(path){const [c,id]=path.split('/');if(c==='settings')return S.settings;if(c==='paid')return S.paidDocs.find(x=>x.id===id)||null;return(S[c]||[]).find(x=>x.id===id)||null}
 function describe(c,d){if(!d)return'';switch(c){
  case'deliveries':return`${d.driver}, ${nice(d.date)}: ${d.packages} packages${+d.failed?`, ${d.failed} failed`:''}`;
  case'drivers':case'team':return d.name||'';
  case'uploads':return`${({license:'License',insurance:'Insurance',declaration:'Exhibit A',other:'Document'})[d.kind]||'Document'} photo${d.status?' ('+d.status+')':''}`;
+ case'invoices':return`${d.account} invoice, week of ${nice(d.week)}${d.paid?': paid '+money(+d.received||0):''}`;
  case'contracts':return`${d.signedName||d.name||''} contract${d.status==='signed'?' (signed)':''}`;
  case'extras':return`${d.driver} ${money(+d.amount||0)}${d.note?' ('+d.note+')':''}`;
  case'transfers':return`${d.what||'Item'} ${money(+d.amount||0)}`;
@@ -1398,7 +1445,7 @@ $('#cPrint').onclick=()=>{const w=window.open('','_blank');const css='body{font:
  if(w){w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signed agreement</title><style>'+css+'</style></head><body>'+$('#cDoc').innerHTML+'</body></html>');w.document.close();setTimeout(()=>w.print(),400)}
  else window.print()};
 $('#bkBtn').addEventListener('click',async e=>{const b=e.target;b.disabled=true;b.textContent='Preparing…';
- try{const cols=await user.exportAll(['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','contracts','uploads']),n=Object.values(cols).reduce((a,l)=>a+l.length,0),day=today();
+ try{const cols=await user.exportAll(['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','contracts','uploads','invoices']),n=Object.values(cols).reduce((a,l)=>a+l.length,0),day=today();
   const blob=new Blob([JSON.stringify({app:'D.A. Logistics',takenAt:new Date().toISOString(),takenBy:user.email,collections:cols},null,1)],{type:'application/json'});
   const f=new File([blob],'DA_Logistics_backup_'+day+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[f],title:'D.A. Logistics backup'})}catch(x){if(x.name==='AbortError'){b.disabled=false;b.textContent='Download backup';return}throw x}}
@@ -1427,7 +1474,7 @@ $('#appPrev').addEventListener('click',async e=>{if(e.target.id!=='appSave')retu
 async function schSave(id,patch){const dt=schDate(),d=S.drivers.find(x=>x.id===id);if(!d)return;const k=dt+'_'+id,old=S.schedule.find(x=>x.id===k)||{};await save('schedule/'+k,{asked:null,reply:'',...old,id:k,date:dt,driverId:id,name:d.name,...patch})}
 $('#schCard').addEventListener('click',e=>{const sd=e.target.closest('[data-sd]');if(sd){schDay=sd.dataset.sd;renderSched();return}
  const a=e.target.closest('[data-schask]');if(a){const r=schRec(schDate(),{id:a.dataset.schask});if(!r.asked)schSave(a.dataset.schask,{asked:Date.now()});return}
- const b=e.target.closest('[data-schrep]');if(b){const [id,v]=b.dataset.schrep.split('|'),r=schRec(schDate(),{id});schSave(id,{reply:r.reply===v?'':v,...(r.asked?{}:{asked:Date.now()})})}});
+ const b=e.target.closest('[data-schrep]');if(b){const [id,v]=b.dataset.schrep.split('|'),r=schRec(schDate(),{id});schSave(id,{reply:r.reply===v?'':v,repliedAt:Date.now(),via:'team',...(r.asked?{}:{asked:Date.now()})})}});
 $('#todayBar').addEventListener('click',e=>{if(e.target.closest('[data-open-alerts]'))$('#alerts').showModal()});
 $('#srchBtn').addEventListener('click',()=>{$('#srch').showModal();$('#sQ').focus();$('#sQ').select()});
 $('#sClose').addEventListener('click',()=>$('#srch').close());
@@ -1599,14 +1646,14 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
  S.owner=await user.isOwner();myId=await user.id();
  $('#who').textContent=user.email;$('#outBtn').onclick=()=>user.signOut();
  const timer2=setTimeout(()=>{if(!S.loaded)status('Still connecting to your data. If this keeps up, reopen the app.',true)},10000);
- const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads'],seen=new Set();
+ const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices'],seen=new Set();
  cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>{const v={id:d.id,...d.data()};for(const k in v)if(v[k]&&v[k].toMillis)v[k]=v[k].toMillis();return v});
   if(c==='paid'){S.paidDocs=docs;S.paid={};docs.forEach(d=>{if(d.paid)S.paid[d.driver+'|'+d.week]=true})}
-  else if(c==='settings'){const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF}}
+  else if(c==='settings'){const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF};const iv=docs.find(d=>d.id==='invoice');S.invDays=iv&&+iv.days>=0?+iv.days:7}
   else if(c==='team')S.team=docs.sort((a,b)=>(a.order??99)-(b.order??99));
   else S[c]=docs;
   seen.add(c);const first=seen.size===cols.length&&!S.loaded;if(first){S.loaded=1;clearTimeout(timer2);status('');importCheck()}
-  render();syncSigned();syncPortals();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
+  render();syncSigned();syncReplies();syncPortals();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
 })();
 }
 </script>

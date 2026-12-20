@@ -55,6 +55,7 @@ input[type=date]{display:block;width:100%;margin-top:6px;background:#0f0f0f;bord
 <p class="bad" id="bad" role="alert" hidden></p>
 <div id="app" hidden>
  <div class="tiles" id="tiles"></div>
+ <section id="work"></section>
  <section id="todo"></section>
  <h2>Your documents</h2>
  <div id="docs"></div>
@@ -66,7 +67,7 @@ input[type=date]{display:block;width:100%;margin-top:6px;background:#0f0f0f;bord
 </div></main>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,doc,getDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 const fs=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
 const key=new URLSearchParams(location.search).get('k')||'';
@@ -74,7 +75,18 @@ const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimu
 const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const SN={paid:'Paid',due:'Due',pending:'This week',overdue:'Late',carried:'Carried over'};
 const fail=t=>{$('sub').textContent='This link can\'t be used.';$('bad').textContent=t;$('bad').hidden=false};
-let P,sent={};
+let P,sent={},ans={};
+// Phoenix calendar date, so "tomorrow" is right no matter where the phone thinks it is.
+const azDay=(add=0)=>{const d=new Date(Date.now()+add*864e5);return d.toLocaleDateString('en-CA',{timeZone:'America/Phoenix'})};
+function renderWork(){const el=$('work');if(!P.crew){el.innerHTML='';return}const dt=azDay(1),r=ans[dt]!=null?ans[dt]:((P.sched||[]).find(x=>x.date===dt)||{}).reply||'';
+ const day=new Date(dt+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+ el.innerHTML=`<div class="card"${r?'':' style="border-color:var(--gold)"'}><b>Can you work tomorrow, ${e(day)}?</b>
+ <p class="note" id="wmsg" style="margin:4px 0 10px">${r==='yes'?'You said <b>yes</b>. Thanks! Tap No if that changes.':r==='no'?'You said <b>no</b>. Tap Yes if that changes.':'Tap one so we can plan the routes.'}</p>
+ <div style="display:flex;gap:8px"><button type="button" class="btn${r==='yes'?'':' ghost'}" data-work="yes" style="flex:1" aria-pressed="${r==='yes'}">Yes, I can work</button><button type="button" class="btn${r==='no'?'':' ghost'}" data-work="no" style="flex:1" aria-pressed="${r==='no'}">No</button></div></div>`}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-work]');if(!b)return;const dt=azDay(1),v=b.dataset.work;
+ document.querySelectorAll('[data-work]').forEach(x=>x.disabled=true);$('wmsg').textContent='Sending…';
+ try{await setDoc(doc(fs,'replies/'+dt+'_'+P.driverId),{date:dt,driverId:P.driverId,portal:key,reply:v,at:serverTimestamp()});ans[dt]=v;renderWork()}
+ catch(x){renderWork();$('wmsg').className='note bad';$('wmsg').textContent='It didn\'t send. Check your connection and try again, or text us.'}});
 function render(){const t=P.totals;
  $('hi').textContent='Hi, '+P.first+'!';
  $('sub').textContent='Updated '+new Date(P.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Phoenix'});
@@ -82,6 +94,7 @@ function render(){const t=P.totals;
  <div class="tile"><span>Paid so far</span><b>${money(t.paid)}</b><small>${t.paidWeeks} ${t.paidWeeks===1?'week':'weeks'}</small></div>
  <div class="tile"><span>Packages</span><b>${(t.pk||0).toLocaleString()}</b><small>${t.days} ${t.days===1?'day':'days'} worked</small></div>
  <div class="tile"><span>Failed</span><b>${(t.f||0).toLocaleString()}</b><small>${t.pk?((t.f/t.pk)*100).toFixed(1)+'% of packages':'—'}</small></div>`;
+ renderWork();
  const c=P.contract;$('todo').innerHTML=c&&c.status==='sent'?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
  $('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
   const st=pend?'<span class="pill due">Sent, waiting for review</span>':d.onFile?`<span class="pill ${d.expDays!=null&&d.expDays<0?'overdue':d.expDays!=null&&d.expDays<=30?'due':'paid'}">${d.expDays!=null&&d.expDays<0?'Expired':'On file'}${d.exp?' · expires '+e(nice(d.exp)):''}</span>`:'<span class="pill overdue">Needed</span>';

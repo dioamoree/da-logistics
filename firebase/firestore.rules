@@ -33,6 +33,7 @@ service cloud.firestore {
     match /paid/{id}      { allow read: if team(); allow write: if owner(); }
     match /transfers/{id} { allow read: if team(); allow write: if owner(); }
     match /expenses/{id}  { allow read: if team(); allow write: if owner(); }
+    match /invoices/{id}  { allow read: if team(); allow write: if owner(); }
 
     // Edit history: can be added to, never changed or deleted. Each entry must carry
     // the writer's own id and the current time. Konnor may also import old entries.
@@ -89,6 +90,17 @@ service cloud.firestore {
         && d().kind in ['license','insurance'] && d().by == 'driver' && d().at == request.time
         && d().exp is string && d().exp.size() <= 10
         && d().img is string && d().img.size() > 1000 && d().img.size() < 1000000);
+    }
+
+    // "Working tomorrow?" answers from a driver's own page. The app copies them into the crew list.
+    match /replies/{id} {
+      allow read, delete: if team();
+      allow create, update: if d().keys().hasOnly(['date','driverId','portal','reply','at'])
+        && isDate(d().date) && id == d().date + '_' + d().driverId
+        && d().reply in ['yes','no'] && d().at == request.time
+        && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().portal))
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId;
     }
 
     // Each person's display name, written by that person
