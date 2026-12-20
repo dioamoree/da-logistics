@@ -661,11 +661,18 @@ const isOwnRow=d=>d.driver===OWNERS;
 const rateOf=d=>(d.rate!=null&&d.rate!=='')?+d.rate:clientRateOn(d.date);
 const current=d=>d.status!=='Inactive'&&d.status!=='Blacklisted';
 const working=d=>d.status==='Active'||d.status==='Trial';
-function rowCalc(d){const r=ratesOn(d.date),pk=+d.packages||0,f=+d.failed||0,cr=rateOf(d);
- if(isOwnRow(d))return{pay:0,show:0,profit:pk*cr-f*r.chargeback};
- const pay=pk*((d.dRate!=null&&d.dRate!=='')?+d.dRate:r.driverRate)-f*r.fine;
+// Failed packages stay pending (no chargeback, no driver fine) until the client's invoice for that account and week is marked paid.
+// Then only the ones the client actually charged back count. A fine confirmed after the driver's week was paid comes off a later week instead.
+let invMemo={k:null,m:{}};
+const invDoc=d=>{if(invMemo.k!==S.invoices){const m={};S.invoices.forEach(i=>m[i.id]=i);invMemo={k:S.invoices,m}}return d.account?invMemo.m[invPath(d.account,monday(d.date)).split('/')[1]]:null};
+function cbN(d){const f=+d.failed||0;if(!f)return 0;const i=invDoc(d);if(!i||!i.paid)return 0;const n=i.cb&&i.cb[d.id]!=null?+i.cb[d.id]:f;return Math.max(0,Math.min(f,n||0))}
+const pendN=d=>{const f=+d.failed||0;if(!f)return 0;const i=invDoc(d);return i&&i.paid?0:f};
+const fineN=d=>{const i=invDoc(d);return i&&i.late&&i.late.includes(d.id)?0:cbN(d)};
+function rowCalc(d){const r=ratesOn(d.date),pk=+d.packages||0,f=+d.failed||0,cr=rateOf(d),cb=cbN(d);
+ if(isOwnRow(d))return{pay:0,show:0,profit:pk*cr-cb*r.chargeback};
+ const pay=pk*((d.dRate!=null&&d.dRate!=='')?+d.dRate:r.driverRate)-fineN(d)*r.fine;
  const show=(d.onTime&&d.fullRoute&&pk>=r.showUpMin&&f===0)?r.showUp:0;
- return{pay,show,profit:pk*cr-pay-f*r.chargeback}}
+ return{pay,show,profit:pk*cr-pay-cb*r.chargeback}}
 const cents=v=>Math.round((v+Number.EPSILON)*100)/100||0;
 function weekPay(name,w){const end=addDays(w,7);
  const rows=S.deliveries.filter(d=>d.driver===name&&d.date>=w&&d.date<end);
@@ -685,7 +692,7 @@ const weekBonus=(name,w)=>S.extras.filter(x=>x.kind==='weekly'&&x.driver===name&
 function periodStats(from,to){const byShare={},part=(dt,amt)=>{const q=ratesOn(dt).konnorShare;byShare[q]=(byShare[q]||0)+amt;return amt},inR=d=>d>=from&&d<=to,sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
  let drvPk=0,ownPk=0,rev=0,cb=0,dpay=0,bon=0,fails=0,gross=0;
  S.deliveries.filter(d=>inR(d.date)).forEach(d=>{const c=rowCalc(d),pk=+d.packages||0,f=+d.failed||0;
-  if(isOwnRow(d))ownPk+=pk;else{drvPk+=pk;dpay+=c.pay}gross+=c.profit;bon+=c.show;part(d.date,c.profit-c.show);rev+=pk*rateOf(d);cb+=f*ratesOn(d.date).chargeback;fails+=f});
+  if(isOwnRow(d))ownPk+=pk;else{drvPk+=pk;dpay+=c.pay}gross+=c.profit;bon+=c.show;part(d.date,c.profit-c.show);rev+=pk*rateOf(d);cb+=cbN(d)*ratesOn(d.date).chargeback;fails+=f});
  const wkBon=sum(S.extras.filter(x=>x.kind==='weekly'&&inR(x.date)),x=>-part(x.date,-(+x.amount||0)));
  const ex=sum(S.extras.filter(x=>x.kind!=='weekly'&&inR(x.date)),x=>-part(x.date,-(+x.amount||0)));
  const exp=sum(S.expenses.filter(x=>inR(x.date)),x=>-part(x.date,-(+x.amount||0)));
@@ -727,12 +734,13 @@ function weekDetail(name,w){const end=addDays(w,7),row=ledger().find(x=>x.n===na
  const lines=[];const show=rows.reduce((a,x)=>a+x.show,0);if(show)lines.push(['Show-up bonus',show]);
  S.extras.filter(x=>x.driver===name&&x.date>=w&&x.date<end&&+x.amount).forEach(x=>lines.push([(x.note||'Adjustment')+' ('+nice(x.date)+')',+x.amount||0]));
  if(row&&row.adj)lines.push(['Balance from earlier weeks',row.adj]);
- return{w,rows,pk,f,lines,total:row?row.st==='paid'?row.owed:row.bal:weekPay(name,w).owed}}
+ const pend=rows.reduce((a,x)=>a+pendN(x.d),0);
+ return{w,rows,pk,f,pend,lines,total:row?row.st==='paid'?row.owed:row.bal:weekPay(name,w).owed}}
 function stubText(name,w){const s=weekDetail(name,w);
- return['D.A. Logistics pay stub',name,'Week of '+nice(w)+' – '+nice(addDays(w,6)),'',...s.rows.map(x=>`${nice(x.d.date)}: ${x.d.packages} packages${+x.d.failed?`, ${x.d.failed} failed`:''} = ${money(x.pay)}`),...s.lines.map(l=>`${l[0]}: ${money(l[1])}`),'',`Total: ${money(s.total)}`,s.total<0?'Nothing to pay. This balance carries into the next week.':s.paidOn?`Paid ${nice(s.paidOn)}`:`Paid by ${nice(addDays(w,11))}`].join('\n')}
+ return['D.A. Logistics pay stub',name,'Week of '+nice(w)+' – '+nice(addDays(w,6)),'',...s.rows.map(x=>`${nice(x.d.date)}: ${x.d.packages} packages${+x.d.failed?`, ${x.d.failed} failed`:''} = ${money(x.pay)}`),...s.lines.map(l=>`${l[0]}: ${money(l[1])}`),...(s.pend?[`${s.pend} failed pending: no fine unless the client charges it back`]:[]),'',`Total: ${money(s.total)}`,s.total<0?'Nothing to pay. This balance carries into the next week.':s.paidOn?`Paid ${nice(s.paidOn)}`:`Paid by ${nice(addDays(w,11))}`].join('\n')}
 // "204 packages at $0.80", or one part per rate when the driver rate changed during the week
-function stubRates(s){if(s.rates)return s.rates;const p={},f=new Set();s.rows.forEach(x=>{const r=ratesOn(x.d.date),dr=(x.d.dRate!=null&&x.d.dRate!=='')?+x.d.dRate:r.driverRate;p[dr]=(p[dr]||0)+(+x.d.packages||0);if(+x.d.failed)f.add(money(r.fine))});
- const q=Object.entries(p);return(q.length?q.map(([v,n])=>n+' packages at '+money(+v)).join(' and '):'0 packages at '+money(ratesOn(s.w).driverRate))+' each'+(s.f?', minus '+[...f].join(' or ')+' per failed package':'')}
+function stubRates(s){if(s.rates)return s.rates;const p={},f=new Set();s.rows.forEach(x=>{const r=ratesOn(x.d.date),dr=(x.d.dRate!=null&&x.d.dRate!=='')?+x.d.dRate:r.driverRate;p[dr]=(p[dr]||0)+(+x.d.packages||0);if(fineN(x.d))f.add(money(r.fine))});
+ const q=Object.entries(p);return(q.length?q.map(([v,n])=>n+' packages at '+money(+v)).join(' and '):'0 packages at '+money(ratesOn(s.w).driverRate))+' each'+(f.size?', minus '+[...f].join(' or ')+' per failed package the client charged back':'')+(s.pend?`. ${s.pend} failed ${s.pend===1?'package is':'packages are'} pending: no fine unless the client charges ${s.pend===1?'it':'them'} back`:'')}
 function openStub(name,w){const s=weekDetail(name,w),paid=!!S.paid[name+'|'+w];
  $('#stubBody').innerHTML=`<div class="stubhd"><b id="stubTitle">D.A. Logistics</b><span class="note">Pay stub</span></div>
  <h3 style="font-size:22px">${esc(name)}</h3><p class="muted" style="margin:2px 0 10px">Week of ${esc(nice(w))} – ${esc(nice(addDays(w,6)))} · ${paid?'<span class="pill ok">Paid'+(s.paidOn?' '+esc(nice(s.paidOn)):'')+'</span>':s.total<0?'Carries into the next week':'Paid by '+esc(nice(addDays(w,11)))}</p>
@@ -750,7 +758,7 @@ const weekOpenMsg=w=>/^\d{4}-\d\d-\d\d$/.test(w||'')&&monday(w)===w?'This week i
 // live: what the records say the week is worth now. A paid week keeps the amount that was paid, so when its records change,
 // the difference joins the driver's next unpaid week. A finished week below $0 pays nothing and carries forward.
 let ledgerMemo={k:[],rows:[]};
-function ledger(){const k=[S.deliveries,S.extras,S.paidDocs,S.settings,S.drivers,today()];if(ledgerMemo.k.length&&k.every((v,i)=>v===ledgerMemo.k[i]))return ledgerMemo.rows;
+function ledger(){const k=[S.deliveries,S.extras,S.paidDocs,S.settings,S.drivers,S.invoices,today()];if(ledgerMemo.k.length&&k.every((v,i)=>v===ledgerMemo.k[i]))return ledgerMemo.rows;
  const out=[],base=payWeeks();driverNames().forEach(n=>{const docs={};S.paidDocs.forEach(d=>{if(d.paid&&d.driver===n)docs[d.week]=d});
   const rows=[...new Set([...base,...Object.keys(docs)])].sort().map(w=>({n,w,doc:docs[w],p:weekPay(n,w)})).filter(x=>x.p.any||x.doc).map(x=>{const{n,w,doc,p}=x,live=p.owed;
    if(!doc)return{n,w,pk:p.pk,pay:p.pay,bonus:p.bonus,live,adj:0};
@@ -879,7 +887,7 @@ function renderHome(){const t=today(),P=periodRange(homeP),st=periodStats(P.from
 
 const dlink=n=>{const d=S.drivers.find(x=>x.name===n);return d?`<a class="dl" href="#driver/${encodeURIComponent(d.id)}">${esc(n)}</a>`:esc(n)};
 function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile');if(!d){el.innerHTML='<p class="muted">Driver not found. <a href="#drivers">Back to drivers</a></p>';return}
- const n=d.name,dels=S.deliveries.filter(x=>x.driver===n).sort((a,b)=>b.date.localeCompare(a.date)),wp=ledger().filter(x=>x.n===n).reverse(),weeks=wp.map(x=>x.w),fines=dels.reduce((a,x)=>a+(+x.failed||0)*ratesOn(x.date).fine,0);
+ const n=d.name,dels=S.deliveries.filter(x=>x.driver===n).sort((a,b)=>b.date.localeCompare(a.date)),wp=ledger().filter(x=>x.n===n).reverse(),weeks=wp.map(x=>x.w),fines=dels.reduce((a,x)=>a+cbN(x)*ratesOn(x.date).fine,0);
  const pk=dels.reduce((a,x)=>a+(+x.packages||0),0),f=dels.reduce((a,x)=>a+(+x.failed||0),0),days=new Set(dels.map(x=>x.date)).size;
  const earned=wp.reduce((a,x)=>a+x.live,0),paidT=wp.filter(x=>x.st==='paid').reduce((a,x)=>a+x.owed,0);
  const show=dels.reduce((a,x)=>a+rowCalc(x).show,0),wkb=weeks.reduce((a,w)=>a+weekBonus(n,w),0),ex=S.extras.filter(x=>x.driver===n&&x.kind!=='weekly'),exPos=ex.filter(x=>+x.amount>0).reduce((a,x)=>a+(+x.amount),0),exNeg=ex.filter(x=>+x.amount<0).reduce((a,x)=>a+(+x.amount),0);
@@ -924,7 +932,7 @@ function renderOps(){const day=$('#fDate').value||today(),st=periodStats(day,day
  $('#opsAccts').innerHTML=Object.entries(acc).sort((a,b)=>b[1]-a[1]).map(([a,p])=>`<span class="achip">${esc(a)} <b>${p}</b></span>`).join('');
  const max=Math.max(1,...rows.map(d=>+d.packages||0));
  $('#opsBoard').innerHTML=rows.length?rows.map(d=>{const c=rowCalc(d),pk=+d.packages||0;return`<div class="orow" data-edit="${esc(d.id)}"><div class="on"><strong>${dlink(d.driver)}</strong><div class="pmeta">${d.account?`<span class="achip">${esc(d.account)}</span>`:'<span class="pill warn">Needs account</span>'}${d.rate!=null&&d.rate!==''?`<span class="pill ok">Client ${money(+d.rate)} each</span>`:''}${d.dRate!=null&&d.dRate!==''?`<span class="pill ok">Driver ${money(+d.dRate)} each</span>`:''}${d.note?`<span class="note">${esc(d.note)}</span>`:''}</div><div class="tdbar"><i style="width:${pk/max*100}%"></i></div></div>
-  <div class="os">${isOwnRow(d)?'<span>Owner route</span>':`<span>Earns <b>${money(c.pay+c.show)}</b></span>`}<span>Profit <b>${money(c.profit-c.show)}</b></span><span>${+d.failed?`<b style="color:var(--bad)">${d.failed} failed</b>`:'0 failed'}</span>${c.show?'<span>+ show-up bonus</span>':''}</div>
+  <div class="os">${isOwnRow(d)?'<span>Owner route</span>':`<span>Earns <b>${money(c.pay+c.show)}</b></span>`}<span>Profit <b>${money(c.profit-c.show)}</b></span><span>${+d.failed?`<b style="color:var(--bad)">${d.failed} failed</b>${pendN(d)?' · pending':''}`:'0 failed'}</span>${c.show?'<span>+ show-up bonus</span>':''}</div>
   <div class="opk"><b>${pk}</b><small>packages</small></div><button type="button" class="go" aria-label="Edit ${esc(d.driver)}, ${pk} packages">›</button></div>`}).join(''):`<p class="muted" style="margin:8px 0 0">Nothing logged for ${esc(niceDay(day).toLowerCase()===niceDay(day)?niceDay(day):nice(day))} yet. Tap <b>+ Log delivery</b>, paste a list, or repeat the last day.</p>`}
 // Account choices: accounts already used (newest first), then the owners and every working driver. People who left are kept only as typed suggestions.
 let acctMore=false,drvMore=false;
@@ -1049,7 +1057,7 @@ const upsOf=(d,k)=>S.uploads.filter(u=>u.driverId===d.id&&(!k||u.kind===k)).sort
 const UPN={license:'Driver\'s license',insurance:'Car insurance',declaration:'Exhibit A declaration',other:'Other document'};
 function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.filter(x=>x.driver===d.name);
  const weeks=L.map(x=>{const s=weekDetail(d.name,x.w),st=x.st||'pending';return{w:x.w,end:addDays(x.w,6),st,pk:+s.pk||0,f:+s.f||0,total:cents(st==='paid'?x.owed:(x.bal!=null?x.bal:s.total)),
-  rows:s.rows.map(r=>({date:r.d.date,pk:+r.d.packages||0,f:+r.d.failed||0,pay:cents(+r.pay||0)})),lines:s.lines.map(l=>({label:String(l[0]),amount:cents(+l[1]||0)})),payday:st!=='paid'&&st!=='carried'?paydayOf(x):'',paidOn:x.paidOn||''}});
+  rows:s.rows.map(r=>({date:r.d.date,pk:+r.d.packages||0,f:+r.d.failed||0,pd:pendN(r.d),pay:cents(+r.pay||0)})),lines:s.lines.map(l=>({label:String(l[0]),amount:cents(+l[1]||0)})),payday:st!=='paid'&&st!=='carried'?paydayOf(x):'',paidOn:x.paidOn||''}});
  const unpaid=L.filter(x=>x.st!=='paid'&&x.st!=='carried'&&x.owed>0),paid=L.filter(x=>x.st==='paid'&&x.owed>0);
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
@@ -1098,17 +1106,18 @@ document.addEventListener('change',async e=>{const f=e.target.closest('#upFile')
 // Client invoices: one per account per week (Mon–Sun). Packages × the client rate for each day, minus chargebacks.
 const invPath=(a,w)=>'invoices/'+encodeURIComponent(a+'|'+w).replace(/[%.]/g,'_');
 let invShow='unpaid',invEdit='';
-function invList(){const R={};S.deliveries.filter(d=>d.account).forEach(d=>{const w=monday(d.date),k=d.account+'|'+w,x=R[k]||(R[k]={account:d.account,w,days:{},pk:0,f:0,gross:0,cb:0});
-  const pk=+d.packages||0,f=+d.failed||0,rate=rateOf(d),cb=f*ratesOn(d.date).chargeback,day=x.days[d.date]||(x.days[d.date]={date:d.date,pk:0,f:0,amt:0,cb:0,rates:[]});
-  day.pk+=pk;day.f+=f;day.amt+=pk*rate;day.cb+=cb;if(!day.rates.includes(rate))day.rates.push(rate);x.pk+=pk;x.f+=f;x.gross+=pk*rate;x.cb+=cb});
+function invList(){const R={};S.deliveries.filter(d=>d.account).forEach(d=>{const w=monday(d.date),k=d.account+'|'+w,x=R[k]||(R[k]={account:d.account,w,days:{},pk:0,f:0,gross:0,cb:0,pend:0,fails:[]});
+  const pk=+d.packages||0,f=+d.failed||0,rate=rateOf(d),r=ratesOn(d.date),n=cbN(d),cb=n*r.chargeback,day=x.days[d.date]||(x.days[d.date]={date:d.date,pk:0,f:0,cbn:0,amt:0,cb:0,pend:0,rates:[]});
+  if(f)x.fails.push({id:d.id,date:d.date,driver:d.driver,f,n,cbr:r.chargeback,fine:r.fine,own:isOwnRow(d)});
+  day.pk+=pk;day.f+=f;day.cbn+=n;day.pend+=pendN(d);day.amt+=pk*rate;day.cb+=cb;if(!day.rates.includes(rate))day.rates.push(rate);x.pk+=pk;x.f+=f;x.pend+=pendN(d);x.gross+=pk*rate;x.cb+=cb});
  const t=today();return Object.values(R).map(x=>{const id=invPath(x.account,x.w).split('/')[1],doc=S.invoices.find(i=>i.id===id),total=cents(x.gross-x.cb),end=addDays(x.w,6),due=addDays(end,S.invDays);
   const st=doc&&doc.paid?'paid':t<=end?'open':t>due?'overdue':'due';return{...x,id,doc,total,gross:cents(x.gross),cb:cents(x.cb),end,due,st,days:Object.values(x.days).sort((a,b)=>a.date.localeCompare(b.date))}}).sort((a,b)=>b.w.localeCompare(a.w)||a.account.localeCompare(b.account))}
 const INVN={open:'This week',due:'Due',overdue:'Overdue',paid:'Paid'};
 function invText(x){return['D.A. Logistics LLC · Phoenix, AZ','Invoice '+x.id.replace(/_7C/,' ').replace(/_20/g,' '),'Account: '+x.account,'Week: '+nice(x.w)+' – '+nice(x.end)+', '+x.w.slice(0,4),'',
- ...x.days.map(d=>`${nice(d.date)}: ${d.pk} packages × ${d.rates.map(r=>money(r)).join('/')} = ${money(d.amt)}${d.cb?` (chargebacks −${money(d.cb)})`:''}`),'',`Packages: ${x.pk.toLocaleString()} = ${money(x.gross)}`,...(x.cb?[`Chargebacks: ${x.f} failed = −${money(x.cb)}`]:[]),`Total due: ${money(x.total)}`,'Due by '+nice(x.due)].join('\n')}
+ ...x.days.map(d=>`${nice(d.date)}: ${d.pk} packages × ${d.rates.map(r=>money(r)).join('/')} = ${money(d.amt)}${d.cb?` (chargebacks −${money(d.cb)})`:''}${d.pend?` (${d.pend} failed, pending)`:''}`),'',`Packages: ${x.pk.toLocaleString()} = ${money(x.gross)}`,...(x.cb?[`Chargebacks: ${x.fails.reduce((a,q)=>a+q.n,0)} failed = −${money(x.cb)}`]:[]),...(x.pend?[`${x.pend} failed ${x.pend===1?'package':'packages'} pending`]:[]),`Total due: ${money(x.total)}`,'Due by '+nice(x.due)].join('\n')}
 function openInv(id){const x=invList().find(i=>i.id===id);if(!x)return;
  openSheet(`<div class="stubhd"><b id="stubTitle">Invoice · ${esc(x.account)}</b><span class="note">${esc(nice(x.w))} – ${esc(nice(x.end))}</span></div><p class="note" style="margin:0 0 8px">D.A. Logistics LLC · Phoenix, AZ · due ${esc(nice(x.due))}</p>
- <table><thead><tr><th>Day</th><th class="num">Packages</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${x.days.map(d=>`<tr><td>${esc(nice(d.date))}</td><td class="num">${d.pk}</td><td class="num">${d.rates.map(r=>money(r)).join('/')}</td><td class="num">${money(d.amt)}</td></tr>${d.cb?`<tr><td colspan="3" class="note">Chargebacks: ${d.f} failed</td><td class="num">−${money(d.cb)}</td></tr>`:''}`).join('')}</tbody>
+ <table><thead><tr><th>Day</th><th class="num">Packages</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${x.days.map(d=>`<tr><td>${esc(nice(d.date))}</td><td class="num">${d.pk}</td><td class="num">${d.rates.map(r=>money(r)).join('/')}</td><td class="num">${money(d.amt)}</td></tr>${d.cb?`<tr><td colspan="3" class="note">Chargebacks: ${d.cbn} failed</td><td class="num">−${money(d.cb)}</td></tr>`:''}${d.pend?`<tr><td colspan="4" class="note">${d.pend} failed, pending</td></tr>`:''}`).join('')}</tbody>
  <tfoot><tr><td><b>Total due</b></td><td class="num">${x.pk.toLocaleString()}</td><td></td><td class="num"><b>${money(x.total)}</b></td></tr></tfoot></table>
  ${x.doc&&x.doc.paid?`<p class="note" style="margin:10px 0 0">Paid ${esc(nice(x.doc.paidOn))}: ${money(+x.doc.received||0)}</p>`:''}`,invText(x))}
 function renderInv(){const el=$('#invCard');if(!el)return;const L=invList(),m=today().slice(0,7);
@@ -1123,17 +1132,26 @@ function renderInv(){const el=$('#invCard');if(!el)return;const L=invList(),m=to
  ${noAcct?`<p class="note" style="color:var(--bad);margin:0 0 8px">${noAcct} ${noAcct===1?'delivery has':'deliveries have'} no account, so ${noAcct===1?'it isn\'t':'they aren\'t'} on any invoice. <a href="#log">Fill them in</a></p>`:''}
  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px"><div class="chips" id="invChips"><button type="button" class="chip" data-inv="unpaid" aria-pressed="${invShow==='unpaid'}">Not paid</button><button type="button" class="chip" data-inv="all" aria-pressed="${invShow==='all'}">All</button></div>
  ${S.owner?`<label class="note" style="display:flex;align-items:center;gap:6px;margin:0">Client pays within<input type="number" min="0" max="60" id="invDays" value="${S.invDays}" style="width:64px">days</label>`:`<span class="note">Due ${S.invDays} days after each week</span>`}</div>
- ${shown.length?shown.map(x=>`<div class="prow${x.st==='overdue'?' late-row':''}"><div><strong>${esc(x.account)}</strong> <span class="note">${esc(nice(x.w))} – ${esc(nice(x.end))}</span><div class="pmeta"><span class="spill st-${x.st==='open'?'pending':x.st}"><i class="dot"></i>${INVN[x.st]}</span><span class="note">${x.pk.toLocaleString()} packages${x.cb?' · −'+money(x.cb)+' chargebacks':''}${x.st==='paid'?' · paid '+esc(nice(x.doc.paidOn)):x.st==='open'?' · bill after '+esc(nice(x.end)):' · due '+esc(nice(x.due))}</span>
+ ${shown.length?shown.map(x=>`<div class="prow${x.st==='overdue'?' late-row':''}"><div><strong>${esc(x.account)}</strong> <span class="note">${esc(nice(x.w))} – ${esc(nice(x.end))}</span><div class="pmeta"><span class="spill st-${x.st==='open'?'pending':x.st}"><i class="dot"></i>${INVN[x.st]}</span><span class="note">${x.pk.toLocaleString()} packages${x.cb?' · −'+money(x.cb)+' chargebacks':''}${x.pend?` · <b style="color:var(--gold)">${x.pend} failed pending</b>`:''}${x.st==='paid'?' · paid '+esc(nice(x.doc.paidOn)):x.st==='open'?' · bill after '+esc(nice(x.end)):' · due '+esc(nice(x.due))}</span>
  ${x.st==='paid'&&Math.abs((+x.doc.received||0)-x.total)>=0.01?`<span class="note" style="color:var(--bad)">${(+x.doc.received||0)<x.total?'Short '+money(x.total-(+x.doc.received||0)):'Over by '+money((+x.doc.received||0)-x.total)}${x.doc.total!=null&&Math.abs(x.doc.total-x.total)>=0.01?' · deliveries changed after it was paid':''}</span>`:''}</div>
- ${invEdit===x.id?`<div class="row" style="gap:6px;margin-top:8px"><label style="flex:1 1 110px">Amount received<input type="number" step="0.01" id="invAmt" value="${x.total.toFixed(2)}"></label><label style="flex:1 1 130px">Date received<input type="date" id="invOn" value="${today()}"></label></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm" data-invsave="${esc(x.id)}">Save</button><button type="button" class="btn ghost sm" data-invcancel="1">Cancel</button></div>`:''}</div>
+ ${invEdit===x.id?`${x.fails.length?`<div style="margin-top:8px"><p class="note" style="margin:0 0 4px">How many failed packages did the client charge back?</p>${x.fails.map(q=>`<label class="row" style="justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span>${esc(nice(q.date))} · ${esc(q.driver)} · ${q.f} failed</span><input type="number" min="0" max="${q.f}" step="1" value="${q.f}" data-invcb="${esc(q.id)}" data-cbr="${q.cbr}" style="width:72px"></label>`).join('')}<p class="note" style="margin:4px 0 0">Charged back ones cost ${money(x.fails[0].cbr)} each and the driver's fine applies. The rest are cleared.</p></div>`:''}<div class="row" style="gap:6px;margin-top:8px"><label style="flex:1 1 110px">Amount received<input type="number" step="0.01" id="invAmt" value="${cents(x.gross-x.fails.reduce((a,q)=>a+q.f*q.cbr,0)).toFixed(2)}" data-gross="${x.gross}"></label><label style="flex:1 1 130px">Date received<input type="date" id="invOn" value="${today()}"></label></div><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm" data-invsave="${esc(x.id)}">Save</button><button type="button" class="btn ghost sm" data-invcancel="1">Cancel</button></div>`:''}</div>
  <div class="amt">${money(x.st==='paid'?+x.doc.received||0:x.total)}</div><div class="acts"><button type="button" class="btn ghost sm" data-invview="${esc(x.id)}">View</button>${S.owner&&invEdit!==x.id?(x.st==='paid'?`<button type="button" class="btn ghost sm" data-invundo="${esc(x.id)}">Undo</button>`:x.st!=='open'?`<button type="button" class="btn sm" data-invpay="${esc(x.id)}">Mark paid</button>`:''):''}</div></div>`).join(''):`<p class="muted">${invShow==='unpaid'?'Every finished week is paid.':'No invoices yet.'}</p>`}`}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-inv],[data-invview],[data-invpay],[data-invsave],[data-invcancel],[data-invundo]');if(!t)return;
  if(t.dataset.inv){invShow=t.dataset.inv;renderInv();return}if(t.dataset.invview){openInv(t.dataset.invview);return}
  if(t.dataset.invpay){invEdit=t.dataset.invpay;renderInv();return}if(t.dataset.invcancel){invEdit='';renderInv();return}
  const x=invList().find(i=>i.id===(t.dataset.invsave||t.dataset.invundo));if(!x)return;
- if(t.dataset.invundo){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again';return}if(await del('invoices/'+x.id))toast('Marked not paid');return}
+ if(t.dataset.invundo){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again';return}const fx=(x.doc&&x.doc.fineExtras)||[];
+  if(await del('invoices/'+x.id)){for(const id of fx)if(S.extras.some(e=>e.id===id))await del('extras/'+id);toast('Marked not paid. Its failed packages are pending again.')}return}
  const amt=+$('#invAmt').value,on=$('#invOn').value;if(!(amt>=0)||!/^\d{4}-\d\d-\d\d$/.test(on)){toast('Check the amount and date');return}
- t.disabled=true;if(await save('invoices/'+x.id,{id:x.id,account:x.account,week:x.w,paid:true,paidOn:on,received:cents(amt),total:x.total,pk:x.pk,failed:x.f,chargebacks:x.cb},[['Status','not paid','paid '+money(amt)]])){invEdit='';toast('Marked paid: '+x.account+' '+money(amt))}else t.disabled=false});
+ const cb={};let bad=false;x.fails.forEach(q=>{const el=document.querySelector(`[data-invcb="${CSS.escape(q.id)}"]`),n=el?Math.round(+el.value):q.f;if(!(n>=0&&n<=q.f))bad=true;cb[q.id]=n});if(bad){toast('Charged back must be between 0 and the failed count');return}
+ // A fine confirmed after that driver's week was already paid comes off their current week.
+ const late=[],fineExtras=[],extras=[];x.fails.forEach(q=>{if(q.own||!cb[q.id])return;const wk=monday(q.date);if(!S.paidDocs.some(p=>p.paid&&p.driver===q.driver&&p.week===wk))return;
+  late.push(q.id);const id='fx_'+encodeURIComponent(x.id+'|'+q.id).replace(/%/g,'_');fineExtras.push(id);extras.push({id,kind:'fine',driver:q.driver,date:today(),amount:-cents(cb[q.id]*q.fine),note:`Failed package fine, ${nice(q.date)} (client charged back ${cb[q.id]})`})});
+ const conf=x.fails.reduce((a,q)=>a+cb[q.id]*q.cbr,0),total=cents(x.gross-conf);
+ t.disabled=true;if(await save('invoices/'+x.id,{id:x.id,account:x.account,week:x.w,paid:true,paidOn:on,received:cents(amt),total,pk:x.pk,failed:x.f,chargebacks:cents(conf),cb,late,fineExtras},[['Status','not paid','paid '+money(amt)]])){
+  for(const e of extras)await save('extras/'+e.id,e);invEdit='';const nCb=Object.values(cb).reduce((a,v)=>a+v,0),nCl=x.f-nCb;
+  toast('Marked paid: '+x.account+' '+money(amt)+(x.f?` · ${nCb} charged back, ${nCl} cleared`:''))}else t.disabled=false});
+document.addEventListener('input',e=>{const el=e.target.closest('[data-invcb]');if(!el)return;const a=$('#invAmt');if(!a)return;let c=0;document.querySelectorAll('[data-invcb]').forEach(q=>c+=(Math.max(0,+q.value||0))*(+q.dataset.cbr));a.value=cents(+a.dataset.gross-c).toFixed(2)});
 document.addEventListener('change',async e=>{if(e.target.id!=='invDays')return;const v=Math.round(+e.target.value);if(!(v>=0&&v<=60)){toast('Use 0 to 60 days');return}if(await save('settings/invoice',{id:'invoice',days:v}))toast('Clients pay within '+v+' days')});
 // 1099s: what each driver was actually paid in a calendar year (by the date it was paid).
 let taxYear=null;const t1099=y=>y>=2026?2000:600;
@@ -1239,7 +1257,7 @@ function renderTeam(){renderBackup();
 function renderAccounts(){const t=today(),m=t.slice(0,7),lm=(()=>{const d=parse(m+'-01');d.setMonth(d.getMonth()-1);return ymd(d).slice(0,7)})(),w=monday(t);
  document.querySelectorAll('#aFilter .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===aRange));
  const inR=d=>aRange==='all'||(aRange==='week'?d.date>=w:aRange==='month'?d.date.slice(0,7)===m:d.date.slice(0,7)===lm);
- const A={};S.deliveries.filter(inR).forEach(d=>{const k=d.account||'No account';const a=A[k]||(A[k]={pk:0,f:0,rev:0,pr:0,who:{}});const pk=+d.packages||0,f=+d.failed||0,c=rowCalc(d);a.pk+=pk;a.f+=f;a.rev+=pk*rateOf(d)-f*ratesOn(d.date).chargeback;a.pr+=c.profit-c.show;a.who[d.driver]=(a.who[d.driver]||0)+pk});
+ const A={};S.deliveries.filter(inR).forEach(d=>{const k=d.account||'No account';const a=A[k]||(A[k]={pk:0,f:0,rev:0,pr:0,who:{}});const pk=+d.packages||0,f=+d.failed||0,c=rowCalc(d);a.pk+=pk;a.f+=f;a.rev+=pk*rateOf(d)-cbN(d)*ratesOn(d.date).chargeback;a.pr+=c.profit-c.show;a.who[d.driver]=(a.who[d.driver]||0)+pk});
  const rows=Object.entries(A).sort((a,b)=>b[1].pk-a[1].pk);const T=rows.reduce((t,[,a])=>({pk:t.pk+a.pk,f:t.f+a.f,rev:t.rev+a.rev,pr:t.pr+a.pr}),{pk:0,f:0,rev:0,pr:0});
  $('#acTable tbody').innerHTML=rows.length?rows.map(([k,a])=>`<tr><td><strong>${esc(k)}</strong></td><td><div class="share"><div class="tdbar" style="margin:0;flex:1"><i style="width:${T.pk?a.pk/T.pk*100:0}%"></i></div><span>${T.pk?Math.round(a.pk/T.pk*100):0}%</span></div></td><td class="num">${a.pk.toLocaleString()}</td><td class="num">${money(a.rev)}</td><td class="num"><strong>${money(a.pr)}</strong></td><td class="num">${a.pk?money(a.pr/a.pk):'—'}</td><td class="num">${a.f}</td><td class="note">${Object.entries(a.who).sort((x,y)=>y[1]-x[1]).map(([n,p])=>esc(n)+' '+p).join(', ')}</td></tr>`).join('')+`<tr><td><strong>Total</strong></td><td></td><td class="num"><strong>${T.pk.toLocaleString()}</strong></td><td class="num"><strong>${money(T.rev)}</strong></td><td class="num"><strong>${money(T.pr)}</strong></td><td class="num">${T.pk?money(T.pr/T.pk):'—'}</td><td class="num">${T.f}</td><td></td></tr>`:'<tr><td colspan="8" class="muted">No deliveries in this period.</td></tr>'}
 let sim=null;

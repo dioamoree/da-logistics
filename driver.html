@@ -57,11 +57,11 @@ input[type=date]{display:block;width:100%;margin-top:6px;background:#0f0f0f;bord
  <div class="tiles" id="tiles"></div>
  <section id="work"></section>
  <section id="todo"></section>
- <h2>Your documents</h2>
- <div id="docs"></div>
  <h2>Weekly pay</h2>
  <p class="note" style="margin:-4px 0 10px">Tap a week to see your pay stub. Paid every Friday for the week before. See something wrong? Text us within 14 days.</p>
  <div id="weeks"></div>
+ <h2>Your documents</h2>
+ <div id="docs"></div>
  <p class="note" style="margin-top:24px">Questions about your pay? Text <a href="sms:5203702162" style="color:var(--gold)">520-370-2162</a>. This page is private to you. Please don't share the link.</p>
 </div>
 </div></main>
@@ -107,7 +107,7 @@ function render(){const t=P.totals;
  $('weeks').innerHTML=P.weeks.length?P.weeks.slice().reverse().map((w,i)=>`<div class="card"><button type="button" class="wk" data-i="${P.weeks.length-1-i}" aria-expanded="false"><div class="top"><div><b>${e(nice(w.w))} – ${e(nice(w.end))}</b><div class="meta"><span class="pill ${e(w.st)}">${SN[w.st]||e(w.st)}</span> ${w.pk} packages${w.f?' · '+w.f+' failed':''}${w.st==='paid'&&w.paidOn?' · paid '+e(nice(w.paidOn)):w.payday&&w.st!=='carried'?' · payday '+e(nice(w.payday)):''}</div></div><div class="amt">${money(w.total)}</div></div></button><div class="det" hidden></div></div>`).join(''):'<p class="note">No deliveries yet.</p>';
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('.wk');if(!b)return;const w=P.weeks[+b.dataset.i],d=b.nextElementSibling,open=d.hidden;
- d.innerHTML=[...w.rows.map(r=>`<div class="r"><span>${e(nice(r.date))}: ${r.pk} packages${r.f?`, ${r.f} failed`:''}</span><span>${money(r.pay)}</span></div>`),...w.lines.map(l=>`<div class="r"><span>${e(l.label)}</span><span>${money(l.amount)}</span></div>`),`<div class="r t"><span>Total</span><span>${money(w.total)}</span></div>`,w.total<0?'<p class="note">This carries into your next week.</p>':''].join('');
+ d.innerHTML=[...w.rows.map(r=>`<div class="r"><span>${e(nice(r.date))}: ${r.pk} packages${r.f?`, ${r.f} failed${r.pd?' (pending)':''}`:''}</span><span>${money(r.pay)}</span></div>`),...w.lines.map(l=>`<div class="r"><span>${e(l.label)}</span><span>${money(l.amount)}</span></div>`),`<div class="r t"><span>Total</span><span>${money(w.total)}</span></div>`,w.rows.some(r=>r.pd)?'<p class="note">Pending failed packages: no fine unless the client charges them back.</p>':'',w.total<0?'<p class="note">This carries into your next week.</p>':''].join('');
  d.hidden=!open;b.setAttribute('aria-expanded',String(open))});
 // Shrinks a phone photo so it fits in one database record (about 0.7 MB at most).
 async function shrink(file){const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
