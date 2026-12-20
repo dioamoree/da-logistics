@@ -119,6 +119,20 @@ service cloud.firestore {
     // The contract text a driver's own page may use. Only Konnor's app changes it.
     match /templates/{id} { allow read: if team(); allow write: if owner(); }
 
+    // Training progress and the signed driver handbook, from a driver's own page.
+    match /training/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if d().keys().hasOnly(['driverId','portal','lessons','hbName','hbVer','hbDate','at'])
+        && id == d().portal && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().portal))
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId
+        && d().lessons is list && d().lessons.size() <= 30
+        && d().hbName is string && d().hbName.size() <= 80 && d().hbVer is string && d().hbVer.size() <= 20
+        && d().hbDate is string && d().hbDate.size() <= 10
+        && d().at == request.time;
+    }
+
     // Sign-up info a driver enters on their page (name and address from their license, plate, car). Kept under their private page link.
     match /drvinfo/{id} {
       allow get: if true;
