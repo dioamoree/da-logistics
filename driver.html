@@ -61,10 +61,12 @@ input[type=date],input[type=text]{display:block;width:100%;margin-top:6px;backgr
  <div class="tiles" id="tiles"></div>
  <section id="start"></section>
  <section id="work"></section>
+ <section id="report"></section>
  <section id="todo"></section>
  <h2>Weekly pay</h2>
  <p class="note" style="margin:-4px 0 10px">Tap a week to see your pay stub. Paid every Friday for the week before. See something wrong? Text us within 14 days.</p>
  <div id="weeks"></div>
+ <section id="refer"></section>
  <h2>Your documents</h2>
  <div id="docs"></div>
  <p class="note" style="margin-top:24px">Questions about your pay? Text <a href="sms:5203702162" style="color:var(--gold)">520-370-2162</a>. This page is private to you. Please don't share the link.</p>
@@ -82,7 +84,7 @@ const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimu
 const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const SN={paid:'Paid',due:'Due',pending:'This week',overdue:'Late',carried:'Carried over'};
 const fail=t=>{$('sub').textContent='This link can\'t be used.';$('bad').textContent=t;$('bad').hidden=false};
-let P,sent={},ans={},INFO=null,CST='',CID='',edit1=false,scan1=null,busy='';
+let P,REP={},repEdit=false,sent={},ans={},INFO=null,CST='',CID='',edit1=false,scan1=null,busy='';
 // Phoenix calendar date, so "tomorrow" is right no matter where the phone thinks it is.
 const azDay=(add=0)=>{const d=new Date(Date.now()+add*864e5);return d.toLocaleDateString('en-CA',{timeZone:'America/Phoenix'})};
 // Sign-up: ID barcode → license photo → plate → contract filled in from the ID.
@@ -141,6 +143,43 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-s]
     await saveInfo({contractId:id});CID=id;CST='sent'}
    location.href='sign.html?c='+encodeURIComponent(id)+'#'+new URLSearchParams({n:INFO.legalName,a:INFO.address,k:key}).toString()}
   catch(x){busy='';renderStart();const m=$('sgM');if(m)m.textContent='It didn\'t open. Check your connection and try again.'}return}});
+// Report your day: packages, failures and a photo of the scanner summary. The team approves it.
+const repDay=()=>{const h=+new Date().toLocaleString('en-US',{timeZone:'America/Phoenix',hour:'numeric',hour12:false});return h<5?azDay(-1):azDay(0)};
+function logged(dt){for(const w of P.weeks||[])for(const r of w.rows||[])if(r.date===dt)return r;return null}
+function renderReport(){const el=$('report');if(!P.crew){el.innerHTML='';return}const dt=$('rDay')?$('rDay').value:repDay(),r=REP[dt],lg=logged(dt);
+ const days=[azDay(0),azDay(-1)],nm=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+ const st=r&&r.status==='sent'&&!repEdit?`<p class="note ok" style="margin:6px 0 0">Sent: ${r.packages} packages${r.failed?', '+r.failed+' failed':''}. Waiting for approval. <a href="#" data-r="edit" style="color:var(--gold)">Change</a></p>`
+  :r&&r.status==='approved'?`<p class="note ok" style="margin:6px 0 0">Approved ✓ ${r.packages} packages</p>`
+  :lg&&!repEdit?`<p class="note ok" style="margin:6px 0 0">Logged ✓ ${lg.pk} packages</p>`:'';
+ const form=st&&!repEdit?'':`${r&&r.status==='rejected'?'<p class="note bad" style="margin:6px 0">Your last report for this day couldn\'t be used. Please send it again or text us.</p>':''}
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Packages delivered<input type="number" id="rPk" min="0" max="1500" inputmode="numeric" value="${r?r.packages:''}"></label><label>Failed / returned<input type="number" id="rF" min="0" max="1500" inputmode="numeric" value="${r?r.failed:'0'}"></label></div>
+ ${(P.accounts||[]).length?`<label>Whose route (account)<select id="rAcct" style="width:100%;min-height:50px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:17px"><option value="">Not sure</option>${P.accounts.map(a=>`<option ${r&&r.account===a?'selected':''}>${e(a)}</option>`).join('')}</select></label>`:''}
+ <label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;font-weight:400"><input type="checkbox" id="rOn" ${r&&r.onTime?'checked':''} style="width:22px;height:22px"> I started on time</label>
+ <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:400"><input type="checkbox" id="rFull" ${r&&r.fullRoute?'checked':''} style="width:22px;height:22px"> I finished the whole route</label>
+ <label>Note (optional)<input type="text" id="rNote" maxlength="200" value="${r?e(r.note||''):''}"></label>
+ <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0" id="rPhL">${REP._img?'Scanner photo ✓ · Retake':'Photo of scanner summary'}<input type="file" accept="image/*" capture="environment" id="rPh" hidden></label><button type="button" class="btn sm" data-r="send">Send</button></div>
+ <p class="note" id="rM" style="margin:8px 0 0"></p>`;
+ el.innerHTML=`<div class="card"><b>Report your day</b><label style="margin-top:6px">Day<select id="rDay" style="width:100%;min-height:46px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px">${days.map(x=>`<option value="${x}" ${x===dt?'selected':''}>${nm(x)}</option>`).join('')}</select></label>${st}${form}</div>`;
+ $('rDay').onchange=()=>{repEdit=false;REP._img='';renderReport()};const ph=$('rPh');if(ph)ph.onchange=async()=>{const f=ph.files[0];if(!f)return;$('rPhL').firstChild.textContent='Getting photo ready…';try{REP._img=await shrink(f)}catch(x){REP._img='';$('rM').className='note bad';$('rM').textContent=x.message==='too big'?'That photo is too large. Try a closer photo.':'That photo didn\'t work. Try again.'}keepForm(()=>renderReport())}}
+function keepForm(fn){const v={};['rPk','rF','rAcct','rNote'].forEach(k=>{if($(k))v[k]=$(k).value});const c={};['rOn','rFull'].forEach(k=>{if($(k))c[k]=$(k).checked});fn();Object.entries(v).forEach(([k,x])=>{if($(k))$(k).value=x});Object.entries(c).forEach(([k,x])=>{if($(k))$(k).checked=x})}
+// Refer a driver
+function renderRefer(){const el=$('refer'),u=location.origin+location.pathname.replace(/driver\.html$/,'')+'apply.html?ref='+encodeURIComponent(P.driverId),refs=P.refs||[];
+ el.innerHTML=`<div class="card"><b>Refer a driver${P.refBonus>0?', get '+money(P.refBonus):''}</b><p class="note" style="margin:4px 0 8px">Send friends your link to apply.${P.refBonus>0?' When someone you referred finishes their trial, '+money(P.refBonus)+' is added to your pay.':''}</p>
+ <div class="btnrow"><button type="button" class="btn sm" data-r="share">Share my link</button><button type="button" class="btn sm ghost" data-r="copy">Copy</button></div><p class="note" id="refM" style="margin:6px 0 0;word-break:break-all">${e(u)}</p>
+ ${refs.length?`<p class="note" style="margin:8px 0 0">${refs.map(x=>`${e(x.n)}: ${x.paid?'bonus added ✓':x.st==='Active'?'bonus coming':x.st==='Trial'?'in trial':x.st==='Applicant'?'applied':e(x.st.toLowerCase())}`).join(' · ')}</p>`:''}</div>`;
+ el.dataset.u=u}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-r]');if(!b)return;ev.preventDefault();const a=b.dataset.r;
+ if(a==='edit'){repEdit=true;renderReport();return}
+ if(a==='share'||a==='copy'){const u=$('refer').dataset.u,t='Want to deliver packages with D.A. Logistics in Phoenix? Apply here: '+u;
+  if(a==='share'&&navigator.share){try{await navigator.share({text:t});return}catch(x){if(x.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);$('refM').textContent='Copied. Paste it in a text to a friend.'}catch(x){}return}
+ if(a==='send'){const dt=$('rDay').value,pk=Math.round(+$('rPk').value),f=Math.round(+$('rF').value||0),m=$('rM');m.className='note bad';
+  if(!($('rPk').value!==''&&pk>=0&&pk<=1500)){m.textContent='Enter how many packages you delivered.';return}
+  if(!(f>=0&&f<=pk)){m.textContent='Failed can\'t be more than packages.';return}
+  const img=REP._img||(REP[dt]&&REP[dt].img);if(!img){m.textContent='Add a photo of your scanner summary.';return}
+  b.disabled=true;m.className='note';m.textContent='Sending…';
+  const v={driverId:P.driverId,portal:key,date:dt,account:$('rAcct')?$('rAcct').value:'',packages:pk,failed:f,onTime:$('rOn').checked,fullRoute:$('rFull').checked,img,note:$('rNote').value.trim().slice(0,200),at:serverTimestamp(),status:'sent'};
+  try{await setDoc(doc(fs,'reports/'+key+'_'+dt),v);REP[dt]={...v,at:Date.now()};REP._img='';repEdit=false;renderReport();const n=$('report').querySelector('.ok');if(n)n.textContent='Sent ✓ '+pk+' packages. We\'ll approve it soon.'}
+  catch(x){b.disabled=false;m.className='note bad';m.textContent='It didn\'t send. Check your connection and try again.'}}});
 function renderWork(){const el=$('work');if(!P.crew){el.innerHTML='';return}const dt=azDay(1),r=ans[dt]!=null?ans[dt]:((P.sched||[]).find(x=>x.date===dt)||{}).reply||'';
  const day=new Date(dt+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  el.innerHTML=`<div class="card"${r?'':' style="border-color:var(--gold)"'}><b>Can you work tomorrow, ${e(day)}?</b>
@@ -157,7 +196,7 @@ function render(){const t=P.totals;
  <div class="tile"><span>Paid so far</span><b>${money(t.paid)}</b><small>${t.paidWeeks} ${t.paidWeeks===1?'week':'weeks'}</small></div>
  <div class="tile"><span>Packages</span><b>${(t.pk||0).toLocaleString()}</b><small>${t.days} ${t.days===1?'day':'days'} worked</small></div>
  <div class="tile"><span>Failed</span><b>${(t.f||0).toLocaleString()}</b><small>${t.pk?((t.f/t.pk)*100).toFixed(1)+'% of packages':'—'}</small></div>`;
- renderStart();renderWork();
+ renderStart();renderWork();renderReport();renderRefer();
  const c=P.contract;$('todo').innerHTML=false&&c?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
  $('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
   const st=pend?'<span class="pill due">Sent, waiting for review</span>':d.onFile?`<span class="pill ${d.expDays!=null&&d.expDays<0?'overdue':d.expDays!=null&&d.expDays<=30?'due':'paid'}">${d.expDays!=null&&d.expDays<0?'Expired':'On file'}${d.exp?' · expires '+e(nice(d.exp)):''}</span>`:'<span class="pill overdue">Needed</span>';
@@ -191,6 +230,7 @@ async function upload(k,input){const f=input.files[0],m=$('m_'+k);if(!f)return;m
  CID=(INFO&&INFO.contractId)||(P.contract&&P.contract.id)||'';CST=P.contract&&P.contract.id===CID?P.contract.status:'';
  if(CID){try{const c=await getDoc(doc(fs,'contracts/'+CID));if(c.exists())CST=c.data().status;else{CST='';CID=''}}catch(x){}}
  if(!CID&&P.contract&&P.contract.status==='signed')CST='signed';
+ for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  $('app').hidden=false;render()})();
 </script>
 </body>

@@ -130,7 +130,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
-window.saveApplication=(text,name)=>Promise.race([addDoc(collection(db,'applications'),{text:text.slice(0,3000),name:name.slice(0,80),at:serverTimestamp()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
+const REF=new URLSearchParams(location.search).get('ref')||'';
+window.saveApplication=(text,name)=>Promise.race([addDoc(collection(db,'applications'),{text:text.slice(0,3000),name:name.slice(0,80),at:serverTimestamp(),...(/^[A-Za-z0-9]{1,20}$/.test(REF)?{ref:REF}:{})}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
 </script>
 <script>
 {

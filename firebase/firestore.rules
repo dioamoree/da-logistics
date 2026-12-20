@@ -48,7 +48,8 @@ service cloud.firestore {
     // only the team can read or remove them. Short text only, stamped with the server time.
     match /applications/{id} {
       allow read, delete: if team();
-      allow create: if d().keys().hasOnly(['text','name','at']) && d().keys().hasAll(['text','name','at'])
+      allow create: if d().keys().hasOnly(['text','name','at','ref']) && d().keys().hasAll(['text','name','at'])
+        && (!('ref' in d()) || (d().ref is string && d().ref.size() <= 20))
         && d().text is string && d().text.size() > 0 && d().text.size() <= 3000
         && d().name is string && d().name.size() > 0 && d().name.size() <= 80
         && d().at == request.time;
@@ -131,6 +132,26 @@ service cloud.firestore {
         && d().car is string && d().car.size() <= 80 && d().contractId is string && d().contractId.size() <= 40
         && d().scanned is bool && (!('licPhoto' in d()) || d().licPhoto is bool) && (!('platePhoto' in d()) || d().platePhoto is bool)
         && d().at == request.time;
+    }
+
+    // A driver's daily report from their page: packages, failures and a scanner photo. The team approves it into a delivery.
+    match /reports/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow update: if team() || (resource.data.status != 'approved' && driverReport(id));
+      allow create: if driverReport(id);
+    }
+    function driverReport(id) {
+      return d().keys().hasOnly(['driverId','portal','date','account','packages','failed','onTime','fullRoute','img','note','at','status'])
+        && d().status == 'sent' && isDate(d().date) && id == d().portal + '_' + d().date && d().at == request.time
+        && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().portal))
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId
+        && d().packages is int && d().packages >= 0 && d().packages <= 1500
+        && d().failed is int && d().failed >= 0 && d().failed <= d().packages
+        && d().onTime is bool && d().fullRoute is bool
+        && d().account is string && d().account.size() <= 60 && d().note is string && d().note.size() <= 200
+        && d().img is string && d().img.size() > 1000 && d().img.size() < 1000000;
     }
 
     match /users/{uid} {
