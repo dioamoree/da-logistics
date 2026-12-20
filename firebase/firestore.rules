@@ -123,11 +123,19 @@ service cloud.firestore {
     match /training/{id} {
       allow get: if true;
       allow list, delete: if team();
-      allow create, update: if d().keys().hasOnly(['driverId','portal','lessons','hbName','hbVer','hbDate','at'])
+      // Each quiz gets one try. A driver can add answers but never change or erase them; only the team can allow a retry.
+      allow create: if trainOK(id) && !('resets' in d());
+      allow update: if team() || (trainOK(id)
+        && d().attempts.diff(resource.data.get('attempts', {})).changedKeys().size() == 0
+        && d().attempts.diff(resource.data.get('attempts', {})).removedKeys().size() == 0
+        && d().get('resets', {}) == resource.data.get('resets', {}));
+    }
+    function trainOK(id) {
+      return d().keys().hasOnly(['driverId','portal','lessons','attempts','resets','hbName','hbVer','hbDate','at'])
         && id == d().portal && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
         && exists(/databases/$(database)/documents/portal/$(d().portal))
         && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId
-        && d().lessons is list && d().lessons.size() <= 30
+        && d().lessons is list && d().lessons.size() <= 30 && d().attempts is map && d().attempts.size() <= 30
         && d().hbName is string && d().hbName.size() <= 80 && d().hbVer is string && d().hbVer.size() <= 20
         && d().hbDate is string && d().hbDate.size() <= 10
         && d().at == request.time;

@@ -244,7 +244,7 @@ async function shrink(file){const img=await new Promise((ok,no)=>{const u=URL.cr
 
 // ---------- Training, handbook and help ----------
 const OB=window.DA_ONBOARD||{lessons:[],faq:[]};
-let TR={lessons:[],hbName:'',hbVer:'',hbDate:''},trOpen='',trMsg={},trBusy=false,faqQ='';
+let TR={attempts:{},resets:{},hbName:'',hbVer:'',hbDate:''},trOpen='',trMsg={},trBusy=false,faqQ='';
 const ART={
 pay:'<svg viewBox="0 0 32 32" fill="none" stroke="#e3c25a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="7" width="24" height="18" rx="3"/><path d="M4 12h24M9 19h5"/><circle cx="22" cy="19" r="2"/></svg>',
 route:'<svg viewBox="0 0 32 32" fill="none" stroke="#e3c25a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="25" r="3"/><circle cx="24" cy="7" r="3"/><path d="M11 25h9a4 4 0 0 0 0-8h-8a4 4 0 0 1 0-8h9"/></svg>',
@@ -256,20 +256,25 @@ lock:'<svg viewBox="0 0 32 32" fill="none" stroke="#e3c25a" stroke-width="2" str
 book:'<svg viewBox="0 0 32 32" fill="none" stroke="#e3c25a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h14a4 4 0 0 1 4 4v18H10a4 4 0 0 1-4-4z"/><path d="M6 23a4 4 0 0 1 4-4h14M11 10h8"/></svg>'};
 // A picture of a good proof photo: label, where it was left, and the house number.
 const GOODPHOTO=`<svg class="art" viewBox="0 0 340 200" role="img" aria-label="A good delivery photo shows the readable label, the package at the door, and the house number"><rect x="1" y="1" width="338" height="198" rx="16" fill="#151310" stroke="#3a3324"/><rect x="40" y="22" width="110" height="160" rx="6" fill="#221d14" stroke="#6b5a2e"/><circle cx="135" cy="104" r="4" fill="#e3c25a"/><rect x="168" y="30" width="58" height="30" rx="5" fill="#0b0b0b" stroke="#e3c25a"/><text x="197" y="51" fill="#f3d77a" font-family="Arial" font-weight="700" font-size="18" text-anchor="middle">214</text><rect x="70" y="128" width="88" height="56" rx="4" fill="#8a6a3a" stroke="#c9a15a"/><rect x="82" y="138" width="52" height="30" rx="2" fill="#f5f1e6"/><path d="M87 146h30M87 152h40M87 158h22" stroke="#555" stroke-width="2"/><g font-family="Arial" font-size="12" fill="#e3c25a" font-weight="700"><text x="236" y="50">✓ House #</text><text x="236" y="112">✓ Left at door</text><text x="236" y="152">✓ Label</text><text x="250" y="167">readable</text></g><path d="M232 46h-6M232 108h-80M232 148h-96" stroke="#e3c25a" stroke-dasharray="3 3"/></svg>`;
-const trDone=id=>TR.lessons.includes(id),trN=()=>OB.lessons.filter(l=>trDone(l.id)).length,hbOk=()=>!!(OB.handbook&&TR.hbVer===OB.handbook.version&&TR.hbName);
-async function trSave(x){const v={driverId:P.driverId,portal:key,lessons:TR.lessons,hbName:TR.hbName||'',hbVer:TR.hbVer||'',hbDate:TR.hbDate||'',...x,at:serverTimestamp()};
- await setDoc(doc(fs,'training/'+key),v);TR={...TR,...x}}
+const trScore=(l,p)=>l.quiz.filter((q,i)=>Array.isArray(p)&&p[i]===q.a).length,trL=id=>OB.lessons.find(x=>x.id===id),trDone=id=>{const a=TR.attempts[id],l=trL(id);return !!(a&&l&&trScore(l,a.picks)===l.quiz.length)},trLocked=id=>!!TR.attempts[id]&&!trDone(id),trN=()=>OB.lessons.filter(l=>trDone(l.id)).length,hbOk=()=>!!(OB.handbook&&TR.hbVer===OB.handbook.version&&TR.hbName);
+const trRead=v=>({attempts:v&&v.attempts&&typeof v.attempts==='object'?v.attempts:{},resets:v&&v.resets&&typeof v.resets==='object'?v.resets:{},hbName:(v&&v.hbName)||'',hbVer:(v&&v.hbVer)||'',hbDate:(v&&v.hbDate)||''});
+// Always start from what's saved, so a quiz answered on another phone (or a retry Konnor allowed) is never overwritten.
+async function trSave(x,lid,picks){const r=await getDoc(doc(fs,'training/'+key));TR=trRead(r.exists()?r.data():null);
+ if(lid){if(TR.attempts[lid])return 'taken';TR.attempts={...TR.attempts,[lid]:{picks,at:Date.now()}}}
+ TR={...TR,...x};const v={driverId:P.driverId,portal:key,lessons:OB.lessons.filter(l=>trDone(l.id)).map(l=>l.id),attempts:TR.attempts,hbName:TR.hbName,hbVer:TR.hbVer,hbDate:TR.hbDate,at:serverTimestamp()};
+ if(Object.keys(TR.resets).length)v.resets=TR.resets;await setDoc(doc(fs,'training/'+key),v);return 'ok'}
 function renderTrain(){const el=$('train');if(!OB.lessons.length){el.innerHTML='';return}
  const N=OB.lessons.length,n=trN(),hb=hbOk(),all=n===N&&hb;
  if(all&&trOpen!=='all'&&!trOpen){el.innerHTML=`<div class="card"><b>Training complete ✓</b><p class="note" style="margin:4px 0 0">All ${N} lessons passed · handbook signed ${e(nice(TR.hbDate))}. <a href="#" data-t="all" style="color:var(--gold)">Review lessons</a></p></div>`;return}
  const rows=OB.lessons.map((l,i)=>{const ok=trDone(l.id),open=trOpen===l.id;
-  return`<div class="tr" data-t="${e(l.id)}" role="button" tabindex="0" aria-expanded="${open}"><span class="ic">${ART[l.art]||ART.book}</span><div><b>${i+1}. ${e(l.title)}</b><span class="note">${l.mins} min · ${l.quiz.length} quick questions</span></div><span class="st ${ok?'ok':'soft'}">${ok?'Passed ✓':open?'▲':'Start ›'}</span></div>${open?lessonHtml(l):''}`}).join('');
+  return`<div class="tr" data-t="${e(l.id)}" role="button" tabindex="0" aria-expanded="${open}"><span class="ic">${ART[l.art]||ART.book}</span><div><b>${i+1}. ${e(l.title)}</b><span class="note">${l.mins} min · ${l.quiz.length} quick questions</span></div><span class="st ${ok?'ok':trLocked(l.id)?'bad':'soft'}">${ok?'Passed ✓':trLocked(l.id)?'Locked':open?'▲':TR.resets[l.id]?'Retry ›':'Start ›'}</span></div>${open?lessonHtml(l):''}`}).join('');
  const hbRow=`<div class="tr" data-t="hb" role="button" tabindex="0"><span class="ic">${ART.book}</span><div><b>Sign the driver handbook</b><span class="note">${hb?'Signed '+e(nice(TR.hbDate)):'The key rules, in plain words · 3 min'}</span></div><span class="st ${hb?'ok':'soft'}">${hb?'Signed ✓':trOpen==='hb'?'▲':'Read ›'}</span></div>${trOpen==='hb'?hbHtml():''}`;
- el.innerHTML=`<div class="card"${all?'':' style="border-color:var(--gold)"'}><b style="font-size:18px">Driver training · ${n} of ${N} lessons</b><p class="note" style="margin:4px 0 0">Short lessons on how we work. Each ends with a few questions. Finish them all and sign the handbook before your first route.</p><div class="pbar"><i style="width:${Math.round((n+(hb?1:0))/(N+1)*100)}%"></i></div>${rows}${hbRow}</div>`}
-function lessonHtml(l){const m=trMsg[l.id]||{};
- return`<div class="lesson">${l.art==='photo'?GOODPHOTO:''}${l.body}<form data-quiz="${e(l.id)}">${l.quiz.map((q,qi)=>{const r=m.res&&m.res[qi];
-  return`<div class="qz"><p class="q">${qi+1}. ${e(q.q)}</p>${q.o.map((o,oi)=>`<label class="${r&&m.pick[qi]===oi?(r.ok?'right':'wrong'):''}"><input type="radio" name="q${qi}" value="${oi}" ${m.pick&&m.pick[qi]===oi?'checked':''}><span>${e(o)}</span></label>`).join('')}${r&&!r.ok?`<p class="why bad">Not quite. ${e(q.why)}</p>`:r&&r.ok?`<p class="why ok">Right. ${e(q.why)}</p>`:''}</div>`}).join('')}
- <div class="btnrow"><button class="btn sm" ${trBusy?'disabled':''}>${trDone(l.id)?'Check again':'Check my answers'}</button></div>${m.note?`<p class="note ${m.ok?'ok':'bad'}" role="status">${e(m.note)}</p>`:''}</form></div>`}
+ el.innerHTML=`<div class="card"${all?'':' style="border-color:var(--gold)"'}><b style="font-size:18px">Driver training · ${n} of ${N} lessons</b><p class="note" style="margin:4px 0 0">Short lessons on how we work. Each ends with a few questions. <b>You get one try at each quiz</b>, so read the lesson first. Finish them all and sign the handbook before your first route.</p><div class="pbar"><i style="width:${Math.round((n+(hb?1:0))/(N+1)*100)}%"></i></div>${rows}${hbRow}</div>`}
+function lessonHtml(l){const m=trMsg[l.id]||{},a=TR.attempts[l.id],done=!!a,pick=done?a.picks:(m.pick||[]),pass=trDone(l.id),got=done?trScore(l,a.picks):0;
+ return`<div class="lesson">${l.art==='photo'?GOODPHOTO:''}${l.body}<form data-quiz="${e(l.id)}">${done?'':`<p class="note" style="margin:14px 0 0"><b>One try only.</b> Once you check your answers, this quiz locks.${TR.resets[l.id]?' Konnor allowed you to retake it.':''}</p>`}${l.quiz.map((q,qi)=>{const ok=pick[qi]===q.a;
+  return`<div class="qz"><p class="q">${qi+1}. ${e(q.q)}</p>${q.o.map((o,oi)=>`<label class="${done&&pick[qi]===oi?(ok?'right':'wrong'):''}"><input type="radio" name="q${qi}" value="${oi}" ${pick[qi]===oi?'checked':''} ${done?'disabled':''}><span>${e(o)}</span></label>`).join('')}${done&&pass?`<p class="why ok">Right. ${e(q.why)}</p>`:done&&!ok?'<p class="why bad">Not right.</p>':''}</div>`}).join('')}
+ ${done?(pass?`<p class="note ok" role="status">Passed ✓ ${got} of ${l.quiz.length} right.</p>`:`<div class="card" style="margin-top:12px;border-color:var(--bad)" role="status"><b>${got} of ${l.quiz.length} right. This quiz is locked.</b><p class="note" style="margin:4px 0 8px">Konnor gets a notice and can let you retake it. Read the lesson again while you wait.</p><a class="btn sm ghost" href="sms:5203702162?&body=${encodeURIComponent('Hi, this is '+P.first+'. Can I retake the "'+l.title+'" quiz?')}">Text Konnor to ask</a></div>`)
+ :`<div class="btnrow"><button class="btn sm" ${trBusy?'disabled':''}>Check my answers</button></div>${m.note?`<p class="note ${m.ok?'ok':'bad'}" role="status">${e(m.note)}</p>`:''}`}</form></div>`}
 function hbHtml(){const h=OB.handbook;return`<div class="lesson hb">${h.html}<form data-hb style="margin-top:12px">
  <label>Type your full name to sign<input type="text" id="hbName" value="${e(TR.hbName||(INFO&&INFO.legalName)||P.name||'')}" autocomplete="name" maxlength="80"></label>
  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="hbAgree" style="margin-top:4px;accent-color:#d4af37" ${hbOk()?'checked':''}><span>I've read the driver handbook and I agree to follow it.</span></label>
@@ -281,12 +286,10 @@ document.addEventListener('submit',async ev=>{const f=ev.target;
  if(f.dataset.quiz){ev.preventDefault();const l=OB.lessons.find(x=>x.id===f.dataset.quiz);if(!l||trBusy)return;
   const pick=l.quiz.map((q,qi)=>{const c=f.querySelector(`input[name="q${qi}"]:checked`);return c?+c.value:-1});
   if(pick.includes(-1)){trMsg[l.id]={pick,note:'Answer every question first.'};renderTrain();return}
-  const res=pick.map((p,qi)=>({ok:p===l.quiz[qi].a})),bad=res.filter(r=>!r.ok).length;
-  if(bad){trMsg[l.id]={pick,res,note:`${bad} to fix. Read the hint, then try again.`};renderTrain();return}
-  trBusy=true;trMsg[l.id]={pick,res,note:'Saving…',ok:true};renderTrain();
-  try{if(!trDone(l.id))await trSave({lessons:[...TR.lessons,l.id]});trBusy=false;trMsg[l.id]={pick,res,note:'Passed ✓ Nice work.',ok:true};
-   const next=OB.lessons.find(x=>!trDone(x.id));trOpen=next?next.id:(hbOk()?'':'hb');setTimeout(()=>{renderTrain();const x=document.querySelector(`[data-t="${trOpen}"]`);x&&x.scrollIntoView({behavior:'smooth',block:'start'})},700)}
-  catch(x){trBusy=false;trMsg[l.id]={pick,res,note:'It didn\'t save. Check your connection and try again.'}}renderTrain();return}
+  if(TR.attempts[l.id])return;trBusy=true;trMsg[l.id]={pick,note:'Checking…',ok:true};renderTrain();
+  try{const r=await trSave({},l.id,pick);trBusy=false;trMsg[l.id]={};
+   if(trDone(l.id)&&r==='ok'){const next=OB.lessons.find(x=>!trDone(x.id)&&!trLocked(x.id));const to=next?next.id:(hbOk()?'':'hb');setTimeout(()=>{trOpen=to;renderTrain();const x=document.querySelector(`[data-t="${trOpen}"]`);x&&x.scrollIntoView({behavior:'smooth',block:'start'})},1400)}}
+  catch(x){trBusy=false;trMsg[l.id]={pick,note:'It didn\'t save, so it doesn\'t count yet. Check your connection and try again.'}}renderTrain();return}
  if(f.dataset.hb!==undefined){ev.preventDefault();const nm=$('hbName').value.trim().replace(/\s+/g,' '),m=$('hbMsg');
   if(nm.length<3||!/\s/.test(nm)){m.className='note bad';m.textContent='Type your first and last name.';return}
   if(!$('hbAgree').checked){m.className='note bad';m.textContent='Check the box to agree.';return}
@@ -310,7 +313,7 @@ async function upload(k,input){const f=input.files[0],m=$('m_'+k);if(!f)return;m
  CID=(INFO&&INFO.contractId)||(P.contract&&P.contract.id)||'';CST=P.contract&&P.contract.id===CID?P.contract.status:'';
  if(CID){try{const c=await getDoc(doc(fs,'contracts/'+CID));if(c.exists())CST=c.data().status;else{CST='';CID=''}}catch(x){}}
  if(!CID&&P.contract&&P.contract.status==='signed')CST='signed';
- try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists()){const v=t.data();TR={lessons:Array.isArray(v.lessons)?v.lessons:[],hbName:v.hbName||'',hbVer:v.hbVer||'',hbDate:v.hbDate||''}}}catch(x){}
+ try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  $('app').hidden=false;render()})();
 </script>
