@@ -48,6 +48,8 @@ onAuthStateChanged(auth,async u=>{
  const user={isOwner:async()=>em===OWNER,id:async()=>u.uid,email:em,
   profiles:async ids=>{const all=await getDocs(collection(fs,'users')),o={};all.forEach(x=>{o[x.id]=x.data()});ids.forEach(i=>{if(OLD_IDS[i])o[i]={name:NAMES[OLD_IDS[i]]}});return o},
   signOut:()=>signOut(auth),
+  exportAll:async cols=>{const out={};for(const c of cols){const q=await getDocs(collection(fs,c));out[c]=q.docs.map(x=>({id:x.id,data:dec(x.data())}))}return out},
+  dropApp:id=>deleteDoc(doc(fs,'applications/'+id)),
   importAll:async(cols,me)=>{const ops=[];Object.entries(cols).forEach(([c,list])=>list.forEach(r=>{const v={...r.data};if(c==='history'&&OLD_IDS[v.by])v.by=me;ops.push([c+'/'+r.id,v])}));
    for(let i=0;i<ops.length;i+=400){const b=writeBatch(fs);ops.slice(i,i+400).forEach(([p,v])=>b.set(doc(fs,p),enc(v)));await b.commit()}return ops.length}};
  window.fbResolve({db,user});
@@ -386,8 +388,9 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <div class="chips" id="lbFilter" style="margin-bottom:8px"><button type="button" class="chip" data-lb="30" aria-pressed="true">Last 30 days</button><button type="button" class="chip" data-lb="all">All time</button></div>
 <div class="scroll"><table class="lb" id="lbTable"><thead><tr><th>#</th><th>Driver</th><th class="num">Per day</th><th class="num">Days worked</th><th class="num">Total</th><th class="num">Fail rate</th></tr></thead><tbody></tbody></table></div>
 <div class="card" id="appBox" style="margin-top:28px"><div class="row" style="justify-content:space-between"><h3>Applications</h3><button type="button" class="btn ghost sm" id="appCopy">Copy apply link</button></div>
-<p class="note" style="margin:4px 0 10px">Share the apply link. Applications arrive at Konnor's phone as a text. Paste one here to add the applicant.</p>
-<details class="add" id="appAdd" style="margin:0"><summary class="btn sm">+ Add application</summary>
+<p class="note" style="margin:4px 0 10px">Share the apply link. New applications show up here. Add each one as an applicant to screen it, or dismiss it.</p>
+<div id="appInbox"></div>
+<details class="add" id="appAdd" style="margin:0"><summary class="btn ghost sm">+ Paste a texted application</summary>
 <label>Paste the application text<textarea id="appText" rows="6" placeholder="D.A. Logistics driver application&#10;Name: …"></textarea></label>
 <div id="appPrev" style="margin-top:10px"></div></details></div>
 <div id="hiring"></div>
@@ -408,6 +411,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <section data-view="profile"><div id="profile"></div></section>
 
 <section data-view="team">
+<div class="card own" id="bkCard" style="margin-bottom:20px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><h3 style="margin:0">Backup</h3><p class="note" id="bkNote" style="margin:4px 0 0"></p></div><button type="button" class="btn sm" id="bkBtn">Download backup</button></div></div>
 <h2>Team</h2>
 <div class="cards" id="teamCards"></div>
 <details class="add"><summary class="btn ghost">+ Add a team member</summary>
@@ -605,7 +609,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
 
 const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:0.5,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}]};
-const S={schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
+const S={applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
 let db=null,user=null,myId=null,editId=null,wk=monday(today()),range='7',dFilter='cur',hFilter='others',aRange='month',lbRange='30',bulk=[],sheetText='';
 const hrsOf=h=>{if(!h.start||!h.end)return +h.hours||0;const [a,b]=h.start.split(':').map(Number),[c,d]=h.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return Math.round(m/60*100)/100};
 const hrRate=(n,dt=today())=>{const r=R();return+rateAt((r.hrRates||{})[n],(r.hrRateChanges||{})[n],dt)||0};
@@ -780,7 +784,9 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
  {const seen={};S.drivers.forEach(d=>{const k=nameKey(d.name);(seen[k]=seen[k]||[]).push(d)});Object.values(seen).filter(g=>g.length>1).forEach(g=>A('Drivers',`<b class="late">${g.length} drivers are named ${esc(g[0].name)}.</b> Their pay is being combined. Rename one with a middle or last initial.`,true))}
  S.drivers.filter(current).forEach(d=>docDates(d).forEach(x=>{if(x.days<=30)A('Drivers',`<strong>${esc(d.name)}</strong>'s ${x.label} ${x.days<0?'<b class="late">expired '+esc(nice(x.date))+'</b>':x.days===0?'<b class="late">expires today</b>':'expires '+esc(nice(x.date))+' ('+x.days+(x.days===1?' day':' days')+')'}. <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`,x.days<=7)}));
  {const wk=addDays(t,-7);S.drivers.forEach(d=>noShows(d,wk).forEach(dt=>A('Drivers',`<strong>${esc(d.name)}</strong> said Yes for ${esc(nice(dt))} but no delivery is logged. <a href="#log" data-day="${esc(dt)}">Log it</a> or <a href="#driver/${encodeURIComponent(d.id)}">excuse it</a>`)))}
+ if(S.applications.length)A('Drivers',`${S.applications.length===1?'<strong>'+esc(S.applications[0].name||'Someone')+'</strong> sent an application':S.applications.length+' new applications'}. Add or dismiss ${S.applications.length===1?'it':'them'}. <a href="#drivers">Open applications</a>`,false);
  S.drivers.filter(d=>d.status==='Applicant').forEach(d=>A('Drivers',d.screen==='passed'?`<strong>${esc(d.name)}</strong> passed screening and is waiting for Konnor's approval. <a href="#drivers">Review</a>`:`New application from <strong>${esc(d.name)}</strong> to screen. <a href="#drivers">Review</a>`));
+ if(S.owner&&S.loaded&&S.deliveries.length){const t0=bkAt(),dd=t0?Math.floor((Date.now()-t0)/864e5):null;if(!t0||dd>=7)A('Team',`${t0?'Your last backup on this phone was '+dd+' days ago':'You haven\'t downloaded a backup on this phone yet'}. <a href="#team">Download one</a>`,false)}
  if(S.owner){S.team.filter(x=>!/owner/i.test(x.role||'')&&!hrRate(x.name)).forEach(x=>A('Team',`<strong>${esc(x.name)}</strong>'s hourly rate isn't set. <a href="#money" data-jump="rForm">Set it</a>`));
   const wk=Date.now()-7*864e5,oth=S.history.filter(h=>h.by&&h.by!==myId&&h.at>=wk),mon=oth.filter(h=>MONEY.includes(h.col));
   if(oth.length)A('Activity',`${oth.length} ${oth.length===1?'change':'changes'} by Bryan or Hailey in the last 7 days${mon.length?`, <b class="late">${mon.length} to money items</b>`:''}. <a href="#money" data-jump="histList">Review</a>`,mon.length)}
@@ -999,7 +1005,15 @@ function remindLink(d){const m=missingDocs(d).filter(x=>x!=='phone number'),ex=d
  return`<a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="sms:${esc(String(d.phone).replace(/[^0-9+]/g,''))}?&body=${esc(encodeURIComponent(body))}">Text reminder</a>`}
 function trialStats(d){const t=today(),dels=S.deliveries.filter(x=>x.driver===d.name&&x.date<=t),pk=dels.reduce((a,x)=>a+(+x.packages||0),0),f=dels.reduce((a,x)=>a+(+x.failed||0),0),days=new Set(dels.map(x=>x.date)).size;
  const inDays=d.start&&d.start<=t?Math.round((parse(t)-parse(d.start))/864e5)+1:0;return{pk,f,days,avg:days?Math.round(pk/days):0,inDays,due:d.status==='Trial'&&inDays>=8}}
-function renderHiring(){const L=S.drivers.filter(d=>d.status==='Applicant'||d.status==='Trial').map(d=>({d,...trialStats(d)})).sort((a,b)=>(b.due-a.due)||((a.d.status==='Applicant'?0:1)-(b.d.status==='Applicant'?0:1))||(a.d.start||'').localeCompare(b.d.start||''));
+function appCard(a,key){const twin=sameName(a.name),fl=appFlags(a.app);
+ return`<div class="card" style="background:#121212;margin-bottom:10px"><strong>${esc(a.name)}</strong><div class="note">${esc(a.phone||'No phone')}${a.email?' · '+esc(a.email):''}${a.app.zip?' · ZIP '+esc(a.app.zip):''}${a.at?' · sent '+esc(new Date(a.at).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'})):''}</div>
+ <div class="row" style="gap:6px;margin:8px 0">${[['age','18+'],['lic','License'],['ins','Insurance'],['car','Vehicle']].map(([k,l])=>`<span class="pill ${a.app[k]?'ok':'warn'}">${a.app[k]?'✓':'✗'} ${l}</span>`).join(' ')}</div>
+ ${appLine(a.app)?`<p class="note" style="margin:0 0 8px">${esc(appLine(a.app))}</p>`:''}
+ ${twin?`<p class="note" style="color:var(--bad)">${esc(twin.name)} is already on the list (${esc(twin.status.toLowerCase())}). <a href="#driver/${encodeURIComponent(twin.id)}">Open their profile</a>.</p>`:fl.length?`<p class="note" style="color:var(--bad);margin:0 0 8px">Doesn't meet: ${esc(fl.join(', '))}. You can still add them.</p>`:''}
+ <div class="row" style="gap:8px">${twin?'':`<button type="button" class="btn sm" ${key}>Add as applicant</button>`}${key.startsWith('data-inbox')?`<button type="button" class="btn ghost sm" data-drop="${esc(key.split('"')[1])}">Dismiss</button>`:''}</div></div>`}
+function renderInbox(){const el=$('#appInbox');if(!el)return;const L=S.applications.slice().sort((a,b)=>(a.at||0)-(b.at||0));
+ el.innerHTML=L.length?L.map(r=>{const a=parseApp(r.text);if(!a)return`<div class="card" style="background:#121212;margin-bottom:10px"><strong>${esc(r.name||'Unreadable application')}</strong><p class="note">This application couldn't be read.</p><button type="button" class="btn ghost sm" data-drop="${esc(r.id)}">Dismiss</button></div>`;a.at=r.at;return appCard(a,`data-inbox="${esc(r.id)}"`)}).join(''):'<p class="note" style="margin:0 0 10px">No new applications.</p>'}
+function renderHiring(){renderInbox();const L=S.drivers.filter(d=>d.status==='Applicant'||d.status==='Trial').map(d=>({d,...trialStats(d)})).sort((a,b)=>(b.due-a.due)||((a.d.status==='Applicant'?0:1)-(b.d.status==='Applicant'?0:1))||(a.d.start||'').localeCompare(b.d.start||''));
  const due=L.filter(x=>x.due).length;
  $('#hiring').innerHTML=L.length?`<h2 style="margin-top:32px">Hiring</h2><p class="note">Applicant → Trial → Active. Trials are reviewed after 7 days.${due?` <b style="color:var(--gold)">${due} ${due===1?'review is':'reviews are'} due.</b>`:''}</p><div class="cards">${L.map(({d,pk,f,days,avg,inDays,due})=>{const miss=missingDocs(d),ex=docDates(d).filter(x=>x.days<=30);
  const chk=[['contract','Contract'],['license','License'],['insurance','Insurance'],['phone','Phone']].map(([k,l])=>`<span class="pill ${d[k]?'ok':'warn'}">${d[k]?'✓':'✗'} ${l}</span>`).join(' ');
@@ -1052,7 +1066,10 @@ function renderDrivers(){renderPayday();renderBoard();renderHiring();$('#wkLbl')
   <label style="margin-top:8px">Why they left (if let go)<input data-dfield="${esc(d.id)}|reason" value="${esc(d.reason||'')}" placeholder="e.g. Broke the contract"></label>
   <label style="margin-top:8px">Last day<input type="date" data-dfield="${esc(d.id)}|endDate" value="${esc(d.endDate||'')}"></label></details></div>`}).join('')||'<p class="muted">No drivers here.</p>'}
 
-function renderTeam(){
+const BK_KEY='daBackupAt',bkAt=()=>{try{return+localStorage.getItem(BK_KEY)||0}catch(e){return 0}};
+function renderBackup(){const n=$('#bkNote');if(!n)return;const t=bkAt(),d=t?Math.floor((Date.now()-t)/864e5):null;
+ n.innerHTML=t?`Last downloaded on this phone ${d===0?'today':d===1?'yesterday':d+' days ago'}.${d>=7?' <b class="late">Time for a new one.</b>':''}`:'Save a copy of every record to your phone. Do this once a week.'}
+function renderTeam(){renderBackup();
  $('#teamCards').innerHTML=S.team.map(t=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(t.name)}</h3><span class="pill ok">${esc(t.role||'Team')}</span></div><p style="margin:6px 0 2px">${t.phone?tel(t.phone):'<span class="muted">No phone yet</span>'}</p>${t.start?`<p class="muted" style="margin:0;font-size:14px">Started ${esc(nice(t.start))}</p>`:''}${t.notes?`<p class="note" style="margin:6px 0 0">${esc(t.notes)}</p>`:''}${/owner/i.test(t.role||'')?'':(()=>{const w=monday(today()),m=today().slice(0,7),hw=S.hours.filter(h=>h.person===t.name&&h.date>=w).reduce((a,h)=>a+hrsOf(h),0),hm=S.hours.filter(h=>h.person===t.name&&(h.date||'').slice(0,7)===m).reduce((a,h)=>a+hrsOf(h),0),rt=hrRate(t.name);return`<div class="hrbox"><div><span>This week</span><b>${hw.toLocaleString()} hrs</b>${rt?`<small>${money(hrPay(t.name,w))}</small>`:''}</div><div><span>This month</span><b>${hm.toLocaleString()} hrs</b>${rt?`<small>${money(hrPay(t.name,m+'-01',m+'-31'))}</small>`:''}</div><div><span>Rate</span><b>${rt?money(rt)+'/hr':'Not set'}</b></div></div>`})()}<div class="row" style="margin-top:8px">${/owner/i.test(t.role||'')?'':`<button class="btn sm" data-loghr="${esc(t.name)}">+ Log hours</button>`}<button class="btn ghost sm" data-delt="${esc(t.id)}">Remove</button></div></div>`).join('');
  const hourly=S.team.filter(t=>!/owner/i.test(t.role||''));
  const sel=$('#hrWho').value;$('#hrWho').innerHTML=hourly.map(t=>`<option>${esc(t.name)}</option>`).join('');if(sel)$('#hrWho').value=sel;
@@ -1163,7 +1180,7 @@ const setHH=()=>document.documentElement.style.setProperty('--hh',document.query
 
 const status=(t,bad)=>{const e=$('#status');e.hidden=!t;e.textContent=t||'';e.style.color=bad?'var(--bad)':'';if(t&&bad)nope(e)};
 let tt;function toast(msg,undo){$('#toastMsg').textContent=msg;$('#toastOk').toggleAttribute('hidden',!/^(Saved|Updated|Paid|Approved|Added|Marked)/.test(msg));if(/^(Choose|Client rate|Nothing|No earlier|This week isn|That isn|Could not)/.test(msg))setTimeout(()=>nope($('#toast')),180);const u=$('#toastUndo');u.hidden=!undo;u.onclick=undo?async()=>{hideToast();await undo()}:null;$('#toast').getAnimations().forEach(a=>a.cancel());$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,undo?7000:3000)}
-const COLN={schedule:'Schedule',deliveries:'Delivery',drivers:'Driver',team:'Team member',extras:'Bonus/deduction',paid:'Pay status',transfers:'Bryan payback',expenses:'Expense',settings:'Rates',hours:'Hours'};
+const COLN={applications:'Application',schedule:'Schedule',deliveries:'Delivery',drivers:'Driver',team:'Team member',extras:'Bonus/deduction',paid:'Pay status',transfers:'Bryan payback',expenses:'Expense',settings:'Rates',hours:'Hours'};
 const MONEY=['settings','extras','paid','transfers','expenses'];
 function oldOf(path){const [c,id]=path.split('/');if(c==='settings')return S.settings;if(c==='paid')return S.paidDocs.find(x=>x.id===id)||null;return(S[c]||[]).find(x=>x.id===id)||null}
 function describe(c,d){if(!d)return'';switch(c){
@@ -1264,15 +1281,31 @@ $('#hrTable').addEventListener('click',e=>{const b=e.target.closest('[data-delh]
 $('#wkPrev').addEventListener('click',()=>{wk=addDays(wk,-7);renderDrivers()});$('#wkNext').addEventListener('click',()=>{wk=addDays(wk,7);renderDrivers()});$('#wkNow').addEventListener('click',()=>{wk=monday(today());renderDrivers()});
 $('#attn').addEventListener('click',e=>{const a=e.target.closest('[data-week]');if(a)wk=a.dataset.week;const dy=e.target.closest('[data-day]');if(dy){$('#fDate').value=dy.dataset.day;renderLog()}if(e.target.closest('[data-open-alerts]'))$('#alerts').showModal()});
 $('#bell').addEventListener('click',()=>$('#alerts').showModal());
+$('#bkBtn').addEventListener('click',async e=>{const b=e.target;b.disabled=true;b.textContent='Preparing…';
+ try{const cols=await user.exportAll(['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history']),n=Object.values(cols).reduce((a,l)=>a+l.length,0),day=today();
+  const blob=new Blob([JSON.stringify({app:'D.A. Logistics',takenAt:new Date().toISOString(),takenBy:user.email,collections:cols},null,1)],{type:'application/json'});
+  const f=new File([blob],'DA_Logistics_backup_'+day+'.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[f],title:'D.A. Logistics backup'})}catch(x){if(x.name==='AbortError'){b.disabled=false;b.textContent='Download backup';return}throw x}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  try{localStorage.setItem(BK_KEY,String(Date.now()))}catch(x){}renderBackup();render();toast('Backup saved: '+n+' records')}
+ catch(x){status('The backup could not be made. Check your connection and try again.',true)}
+ b.disabled=false;b.textContent='Download backup'});
 $('#appCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(APPLY_URL);toast('Apply link copied')}catch(e){toast(APPLY_URL)}});
 const appPreview=()=>{const a=parseApp($('#appText').value),el=$('#appPrev');if(!$('#appText').value.trim()){el.innerHTML='';return}
  if(!a){el.innerHTML='<p class="note" style="color:var(--bad)">This doesn\'t look like an application. It needs at least a "Name:" line.</p>';return}
+  el.innerHTML=appCard(a,'id="appSave"');return;
  const twin=sameName(a.name),fl=appFlags(a.app);
  el.innerHTML=`<div class="card" style="background:#121212"><strong>${esc(a.name)}</strong><div class="note">${esc(a.phone||'No phone')}${a.email?' · '+esc(a.email):''}${a.app.zip?' · ZIP '+esc(a.app.zip):''}</div>
  <div class="row" style="gap:6px;margin:8px 0">${[['age','18+'],['lic','License'],['ins','Insurance'],['car','Vehicle']].map(([k,l])=>`<span class="pill ${a.app[k]?'ok':'warn'}">${a.app[k]?'✓':'✗'} ${l}</span>`).join(' ')}</div>
  ${appLine(a.app)?`<p class="note" style="margin:0 0 8px">${esc(appLine(a.app))}</p>`:''}
  ${twin?`<p class="note" style="color:var(--bad)">${esc(twin.name)} is already on the list (${esc(twin.status.toLowerCase())}). <a href="#driver/${encodeURIComponent(twin.id)}">Open their profile</a> instead.</p>`:`${fl.length?`<p class="note" style="color:var(--bad);margin:0 0 8px">Doesn't meet: ${esc(fl.join(', '))}. You can still add them.</p>`:''}<button type="button" class="btn" id="appSave">Add as applicant</button>`}</div>`};
 $('#appText').addEventListener('input',appPreview);
+$('#appInbox').addEventListener('click',async e=>{const dr=e.target.closest('[data-drop]');
+ if(dr){const r=S.applications.find(x=>x.id===dr.dataset.drop);if(!r)return;if(dr.dataset.sure!=='1'){dr.dataset.sure='1';dr.textContent='Tap again to dismiss';setTimeout(()=>{if(dr.isConnected){dr.dataset.sure='';dr.textContent='Dismiss'}},4000);return}
+  dr.disabled=true;try{await user.dropApp(r.id);toast('Dismissed '+(r.name||'application'),()=>db.doc('applications/'+r.id).set({text:r.text,name:r.name||'',at:new Date(r.at||Date.now())}).catch(()=>status('Could not bring it back.',true)))}catch(x){dr.disabled=false;status('That could not be dismissed. You may not have permission.',true)}return}
+ const ib=e.target.closest('[data-inbox]');if(!ib)return;const r=S.applications.find(x=>x.id===ib.dataset.inbox),a=r&&parseApp(r.text);if(!a||sameName(a.name))return;ib.disabled=true;
+ if(r.at)a.app.received=new Date(r.at).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'});const id=uid();
+ if(await save('drivers/'+id,{id,name:a.name,phone:a.phone,email:a.email,licenseExp:a.licenseExp,start:'',status:'Applicant',contract:false,license:false,insurance:false,screen:'',app:a.app})){try{await user.dropApp(r.id)}catch(x){}toast('Added '+a.name+' as an applicant')}else ib.disabled=false});
 $('#appPrev').addEventListener('click',async e=>{if(e.target.id!=='appSave')return;const a=parseApp($('#appText').value);if(!a||sameName(a.name))return;e.target.disabled=true;const id=uid();
  if(await save('drivers/'+id,{id,name:a.name,phone:a.phone,email:a.email,licenseExp:a.licenseExp,start:'',status:'Applicant',contract:false,license:false,insurance:false,screen:'',app:a.app})){$('#appText').value='';appPreview();$('#appAdd').open=false;toast('Added '+a.name+' as an applicant')}else e.target.disabled=false});
 async function schSave(id,patch){const dt=schDate(),d=S.drivers.find(x=>x.id===id);if(!d)return;const k=dt+'_'+id,old=S.schedule.find(x=>x.id===k)||{};await save('schedule/'+k,{asked:null,reply:'',...old,id:k,date:dt,driverId:id,name:d.name,...patch})}
@@ -1450,8 +1483,8 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
  S.owner=await user.isOwner();myId=await user.id();
  $('#who').textContent=user.email;$('#outBtn').onclick=()=>user.signOut();
  const timer2=setTimeout(()=>{if(!S.loaded)status('Still connecting to your data. If this keeps up, reopen the app.',true)},10000);
- const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history'],seen=new Set();
- cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>({id:d.id,...d.data()}));
+ const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications'],seen=new Set();
+ cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>{const v={id:d.id,...d.data()};if(v.at&&v.at.toMillis)v.at=v.at.toMillis();return v});
   if(c==='paid'){S.paidDocs=docs;S.paid={};docs.forEach(d=>{if(d.paid)S.paid[d.driver+'|'+d.week]=true})}
   else if(c==='settings'){const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF}}
   else if(c==='team')S.team=docs.sort((a,b)=>(a.order??99)-(b.order??99));

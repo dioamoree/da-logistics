@@ -43,6 +43,17 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Driver applications from the public apply page: anyone can send one, nobody can change one,
+    // only the team can read or remove them. Short text only, stamped with the server time.
+    match /applications/{id} {
+      allow read, delete: if team();
+      allow create: if d().keys().hasOnly(['text','name','at']) && d().keys().hasAll(['text','name','at'])
+        && d().text is string && d().text.size() > 0 && d().text.size() <= 3000
+        && d().name is string && d().name.size() > 0 && d().name.size() <= 80
+        && d().at == request.time;
+      allow update: if false;
+    }
+
     // Each person's display name, written by that person
     match /users/{uid} {
       allow read: if team();

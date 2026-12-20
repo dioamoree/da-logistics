@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drive with D.A. Logistics</title>
-<meta name="claude:search" content="A driver job application for D.A. Logistics, a package delivery company in Phoenix, Arizona. Applicants answer short questions about themselves, their license, insurance, vehicle and availability, then send the answers by text message. Black and gold, made for phones.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +28,7 @@ h1,h2{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.05;margin:0}
 <header class="hero"><div class="in">
 <div class="brand">D.A. LOGISTICS · PHOENIX, AZ</div>
 <h1>Deliver packages. Get paid every Friday.</h1>
-<p>We're hiring independent delivery drivers. Fill this out in about 3 minutes and send it to us by text.</p>
+<p>We're hiring independent delivery drivers. Fill this out in about 3 minutes and tap Send.</p>
 <div class="facts"><span>Paid per package</span><span>Weekly pay</span><span>18+ with license and insurance</span></div>
 </div></header>
 
@@ -98,27 +97,41 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 </fieldset>
 
 <p class="err" id="err" role="alert" hidden></p>
-<button class="btn" type="submit">Review and send</button>
-<p class="fine">Your answers are sent only when you tap Send in your messages. Nothing is saved on this page.</p>
+<button class="btn" type="submit" id="sendBtn">Send application</button>
+<p class="fine">Your answers go straight to D.A. Logistics when you tap Send. Only our hiring team can see them.</p>
 </form>
 
 <style>
-#done[hidden]{display:none}
+#done[hidden],#okBox[hidden],#failBox[hidden]{display:none}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;white-space:pre-wrap;font-size:15px}
 #done h2{font-size:30px}
 .num{font:700 22px 'Space Grotesk',sans-serif;color:var(--gold)}
 </style>
 <section id="done" hidden aria-live="polite">
- <h2>Almost done</h2>
- <p>Tap the button to open a text with your answers, then tap Send.</p>
- <a class="btn" id="send" href="#">Text my application</a>
- <button class="btn ghost" type="button" id="copy">Copy my answers</button>
- <p class="fine">If the text doesn't open, copy your answers and text them to <span class="num">520-370-2162</span>.</p>
+ <div id="okBox">
+  <h2>Application sent ✓</h2>
+  <p>Thank you! We got your application and will reach out by text or phone.</p>
+  <a class="btn ghost" id="ping" href="#">Text us that you applied (optional)</a>
+ </div>
+ <div id="failBox" hidden>
+  <h2>Almost done</h2>
+  <p>We couldn't send it from this page. Tap the button to open a text with your answers, then tap Send.</p>
+  <a class="btn" id="send" href="#">Text my application</a>
+  <button class="btn ghost" type="button" id="copy">Copy my answers</button>
+  <p class="fine">If the text doesn't open, copy your answers and text them to <span class="num">520-370-2162</span>.</p>
+  <button class="btn ghost" type="button" id="edit">Change my answers</button>
+ </div>
  <div class="sum" id="sum"></div>
- <button class="btn ghost" type="button" id="edit">Change my answers</button>
 </section>
 </main>
 
+<script type="module">
+// Saves the application to the D.A. Logistics database. Anyone may add one; only the team can read them.
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const db=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
+window.saveApplication=(text,name)=>Promise.race([addDoc(collection(db,'applications'),{text:text.slice(0,3000),name:name.slice(0,80),at:serverTimestamp()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
+</script>
 <script>
 {
 const $=i=>document.getElementById(i),TO='5203702162';
@@ -144,11 +157,13 @@ $('app').addEventListener('submit',e=>{e.preventDefault();
   'Experience: '+($('exp').value.trim().replace(/\s+/g,' ')||'None given'),
   'Heard about us: '+($('heard').value.trim()||'Not given')].join('\n');
  $('sum').textContent=text;$('send').href='sms:'+TO+'?&body='+encodeURIComponent(text);
- $('app').hidden=true;$('done').hidden=false;scrollTo(0,0)});
+ $('ping').href='sms:'+TO+'?&body='+encodeURIComponent('Hi, this is '+$('name').value.trim()+'. I just applied to drive with D.A. Logistics.');
+ const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
+ const show=ok=>{b.disabled=false;b.textContent='Send application';$('okBox').hidden=!ok;$('failBox').hidden=ok;$('app').hidden=true;$('done').hidden=false;scrollTo(0,0)};
+ (window.saveApplication?window.saveApplication(text,$('name').value.trim()):Promise.reject()).then(()=>show(true),()=>show(false))});
 $('edit').addEventListener('click',()=>{$('done').hidden=true;$('app').hidden=false});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Press and hold the answers below to copy'}});
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
