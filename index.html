@@ -425,10 +425,24 @@ details.wkd[open]>summary{margin-bottom:12px}
 .opk b{font:700 22px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}.opk small{display:block;font-size:12px;color:var(--soft)}
 @media(min-width:760px){.orow{grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) 90px 32px;grid-template-areas:'n s p a'}}
 .back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px 0 8px;margin:0 0 10px -8px;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px}
-#backFab{display:none;position:fixed;left:16px;bottom:24px;z-index:7;align-items:center;gap:6px;height:48px;padding:0 18px 0 14px;border-radius:24px;border:1px solid rgba(212,175,55,.55);background:rgba(17,15,12,.94);color:var(--gold);font:700 16px/1 inherit;box-shadow:0 6px 24px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer}
-body[data-v=profile] #backFab{display:inline-flex}
+#backFab{display:none;position:fixed;left:16px;bottom:24px;z-index:7;place-items:center;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid rgba(212,175,55,.6);background:rgba(17,15,12,.92);color:var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 4px rgba(212,175,55,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}
+body[data-v=profile] #backFab{display:grid}
+body[data-v=profile] #backFab.show{opacity:1;transform:none;pointer-events:auto}
+body[data-v=profile] main{padding-bottom:150px}
 @media(max-width:720px){#backFab{bottom:calc(84px + env(safe-area-inset-bottom))}}
-.phero{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.phero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;padding:20px;margin-bottom:14px;border-radius:22px;border:1px solid rgba(212,175,55,.32);background:radial-gradient(120% 140% at 0% 0%,rgba(212,175,55,.18),rgba(212,175,55,0) 55%),rgba(17,15,12,.86);box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+.phero:after{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(243,215,122,.7),transparent)}
+.pav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;line-height:1;letter-spacing:.5px;color:#141210;background:linear-gradient(145deg,#f6dd86,#c99a2a);box-shadow:0 0 0 3px rgba(212,175,55,.18),0 6px 18px rgba(212,175,55,.25)}
+.phero h2{margin:0;font-size:28px;line-height:1.1;overflow-wrap:anywhere}
+.phero .phsub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px;color:var(--soft);margin-top:6px}.phero .phsub .pill{margin:0}
+.phero .pchips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.phero .pchips>*{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--ink,#f2efe8)}
+.phero .pchips a.pc{color:var(--gold);border-color:rgba(212,175,55,.45)}
+.phero .pchips svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phero .pchips .okc{color:#8fe3a8;border-color:rgba(143,227,168,.35)}.phero .pchips .warnc{color:#ffb37a;border-color:rgba(255,179,122,.4)}
+.phero #bdgRow{grid-column:1/-1;margin:14px 0 0!important;gap:6px;display:flex;flex-wrap:wrap}
+.phero #bdgRow .bdg{margin:0;font-size:12px;padding:4px 10px}
+@media(max-width:480px){.phero{padding:16px}.pav{width:56px;height:56px;font-size:20px}.phero h2{font-size:24px}}
 .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media(max-width:860px){.pgrid{grid-template-columns:1fr}}
 .wbars{display:flex;align-items:flex-end;gap:8px;height:170px;margin-top:12px}
 .wb{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
@@ -555,7 +569,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <div id="appPrev" style="margin-top:10px"></div></details></div>
 </section>
 <section data-view="profile"><div id="profile"></div></section>
-<button type="button" id="backFab" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+<button type="button" id="backFab" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
 <section data-view="team">
 <div class="card own" id="bkCard" style="margin-bottom:20px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><h3 style="margin:0">Backup</h3><p class="note" id="bkNote" style="margin:4px 0 0"></p></div><button type="button" class="btn sm" id="bkBtn">Download backup</button></div></div>
@@ -1046,8 +1060,8 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
  const chartW=wp.slice(0,10).reverse(),cmax=Math.max(1,...chartW.map(x=>x.owed));
  const bars=chartW.length?`<div class="wbars">${chartW.map(x=>`<div class="wb"><span class="wv">${esc(money(x.owed).replace('.00',''))}</span><div class="wcol"><i class="st-${x.st}" style="height:${Math.max(2,x.owed/cmax*100)}%"></i></div><span class="wl">${esc(nice(x.w))}</span></div>`).join('')}</div>`:'<p class="muted">No pay weeks yet.</p>';
  el.innerHTML=`<a href="#${profFrom&&profFrom!=='profile'?profFrom:'drivers'}" class="back">← ${({home:'Home',apps:'Applications',log:'Operations',payroll:'Payroll',money:'Money',team:'Team'})[profFrom]||'Drivers'}</a>
- <div class="phero"><div><h2 style="margin:0">${esc(n)}</h2><div class="pmeta" style="margin-top:8px"><span class="pill ${esc(d.status)}">${esc(d.status)}</span>${d.phone?tel(d.phone):'<span class="pill warn">No phone</span>'}${d.start?`<span class="note">Started ${esc(nice(d.start))}</span>`:''}${d.plate?`<span class="note">Plate ${esc(d.plate)}</span>`:''}</div></div>
- <span class="pill ${have===4?'ok':'warn'}">Paperwork ${have} of 4</span></div>
+ <div class="phero"><div class="pav" aria-hidden="true">${esc(n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</div><div style="min-width:0"><h2>${esc(n)}</h2><div class="phsub"><span class="pill ${esc(d.status)}">${esc(d.status)}</span>${d.start?`<span>Started ${esc(nice(d.start))}</span>`:''}${d.plate?`<span>Plate ${esc(d.plate)}</span>`:''}</div></div>
+ <div class="pchips">${d.phone?`<a class="pc" href="tel:${esc(String(d.phone).replace(/[^0-9+]/g,''))}"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(d.phone)}</a><a class="pc" href="sms:${esc(String(d.phone).replace(/[^0-9+]/g,''))}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Text</a>`:'<span class="warnc">No phone</span>'}<span class="${have===4?'okc':'warnc'}">${have===4?'✓':'!'} Paperwork ${have} of 4</span></div></div>
  ${d.status==='Inactive'||d.status==='Blacklisted'?`<div class="attn" style="border-color:rgba(255,138,128,.5)"><b style="color:var(--bad)">${esc(d.status)}</b>${d.endDate?' since '+esc(nice(d.endDate)):''}. ${esc(d.reason||'No reason noted.')}</div>`:''}
  <div class="ptiles">${[['Total earned',money(earned),`${money(paidT)} paid`],['Packages',pk.toLocaleString(),`${days} ${days===1?'day':'days'} worked`],['Per day',days?Math.round(pk/days):0,'average on days worked'],['Fail rate',pk?(f/pk*100).toFixed(1)+'%':'—',`${f} failed · ${money(fines)} in fines`]].map(([l,v,sub])=>`<div class="pt" style="cursor:default"><span>${esc(l)}</span><b>${esc(String(v))}</b><small>${esc(sub)}</small></div>`).join('')}</div>
  <div class="pgrid">
@@ -1569,6 +1583,7 @@ function route(){const v=decodeURIComponent((location.hash||'#home').slice(1));l
  document.querySelectorAll('#nav a,#teamBtn,#appsBtn').forEach(a=>{if(a.getAttribute('href')==='#'+(ok==='profile'?'drivers':ok))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
 addEventListener('hashchange',route);route();routed=true;
 // Back from a driver's profile: to the screen you came from (Drivers, Applications, Home…), or Drivers if you opened the link directly.
+addEventListener('scroll',()=>{const b=$('#backFab');if(b)b.classList.toggle('show',view==='profile'&&scrollY>160)},{passive:true});
 $('#backFab').addEventListener('click',()=>{location.hash=profFrom&&profFrom!=='profile'?profFrom:'drivers'});
 let pendingJump=null;
 // On phones the Money screen shows one tab at a time. On wider screens every part shows and the tabs scroll to it.
@@ -2009,7 +2024,7 @@ setTimeout(()=>{const m=Q('main');if(m)apObs.observe(m,{childList:true,subtree:t
 {const mj=Q('#mJump'),ed=()=>mj.classList.toggle('end',mj.scrollLeft+mj.clientWidth>=mj.scrollWidth-4);if(mj){mj.addEventListener('scroll',ed,{passive:true});addEventListener('resize',ed);setTimeout(ed,500)}}
 window.afterPaint=function(){hideSplash();try{if(view==='home')homeExtras();
  if(view==='drivers'||view==='payroll')document.querySelectorAll('#lbTable tbody tr').forEach(tr=>{const a=tr.querySelector('a.dl');if(!a||tr.querySelector('.bdg'))return;const b=badgesOf(a.textContent).slice(0,2);if(b.length)a.insertAdjacentHTML('afterend',' '+b.map(bPill).join(' '))});
- if(view==='profile'){const d=S.drivers.find(x=>x.id===profId),el=Q('#profile');if(d&&el&&!Q('#bdgRow')){const b=badgesOf(d.name);if(b.length){const h=el.querySelector('h2');(h||el.firstElementChild)?.insertAdjacentHTML('afterend',`<div id="bdgRow" class="row" style="margin:-4px 0 12px">${b.map(bPill).join('')}</div>`)}}}
+ if(view==='profile'){const d=S.drivers.find(x=>x.id===profId),el=Q('#profile');if(d&&el&&!Q('#bdgRow')){const b=badgesOf(d.name);if(b.length){const pc=el.querySelector('.phero .pchips'),h=el.querySelector('h2');(pc||h||el.firstElementChild)?.insertAdjacentHTML(pc?'beforebegin':'afterend',`<div id="bdgRow" class="row" style="margin:-4px 0 12px">${b.map(bPill).join('')}</div>`)}}}
  celebrate()}catch(e){console.warn(e)}};
 
 // ---------- Page turns: slide in from the side you came from; swipe left/right between the main pages ----------

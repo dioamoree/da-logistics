@@ -54,7 +54,14 @@ input[type=date],input[type=text],input[type=number]{display:block;width:100%;ma
 .lesson{border-top:1px solid var(--line);padding:12px 0 4px}.lesson p,.lesson li{line-height:1.55}.lesson ol,.lesson ul{padding-left:20px;margin:8px 0}
 .qz{margin:14px 0 0;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
 .qz .q{font-weight:700;margin:0 0 8px}.qz label{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:6px 0;padding:10px 12px;border:1px solid #333;border-radius:12px;cursor:pointer}
-.qz label.right{border-color:var(--ok)}.qz label.wrong{border-color:var(--bad)}.qz input{margin-top:3px;accent-color:#d4af37}
+.qz label.right{border-color:var(--ok)}.qz label.wrong{border-color:var(--bad)}.qz input{-webkit-appearance:none;appearance:none;flex:none;width:22px;height:22px;margin:1px 0 0;border-radius:50%;border:2px solid #6b6455;background:transparent;display:grid;place-items:center;transition:border-color .15s}
+.qz input::before{content:"";width:10px;height:10px;border-radius:50%;background:#e3c25a;transform:scale(0);transition:transform .15s}
+.qz input:checked{border-color:#e3c25a}.qz input:checked::before{transform:scale(1)}
+.qz input:focus-visible{outline:2px solid #e3c25a;outline-offset:2px}
+.qz label:has(input:checked){border-color:rgba(227,194,90,.7);background:rgba(212,175,55,.08)}
+.qz label.right:has(input:checked){border-color:var(--ok);background:rgba(143,227,168,.08)}.qz label.right input{border-color:var(--ok)}.qz label.right input::before{background:var(--ok)}
+.qz label.wrong:has(input:checked){border-color:var(--bad);background:rgba(255,138,128,.08)}.qz label.wrong input{border-color:var(--bad)}.qz label.wrong input::before{background:var(--bad)}
+.qz label{align-items:center}.qz input:disabled{opacity:1}
 .why{font-size:14px;margin:6px 0 0}.pbar{height:6px;border-radius:6px;background:#2a2a2a;overflow:hidden;margin:10px 0 2px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#b8901f,#f3d77a)}
 .hb h3{font-size:16px;margin:14px 0 4px;color:var(--gold)}.hb ul{padding-left:20px;margin:4px 0}.hb li{margin:3px 0;line-height:1.5}
 .faq details{border-top:1px solid var(--line);padding:12px 0}.faq details:first-of-type{border-top:0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:8px 0 0;color:var(--soft);line-height:1.55}
