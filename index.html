@@ -171,7 +171,7 @@ header{background:transparent!important}header::before{content:'';position:absol
  nav a{position:relative;z-index:1}
  nav a[aria-current=page] .ic{transform:translateY(-1px) scale(1.12);transition:transform .25s}
 }
-.ripc{overflow:hidden}.rip{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.45),rgba(212,175,55,.18) 45%,transparent 70%);transform:scale(0);animation:rip .6s cubic-bezier(.2,.8,.3,1) forwards;pointer-events:none;z-index:0}
+#ripL{position:fixed;inset:0;pointer-events:none;z-index:9990}.ripB{position:fixed;overflow:hidden;pointer-events:none}.rip{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,236,170,.45),rgba(212,175,55,.18) 45%,transparent 70%);transform:scale(0);animation:rip .6s cubic-bezier(.2,.8,.3,1) forwards;pointer-events:none;z-index:0}
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .kg,.vb,.pod{transition:transform .15s,border-color .2s}.kg:active,.vb:active{transform:scale(.97)}
 .hero2{transition:transform .35s cubic-bezier(.2,.8,.3,1);transform-style:preserve-3d;will-change:transform;background-image:radial-gradient(500px 220px at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.22),transparent 60%),linear-gradient(145deg,#e0bd4c,#c59f2a)!important}
@@ -1946,9 +1946,9 @@ function homeExtras(){const h=Q('#hProfit');if(!h)return;const v=parseFloat(h.te
  const days={};S.deliveries.forEach(x=>{if(x.date.slice(0,7)===t.slice(0,7))days[x.date]=(days[x.date]||0)+(+x.packages||0)});const best=Object.entries(days).sort((a,b)=>b[1]-a[1])[0];
  let s=0,d=days[t]?t:addDays(t,-1);const all={};S.deliveries.forEach(x=>all[x.date]=1);while(all[d]){s++;d=addDays(d,-1)}
  let vb=Q('#vibe');if(!vb){vb=document.createElement('div');vb.id='vibe';Q('.exec')?.after(vb)}
- vb.innerHTML=`<div class="vb"><span>Today</span><b>${tp.toLocaleString()} pkgs</b><i class="${tp>=lw?'up':'dn'}">${lw?(tp>=lw?'▲ ':'▼ ')+Math.abs(tp-lw)+' vs last '+new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'short'}):'first '+new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'long'})}</i></div>
+ const vh=`<div class="vb"><span>Today</span><b>${tp.toLocaleString()} pkgs</b><i class="${tp>=lw?'up':'dn'}">${lw?(tp>=lw?'▲ ':'▼ ')+Math.abs(tp-lw)+' vs last '+new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'short'}):'first '+new Date(t+'T12:00').toLocaleDateString('en-US',{weekday:'long'})}</i></div>
  <div class="vb"><span>Best day this month</span><b>${best?best[1].toLocaleString()+' pkgs':'—'}</b><i>${best?nice(best[0]):''}</i></div>
- <div class="vb"><span>Delivery streak</span><b>${s} day${s===1?'':'s'}</b><i>${s>=3?'keep it going':s?'in a row':'start one today'}</i></div>`}
+ <div class="vb"><span>Delivery streak</span><b>${s} day${s===1?'':'s'}</b><i>${s>=3?'keep it going':s?'in a row':'start one today'}</i></div>`;if(vb.dataset.h!==vh){vb.dataset.h=vh;vb.innerHTML=vh}}
 
 // ---------- Celebrations, checked after each refresh ----------
 function celebrate(){const t=today(),byDay={};S.deliveries.forEach(x=>{byDay[x.date]=(byDay[x.date]||0)+(+x.packages||0)});
@@ -1998,10 +1998,13 @@ function movePill(jump){if(!nav)return;if(!pill){pill=document.createElement('i'
  const a=nav.querySelector('a[aria-current=page]');if(!a||!a.offsetWidth||getComputedStyle(nav).position!=='fixed'){pill.style.opacity=0;return}
  if(jump||calm())pill.style.transition='none';pill.style.opacity=1;pill.style.width=a.offsetWidth+'px';pill.style.height=a.offsetHeight+'px';pill.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;if(jump){pill.offsetWidth;pill.style.transition=''}}
 addEventListener('hashchange',()=>requestAnimationFrame(()=>movePill()));addEventListener('resize',()=>movePill(true));setTimeout(()=>movePill(true),300);
-// Ripple where you tap
-document.addEventListener('pointerdown',e=>{if(calm())return;const t=e.target.closest('.btn,.chip,.kg,.vb,#nav a,.seg button,.jump a,.pod,#fab');if(!t||t.disabled)return;
- const r=t.getBoundingClientRect(),s=Math.max(r.width,r.height)*2.2,d=document.createElement('span');d.className='rip';d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;
- if(getComputedStyle(t).position==='static')t.style.position='relative';t.classList.add('ripc');t.append(d);setTimeout(()=>d.remove(),650)},{passive:true});
+// Ripple where you tap. It is drawn only AFTER the tap has gone through (on click), in its own layer on top of the page.
+// iPhones cancel a tap when something new appears under the finger while it is still down, so nothing may change before the click.
+const ripL=document.createElement('div');ripL.id='ripL';ripL.setAttribute('aria-hidden','true');document.body.append(ripL);
+document.addEventListener('click',e=>{if(calm()||!e.detail)return;const t=e.target.closest?.('.btn,.chip,.kg,.vb,#nav a,.seg button,.jump a,.pod,#fab');if(!t||t.disabled)return;
+ const x=e.clientX,y=e.clientY;requestAnimationFrame(()=>{if(!t.isConnected)return;const r=t.getBoundingClientRect();if(!r.width)return;const cs=getComputedStyle(t),s=Math.max(r.width,r.height)*2.2,box=document.createElement('div'),d=document.createElement('span');
+ box.className='ripB';box.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderRadius}`;
+ d.className='rip';d.style.cssText=`width:${s}px;height:${s}px;left:${x-r.left-s/2}px;top:${y-r.top-s/2}px`;box.append(d);ripL.append(box);setTimeout(()=>box.remove(),650)})},true);
 // The profit card tilts toward your finger or mouse
 document.addEventListener('pointermove',e=>{if(calm())return;const h=e.target.closest?.('.hero2');if(!h)return;const r=h.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
  h.style.transform=`perspective(900px) rotateX(${(-y*5).toFixed(2)}deg) rotateY(${(x*7).toFixed(2)}deg)`;h.style.setProperty('--gx',(x*100+50).toFixed(0)+'%');h.style.setProperty('--gy',(y*100+50).toFixed(0)+'%')},{passive:true});
@@ -2025,7 +2028,7 @@ function hello(){let h=Q('#hello');if(!h){h=document.createElement('div');h.id='
  if(odAmt>0)bits.push(money(odAmt)+' to pay by '+parse(nextFri()).toLocaleDateString('en-US',{weekday:'short'}));
  const top=S.drivers.map(d=>({d,b:badgesOf(d.name).find(x=>x.k.startsWith('streak'))})).filter(x=>x.b).sort((a,b)=>parseInt(b.b.l)-parseInt(a.b.l))[0];if(top)bits.push(top.d.name.split(' ')[0]+' is on a '+top.b.l);
  const reps=S.reports.filter(r=>r.status==='sent').length;if(reps)bits.push(reps+' driver report'+(reps>1?'s':'')+' to approve');
- h.innerHTML=`<div><b>${part}, ${esc(myName())}</b><span>${esc(bits.slice(0,2).join(' · ')||'All caught up.')}</span></div><button type="button" class="btn sm" data-story>Your week ▶</button>`}
+ const hh=`<div><b>${part}, ${esc(myName())}</b><span>${esc(bits.slice(0,2).join(' · ')||'All caught up.')}</span></div><button type="button" class="btn sm" data-story>Your week ▶</button>`;if(h.dataset.h!==hh){h.dataset.h=hh;h.innerHTML=hh}}
 // Bars grow up when the dashboard opens
 let grown=false;function growBars(force){if(quiet())return;if(grown&&!force)return;grown=true;const bars=[...document.querySelectorAll('#chart rect.bar')];
  bars.forEach((r,i)=>{r.style.transformBox='fill-box';r.style.transformOrigin='50% 100%';r.animate?.({transform:['scaleY(0)','scaleY(1)']},{duration:420,delay:Math.min(i,30)*14,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'})})}
