@@ -54,6 +54,7 @@ input[type=text],input[type=email]{display:block;width:100%;margin-top:6px;backg
  <h2>Signed ✓</h2>
  <p id="doneTxt">Thank you! Your signed agreement is saved with D.A. Logistics.</p>
  <button type="button" class="btn ghost noprint" id="print">Save or print my copy</button>
+ <a class="btn noprint" id="backP" href="#" hidden style="margin-top:8px">Back to my driver page</a>
 </section>
 
 <section class="card" id="docCard" hidden>
@@ -89,7 +90,8 @@ const id=new URLSearchParams(location.search).get('c')||'';
 const fail=t=>{$('lead').textContent='This link can\'t be used.';$('bad').textContent=t;$('bad').hidden=false};
 const ms=v=>v&&v.toMillis?v.toMillis():v;
 let rec=null;
-function showSigned(){const c={...rec,id};$('doc').innerHTML=renderContract(c);$('docCard').hidden=false;$('form').hidden=true;$('scrollHint').hidden=true;$('bar').parentNode.hidden=true;
+function showSigned(){const K=new URLSearchParams(location.hash.slice(1)).get('k');if(K&&/^[A-Za-z0-9]{20,40}$/.test(K)){$('backP').href='driver.html?k='+K;$('backP').hidden=false}
+ const c={...rec,id};$('doc').innerHTML=renderContract(c);$('docCard').hidden=false;$('form').hidden=true;$('scrollHint').hidden=true;$('bar').parentNode.hidden=true;
  $('lead').textContent='Signed by '+c.signedName+'.';$('docH').textContent='Your signed agreement';$('done').hidden=false}
 (async()=>{
  if(!/^[A-Za-z0-9]{20,40}$/.test(id))return fail('Ask D.A. Logistics to text you a new signing link.');
@@ -99,7 +101,7 @@ function showSigned(){const c={...rec,id};$('doc').innerHTML=renderContract(c);$
  if(rec.status==='signed')return showSigned();
  if(rec.status!=='sent')return fail('This agreement is no longer open for signing. Ask D.A. Logistics for a new link.');
  $('lead').textContent='Hi '+String(rec.name||'').split(' ')[0]+'! Read the agreement below, then sign at the bottom. It takes about 5 minutes.';
- $('sName').value=rec.name||'';
+ const H=new URLSearchParams(location.hash.slice(1));$('sName').value=H.get('n')||rec.name||'';$('sAddr').value=H.get('a')||rec.address||'';
  const draw=()=>{$('doc').innerHTML=renderContract({...rec,id},{name:$('sName').value.trim(),address:$('sAddr').value.trim(),date:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'America/Phoenix'})})};
  draw();$('docCard').hidden=false;$('form').hidden=false;
  ['sName','sAddr'].forEach(k=>$(k).addEventListener('input',()=>{const t=$('doc').scrollTop;draw();$('doc').scrollTop=t}));

@@ -38,11 +38,15 @@ h2{font-size:22px;margin:24px 0 10px}
 .btn[disabled]{opacity:.55;cursor:wait}
 .doc{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 label{display:block;font-weight:600;margin:10px 0}
-input[type=date]{display:block;width:100%;margin-top:6px;background:#0f0f0f;border:1px solid #3a3a3a;border-radius:12px;color:var(--ink);font:inherit;padding:10px 12px}
+input[type=date],input[type=text]{display:block;width:100%;margin-top:6px;background:#0f0f0f;border:1px solid #3a3a3a;border-radius:12px;color:var(--ink);font:inherit;padding:10px 12px}
 .up{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.soft{color:var(--soft)}
 [hidden]{display:none!important}
 .note{color:var(--soft);font-size:14px}
+.step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}.step:first-of-type{border-top:0}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:1px solid #4a4a4a;color:var(--soft)}
+.num.ok{background:var(--gold);border-color:var(--gold);color:#0b0b0b}.step>div{flex:1;min-width:0}.step b{display:block}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.btn.sm{min-height:42px;font-size:15px;padding:0 14px}
 </style>
 </head>
 <body>
@@ -55,6 +59,7 @@ input[type=date]{display:block;width:100%;margin-top:6px;background:#0f0f0f;bord
 <p class="bad" id="bad" role="alert" hidden></p>
 <div id="app" hidden>
  <div class="tiles" id="tiles"></div>
+ <section id="start"></section>
  <section id="work"></section>
  <section id="todo"></section>
  <h2>Weekly pay</h2>
@@ -65,6 +70,8 @@ input[type=date]{display:block;width:100%;margin-top:6px;background:#0f0f0f;bord
  <p class="note" style="margin-top:24px">Questions about your pay? Text <a href="sms:5203702162" style="color:var(--gold)">520-370-2162</a>. This page is private to you. Please don't share the link.</p>
 </div>
 </div></main>
+<script src="contract.js"></script>
+<script src="idscan.js"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,doc,getDoc,setDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -75,9 +82,65 @@ const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimu
 const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const SN={paid:'Paid',due:'Due',pending:'This week',overdue:'Late',carried:'Carried over'};
 const fail=t=>{$('sub').textContent='This link can\'t be used.';$('bad').textContent=t;$('bad').hidden=false};
-let P,sent={},ans={};
+let P,sent={},ans={},INFO=null,CST='',CID='',edit1=false,scan1=null,busy='';
 // Phoenix calendar date, so "tomorrow" is right no matter where the phone thinks it is.
 const azDay=(add=0)=>{const d=new Date(Date.now()+add*864e5);return d.toLocaleDateString('en-CA',{timeZone:'America/Phoenix'})};
+// Sign-up: ID barcode → license photo → plate → contract filled in from the ID.
+const done1=()=>!!(INFO&&INFO.legalName&&INFO.address),done2=()=>{const d=P.docs.license||{};return!!(d.onFile||d.pending||sent.license||(INFO&&INFO.licPhoto))},
+ done3=()=>{const d=P.docs.plate||{};return!!(INFO&&INFO.plateNo&&(d.onFile||d.pending||sent.plate||INFO.platePhoto))},done4=()=>CST==='signed';
+function renderStart(){const el=$('start'),all=[done1(),done2(),done3(),done4()],n=all.filter(Boolean).length;
+ if(n===4&&!edit1){el.innerHTML=`<div class="card"><b>You're signed up ✓</b><p class="note" style="margin:4px 0 0">ID, plate and agreement are done.${(P.docs.license||{}).onFile&&(P.docs.plate||{}).onFile?'':' We\'ll check your photos soon.'}</p></div>`;return}
+ const f=scan1||INFO||{},num=(i,ok)=>`<span class="num${ok?' ok':''}">${ok?'✓':i}</span>`;
+ const s1=done1()&&!edit1?`<p class="note" style="margin:2px 0 0">${e(INFO.legalName)} · ${e(INFO.address)}${INFO.licExp?' · expires '+e(nice(INFO.licExp)):''} <a href="#" data-s="edit1" style="color:var(--gold)">Change</a></p>`
+  :`<p class="note" style="margin:2px 0 8px">Take a photo of the barcode on the back. We fill in your name and address from it.</p>
+  <label class="btn sm" style="display:inline-flex;cursor:pointer;margin:0">${busy==='scan'?'Reading…':scan1?'Scan again':'Scan the back of my license'}<input type="file" accept="image/*" capture="environment" id="scanF" hidden></label>
+  <p class="note" id="scanM" style="margin:8px 0 0"></p>
+  ${scan1||edit1?`<label>Legal name (as on your ID)<input type="text" id="iName" maxlength="80" value="${e(f.legalName||'')}" autocomplete="name"></label>
+  <label>Home address<input type="text" id="iAddr" maxlength="200" value="${e(f.address||'')}" autocomplete="street-address" placeholder="Street, city, state, ZIP"></label>
+  <label>License expires<input type="date" id="iExp" value="${e(f.licExp||'')}"></label>
+  <div class="btnrow"><button type="button" class="btn sm" data-s="save1">Save</button>${edit1&&done1()?'<button type="button" class="btn ghost sm" data-s="cancel1">Cancel</button>':''}</div>`:`<p class="note" style="margin:6px 0 0"><a href="#" data-s="type1" style="color:var(--gold)">Type it in instead</a></p>`}`;
+ const d2=P.docs.license||{},s2=done2()?`<p class="note" style="margin:2px 0 0">${d2.onFile?'On file':'Sent, we\'ll check it soon'}</p>`:`<p class="note" style="margin:2px 0 8px">A clear photo of the front, every word readable.</p><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0">${busy==='license'?'Sending…':'Take a photo of the front'}<input type="file" accept="image/*" capture="environment" id="licF" hidden></label><p class="note" id="licM" style="margin:8px 0 0"></p>`;
+ const d3=P.docs.plate||{},hasPh=!!(d3.onFile||d3.pending||sent.plate||(INFO&&INFO.platePhoto));
+ const s3=done3()?`<p class="note" style="margin:2px 0 0">${e(INFO.plateNo)}${INFO.car?' · '+e(INFO.car):''} <a href="#" data-s="edit3" style="color:var(--gold)">Change</a></p>`
+  :`<label>Plate number<input type="text" id="iPlate" maxlength="12" value="${e((INFO&&INFO.plateNo)||P.plateNo||'')}" style="text-transform:uppercase" autocomplete="off"></label>
+  <label>Car (year, make, model, color)<input type="text" id="iCar" maxlength="80" value="${e((INFO&&INFO.car)||'')}" placeholder="2018 Toyota Camry, silver"></label>
+  <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0">${busy==='plate'?'Sending…':hasPh?'Photo sent ✓ · Retake':'Photo of the plate'}<input type="file" accept="image/*" capture="environment" id="plF" hidden></label><button type="button" class="btn sm" data-s="save3">Save</button></div><p class="note" id="plM" style="margin:8px 0 0"></p>`;
+ const s4=done4()?'<p class="note" style="margin:2px 0 0">Signed</p>':`<p class="note" style="margin:2px 0 8px">${done1()?'Filled in with your name and address. About 5 minutes.':'Do step 1 first, so it has your name and address.'}</p><button type="button" class="btn sm" data-s="sign" ${done1()&&busy!=='sign'?'':'disabled'}>${busy==='sign'?'Opening…':'Read and sign'}</button><p class="note bad" id="sgM" style="margin:8px 0 0"></p>`;
+ el.innerHTML=`<div class="card" style="border-color:var(--gold)"><b style="font-size:18px">Get ready to start · ${n} of 4 done</b>
+ <div class="step">${num(1,done1()&&!edit1)}<div><b>Scan your driver's license</b>${s1}</div></div>
+ <div class="step">${num(2,done2())}<div><b>Photo of your license</b>${s2}</div></div>
+ <div class="step">${num(3,done3())}<div><b>Your license plate</b>${s3}</div></div>
+ <div class="step">${num(4,done4())}<div><b>Sign your agreement</b>${s4}</div></div></div>`;
+ const on=(id,f)=>{const x=$(id);if(x)x.addEventListener('change',ev=>f(ev.target))};
+ on('scanF',doScan);on('licF',i=>upKind('license',i,'licM',(INFO&&INFO.licExp)||''));on('plF',i=>upKind('plate',i,'plM',''))}
+const infoOut=x=>({driverId:P.driverId,portal:key,legalName:'',address:'',licExp:'',plateNo:'',car:'',contractId:'',scanned:false,licPhoto:false,platePhoto:false,...(INFO||{}),...x,at:serverTimestamp()});
+async function saveInfo(x){const v=infoOut(x);delete v.updatedAt;['legalName','address','licExp','plateNo','car','contractId'].forEach(k=>v[k]=String(v[k]||''));
+ await setDoc(doc(fs,'drvinfo/'+key),v);INFO={...v,at:Date.now()}}
+async function doScan(input){const f=input.files[0];if(!f)return;busy='scan';renderStart();let r=null,err='';
+ try{r=await IDScan.read(f)}catch(x){err=x.message==='notid'?'That barcode isn\'t from a driver\'s license. Scan the barcode on the back.':x.message==='load'?'The scanner didn\'t load. Check your connection, or type it in.':'We couldn\'t read the barcode. Try again in good light, holding the phone flat and close, or type it in.'}
+ busy='';scan1=r?{legalName:r.name,address:r.address,licExp:r.exp,scanned:true}:(scan1||{legalName:'',address:'',licExp:''});if(!r)edit1=true;renderStart();
+ const m=$('scanM');if(m){m.className=r?'note ok':'note bad';m.textContent=r?'Got it. Check that everything is right, then tap Save.':err}}
+async function upKind(k,input,mid,exp){const f=input.files[0];if(!f)return;busy=k;renderStart();let ok=false,msg='';
+ try{const img=await shrink(f);await addDoc(collection(fs,'uploads'),{driverId:P.driverId,portal:key,kind:k,img,exp:exp||'',at:serverTimestamp(),by:'driver'});sent[k]=true;ok=true;if(k==='license'||k==='plate'){try{await saveInfo(k==='license'?{licPhoto:true}:{platePhoto:true})}catch(x){}}}
+ catch(x){msg=x.message==='too big'?'That photo is too large. Try a closer, simpler photo.':'It didn\'t send. Check your connection and try again.'}
+ busy='';renderStart();render2();const m=$(mid);if(m&&!ok){m.className='note bad';m.textContent=msg}}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-s]');if(!b)return;ev.preventDefault();const a=b.dataset.s;
+ if(a==='edit1'||a==='type1'){edit1=true;scan1=scan1||{...(INFO||{})};renderStart();return}
+ if(a==='cancel1'){edit1=false;scan1=null;renderStart();return}
+ if(a==='edit3'){INFO={...INFO,plateNo:''};renderStart();return}
+ if(a==='save1'){const nm=$('iName').value.trim().replace(/\s+/g,' '),ad=$('iAddr').value.trim().replace(/\s+/g,' '),ex=$('iExp').value;
+  if(nm.length<3||ad.length<8){$('scanM').className='note bad';$('scanM').textContent='Enter your full legal name and home address.';return}
+  b.disabled=true;try{await saveInfo({legalName:nm,address:ad,licExp:ex,scanned:!!(scan1&&scan1.scanned&&scan1.legalName===nm)});edit1=false;scan1=null;renderStart()}catch(x){b.disabled=false;$('scanM').className='note bad';$('scanM').textContent='It didn\'t save. Check your connection and try again.'}return}
+ if(a==='save3'){const pl=$('iPlate').value.trim().toUpperCase().replace(/[^A-Z0-9 -]/g,''),car=$('iCar').value.trim(),m=$('plM'),d3=P.docs.plate||{};
+  if(pl.length<2){m.className='note bad';m.textContent='Enter your plate number.';return}
+  if(!(d3.onFile||d3.pending||sent.plate||(INFO&&INFO.platePhoto))){m.className='note bad';m.textContent='Add a photo of the plate too.';return}
+  b.disabled=true;try{await saveInfo({plateNo:pl,car});renderStart()}catch(x){b.disabled=false;m.className='note bad';m.textContent='It didn\'t save. Check your connection and try again.'}return}
+ if(a==='sign'){busy='sign';renderStart();try{let id=CST==='sent'&&CID?CID:'';
+   if(!id){const C=window.DA_CONTRACT,A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(24));id=Array.from(r,x=>A[x%A.length]).join('');
+    await setDoc(doc(fs,'contracts/'+id),{id,driverId:P.driverId,name:INFO.legalName,phone:String(P.phone||''),status:'sent',sentAt:serverTimestamp(),sentBy:'',companySigner:'Konnor Cleveland',version:C.version,title:C.title,body:C.html,portal:key,address:INFO.address,by:'driver'});
+    await saveInfo({contractId:id});CID=id;CST='sent'}
+   location.href='sign.html?c='+encodeURIComponent(id)+'#'+new URLSearchParams({n:INFO.legalName,a:INFO.address,k:key}).toString()}
+  catch(x){busy='';renderStart();const m=$('sgM');if(m)m.textContent='It didn\'t open. Check your connection and try again.'}return}});
 function renderWork(){const el=$('work');if(!P.crew){el.innerHTML='';return}const dt=azDay(1),r=ans[dt]!=null?ans[dt]:((P.sched||[]).find(x=>x.date===dt)||{}).reply||'';
  const day=new Date(dt+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  el.innerHTML=`<div class="card"${r?'':' style="border-color:var(--gold)"'}><b>Can you work tomorrow, ${e(day)}?</b>
@@ -94,12 +157,12 @@ function render(){const t=P.totals;
  <div class="tile"><span>Paid so far</span><b>${money(t.paid)}</b><small>${t.paidWeeks} ${t.paidWeeks===1?'week':'weeks'}</small></div>
  <div class="tile"><span>Packages</span><b>${(t.pk||0).toLocaleString()}</b><small>${t.days} ${t.days===1?'day':'days'} worked</small></div>
  <div class="tile"><span>Failed</span><b>${(t.f||0).toLocaleString()}</b><small>${t.pk?((t.f/t.pk)*100).toFixed(1)+'% of packages':'—'}</small></div>`;
- renderWork();
- const c=P.contract;$('todo').innerHTML=c&&c.status==='sent'?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
+ renderStart();renderWork();
+ const c=P.contract;$('todo').innerHTML=false&&c?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
  $('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
   const st=pend?'<span class="pill due">Sent, waiting for review</span>':d.onFile?`<span class="pill ${d.expDays!=null&&d.expDays<0?'overdue':d.expDays!=null&&d.expDays<=30?'due':'paid'}">${d.expDays!=null&&d.expDays<0?'Expired':'On file'}${d.exp?' · expires '+e(nice(d.exp)):''}</span>`:'<span class="pill overdue">Needed</span>';
   return`<div class="card"><div class="doc"><b>${l}</b>${st}</div>${d.rejected&&!pend?'<p class="note bad" style="margin:6px 0 0">Your last photo couldn\'t be used. Please send a clear photo.</p>':''}
-  <details class="up" ${!d.onFile&&!pend?'open':''}><summary style="cursor:pointer;color:var(--gold);font-weight:600">${d.onFile||pend?'Send a new photo':'Upload a photo'}</summary>
+  <details class="up" ${!d.onFile&&!pend&&done1()&&done2()&&done3()&&done4()?'open':''}><summary style="cursor:pointer;color:var(--gold);font-weight:600">${d.onFile||pend?'Send a new photo':'Upload a photo'}</summary>
   <label>Expiration date<input type="date" id="x_${k}" value="${e(d.exp||'')}"></label>
   <label class="btn ghost" style="display:flex;cursor:pointer">Take or choose a photo<input type="file" accept="image/*" id="f_${k}" hidden></label>
   <p class="note" id="m_${k}" style="margin:8px 0 0">Make sure every word is readable.</p></details></div>`}).join('');
@@ -114,6 +177,7 @@ async function shrink(file){const img=await new Promise((ok,no)=>{const u=URL.cr
  for(const [max,q] of [[1600,.72],[1400,.62],[1200,.55],[1000,.5],[800,.5]]){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);if(u.length<700000)return u}
  throw new Error('too big')}
+function render2(){render()}
 async function upload(k,input){const f=input.files[0],m=$('m_'+k);if(!f)return;m.className='note';m.textContent='Sending…';
  try{const img=await shrink(f);await addDoc(collection(fs,'uploads'),{driverId:P.driverId,portal:key,kind:k,img,exp:$('x_'+k).value||'',at:serverTimestamp(),by:'driver'});
   sent[k]=true;render();const n=$('m_'+k);if(n){n.className='note ok';n.textContent='Sent! We\'ll review it soon.'}}
@@ -123,6 +187,10 @@ async function upload(k,input){const f=input.files[0],m=$('m_'+k);if(!f)return;m
  let s;try{s=await getDoc(doc(fs,'portal/'+key))}catch(x){return fail('We couldn\'t open your page. Check your connection and open the link again.')}
  if(!s.exists())return fail('This link is no longer active. Ask D.A. Logistics to text you a new one.');
  try{const r=s.data();P={...JSON.parse(r.json),driverId:r.driverId,updatedAt:r.updatedAt&&r.updatedAt.toMillis?r.updatedAt.toMillis():r.updatedAt}}catch(x){return fail('Your page couldn\'t be read. Ask D.A. Logistics to send a new link.')}
+ try{const i=await getDoc(doc(fs,'drvinfo/'+key));if(i.exists())INFO=i.data()}catch(x){}
+ CID=(INFO&&INFO.contractId)||(P.contract&&P.contract.id)||'';CST=P.contract&&P.contract.id===CID?P.contract.status:'';
+ if(CID){try{const c=await getDoc(doc(fs,'contracts/'+CID));if(c.exists())CST=c.data().status;else{CST='';CID=''}}catch(x){}}
+ if(!CID&&P.contract&&P.contract.status==='signed')CST='signed';
  $('app').hidden=false;render()})();
 </script>
 </body>
