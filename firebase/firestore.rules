@@ -54,6 +54,25 @@ service cloud.firestore {
       allow update: if false;
     }
 
+    // Contractor agreements. The team creates one and texts its private link; the driver opens the link
+    // (no login) and signs once. A signed agreement can never be changed or deleted.
+    match /contracts/{id} {
+      allow get: if true;
+      allow list: if team();
+      allow create: if owner() || (team() && d().status == 'sent' && !('signature' in d()) && !('signedAt' in d()));
+      allow update: if (team() && resource.data.status == 'sent' && d().status == 'sent')
+        || (resource.data.status == 'sent' && d().status == 'signed'
+          && d().diff(resource.data).affectedKeys().hasOnly(['status','signedName','address','email','agree','signature','ua','signedAt'])
+          && d().signedAt == request.time && d().agree == true
+          && d().signedName is string && d().signedName.size() >= 3 && d().signedName.size() <= 80
+          && d().address is string && d().address.size() >= 8 && d().address.size() <= 200
+          && d().email is string && d().email.size() <= 120
+          && d().ua is string && d().ua.size() <= 300
+          && d().signature is string && d().signature.size() < 200000
+          && d().signature.matches('data:image/png;base64,[A-Za-z0-9+/=]+'));
+      allow delete: if owner() && resource.data.status != 'signed';
+    }
+
     // Each person's display name, written by that person
     match /users/{uid} {
       allow read: if team();

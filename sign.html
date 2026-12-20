@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sign your agreement · D.A. Logistics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#f5f1e6;--soft:#a8a29a;--line:#2b2b2b;--card:#151515;--gold:#d4af37;--gold2:#e3c25a;--bad:#ff8a80;--ok:#7fd99b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;margin:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{background:linear-gradient(160deg,#e0bd4c,#b8931f);color:#0b0b0b;padding:30px 20px 24px}
+.in{max-width:680px;margin:0 auto}
+.brand{font:700 15px 'Space Grotesk',sans-serif;letter-spacing:.02em}
+.hero h1{font-size:clamp(30px,8vw,44px);margin:12px 0 8px}
+.hero p{margin:0;font-size:17px}
+main{padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 18px}
+.doc{background:#f7f5ef;color:#151515;border-radius:14px;padding:22px 18px;max-height:62vh;overflow:auto;font-size:15px;line-height:1.55}
+.doc h1{font-size:24px;margin:0 0 12px}.doc h2{font-size:18px;margin:20px 0 6px}
+.doc p,.doc li{margin:0 0 8px}.doc ul,.doc ol{padding-left:22px;margin:0 0 10px}
+.doc table{border-collapse:collapse;width:100%;margin:6px 0 12px;font-size:14px}.doc th,.doc td{border:1px solid #cfcabb;padding:6px 8px;text-align:left;vertical-align:top}
+.doc .audit{font-size:12px;color:#555;margin-top:12px}
+.hint{color:var(--soft);font-size:14px;margin:8px 0 0}
+label{display:block;font-weight:600;margin:0 0 14px}
+input[type=text],input[type=email]{display:block;width:100%;margin-top:6px;background:#0f0f0f;border:1px solid #3a3a3a;border-radius:12px;color:var(--ink);font:inherit;padding:12px 14px}
+.chk{display:flex;gap:12px;align-items:flex-start;font-weight:500;margin:0 0 14px}
+.chk input{width:24px;height:24px;flex:none;accent-color:var(--gold);margin-top:1px}
+#pad{display:block;width:100%;height:170px;background:#fff;border-radius:12px;touch-action:none;cursor:crosshair}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--gold);color:#0b0b0b;font:700 18px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.btn[disabled]{opacity:.55;cursor:wait}
+.btn.ghost{background:none;border:1px solid #4a4a4a;color:var(--gold);min-height:44px;font-size:15px;width:auto;padding:0 16px}
+.err{color:var(--bad);font-weight:600}.err[hidden],[hidden]{display:none!important}
+.ok h2{color:var(--ok);font-size:30px;margin:0 0 8px}
+.prog{height:6px;background:#2a2a2a;border-radius:9px;margin:10px 0 0;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--gold)}
+@media print{body{background:#fff;color:#000}.hero,.noprint,#form{display:none!important}main{padding:0}.card{border:0;padding:0;background:#fff}.doc{max-height:none;overflow:visible;padding:0}}
+</style>
+</head>
+<body>
+<header class="hero noprint"><div class="in">
+<div class="brand">D.A. LOGISTICS · PHOENIX, AZ</div>
+<h1>Your contractor agreement</h1>
+<p id="lead">Loading…</p>
+</div></header>
+<main><div class="in">
+<p class="err" id="bad" role="alert" hidden></p>
+
+<section id="done" class="card ok" hidden aria-live="polite">
+ <h2>Signed ✓</h2>
+ <p id="doneTxt">Thank you! Your signed agreement is saved with D.A. Logistics.</p>
+ <button type="button" class="btn ghost noprint" id="print">Save or print my copy</button>
+</section>
+
+<section class="card" id="docCard" hidden>
+ <h3 style="margin:0 0 10px" id="docH">Read the agreement</h3>
+ <div class="doc" id="doc" tabindex="0" aria-label="Agreement text"></div>
+ <div class="prog noprint" aria-hidden="true"><i id="bar"></i></div>
+ <p class="hint noprint" id="scrollHint">Scroll to the end to continue.</p>
+</section>
+
+<form class="card" id="form" hidden novalidate>
+ <h3 style="margin:0 0 14px">Sign</h3>
+ <label>Full legal name<input type="text" id="sName" autocomplete="name" maxlength="80" required></label>
+ <label>Home address<input type="text" id="sAddr" autocomplete="street-address" maxlength="200" placeholder="Street, city, state, ZIP" required></label>
+ <label>Email (optional)<input type="email" id="sEmail" autocomplete="email" maxlength="120"></label>
+ <label class="chk"><input type="checkbox" id="cRead"><span>I have read the whole agreement and agree to all of its terms.</span></label>
+ <label class="chk"><input type="checkbox" id="cEsign"><span>I agree to sign electronically. My electronic signature is the same as my handwritten signature.</span></label>
+ <p style="font-weight:600;margin:0 0 6px">Draw your signature</p>
+ <canvas id="pad" aria-label="Signature box. Draw your signature with your finger."></canvas>
+ <div class="row"><span class="hint" style="margin:0">Use your finger</span><button type="button" class="btn ghost" id="clear">Clear</button></div>
+ <p class="err" id="err" role="alert" hidden></p>
+ <button class="btn" type="submit" id="go" style="margin-top:16px">Sign agreement</button>
+ <p class="hint">Your signature, the time you signed and this agreement are saved together. Only D.A. Logistics can see them.</p>
+</form>
+</div></main>
+
+<script src="contract.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc,updateDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=i=>document.getElementById(i);
+const fs=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
+const id=new URLSearchParams(location.search).get('c')||'';
+const fail=t=>{$('lead').textContent='This link can\'t be used.';$('bad').textContent=t;$('bad').hidden=false};
+const ms=v=>v&&v.toMillis?v.toMillis():v;
+let rec=null;
+function showSigned(){const c={...rec,id};$('doc').innerHTML=renderContract(c);$('docCard').hidden=false;$('form').hidden=true;$('scrollHint').hidden=true;$('bar').parentNode.hidden=true;
+ $('lead').textContent='Signed by '+c.signedName+'.';$('docH').textContent='Your signed agreement';$('done').hidden=false}
+(async()=>{
+ if(!/^[A-Za-z0-9]{20,40}$/.test(id))return fail('Ask D.A. Logistics to text you a new signing link.');
+ let s;try{s=await getDoc(doc(fs,'contracts/'+id))}catch(e){return fail('We couldn\'t open your agreement. Check your connection and open the link again.')}
+ if(!s.exists())return fail('This agreement was cancelled or the link is wrong. Ask D.A. Logistics to text you a new one.');
+ rec=s.data();rec.sentAt=ms(rec.sentAt);rec.signedAt=ms(rec.signedAt);
+ if(rec.status==='signed')return showSigned();
+ if(rec.status!=='sent')return fail('This agreement is no longer open for signing. Ask D.A. Logistics for a new link.');
+ $('lead').textContent='Hi '+String(rec.name||'').split(' ')[0]+'! Read the agreement below, then sign at the bottom. It takes about 5 minutes.';
+ $('sName').value=rec.name||'';
+ const draw=()=>{$('doc').innerHTML=renderContract({...rec,id},{name:$('sName').value.trim(),address:$('sAddr').value.trim(),date:new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric',timeZone:'America/Phoenix'})})};
+ draw();$('docCard').hidden=false;$('form').hidden=false;
+ ['sName','sAddr'].forEach(k=>$(k).addEventListener('input',()=>{const t=$('doc').scrollTop;draw();$('doc').scrollTop=t}));
+ // reading progress
+ let read=false;const d=$('doc');const prog=()=>{const p=Math.min(1,(d.scrollTop+d.clientHeight)/d.scrollHeight);$('bar').style.width=(p*100)+'%';if(p>.97&&!read){read=true;$('scrollHint').textContent='You reached the end.'}};
+ d.addEventListener('scroll',prog,{passive:true});prog();
+ // signature pad
+ const cv=$('pad'),ctx=cv.getContext('2d');let ink=0,down=false,last=null;
+ const fit=()=>{const r=cv.getBoundingClientRect(),k=Math.min(2,window.devicePixelRatio||1);cv.width=r.width*k;cv.height=r.height*k;ctx.setTransform(k,0,0,k,0,0);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';ink=0};
+ fit();addEventListener('resize',()=>{if(!ink)fit()});
+ const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ cv.addEventListener('pointerdown',e=>{down=true;last=pt(e);cv.setPointerCapture(e.pointerId);e.preventDefault()});
+ cv.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();ink+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p;e.preventDefault()});
+ const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ $('clear').onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);ink=0};
+ const sigData=()=>{const k=600/cv.width,o=document.createElement('canvas');o.width=600;o.height=Math.round(cv.height*k);const c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);c.drawImage(cv,0,0,o.width,o.height);return o.toDataURL('image/png')};
+ $('form').addEventListener('submit',async e=>{e.preventDefault();const er=$('err'),nm=$('sName').value.trim().replace(/\s+/g,' '),ad=$('sAddr').value.trim().replace(/\s+/g,' '),em=$('sEmail').value.trim();
+  const miss=[nm.length<3&&'your full name',ad.length<8&&'your home address',em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)&&'a valid email (or leave it blank)',!$('cRead').checked&&'that you read and agree',!$('cEsign').checked&&'that you agree to sign electronically',ink<60&&'your signature'].filter(Boolean);
+  if(miss.length){er.textContent='Please add '+miss.join(', ')+'.';er.hidden=false;return}
+  er.hidden=true;const b=$('go');b.disabled=true;b.textContent='Signing…';const sig=sigData();
+  try{await updateDoc(doc(fs,'contracts/'+id),{status:'signed',signedName:nm,address:ad,email:em,agree:true,signature:sig,ua:navigator.userAgent.slice(0,300),signedAt:serverTimestamp()});
+   rec={...rec,status:'signed',signedName:nm,address:ad,email:em,signature:sig,signedAt:Date.now()};showSigned();scrollTo(0,0)}
+  catch(x){b.disabled=false;b.textContent='Sign agreement';er.textContent='It didn\'t save. Check your connection and tap Sign again. If this keeps happening, text 520-370-2162.';er.hidden=false}});
+})();
+$('print').onclick=()=>print();
+</script>
+</body>
+</html>
