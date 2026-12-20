@@ -249,6 +249,7 @@ nav .s{display:none}
 <div class="hicons"><span class="who" id="who">Connecting…</span><button type="button" class="ibtn" id="outBtn" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4"/></svg></button>
 <button type="button" class="ibtn" id="srchBtn" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
 <button type="button" class="ibtn" id="bell" aria-label="Alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg><span class="badge" id="bellN" hidden></span></button>
+<a class="ibtn" href="#apps" aria-label="Applications" title="Applications" id="appsBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5 6.5 5h11l2.5 8.5V19H4zM4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/></svg><span class="badge" id="appsN" hidden></span></a>
 <a class="ibtn" href="#team" aria-label="Team and hours" id="teamBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M15 14.6c2.6-.3 4.8 1 5.5 4.1"/></svg></a></div>
 </div><div id="dayNote" role="status" hidden><span id="dayNoteT"></span><button type="button" class="btn ghost sm" id="dayNoteB">OK</button></div></header>
 
@@ -525,12 +526,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <h3 style="font-size:20px;margin:8px 0 10px">Leaderboard</h3>
 <div class="chips" id="lbFilter" style="margin-bottom:8px"><button type="button" class="chip" data-lb="30" aria-pressed="true">Last 30 days</button><button type="button" class="chip" data-lb="all">All time</button></div>
 <div class="scroll"><table class="lb" id="lbTable"><thead><tr><th>#</th><th>Driver</th><th class="num">Per day</th><th class="num">Days worked</th><th class="num">Total</th><th class="num">Fail rate</th></tr></thead><tbody></tbody></table></div>
-<div class="card" id="appBox" style="margin-top:28px"><div class="row" style="justify-content:space-between"><h3>Applications</h3><button type="button" class="btn ghost sm" id="appCopy">Copy apply link</button></div><p class="note own" id="refSet" style="margin:6px 0"></p>
-<p class="note" style="margin:4px 0 10px">Share the apply link. New applications show up here. Add each one as an applicant to screen it, or dismiss it.</p>
-<div id="appInbox"></div>
-<details class="add" id="appAdd" style="margin:0"><summary class="btn ghost sm">+ Paste a texted application</summary>
-<label>Paste the application text<textarea id="appText" rows="6" placeholder="D.A. Logistics driver application&#10;Name: …"></textarea></label>
-<div id="appPrev" style="margin-top:10px"></div></details></div>
+<a class="card" id="appLink" href="#apps" style="display:flex;justify-content:space-between;align-items:center;margin-top:28px;text-decoration:none;color:inherit"><span><b>Applications</b><span class="note" id="appLinkN" style="display:block;margin-top:2px">No new applications</span></span><span style="color:var(--gold);font-weight:700">Open ›</span></a>
 <div id="hiring"></div>
 <h3 style="font-size:20px;margin:32px 0 10px">Roster</h3>
 <div class="chips" id="dFilter" style="margin-bottom:12px"><button type="button" class="chip" data-f="cur" aria-pressed="true">Current</button><button type="button" class="chip" data-f="all">Everyone</button></div>
@@ -546,6 +542,15 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 </form></details>
 </section>
 
+<section data-view="apps">
+<h2>Applications</h2>
+<p class="note" style="margin:-4px 0 14px">Everyone who applies through your apply link lands here first. Add them as an applicant to start screening, or dismiss them.</p>
+<div class="card" id="appBox"><div class="row" style="justify-content:space-between"><h3 id="appCount">New applications</h3><button type="button" class="btn ghost sm" id="appCopy">Copy apply link</button></div><p class="note own" id="refSet" style="margin:6px 0"></p>
+<div id="appInbox"></div>
+<details class="add" id="appAdd" style="margin:0"><summary class="btn ghost sm">+ Paste a texted application</summary>
+<label>Paste the application text<textarea id="appText" rows="6" placeholder="D.A. Logistics driver application&#10;Name: …"></textarea></label>
+<div id="appPrev" style="margin-top:10px"></div></details></div>
+</section>
 <section data-view="profile"><div id="profile"></div></section>
 
 <section data-view="team">
@@ -948,7 +953,7 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
  S.uploads.filter(u=>!u.status).forEach(u=>{const d=S.drivers.find(x=>x.id===u.driverId);if(d)A('Drivers',`<strong>${esc(d.name)}</strong> sent a photo of their ${esc((UPN[u.kind]||'document').toLowerCase())}. <a href="#driver/${encodeURIComponent(d.id)}">Review it</a>`,false)});
  if(repOpen().length)A('Operations',`<strong>${repOpen().length}</strong> driver ${repOpen().length===1?'report is':'reports are'} waiting for approval. <a href="#log">Review</a>`);
  if(S.owner)invList().filter(x=>x.st==='overdue').forEach(x=>A('Money',`<strong>${esc(x.account)}</strong> owes ${money(x.total)} for ${esc(nice(x.w))}–${esc(nice(x.end))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#money" data-jump="invCard">Open invoices</a>`,true));
- if(S.applications.length)A('Drivers',`${S.applications.length===1?'<strong>'+esc(S.applications[0].name||'Someone')+'</strong> sent an application':S.applications.length+' new applications'}. Add or dismiss ${S.applications.length===1?'it':'them'}. <a href="#drivers">Open applications</a>`,false);
+ if(S.applications.length)A('Drivers',`${S.applications.length===1?'<strong>'+esc(S.applications[0].name||'Someone')+'</strong> sent an application':S.applications.length+' new applications'}. Add or dismiss ${S.applications.length===1?'it':'them'}. <a href="#apps">Open applications</a>`,false);
  S.drivers.filter(d=>d.status==='Applicant'&&readyOf(d)).forEach(d=>A('Drivers',`<strong>${esc(d.name)}</strong> finished sign-up: ID, plate and agreement are done. Ready to start a trial. <a href="#driver/${esc(d.id)}">Open</a>`));
  S.drivers.forEach(d=>{const c=contractOf(d);if(c&&c.status==='signed'&&d.legalName&&!nameSame(c.signedName,d.legalName))A('Drivers',`<strong>${esc(d.name)}</strong> signed as "${esc(c.signedName)}" but their ID says "${esc(d.legalName)}". <a href="#driver/${esc(d.id)}">Check</a>`,true)});
  S.drivers.filter(d=>d.status==='Applicant').forEach(d=>A('Drivers',d.screen==='passed'?`<strong>${esc(d.name)}</strong> passed screening and is waiting for Konnor's approval. <a href="#drivers">Review</a>`:`New application from <strong>${esc(d.name)}</strong> to screen. <a href="#drivers">Review</a>`));
@@ -975,7 +980,7 @@ function confirmPay(list){return new Promise(res=>{const d=$('#cfm'),tot=list.re
  $('#cfmYes').textContent=list.length===1?'Yes, mark paid':'Yes, mark all paid';
  const done=v=>{d.close();$('#cfmYes').onclick=$('#cfmNo').onclick=d.oncancel=null;res(v)};$('#cfmYes').onclick=()=>done(true);$('#cfmNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#cfmNo').focus()})}
 let bellWas=null;
-function renderAlerts(al){const n=$('#bellN');if(bellWas!==null&&al.length>bellWas&&!calm.matches)$('#bell svg').animate?.({rotate:['0deg','14deg','-12deg','8deg','-4deg','0deg']},{duration:480,easing:'ease-in-out'});bellWas=al.length;n.hidden=!al.length;n.textContent=al.length;n.classList.toggle('hot',al.some(a=>a.hot));
+function renderAlerts(al){{const n=S.applications.length,b=$('#appsN'),l=$('#appLinkN'),c=$('#appCount');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}$('#appsBtn')&&$('#appsBtn').setAttribute('aria-label',n?`Applications, ${n} new`:'Applications');if(l)l.textContent=n?`${n} new ${n===1?'application':'applications'} waiting`:'No new applications';if(c)c.textContent=n?`New applications (${n})`:'New applications';$('#appLink')&&$('#appLink').style.setProperty('border-color',n?'var(--goldl)':'')}const n=$('#bellN');if(bellWas!==null&&al.length>bellWas&&!calm.matches)$('#bell svg').animate?.({rotate:['0deg','14deg','-12deg','8deg','-4deg','0deg']},{duration:480,easing:'ease-in-out'});bellWas=al.length;n.hidden=!al.length;n.textContent=al.length;n.classList.toggle('hot',al.some(a=>a.hot));
  const cats=['Payroll','Money','Operations','Drivers','Team','Activity'];$('#alertsList').innerHTML=al.length?cats.filter(c=>al.some(a=>a.cat===c)).map(c=>`<h4 class="acat">${c} <span>${al.filter(a=>a.cat===c).length}</span></h4><ul class="alist">${al.filter(a=>a.cat===c).map(a=>`<li class="${a.hot?'hot':''}">${a.html}</li>`).join('')}</ul>`).join(''):'<p class="muted">Nothing needs attention right now.</p>'}
 let homeP='month',chartM='profit';
 function periodRange(p){const t=today(),m=t.slice(0,7),lastDay=x=>ymd(new Date(+x.slice(0,4),+x.slice(5,7),0));
@@ -1536,16 +1541,16 @@ function render(){if(!S.loaded)return;document.body.classList.toggle('ro',!S.own
  if(view!=='home')renderAlerts(alerts());paint()}
 // Draws only the open screen. The others are drawn when someone opens them, so each change stays quick as records grow.
 let view='home';
-const PAINT={home:()=>renderHome(),log:()=>renderLog(),drivers:()=>renderDrivers(),payroll:()=>renderDrivers(),team:()=>renderTeam(),money:()=>{renderMoney();renderHistory()},profile:()=>renderProfile()};
+const PAINT={home:()=>renderHome(),log:()=>renderLog(),drivers:()=>renderDrivers(),payroll:()=>renderDrivers(),team:()=>renderTeam(),money:()=>{renderMoney();renderHistory()},profile:()=>renderProfile(),apps:()=>renderInbox()};
 const paint=()=>{if(S.loaded){PAINT[view]();window.afterPaint&&afterPaint()}};
 
 let profId=null,payDone=null;
-function route(){const v=decodeURIComponent((location.hash||'#home').slice(1));let ok=['home','log','drivers','payroll','team','money'].includes(v)?v:'home';
+function route(){const v=decodeURIComponent((location.hash||'#home').slice(1));let ok=['home','log','drivers','payroll','team','money','apps'].includes(v)?v:'home';
  if(v.startsWith('driver/')){profId=v.slice(7);ok='profile'}
  if(ok!==view)payDone=null;const was=view;view=ok;document.body.dataset.v=ok;
  document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===ok));
  paint();window.pageTurn&&pageTurn(ok,was);
- document.querySelectorAll('#nav a,#teamBtn').forEach(a=>{if(a.getAttribute('href')==='#'+(ok==='profile'?'drivers':ok))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
+ document.querySelectorAll('#nav a,#teamBtn,#appsBtn').forEach(a=>{if(a.getAttribute('href')==='#'+(ok==='profile'?'drivers':ok))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 let pendingJump=null;
 // On phones the Money screen shows one tab at a time. On wider screens every part shows and the tabs scroll to it.
