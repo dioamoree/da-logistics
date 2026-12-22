@@ -143,7 +143,10 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 #scCam{width:100%}#scCam video{width:100%!important;height:auto;display:block;object-fit:cover}
 #scCamMsg{position:absolute;inset:auto 0 0 0;text-align:center;padding:10px;margin:0}
 .scflash{position:absolute;left:10px;right:10px;top:10px;padding:10px 12px;border-radius:12px;font-weight:700;text-align:center;opacity:0;transform:translateY(-6px);transition:opacity .15s,transform .15s;pointer-events:none;font-family:ui-monospace,Menlo,monospace;font-size:14px}
-.scflash.ok{opacity:1;transform:none;background:rgba(143,227,168,.95);color:#04210f}.scflash.dup{opacity:1;transform:none;background:rgba(243,215,122,.95);color:#1c1503}.scflash.warn{opacity:1;transform:none;background:rgba(243,215,122,.95);color:#1c1503}.scflash.bad{opacity:1;transform:none;background:rgba(255,138,128,.95);color:#2a0905}
+.scflash.ok{opacity:1;transform:none;background:rgba(143,227,168,.95);color:#04210f}.scflash.dup{opacity:1;transform:none;background:rgba(243,215,122,.95);color:#1c1503}.scflash.warn{opacity:1;transform:none;background:rgba(243,215,122,.95);color:#1c1503}.pktime{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.pkl2{display:block;font-weight:700;font-size:14px;margin-bottom:6px}.pkl2 small{font-weight:500;color:var(--soft);margin-left:6px}
+.pkchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pkchips::-webkit-scrollbar{display:none}.pkc{flex:none;padding:9px 12px;border-radius:99px;border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.06);color:#f3d77a;font:600 14px/1 inherit;cursor:pointer;transition:transform .12s,background .15s}.pkc:active{transform:scale(.95)}.pkc.on{background:linear-gradient(160deg,#f3d77a,#c9a227);color:#0b0b0b;border-color:#f3d77a}
+.sctorch{position:absolute;right:10px;bottom:10px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);display:grid;place-items:center;cursor:pointer;z-index:2}.sctorch svg{width:22px;height:22px;fill:none;stroke:#f5f1e6;stroke-width:1.8;stroke-linejoin:round}.sctorch.on{background:#f3d77a;border-color:#f3d77a}.sctorch.on svg{stroke:#0b0b0b;fill:rgba(11,11,11,.15)}
+.scflash.nt{opacity:1;transform:none;background:rgba(255,179,122,.95);color:#2a1503}.scflash.bad{opacity:1;transform:none;background:rgba(255,138,128,.95);color:#2a0905}
 .sctype{display:flex;gap:8px;margin:12px 0 8px}.sctype input{flex:1;margin:0}
 .sclist{flex:1;overflow:auto;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
 .scrow{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:14px}.scrow small{font-family:inherit;color:var(--soft);font-size:11px;margin-left:6px}
@@ -221,6 +224,7 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <script src="contract.js?v=20261222a"></script>
 <script src="onboarding.js?v=20261222a"></script>
 <script src="idscan.js?v=20261222a"></script>
+<script src="scanengine.js?v=20261222a"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -346,14 +350,22 @@ function renderBadges(){const b=P.badges||[],n=P.next,el=$('badges');if(!b.lengt
 function confetti(){const c=document.createElement('canvas'),k=devicePixelRatio;c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:99';document.body.append(c);c.width=innerWidth*k;c.height=innerHeight*k;const x=c.getContext('2d');
  let p=Array.from({length:120},(_,i)=>{const a=Math.random()*6.28,v=(4+Math.random()*9)*k;return{x:c.width/2,y:c.height*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-7*k,r:(3+Math.random()*5)*k,c:['#d4af37','#f3d77a','#fff3c4','#b8901f'][i%4],t:0,o:Math.random()*6}});
  (function f(){x.clearRect(0,0,c.width,c.height);p=p.filter(q=>q.t<150);p.forEach(q=>{q.t++;q.vy+=.28*k;q.x+=q.vx;q.y+=q.vy;q.o+=.2;x.globalAlpha=1-q.t/150;x.fillStyle=q.c;x.save();x.translate(q.x,q.y);x.rotate(q.o);x.fillRect(-q.r,-q.r*.45,q.r*2,q.r*.9);x.restore()});if(p.length)requestAnimationFrame(f);else c.remove()})()}
-function renderWork(){const el=$('work');if(!P.crew){el.innerHTML='';return}const dt=azDay(1),r=ans[dt]!=null?ans[dt]:((P.sched||[]).find(x=>x.date===dt)||{}).reply||'';
+// Working tomorrow? Yes/No, then a pickup time (7:00 AM – 3:00 PM, every 30 minutes). Saved on replies/<date>_<driverId>.
+const PK_TIMES=(()=>{const o=[];for(let m=7*60;m<=15*60;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
+const pkNice=v=>{if(!v)return'';const[h,m]=v.split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
+let pku={};
+function renderWork(){const el=$('work');if(!P.crew){el.innerHTML='';return}const dt=azDay(1),sc=(P.sched||[]).find(x=>x.date===dt)||{},r=ans[dt]!=null?ans[dt]:sc.reply||'',pk=pku[dt]!=null?pku[dt]:(sc.pickup||'');
  const day=new Date(dt+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
- el.innerHTML=`<div class="card"${r?'':' style="border-color:var(--gold)"'}><b>Can you work tomorrow, ${e(day)}?</b>
- <p class="note" id="wmsg" style="margin:4px 0 10px">${r==='yes'?'You said <b>yes</b>. Thanks! Tap No if that changes.':r==='no'?'You said <b>no</b>. Tap Yes if that changes.':'Tap one so we can plan the routes.'}</p>
- <div style="display:flex;gap:8px"><button type="button" class="btn${r==='yes'?'':' ghost'}" data-work="yes" style="flex:1" aria-pressed="${r==='yes'}">Yes, I can work</button><button type="button" class="btn${r==='no'?'':' ghost'}" data-work="no" style="flex:1" aria-pressed="${r==='no'}">No</button></div></div>`}
-document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-work]');if(!b)return;const dt=azDay(1),v=b.dataset.work;
- document.querySelectorAll('[data-work]').forEach(x=>x.disabled=true);$('wmsg').textContent='Sending…';
- try{await setDoc(doc(fs,'replies/'+dt+'_'+P.driverId),{date:dt,driverId:P.driverId,portal:key,reply:v,at:serverTimestamp()});ans[dt]=v;renderWork()}
+ el.innerHTML=`<div class="card"${r&&!(r==='yes'&&!pk)?'':' style="border-color:var(--gold)"'}><b>Can you work tomorrow, ${e(day)}?</b>
+ <p class="note" id="wmsg" style="margin:4px 0 10px">${r==='yes'?(pk?`You said <b>yes</b> · pickup at <b>${e(pkNice(pk))}</b>. Thanks! You can change it until tonight.`:'You said <b>yes</b>. Now pick what time you\'ll pick up your packages.'):r==='no'?'You said <b>no</b>. Tap Yes if that changes.':'Tap one so we can plan the routes.'}</p>
+ <div style="display:flex;gap:8px"><button type="button" class="btn${r==='yes'?'':' ghost'}" data-work="yes" style="flex:1" aria-pressed="${r==='yes'}">Yes, I can work</button><button type="button" class="btn${r==='no'?'':' ghost'}" data-work="no" style="flex:1" aria-pressed="${r==='no'}">No</button></div>
+ ${r==='yes'?`<div class="pktime"><span class="pkl2">Pickup time <small>7:00 AM – 3:00 PM</small></span><div class="pkchips" role="group" aria-label="Pickup time">${PK_TIMES.map(t=>`<button type="button" class="pkc${t===pk?' on':''}" data-pickup="${t}" aria-pressed="${t===pk}">${pkNice(t)}</button>`).join('')}</div></div>`:''}</div>`;
+ const on=el.querySelector('.pkc.on');if(on&&on.scrollIntoView&&!renderWork.did){renderWork.did=1;const box=on.parentElement;box.scrollLeft=on.offsetLeft-box.clientWidth/2+on.clientWidth/2}}
+async function sendReply(dt,v,pk){const d={date:dt,driverId:P.driverId,portal:key,reply:v,at:serverTimestamp()};if(v==='yes'&&pk)d.pickup=pk;await setDoc(doc(fs,'replies/'+dt+'_'+P.driverId),d)}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-work],[data-pickup]');if(!b)return;const dt=azDay(1),sc=(P.sched||[]).find(x=>x.date===dt)||{};
+ const cur=pku[dt]!=null?pku[dt]:(sc.pickup||''),v=b.dataset.work||'yes',pk=b.dataset.pickup||(v==='yes'?cur:'');
+ document.querySelectorAll('[data-work],[data-pickup]').forEach(x=>x.disabled=true);$('wmsg').textContent='Sending…';
+ try{await sendReply(dt,v,pk);ans[dt]=v;pku[dt]=v==='yes'?pk:'';renderWork()}
  catch(x){renderWork();$('wmsg').className='note bad';$('wmsg').textContent='It didn\'t send. Check your connection and try again, or text us.'}});
 function render(){const t=P.totals;
  $('hi').textContent='Hi, '+P.first+'!';{const vn=$('viewName');if(vn)vn.textContent=P.name||P.first}
@@ -465,7 +477,7 @@ function beep(ok){try{navigator.vibrate&&navigator.vibrate(ok?60:[40,60,40])}cat
 // Adds one tracking number. Returns 'ok', 'dup' or 'bad'.
 function scanAdd(raw,how){const t=trk(raw);if(t.length<6||t.length>40)return 'bad';if(SCAN.date!==azDay(0))SCAN={date:azDay(0),items:[]};
  if(SCAN.items.some(x=>x.t===t))return 'dup';if(SCAN.items.length>=1500)return 'bad';SCAN.items.unshift({t,at:Date.now(),...(how==='typed'?{m:1}:{})});scanQueue();return 'ok'}
-function scanFlash(kind,t){const f=$('scFlash');if(!f)return;f.className='scflash '+kind;f.textContent=kind==='warn'?'⚠ Not assigned to you: '+t:kind==='ok'?'✓ '+t:kind==='dup'?'Already scanned: '+t:'That didn\'t look like a tracking number';clearTimeout(scanFlash.t);scanFlash.t=setTimeout(()=>{f.className='scflash'},1600)}
+function scanFlash(kind,t){const f=$('scFlash');if(!f)return;f.className='scflash '+kind;f.textContent=kind==='nt'?'No tracking number in that code. Try the barcode.':kind==='warn'?'⚠ Not assigned to you: '+t:kind==='ok'?'✓ '+t:kind==='dup'?'Already scanned: '+t:'That didn\'t look like a tracking number';clearTimeout(scanFlash.t);scanFlash.t=setTimeout(()=>{f.className='scflash'},1600)}
 function onCode(txt){if(PICK){const t=trk(txt);if(t.length<6)return;const f=PICK;PICK=null;beep(true);scanCloseUI().then(()=>f(t));return}const t=trk(txt),now=Date.now();if(t===lastHit.t&&now-lastHit.at<2500)return;lastHit={t,at:now};const r=scanAdd(txt,'cam');beep(r==='ok');scanFlash(r==='ok'&&(P.pkgs||[]).length&&!(P.pkgs||[]).includes(t)?'warn':r,t);scanList()}
 function scanList(){const n=scanned().length,c=$('scN');if(c)c.textContent=n;const l=$('scL');if(l)l.innerHTML=scanned().slice(0,60).map(x=>`<div class="scrow"><span>${e(x.t)}${x.m?' <small>typed</small>':''}</span><button type="button" data-scrm="${e(x.t)}" aria-label="Remove ${e(x.t)}">×</button></div>`).join('')||'<p class="note" style="text-align:center;margin:14px 0">Point the camera at a package barcode.</p>';renderScanCard()}
 function renderPkSum(){const el=$('pkSum'),t=$('tabScan');if(t)t.hidden=!P.crew;if(!el)return;if(!P.crew){el.innerHTML='';return}
@@ -475,19 +487,19 @@ function renderScanCard(){renderPkSum();const el=$('scan');if(!el)return;if(!P.c
  el.innerHTML=`<div class="card scard"><div class="row2"><div><span class="stepk">STEP 1 · LOAD UP</span><b>Scan your packages</b><p class="note" style="margin:2px 0 0">Scan every package as it goes in your car, so we know which packages are with you.</p></div><div class="scbig"><b>${n}</b><span>${(P.pkgs||[]).length?'of '+(P.pkgs||[]).length+' assigned':'today'+(plan?' / '+plan.pk:'')}</span></div></div>
  <button type="button" class="btn" data-scopen style="width:100%;margin-top:12px;display:flex;justify-content:center;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>${n?'Keep scanning':'Start scanning'}</button>
  ${n?`<p class="note" style="margin:8px 0 0">Last: ${e(L[0].t)} · <a href="#" data-scopen style="color:var(--gold)">See all ${n}</a></p>`:''}</div>`}
+// Camera scanning goes through scanengine.js (fast built-in reader when the phone has one; barcodes + QR codes).
 async function scanStart(){const box=$('scCam');if(!box)return;const msg=$('scCamMsg');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='This phone can\'t open the camera here. Type the numbers below.';return}
  msg.textContent='Starting camera…';
- try{if(!window.Html5Qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/html5-qrcode.min.js?v=1';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  const F=window.Html5QrcodeSupportedFormats;scanner=new window.Html5Qrcode('scCam',{formatsToSupport:[F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.EAN_13,F.UPC_A,F.CODABAR],useBarCodeDetectorIfSupported:true,verbose:false});
-  await scanner.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w-20,340),height:Math.min(140,h-20)}),aspectRatio:1.333},onCode,()=>{});msg.textContent=''}
+ try{scanner=await window.DAScan.start(box,{onCode:t=>onCode(t),onNoTrack:()=>{beep(false);scanFlash('nt','')}});msg.textContent='';
+  const tb=$('scTorch');if(tb&&scanner.hasTorch){tb.hidden=false;tb.onclick=async()=>{const on=await scanner.torch();tb.classList.toggle('on',on);tb.setAttribute('aria-pressed',String(on))}}}
  catch(x){msg.textContent=/Permission|NotAllowed/i.test(String(x&&(x.name||x.message||x)))?'Camera is blocked. Allow camera access for this page in your phone settings, or type the numbers below.':'The camera didn\'t start. Type the numbers below, or close and try again.';scanner=null}}
-async function scanStop(){try{if(scanner){await scanner.stop();scanner.clear()}}catch(x){}scanner=null}
+async function scanStop(){try{if(scanner)await scanner.stop()}catch(x){}scanner=null}
 function pickOpen(cb){PICK=cb;scanOpenUI()}
 function scanOpenUI(){if(scanOpen)return;scanOpen=true;const d=document.createElement('div');d.id='scUI';d.className='scui'+(PICK?' pick':'');d.setAttribute('role','dialog');d.setAttribute('aria-label','Scan packages');
- if(PICK){pushLayer('scan');d.innerHTML=`<div class="schead"><div><span class="k">SCAN THE PACKAGE</span><b style="font-size:24px">Point at the barcode</b><small>The tracking number fills in by itself.</small></div><button type="button" class="btn sm ghost" data-scclose>Cancel</button></div><div class="sccam"><div id="scCam"></div><p id="scCamMsg" class="note"></p><div id="scFlash" class="scflash"></div></div>`;document.body.appendChild(d);document.body.classList.add('scanning');scanStart();return}
+ if(PICK){pushLayer('scan');d.innerHTML=`<div class="schead"><div><span class="k">SCAN THE PACKAGE</span><b style="font-size:24px">Point at the barcode</b><small>The tracking number fills in by itself.</small></div><button type="button" class="btn sm ghost" data-scclose>Cancel</button></div><div class="sccam"><div id="scCam"></div><p id="scCamMsg" class="note"></p><div id="scFlash" class="scflash"></div><button type="button" class="sctorch" id="scTorch" hidden aria-label="Flashlight" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-1 6H9z"/><path d="M9 8h6v4l-2 10h-2L9 12z"/></svg></button></div>`;document.body.appendChild(d);document.body.classList.add('scanning');scanStart();return}
  pushLayer('scan');d.innerHTML=`<div class="schead"><div><span class="k">PACKAGES SCANNED TODAY</span><b id="scN">0</b><small id="scSt"></small></div><button type="button" class="btn sm" data-scclose>Done</button></div>
- <div class="sccam"><div id="scCam"></div><p id="scCamMsg" class="note"></p><div id="scFlash" class="scflash"></div></div>
+ <div class="sccam"><div id="scCam"></div><p id="scCamMsg" class="note"></p><div id="scFlash" class="scflash"></div><button type="button" class="sctorch" id="scTorch" hidden aria-label="Flashlight" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l-1 6H9z"/><path d="M9 8h6v4l-2 10h-2L9 12z"/></svg></button></div>
  <div class="sctype"><input type="text" id="scT" placeholder="Or type a tracking number" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" enterkeyhint="done"><button type="button" class="btn sm" data-scadd>Add</button></div>
  <div class="sclist" id="scL"></div>`;document.body.appendChild(d);document.body.classList.add('scanning');scanList();scanStatus();scanStart();
  $('scT').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();addTyped()}})}
@@ -497,7 +509,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-scopen],
  if(b.dataset.scopen!=null)return scanOpenUI();if(b.dataset.scclose!=null)return scanCloseUI(false);if(b.dataset.scadd!=null)return addTyped();
  if(b.dataset.scrm){const t=b.dataset.scrm;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='×';b.classList.remove('sure')}},2500);return}
   SCAN.items=SCAN.items.filter(x=>x.t!==t);try{const v=JSON.parse(localStorage.getItem(scanKey())||'{}');v.removed=[...(v.removed||[]),t];localStorage.setItem(scanKey(),JSON.stringify({...SCAN,removed:v.removed}))}catch(x){}scanQueue();scanList()}});
-window.DA_SCAN={code:onCode,count:()=>scanned().length};
+window.DA_SCAN={code:(raw,fmt)=>{if(scanner&&scanner.emit)return scanner.emit(raw,fmt||'code_128');const r=window.DAScan.trackOf(raw,fmt||'code_128');if(r.t)onCode(r.t);else if(r.err==='notrack'){beep(false);scanFlash('nt','')}else onCode(raw)},count:()=>scanned().length,get engine(){return scanner&&scanner.engine||''},get torch(){return !!(scanner&&scanner.hasTorch)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanState==='saving'){clearTimeout(scanSave);scanPush()}});
 // ---------- My packages today: assigned by Konnor/Bryan + scanned by me. One tap to say a package wasn't delivered. ----------
 let MP={open:'',all:false,q:''};

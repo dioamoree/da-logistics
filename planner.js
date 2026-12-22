@@ -53,7 +53,10 @@ function crew(dt){const S=D().S,W=S.drivers.filter(D().working),rep=d=>(D().schR
 function suggest(routes,yes){const R=routes.map((r,i)=>({...r,ri:i})).sort((a,b)=>b.pk-a.pk),as={};
  yes.forEach((d,i)=>{const r=R[i];if(r)as[d.id]={account:r.account,pk:r.pk,ri:r.ri}});return as}
 const cap=d=>{const a=D().scoreOf(d).avg;return a>0?Math.round(a):100};
-function routeText(d,dt,a){const isT=dt===D().today();return`Hi ${first(d)}, D.A. Logistics here. You're on ${a.account} ${isT?'today':'tomorrow'} (${dayLong(dt)}), about ${a.pk} packages. Please confirm with a thumbs up. Questions: Konnor ${PHONE}.`}
+const pkOf=(d,dt)=>{const r=(D().S.schedule||[]).find(x=>x.date===dt&&x.driverId===d.id);return r&&r.reply==='yes'&&r.pickup||''};
+const pkNice=v=>{if(!v)return'';const[h,m]=String(v).split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
+const byPk=(L,dt)=>L.map((d,i)=>({d,i,p:pkOf(d,dt)||'99'})).sort((a,b)=>a.p.localeCompare(b.p)||a.i-b.i).map(x=>x.d);
+function routeText(d,dt,a){const isT=dt===D().today(),p=pkOf(d,dt);return`Hi ${first(d)}, D.A. Logistics here. You're on ${a.account} ${isT?'today':'tomorrow'} (${dayLong(dt)}), about ${a.pk} packages.${p?` Pickup at ${pkNice(p)}.`:''} Please confirm with a thumbs up. Questions: Konnor ${PHONE}.`}
 function openText(d,a){return`Hi ${first(d)}, D.A. Logistics here. A route just opened on ${a.account} today, about ${a.pk} packages. Can you take it? Reply YES ASAP. — Konnor ${PHONE}`}
 const sms=(d,t)=>`sms:${digits(d.phone)}?&body=${encodeURIComponent(t)}`;
 function accounts(){const c={};(D().S.deliveries||[]).forEach(x=>{if(x.account)c[x.account]=(c[x.account]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])}
@@ -84,14 +87,14 @@ function render(view){try{
  const as=plan.assign||{},sent=plan.sentAt||{};
  h+=`<div class="plsum"><div class="plstat"><span>Packages</span><b>${pk.toLocaleString()}</b><small>${routes.length} route${routes.length===1?'':'s'}</small></div><div class="plstat"><span>Crew pace</span><b class="${capy<pk?'plbad':''}">${capy.toLocaleString()}</b><small>${capy<pk?'short '+(pk-capy):'typical pace'}</small></div><div class="plstat"><span>Est. profit</span><b>${money(pk*margin)}</b><small>before fines</small></div></div>`;
  const opts=(sel)=>`<option value="">Backup</option>`+routes.map((r,i)=>`<option value="${i}" ${String(sel)===String(i)?'selected':''}>${E(r.account)} · ${r.pk}</option>`).join('');
- const ranked=[...c.yes,...c.all.filter(d=>!c.yes.includes(d))],assigned=ranked.filter(d=>as[d.id]),toText=assigned.filter(d=>!as[d.id].noShow&&!sent[d.id]&&d.phone&&c.rep(d)!=='no'),nx=toText[0];
+ const ranked=[...byPk(c.yes,dt),...c.all.filter(d=>!c.yes.includes(d))],assigned=ranked.filter(d=>as[d.id]),toText=assigned.filter(d=>!as[d.id].noShow&&!sent[d.id]&&d.phone&&c.rep(d)!=='no'),nx=toText[0];
  if(nx)h+=`<a class="btn plnext" href="${E(sms(nx,routeText(nx,dt,as[nx.id])))}" data-plsent="${E(nx.id)}">Text next route: ${E(first(nx))}${toText.length>1?' ('+toText.length+' left)':''}</a>`;
  else if(assigned.length)h+=`<p class="note plok" style="margin:2px 0 8px">✓ Everyone has been texted their route.</p>`;
  const covered=routes.map((r,i)=>assigned.some(d=>as[d.id].ri===i&&!as[d.id].noShow)),open=routes.filter((r,i)=>!covered[i]);
  if(open.length)h+=`<p class="note plbad" style="margin:0 0 6px">${open.length} route${open.length>1?'s':''} without a driver: ${open.map(r=>E(r.account)).join(', ')}</p>`;
- const rows=[...c.yes,...c.all.filter(d=>as[d.id]&&!c.yes.includes(d))];
+ const rows=[...byPk(c.yes,dt),...c.all.filter(d=>as[d.id]&&!c.yes.includes(d))];
  h+=rows.map((d,n)=>{const a=as[d.id],sc=D().scoreOf(d),said=c.rep(d);
-  const meta=[d.status==='Active'?'Full-time':'Trial',sc.grade==='New'?'New':'Grade '+sc.grade,sc.avg?Math.round(sc.avg)+'/day':'',said==='no'?'<span class="plbad">said No</span>':'',a&&sent[d.id]?'<span class="plok">texted ✓</span>':''].filter(Boolean).join(' · ');
+  const meta=[pkOf(d,dt)?'<span class="plok">pickup '+E(pkNice(pkOf(d,dt)))+'</span>':'',d.status==='Active'?'Full-time':'Trial',sc.grade==='New'?'New':'Grade '+sc.grade,sc.avg?Math.round(sc.avg)+'/day':'',said==='no'?'<span class="plbad">said No</span>':'',a&&sent[d.id]?'<span class="plok">texted ✓</span>':''].filter(Boolean).join(' · ');
   let ns='';
   if(a&&a.noShow){if(a.replacedBy){const r=c.all.find(x=>x.id===a.replacedBy);ns=`<div class="plns"><p>No-show. <b class="plok">${E(r?r.name:'Backup')}</b> took the route.</p></div>`}
    else{const b=backupFor(plan,dt,a.skip||[]);ns=`<div class="plns"><p><b class="plbad">No-show</b> · ${E(a.account)} (${a.pk}) needs a driver.</p>${b?`<p>Next best: <b>${E(b.name)}</b> <span class="plmeta">${E(c.rep(b)==='yes'?'said Yes, not on a route':'has not answered')}</span></p><div class="plbtns" style="margin:0"><a class="btn sm" style="text-decoration:none;display:inline-flex;align-items:center" href="${E(sms(b,openText(b,a)))}" data-plask="${E(d.id)}|${E(b.id)}">Text ${E(first(b))}</a><button type="button" class="btn ghost sm" data-pltook="${E(d.id)}|${E(b.id)}">They took it</button><button type="button" class="btn ghost sm" data-plskip="${E(d.id)}|${E(b.id)}">Ask someone else</button></div>`:'<p class="note">No one else is free. Text the crew or take it yourselves.</p>'}<div class="plbtns" style="margin:8px 0 0"><button type="button" class="btn ghost sm" data-plundo="${E(d.id)}">They showed up</button></div></div>`}}

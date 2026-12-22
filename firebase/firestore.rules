@@ -199,7 +199,8 @@ service cloud.firestore {
     // "Working tomorrow?" answers from a driver's own page. The app copies them into the crew list.
     match /replies/{id} {
       allow read, delete: if team();
-      allow create, update: if d().keys().hasOnly(['date','driverId','portal','reply','at'])
+      allow create, update: if d().keys().hasOnly(['date','driverId','portal','reply','at','pickup'])
+        && (!('pickup' in d()) || (d().pickup is string && d().pickup.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')))
         && isDate(d().date) && id == d().date + '_' + d().driverId
         && d().reply in ['yes','no'] && d().at == request.time
         && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
