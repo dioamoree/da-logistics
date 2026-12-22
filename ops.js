@@ -48,10 +48,11 @@ const css=`
 @media (prefers-reduced-motion:reduce){.opsScrim,.opsPanel{animation:none}}
 `;
 function style(){if(document.getElementById('opsCss'))return;const s=document.createElement('style');s.id='opsCss';s.textContent=css;document.head.appendChild(s)}
-function watch(){if(watching||!D()||!D().watch)return;watching=true;
- ['msgs','swaps','claims','incidents'].forEach(c=>{try{D().watch(c,docs=>{const o={};(docs||[]).forEach(x=>{if(x&&x.id)o[x.id]=x});X[c]=o;refresh()})}catch(e){}});
- try{D().watch('seen',docs=>{const o={};(docs||[]).forEach(x=>{if(x&&x.id)o[x.id]=x});X.seen=o;bell()})}catch(e){}}
-let rT=0;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{try{render(D().view);bell();notify();syncSwaps();D().alertsRefresh&&D().alertsRefresh()}catch(e){console.error('ops',e)}},60)}
+// start only once signed in (cached data can paint first); a denied/failed listen lets the next render retry
+function watch(){if(!D()||!D().watch||!D().user)return;watching=watching||{};const on=(c,f)=>{if(watching[c])return;watching[c]=1;const re=()=>{watching[c]=0};try{D().watch(c,f,re)}catch(e){re()}};
+ ['msgs','swaps','claims','incidents'].forEach(c=>on(c,docs=>{const o={};(docs||[]).forEach(x=>{if(x&&x.id)o[x.id]=x});X[c]=o;refresh()}));
+ on('seen',docs=>{const o={};(docs||[]).forEach(x=>{if(x&&x.id)o[x.id]=x});X.seen=o;bell()})}
+let rT=0;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{try{render(D().view);if(D().view==='more')D().paint();bell();notify();syncSwaps();D().alertsRefresh&&D().alertsRefresh()}catch(e){console.error('ops',e)}},60)}
 
 // ---------------- 1) Activity center ----------------
 function events(){const d=D(),S=d.S,out=[],cut=Date.now()-7*864e5;if(!S)return out;
@@ -212,7 +213,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.targe
 });
 document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#opsBell')){panel=!panel;const p=document.getElementById('opsPanel');if(p)delete p.dataset.seen;if(panel){drawPanel();const pp=document.getElementById('opsPanel');if(pp)pp.dataset.seen=seenAt();drawPanel();markRead()}else drawPanel()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel){panel=false;drawPanel()}});
-window.DA_OPS={events,unread,askNotify,markRead,X,cards,syncSwaps,open:()=>{panel=true;drawPanel()}};
+window.DA_OPS={events,unread,unreadMsgs,askNotify,markRead,X,cards,syncSwaps,open:()=>{panel=true;drawPanel()}};
 (window.DA_RENDER=window.DA_RENDER||[]).push(render);(window.DA_ALERTS=window.DA_ALERTS||[]).push(alerts);
 if(window.DA)try{render(window.DA.view)}catch(e){}
 })();
