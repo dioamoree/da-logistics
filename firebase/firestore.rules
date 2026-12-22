@@ -311,7 +311,7 @@ service cloud.firestore {
     }
     // Incident reports (accident, injury, dog…) from a driver's page.
     match /incidents/{id} {
-      allow read, update, delete: if team();
+      allow read: if team() || hr(); allow update, delete: if team();
       allow create: if team() || (d().keys().hasOnly(['driverId','portal','date','kind','note','img','status','at'])
         && d().status == 'open' && isDate(d().date) && d().at == request.time
         && d().kind in ['accident','injury','dog','vehicle','property','customer','other']
@@ -426,6 +426,66 @@ service cloud.firestore {
         && d().attempts >= 1 && d().attempts <= 50
         && d().passed is bool && d().passed == (d().score * 100 >= d().total * 80)
         && d().at == request.time;
+    }
+    // HR desk (hrdash.html) + CEO side (hrlink.js). See /home/claude/hr_batch_spec.txt.
+    match /hrstats/{id} { allow read: if team() || hr(); allow write: if team(); }
+    match /hrtasks/{id} {
+      allow read: if team() || hr();
+      allow create, delete: if team();
+      allow update: if team() || (hr() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','doneAt','doneBy','hrNote'])
+        && d().status in ['open','done'] && (!('hrNote' in d()) || (d().hrNote is string && d().hrNote.size() <= 300)));
+    }
+    function scoreOK(n) { return n is int && n >= 1 && n <= 5; }
+    match /scorecards/{id} {
+      allow read: if team() || hr();
+      allow create, update: if team() || (hr() && d().keys().hasOnly(['appId','name','reliability','car','availability','communication','recommend','notes','by','at'])
+        && d().appId == id && scoreOK(d().reliability) && scoreOK(d().car) && scoreOK(d().availability) && scoreOK(d().communication)
+        && d().recommend in ['hire','maybe','no'] && d().notes is string && d().notes.size() <= 1000);
+      allow delete: if team();
+    }
+    function crewOK(id) { return d().keys().hasOnly(['date','drivers','note','status','by','at']) && d().date == id && isDate(id)
+        && d().status == 'proposed' && d().drivers is list && d().drivers.size() <= 40 && d().note is string && d().note.size() <= 300; }
+    match /crewprop/{id} {
+      allow read: if team() || hr();
+      allow create: if team() || (hr() && crewOK(id));
+      allow update: if team() || (hr() && resource.data.status == 'proposed' && crewOK(id));
+      allow delete: if team();
+    }
+    function annOK() { return d().keys().hasOnly(['text','pin','expires','status','by','at']) && d().status == 'draft'
+        && d().text is string && d().text.size() > 0 && d().text.size() <= 500 && d().pin is bool
+        && d().expires is string && (d().expires == '' || isDate(d().expires)); }
+    match /anndrafts/{id} {
+      allow read: if team() || hr();
+      allow create: if team() || (hr() && annOK());
+      allow update: if team() || (hr() && resource.data.status == 'draft' && annOK());
+      allow delete: if team();
+    }
+    match /incfollow/{id} {
+      allow read: if team() || hr();
+      allow create, update: if team() || (hr() && d().keys().hasOnly(['items']) && d().items is list && d().items.size() <= 50
+        && exists(/databases/$(database)/documents/incidents/$(id)));
+      allow delete: if team();
+    }
+    match /checkins/{id} {
+      allow read: if team() || hr();
+      allow create: if team() || (hr() && d().keys().hasOnly(['driverId','name','kind','text','by','at'])
+        && d().driverId is string && d().kind in ['call','text','in person'] && d().text is string && d().text.size() <= 500);
+      allow update, delete: if team();
+    }
+    match /exitnotes/{id} {
+      allow read: if team() || hr();
+      allow create, update: if team() || (hr() && d().keys().hasOnly(['reason','text','rehire','by','at'])
+        && d().reason in ['quit','no-show','fired','blacklisted','moved','other'] && d().rehire in ['yes','no','maybe']
+        && d().text is string && d().text.size() <= 1000 && exists(/databases/$(database)/documents/drivers/$(id)));
+      allow delete: if team();
+    }
+    match /drvpulse/{id} {
+      allow get: if true;
+      allow list: if team() || hr();
+      allow delete: if team();
+      allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','date','score','text','at'])
+        && id == d().portal + '_' + d().date && isDate(d().date) && d().at == request.time
+        && d().score in [1,2,3] && d().text is string && d().text.size() <= 300 && drvOK());
     }
     match /recstats/{em} {
       allow get: if team() || (recruiter() && em == email());
