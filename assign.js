@@ -190,7 +190,7 @@ const CSS=`
 .as .asask{border-color:rgba(240,162,74,.55);background:rgba(240,162,74,.08)}
 .as .asask p{margin:0 0 10px;font-size:17px}
 .as .aslist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.as .asi{display:grid;grid-template-columns:24px 7ch minmax(0,1fr) auto auto;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:14px;border:1px solid #262626;background:#161616;cursor:pointer}
+.as .asi{display:grid;grid-template-columns:24px 84px minmax(0,1fr) auto auto;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:14px;border:1px solid #262626;background:#161616;cursor:pointer}
 .as .asi input{width:24px;height:24px;accent-color:#d4af37;flex:0 0 auto}
 .as .asi b{font:700 21px/1 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--g2);text-align:right;white-space:nowrap}.as .asi b.nn{color:#555}.as .asi span{color:#a8a29a;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .as .asg{width:48px;height:48px;border-radius:12px;border:2px solid #5a5240;background:#111;color:transparent;font-size:24px;font-weight:800;line-height:1;flex:0 0 auto;grid-column:-2}.as .asg[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#111}
