@@ -125,6 +125,65 @@ service cloud.firestore {
     // Packages received from the warehouse and who each one is assigned to (team only).
     match /intake/{id} { allow read, write: if team(); }
 
+    // Client portals: read-only summary per client account, opened by a private link.
+    match /clients/{id} { allow get: if true; allow list, write: if team(); }
+
+    // HR: hiring board stages, notes & warnings, clock-in sessions (team only)
+    match /hiring/{id}  { allow read, write: if team(); }
+    match /hrnotes/{id} { allow read, write: if team(); }
+    match /clock/{id}   { allow read, write: if team(); }
+
+    // Problems a client reports from their portal link
+    match /clientissues/{id} {
+      allow read, update, delete: if team();
+      allow create: if d().keys().hasOnly(['token','account','tracking','type','text','name','contact','status','at']) && d().status=='open' && d().at==request.time
+        && d().token is string && d().token.size()>=20 && d().token.size()<=40
+        && exists(/databases/$(database)/documents/clients/$(d().token)) && get(/databases/$(database)/documents/clients/$(d().token)).data.on==true
+        && d().type in ['missing','damaged','address','late','other'] && d().text is string && d().text.size()<=500
+        && d().tracking is string && d().tracking.size()<=40 && d().name is string && d().name.size()<=80
+        && d().contact is string && d().contact.size()<=120 && d().account is string && d().account.size()<=60;
+    }
+
+    // CEO tools: shared tasks between Konnor and Bryan, decision log
+    match /tasks/{id} { allow read, write: if team(); }
+    match /decisions/{id} { allow read, write: if team(); }
+
+    // Tax forms (W-9): full form readable by Konnor only; status (last 4 digits) for the team and the person who sent it. Recruiter agreements.
+    function w9who(key) {
+      return (recruiter() && key == email() && d().who == email() && d().kind == 'recruiter')
+        || (exists(/databases/$(database)/documents/portal/$(key))
+            && get(/databases/$(database)/documents/portal/$(key)).data.driverId == d().who && d().kind == 'driver');
+    }
+    match /w9/{key} {
+      allow get, list, delete: if owner();
+      allow create: if w9who(key)
+        && d().keys().hasOnly(['kind','who','legalName','business','taxClass','llcClass','address','city','state','zip','tinType','tin','tinLast4','signedName','signedAt'])
+        && d().tin is string && d().tin.matches('^[0-9]{9}$') && d().tinLast4 is string && d().tinLast4.matches('^[0-9]{4}$')
+        && d().tinType in ['ssn','ein'] && d().legalName is string && d().legalName.size() >= 3 && d().legalName.size() <= 80
+        && d().signedName is string && d().signedName.size() <= 80 && d().signedAt == request.time;
+      allow update: if false;
+    }
+    match /w9status/{key} {
+      allow get: if team() || (signedIn() && key == email()) || exists(/databases/$(database)/documents/portal/$(key));
+      allow list: if team();
+      allow delete: if owner();
+      allow create: if w9who(key) && d().keys().hasOnly(['kind','who','submitted','tinLast4','at'])
+        && d().submitted == true && d().tinLast4 is string && d().tinLast4.matches('^[0-9]{4}$') && d().at == request.time;
+      allow update: if false;
+    }
+    match /recagree/{em} {
+      allow get: if team() || (signedIn() && em == email());
+      allow list, delete: if team();
+      allow create: if recruiter() && em == email()
+        && d().keys().hasOnly(['email','name','version','title','body','address','signedName','signature','agree','ua','signedAt'])
+        && d().email == email() && d().agree == true && d().signedAt == request.time
+        && d().signedName is string && d().signedName.size() >= 3 && d().signedName.size() <= 80
+        && d().body is string && d().body.size() < 40000 && d().address is string && d().address.size() <= 200
+        && d().ua is string && d().ua.size() <= 300
+        && d().signature is string && d().signature.size() < 200000 && d().signature.matches('data:image/png;base64,[A-Za-z0-9+/=]+');
+      allow update: if false;
+    }
+
     // Package scans: one record per driver per day, written from the driver's own page. The record name includes their private link, so only they (and the team) can open it.
     match /scans/{id} {
       allow get: if true;
@@ -220,7 +279,9 @@ service cloud.firestore {
       allow read: if team() || recruiter();
       allow delete: if team();
       allow create, update: if team() || (recruiter()
-        && d().keys().hasOnly(['appId','recruiter','recruiterName','stage','notes','reason','updatedAt'])
+        && d().keys().hasOnly(['appId','recruiter','recruiterName','stage','notes','reason','updatedAt','source','followUp'])
+        && (!('source' in d()) || (d().source is string && d().source.size() <= 30))
+        && (!('followUp' in d()) || (d().followUp is string && d().followUp.size() <= 20))
         && d().appId == id && d().recruiter == email()
         && (resource == null || resource.data.recruiter == email())
         && d().stage in ['contacted','interview','recommended','notfit']
