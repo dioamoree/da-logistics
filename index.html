@@ -28,7 +28,7 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 // Firebase: sign-in and database. The rest of the app talks to `db` and `user` exactly as before.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,collection,doc,onSnapshot,setDoc,deleteDoc,getDocs,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,collection,doc,onSnapshot,setDoc,getDoc,deleteDoc,getDocs,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"});
 const auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
 const OWNER='konnorcleveland@gmail.com';
@@ -52,6 +52,9 @@ onAuthStateChanged(auth,async u=>{
   signOut:()=>signOut(auth),
   exportAll:async cols=>{const out={};for(const c of cols){const q=await getDocs(collection(fs,c));out[c]=q.docs.map(x=>({id:x.id,data:dec(x.data())}))}return out},
   dropApp:id=>deleteDoc(doc(fs,'applications/'+id)),
+  // Per-person settings (cleared alerts), kept on your own user record so they follow you between devices
+  mine:async()=>{try{const x=await getDoc(doc(fs,'users/'+u.uid));return x.exists()?dec(x.data()):{}}catch(e){return{}}},
+  setMine:v=>setDoc(doc(fs,'users/'+u.uid),enc({email:em,name:NAMES[em]||em,...v})),
   importAll:async(cols,me)=>{const ops=[];Object.entries(cols).forEach(([c,list])=>list.forEach(r=>{const v={...r.data};if(c==='history'&&OLD_IDS[v.by])v.by=me;ops.push([c+'/'+r.id,v])}));
    for(let i=0;i<ops.length;i+=400){const b=writeBatch(fs);ops.slice(i,i+400).forEach(([p,v])=>b.set(doc(fs,p),enc(v)));await b.commit()}return ops.length}};
  window.fbResolve({db,user});
@@ -473,6 +476,9 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 .tdbar{height:6px;border-radius:99px;background:#262626;margin-top:6px;overflow:hidden}.tdbar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 @media(max-width:720px){h2{font-size:24px}.hero .field{padding:18px}.hero .chart{padding:16px}.bars{height:130px}.card{padding:14px}}
 @media(max-width:720px){#toast{bottom:calc(92px + env(safe-area-inset-bottom))}}
+.alist .atext{flex:1;min-width:0}.aclr{flex:none;width:34px;height:34px;margin:-6px 0 0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:20px;line-height:1;cursor:pointer}.aclr:hover{color:var(--gold);border-color:var(--goldl)}
+.card.danger{border-color:rgba(255,138,128,.35)}.warnbtn{background:#3a2a12;color:#ffb37a;border:1px solid rgba(255,179,122,.5)}.dangerbtn{background:#3a1414;color:#ff8a80;border:1px solid rgba(255,138,128,.55)}
+.linkbtn{background:none;border:0;padding:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer}
 </style>
 <div class="card"><div class="row" style="justify-content:space-between"><h3>Top drivers</h3><a href="#drivers" class="note">Leaderboard →</a></div><div id="topDrv"></div></div>
 </section>
@@ -505,9 +511,12 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <div class="card" id="repCard" style="margin-bottom:12px;border-color:var(--gold)" hidden></div>
 <div class="card" id="schCard" style="margin-bottom:12px"></div>
 <div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3>Driver board</h3><span class="note" id="logSum"></span></div><div class="achips" id="opsAccts"></div><div id="opsBoard"></div></div>
-<h3 style="font-size:20px;margin:24px 0 8px">All deliveries</h3>
+<h3 style="font-size:20px;margin:24px 0 8px">Driver deliveries</h3>
 <div class="row" style="margin-bottom:8px"><span class="lbl">Show</span><div class="chips" id="rangeChips" style="margin:0"><button type="button" class="chip" data-r="7" aria-pressed="true">7 days</button><button type="button" class="chip" data-r="30">30 days</button><button type="button" class="chip" data-r="all">All</button></div></div>
 <div class="scroll"><table class="stack" id="logTable"><thead><tr><th>Date</th><th>Driver</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Driver earns</th><th class="num">Profit</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="card" id="ownCard" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3>Konnor &amp; Bryan's deliveries</h3><span class="note">Not part of driver pay</span></div>
+<div class="ptiles" id="ownTiles" style="margin:10px 0"></div>
+<div class="scroll"><table class="stack" id="ownTable"><thead><tr><th>Date</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Revenue</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div></div>
 </section>
 
 <section data-view="payroll">
@@ -704,7 +713,7 @@ dialog#srch::backdrop{background:rgba(0,0,0,.7)}
 .sit>small{white-space:nowrap;flex:none}.sit:hover,.sit:focus-visible{background:var(--goldt)}.sit small{color:var(--soft)}.sit mark{background:rgba(212,175,55,.3);color:inherit;border-radius:3px}
 dialog#alerts{background:var(--bg);color:var(--ink);border:1.5px solid var(--goldl);border-radius:18px;padding:18px;width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto}
 dialog#alerts::backdrop{background:rgba(0,0,0,.7)}
-.alist{margin:0;padding:0;list-style:none}.alist li{padding:12px 0 12px 14px;border-bottom:1px solid var(--line);border-left:3px solid var(--goldl)}.alist li.hot,.attn li.hot{border-left-color:var(--bad)}
+.alist{margin:0;padding:0;list-style:none}.alist li{display:flex;gap:8px;align-items:flex-start;padding:12px 0 12px 14px;border-bottom:1px solid var(--line);border-left:3px solid var(--goldl)}.alist li.hot,.attn li.hot{border-left-color:var(--bad)}
 .late{color:var(--bad)}
 .acat{font:700 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:14px 0 2px;display:flex;gap:6px}.acat span{color:var(--gold)}
 .attn li{padding-left:8px;border-left:3px solid transparent}
@@ -781,7 +790,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
 
 const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:0.5,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}]};
-const S={training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
+const S={pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
 let db=null,user=null,myId=null,editId=null,wk=monday(today()),range='7',dFilter='cur',hFilter='others',aRange='month',lbRange='30',bulk=[],sheetText='';
 const hrsOf=h=>{if(!h.start||!h.end)return +h.hours||0;const [a,b]=h.start.split(':').map(Number),[c,d]=h.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return Math.round(m/60*100)/100};
 const hrRate=(n,dt=today())=>{const r=R();return+rateAt((r.hrRates||{})[n],(r.hrRateChanges||{})[n],dt)||0};
@@ -962,7 +971,7 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
  S.drivers.filter(current).forEach(d=>{const ts=trainSt(d);ts.missed.forEach(r=>A('Drivers',`<strong>${esc(d.name)}</strong> missed the “${esc(r.l.title)}” quiz (${r.got} of ${r.l.quiz.length} right)${r.resets?` on retry ${r.resets}`:''}. It's locked until you allow a retry. <button type="button" class="btn sm" data-retry="${esc(ts.t.id)}|${esc(r.l.id)}">Allow retry</button> <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`))});
  S.drivers.filter(current).forEach(d=>{if(newDrv(d)){const L=onboardLeft(d);if(!L.length)return;const st=trainSt(d),since=d.start?Math.round((parse(today())-parse(d.start))/864e5):0,sms=onboardSms(d);A('Drivers',`<strong>${esc(d.name)}</strong> ${since>=2?`hasn't finished getting ready (day ${since})`:'is still getting ready'}: training ${st.n} of ${st.N}${st.hb?', handbook signed':''}. Left: ${esc(L.join(', '))}. ${sms?`<a href="${esc(sms)}">Text ${esc(d.name.split(' ')[0])} what's left</a> · `:''}<a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`);return}
  const miss=[!d.contract&&'contract',!d.insurance&&'insurance',!d.license&&'license',!d.platePhoto&&'plate photo',!d.phone&&'phone number'].filter(Boolean);if(miss.length)A('Drivers',`<strong>${esc(d.name)}</strong> is missing: ${esc(miss.join(', '))}. <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`)});
- S.drivers.filter(d=>d.status==='Trial'&&d.start&&addDays(d.start,7)<=t).forEach(d=>{const n=S.deliveries.filter(x=>x.driver===d.name).length;A('Drivers',`Review <strong>${esc(d.name)}</strong>'s trial: ${Math.round((parse(t)-parse(d.start))/864e5)} days in, ${n} ${n===1?'day':'days'} worked. <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`)});
+ S.drivers.filter(d=>d.status==='Trial'&&trialStart(d)&&addDays(trialStart(d),7)<=t).forEach(d=>{const n=new Set(S.deliveries.filter(x=>x.driver===d.name).map(x=>x.date)).size;A('Drivers',`Review <strong>${esc(d.name)}</strong>'s trial: ${Math.round((parse(t)-parse(trialStart(d)))/864e5)} days since their first day, ${n} ${n===1?'day':'days'} worked. <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`)});
  {const seen={};S.drivers.forEach(d=>{const k=nameKey(d.name);(seen[k]=seen[k]||[]).push(d)});Object.values(seen).filter(g=>g.length>1).forEach(g=>A('Drivers',`<b class="late">${g.length} drivers are named ${esc(g[0].name)}.</b> Their pay is being combined. Rename one with a middle or last initial.`,true))}
  S.drivers.filter(current).forEach(d=>docDates(d).forEach(x=>{if(x.days<=30)A('Drivers',`<strong>${esc(d.name)}</strong>'s ${x.label} ${x.days<0?'<b class="late">expired '+esc(nice(x.date))+'</b>':x.days===0?'<b class="late">expires today</b>':'expires '+esc(nice(x.date))+' ('+x.days+(x.days===1?' day':' days')+')'}. <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`,x.days<=7)}));
  {const wk=addDays(t,-7);S.drivers.forEach(d=>noShows(d,wk).forEach(dt=>A('Drivers',`<strong>${esc(d.name)}</strong> said Yes for ${esc(nice(dt))} but no delivery is logged. <a href="#log" data-day="${esc(dt)}">Log it</a> or <a href="#driver/${encodeURIComponent(d.id)}">excuse it</a>`)))}
@@ -980,7 +989,15 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
  if(S.owner){S.team.filter(x=>!/owner/i.test(x.role||'')&&!hrRate(x.name)).forEach(x=>A('Team',`<strong>${esc(x.name)}</strong>'s hourly rate isn't set. <a href="#money" data-jump="rForm">Set it</a>`));
   const wk=Date.now()-7*864e5,oth=S.history.filter(h=>h.by&&h.by!==myId&&h.at>=wk),mon=oth.filter(h=>MONEY.includes(h.col));
   if(oth.length)A('Activity',`${oth.length} ${oth.length===1?'change':'changes'} by Bryan or Hailey in the last 7 days${mon.length?`, <b class="late">${mon.length} to money items</b>`:''}. <a href="#money" data-jump="histList">Review</a>`,mon.length)}
- return out.sort((a,b)=>(b.hot?1:0)-(a.hot?1:0))}
+ out.forEach(a=>a.key=alertKey(a));const shown=out.filter(a=>!dismissedNow(a.key));shown.cleared=out.length-shown.length;
+ return shown.sort((a,b)=>(b.hot?1:0)-(a.hot?1:0))}
+// Clearing one alert hides it for a week. It comes back after that if it's still true. Numbers are left out of the key so a changing count doesn't bring it back early.
+let DISM={};const DISM_MS=7*864e5;
+const alertKey=a=>{const t=(a.cat+'|'+String(a.html).replace(/<[^>]*>/g,' ').replace(/[0-9$.,%]+/g,'#').replace(/\s+/g,' ').trim());let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return 'a'+(h>>>0).toString(36)};
+const dismissedNow=k=>DISM[k]&&Date.now()-DISM[k]<DISM_MS;
+function dismLoad(){try{DISM=JSON.parse(localStorage['dism:'+(user&&user.email)]||'{}')||{}}catch(e){DISM={}}}
+function dismSave(){const now=Date.now();Object.keys(DISM).forEach(k=>{if(now-DISM[k]>=DISM_MS)delete DISM[k]});try{localStorage['dism:'+user.email]=JSON.stringify(DISM)}catch(e){}user&&user.setMine&&user.setMine({dismissed:DISM}).catch(()=>{})}
+function alertsRefresh(){if(!S.loaded)return;renderAlerts(alerts());if(view==='home')paint()}
 function doSearch(q){q=q.trim().toLowerCase();const el=$('#sRes');if(q.length<2){el.innerHTML='<p class="muted">Try a name, an account, a date like “Dec 14”, or an amount.</p>';return}
  const hit=(...f)=>f.some(x=>String(x??'').toLowerCase().includes(q)),hl=v=>{const t=String(v??''),i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
  const G=[];const add=(title,items)=>{if(items.length)G.push(`<div class="sgrp"><h4>${title} · ${items.length}</h4>${items.slice(0,8).join('')}${items.length>8?`<p class="note" style="margin:4px 8px">+${items.length-8} more</p>`:''}</div>`)};
@@ -1000,7 +1017,8 @@ function confirmPay(list){return new Promise(res=>{const d=$('#cfm'),tot=list.re
  const done=v=>{d.close();$('#cfmYes').onclick=$('#cfmNo').onclick=d.oncancel=null;res(v)};$('#cfmYes').onclick=()=>done(true);$('#cfmNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#cfmNo').focus()})}
 let bellWas=null;
 function renderAlerts(al){{const n=S.applications.length,b=$('#appsN'),l=$('#appLinkN'),c=$('#appCount');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}$('#appsBtn')&&$('#appsBtn').setAttribute('aria-label',n?`Applications, ${n} new`:'Applications');if(l)l.textContent=n?`${n} new ${n===1?'application':'applications'} waiting`:'No new applications';if(c)c.textContent=n?`New applications (${n})`:'New applications';$('#appLink')&&$('#appLink').style.setProperty('border-color',n?'var(--goldl)':'')}const n=$('#bellN');if(bellWas!==null&&al.length>bellWas&&!calm.matches)$('#bell svg').animate?.({rotate:['0deg','14deg','-12deg','8deg','-4deg','0deg']},{duration:480,easing:'ease-in-out'});bellWas=al.length;n.hidden=!al.length;n.textContent=al.length;n.classList.toggle('hot',al.some(a=>a.hot));
- const cats=['Payroll','Money','Operations','Drivers','Team','Activity'];$('#alertsList').innerHTML=al.length?cats.filter(c=>al.some(a=>a.cat===c)).map(c=>`<h4 class="acat">${c} <span>${al.filter(a=>a.cat===c).length}</span></h4><ul class="alist">${al.filter(a=>a.cat===c).map(a=>`<li class="${a.hot?'hot':''}">${a.html}</li>`).join('')}</ul>`).join(''):'<p class="muted">Nothing needs attention right now.</p>'}
+ const cats=['Payroll','Money','Operations','Drivers','Team','Activity'];$('#alertsList').innerHTML=al.length?cats.filter(c=>al.some(a=>a.cat===c)).map(c=>`<h4 class="acat">${c} <span>${al.filter(a=>a.cat===c).length}</span></h4><ul class="alist">${al.filter(a=>a.cat===c).map(a=>`<li class="${a.hot?'hot':''}"><div class="atext">${a.html}</div><button type="button" class="aclr" data-dismiss="${a.key}" aria-label="Clear this alert" title="Clear">×</button></li>`).join('')}</ul>`).join(''):'<p class="muted">Nothing needs attention right now.</p>';
+ if(al.cleared)$('#alertsList').insertAdjacentHTML('beforeend',`<p class="note" style="margin:14px 0 0">${al.cleared} cleared ${al.cleared===1?'alert':'alerts'} hidden for now. <button type="button" class="linkbtn" data-undismiss>Show them again</button></p>`)}
 let homeP='month',chartM='profit';
 function periodRange(p){const t=today(),m=t.slice(0,7),lastDay=x=>ymd(new Date(+x.slice(0,4),+x.slice(5,7),0));
  const prevM=x=>{const d=parse(x+'-01');d.setMonth(d.getMonth()-1);return ymd(d).slice(0,7)};
@@ -1051,6 +1069,13 @@ function renderHome(){const t=today(),P=periodRange(homeP),st=periodStats(P.from
  $('#topDrv').innerHTML=top.length?top.map(([n,x],i)=>`<div class="tdrow"><span class="${i<3?'medal':'muted'}">${i+1}</span><div><strong>${dlink(n)}</strong><div class="tdbar"><i style="width:${x.pk/tmax*100}%"></i></div></div><div style="text-align:right"><strong>${x.pk.toLocaleString()}</strong><div class="note">${money(x.earn)}${x.f?` · ${x.f} failed`:''}</div></div></div>`).join(''):`<p class="muted" style="margin:8px 0 0">No driver deliveries ${esc(P.label.toLowerCase())}.</p>`}
 
 const dlink=n=>{const d=S.drivers.find(x=>x.name===n);return d?`<a class="dl" href="#driver/${encodeURIComponent(d.id)}">${esc(n)}</a>`:esc(n)};
+// Redrawing a screen shouldn't close what you opened or wipe what you're typing: keeps open sections, local inputs and the field you're in.
+function keepUI(el){const open=new Set([...el.querySelectorAll('details[open]>summary')].map(x=>x.textContent.trim())),vals={};
+ el.querySelectorAll('input[id],select[id],textarea[id]').forEach(i=>vals[i.id]=i.type==='checkbox'?i.checked:i.value);
+ const a=document.activeElement,inEl=a&&el.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName),key=inEl?(a.id?'#'+a.id:a.dataset.dfield?'[data-dfield="'+a.dataset.dfield+'"]':''):'',av=inEl?a.value:null,ss=inEl&&a.selectionStart!=null?[a.selectionStart,a.selectionEnd]:null;
+ return{restore(){el.querySelectorAll('details>summary').forEach(x=>{if(open.has(x.textContent.trim()))x.parentElement.open=true});
+  Object.entries(vals).forEach(([id,v])=>{const i=el.querySelector('#'+CSS.escape(id));if(i)i.type==='checkbox'?i.checked=v:i.value=v});
+  if(key){const i=el.querySelector(key);if(i){if(av!=null&&i.value!==av)i.value=av;i.focus({preventScroll:true});if(ss)try{i.setSelectionRange(ss[0],ss[1])}catch(e){}}}}}}
 function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile');if(!d){el.innerHTML='<p class="muted">Driver not found. <a href="#drivers">Back to drivers</a></p>';return}
  const n=d.name,dels=S.deliveries.filter(x=>x.driver===n).sort((a,b)=>b.date.localeCompare(a.date)),wp=ledger().filter(x=>x.n===n).reverse(),weeks=wp.map(x=>x.w),fines=dels.reduce((a,x)=>a+cbN(x)*ratesOn(x.date).fine,0);
  const pk=dels.reduce((a,x)=>a+(+x.packages||0),0),f=dels.reduce((a,x)=>a+(+x.failed||0),0),days=new Set(dels.map(x=>x.date)).size;
@@ -1059,6 +1084,7 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
  const have=['contract','license','platePhoto','insurance'].filter(k=>d[k]).length;
  const chartW=wp.slice(0,10).reverse(),cmax=Math.max(1,...chartW.map(x=>x.owed));
  const bars=chartW.length?`<div class="wbars">${chartW.map(x=>`<div class="wb"><span class="wv">${esc(money(x.owed).replace('.00',''))}</span><div class="wcol"><i class="st-${x.st}" style="height:${Math.max(2,x.owed/cmax*100)}%"></i></div><span class="wl">${esc(nice(x.w))}</span></div>`).join('')}</div>`:'<p class="muted">No pay weeks yet.</p>';
+ const ui=keepUI(el);
  el.innerHTML=`<a href="#${profFrom&&profFrom!=='profile'?profFrom:'drivers'}" class="back">← ${({home:'Home',apps:'Applications',log:'Operations',payroll:'Payroll',money:'Money',team:'Team'})[profFrom]||'Drivers'}</a>
  <div class="phero"><div class="pav" aria-hidden="true">${esc(n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</div><div style="min-width:0"><h2>${esc(n)}</h2><div class="phsub"><span class="pill ${esc(d.status)}">${esc(d.status)}</span>${d.start?`<span>Started ${esc(nice(d.start))}</span>`:''}${d.plate?`<span>Plate ${esc(d.plate)}</span>`:''}</div></div>
  <div class="pchips">${d.phone?`<a class="pc" href="tel:${esc(String(d.phone).replace(/[^0-9+]/g,''))}"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(d.phone)}</a><a class="pc" href="sms:${esc(String(d.phone).replace(/[^0-9+]/g,''))}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Text</a>`:'<span class="warnc">No phone</span>'}<span class="${have===4?'okc':'warnc'}">${have===4?'✓':'!'} Paperwork ${have} of 4</span></div></div>
@@ -1085,11 +1111,11 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
   <label style="margin-top:8px">Home address (for 1099s)<input data-dfield="${esc(d.id)}|address" value="${esc(d.address||'')}" placeholder="Street, city, state, ZIP" autocomplete="off"></label>
   <label style="margin-top:8px">Referred by<select data-dfield="${esc(d.id)}|referredBy"><option value="">Nobody</option>${S.drivers.filter(x=>x.id!==d.id).map(x=>`<option value="${esc(x.id)}" ${d.referredBy===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>${d.referredBy?`<p class="note" style="margin:4px 0 0">${d.refBonusAt?'Referral bonus added for '+esc((S.drivers.find(x=>x.id===d.referredBy)||{}).name||'')+'.':`${esc((S.drivers.find(x=>x.id===d.referredBy)||{}).name||'')} gets ${money(S.refBonus)} when ${esc(d.name.split(' ')[0])} is made Active.`}</p>`:''}
   <label style="margin-top:8px">Why they left (if let go)<input data-dfield="${esc(d.id)}|reason" value="${esc(d.reason||'')}"></label>
-  <label style="margin-top:8px">Last day<input type="date" data-dfield="${esc(d.id)}|endDate" value="${esc(d.endDate||'')}"></label></details></div>
+  <label style="margin-top:8px">Last day<input type="date" data-dfield="${esc(d.id)}|endDate" value="${esc(d.endDate||'')}"></label></details></div>${S.owner?fireBox(d):''}
  <div class="card"><h3>Pay history</h3>${wp.length?wp.map(x=>`<div class="prow" style="padding-left:0;padding-right:0"><div><strong>${esc(nice(x.w))} – ${esc(nice(addDays(x.w,6)))}</strong><div class="pmeta"><span class="spill st-${x.st}"><i class="dot"></i>${SNAME[x.st]}</span><span class="note">${x.pk} packages</span>${payNote(x)}</div></div><div class="amt">${money(x.st==='paid'?x.owed:x.bal)}</div><div class="acts"><button type="button" class="btn ghost sm" data-pstub="${esc(n+'|'+x.w)}">Stub</button></div></div>`).join(''):'<p class="muted">No pay yet.</p>'}</div>
  </div>
  <h3 style="font-size:20px;margin:20px 0 8px">Delivery history</h3>
- <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Earned</th><th>Note</th></tr></thead><tbody>${dels.map(x=>{const c=rowCalc(x);return`<tr><td>${esc(niceDay(x.date))}</td><td class="num"><strong>${+x.packages||0}</strong></td><td class="num">${+x.failed||0}</td><td>${esc(x.account||'—')}</td><td class="num">${money(c.pay+c.show)}</td><td>${esc(x.note||'')}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">No deliveries yet.</td></tr>'}</tbody></table></div>`}
+ <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Earned</th><th>Note</th></tr></thead><tbody>${dels.map(x=>{const c=rowCalc(x);return`<tr><td>${esc(niceDay(x.date))}</td><td class="num"><strong>${+x.packages||0}</strong></td><td class="num">${+x.failed||0}</td><td>${esc(x.account||'—')}</td><td class="num">${money(c.pay+c.show)}</td><td>${esc(x.note||'')}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">No deliveries yet.</td></tr>'}</tbody></table></div>`;ui.restore()}
 function renderOps(){const day=$('#fDate').value||today(),st=periodStats(day,day),rows=S.deliveries.filter(d=>d.date===day).sort((a,b)=>(+b.packages||0)-(+a.packages||0));
  $('#opsDay').textContent=niceDay(day)===nice(day)?parse(day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):niceDay(day)+', '+nice(day);
  $('#opsNext').setAttribute('aria-disabled',day>=today());
@@ -1157,9 +1183,51 @@ function renderLog(){renderReports();renderSched();renderOps();const opts=[OWNER
  const onDay=S.deliveries.filter(d=>d.date===fd);let a=0,b=0;onDay.forEach(d=>isOwnRow(d)?b+=+d.packages||0:a+=+d.packages||0);
  $('#logSum').textContent=`${onDay.length} ${onDay.length===1?'entry':'entries'}${onDay.length?' · tap to edit':''}`;
  const from=range==='all'?'':addDays(today(),-(+range));
- const rows=S.deliveries.filter(d=>d.date>=from).sort((x,y)=>y.date.localeCompare(x.date)||x.driver.localeCompare(y.driver));
- $('#logTable tbody').innerHTML=rows.map(d=>{const c=rowCalc(d);return`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td>${esc(d.driver)}</td><td class="num"><strong>${+d.packages||0}</strong></td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${isOwnRow(d)?'':money(c.pay+c.show)}</td><td class="num">${money(c.profit-c.show)}</td><td>${d.rate!=null&&d.rate!==''?`<span class="pill ok">Client ${money(+d.rate)} each</span> `:''}${d.dRate!=null&&d.dRate!==''?`<span class="pill ok">Driver ${money(+d.dRate)} each</span> `:''}${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit ${esc(d.driver)}, ${esc(nice(d.date))}">›</button></td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Nothing logged in this range.</td></tr>'}
+ const allRows=S.deliveries.filter(d=>d.date>=from).sort((x,y)=>y.date.localeCompare(x.date)||x.driver.localeCompare(y.driver)),rows=allRows.filter(d=>!isOwnRow(d));
+ renderOwn(allRows.filter(isOwnRow));
+ $('#logTable tbody').innerHTML=(rows.length?'':`<tr><td colspan="9" class="muted">No driver deliveries in this range.</td></tr>`)+rows.map(d=>{const c=rowCalc(d);return`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td>${esc(d.driver)}</td><td class="num"><strong>${+d.packages||0}</strong></td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${isOwnRow(d)?'':money(c.pay+c.show)}</td><td class="num">${money(c.profit-c.show)}</td><td>${d.rate!=null&&d.rate!==''?`<span class="pill ok">Client ${money(+d.rate)} each</span> `:''}${d.dRate!=null&&d.dRate!==''?`<span class="pill ok">Driver ${money(+d.dRate)} each</span> `:''}${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit ${esc(d.driver)}, ${esc(nice(d.date))}">›</button></td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Nothing logged in this range.</td></tr>'}
 
+// Konnor & Bryan's own deliveries, kept apart from the drivers'. Revenue here isn't paid out as driver pay.
+function renderOwn(rows){const t=today(),wk=monday(t),m=t.slice(0,7),all=S.deliveries.filter(isOwnRow);
+ const sum=L=>({pk:L.reduce((a,d)=>a+(+d.packages||0),0),days:new Set(L.map(d=>d.date)).size,rev:L.reduce((a,d)=>a+(+d.packages||0)*rateOf(d)-cbN(d)*ratesOn(d.date).chargeback,0)});
+ const W=sum(all.filter(d=>d.date>=wk&&d.date<=t)),M=sum(all.filter(d=>d.date.slice(0,7)===m)),A=sum(all);
+ $('#ownTiles').innerHTML=[['This week',W],['This month',M],['All time',A]].map(([l,v])=>`<div class="pt" style="cursor:default"><span>${l}</span><b>${v.pk.toLocaleString()}</b><small>${v.days} ${v.days===1?'day':'days'} · ${money(v.rev)}</small></div>`).join('');
+ $('#ownTable tbody').innerHTML=rows.length?rows.map(d=>`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td class="num"><strong>${+d.packages||0}</strong></td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${money((+d.packages||0)*rateOf(d)-cbN(d)*ratesOn(d.date).chargeback)}</td><td>${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit">›</button></td></tr>`).join(''):'<tr><td colspan="7" class="muted">None in this range.</td></tr>'}
+// Letting a driver go (can be undone) and deleting one for good. Owner only.
+let fireSure={};
+function fireBox(d){const gone=d.status==='Inactive'||d.status==='Blacklisted',hasMoney=S.deliveries.some(x=>x.driver===d.name)||S.extras.some(x=>x.driver===d.name),signed=S.contracts.some(c=>c.driverId===d.id&&c.status==='signed');
+ return`<div class="card danger" id="fireBox"><h3>Let go or remove</h3>
+ ${gone?`<p class="note" style="margin:6px 0 10px">${esc(d.name.split(' ')[0])} is ${d.status==='Blacklisted'?'let go and marked do-not-rehire':'let go'}${d.endDate?' as of '+esc(nice(d.endDate)):''}. Their driver page is off.</p>
+ <div class="row"><button type="button" class="btn ghost sm" data-rehire="${esc(d.id)}">Bring back as Active</button></div>`
+ :`<p class="note" style="margin:6px 0 10px">Marks them inactive, turns off their driver page, and takes them off upcoming crew days. Their pay and history stay. You can bring them back later.</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+ <label>Reason<select id="fireWhy"><option>No-call no-show</option><option>Broke the rules</option><option>Too many failed packages</option><option>Quit</option><option>Other</option></select></label>
+ <label>Last day<input type="date" id="fireDay" value="${esc(today())}"></label></div>
+ <label style="margin-top:8px">Note (optional)<input id="fireNote" maxlength="200" placeholder="What happened"></label>
+ <label class="chk" style="margin-top:8px"><input type="checkbox" id="fireBan"> Don't rehire (blacklist)</label>
+ <div class="row" style="margin-top:10px"><button type="button" class="btn sm warnbtn" data-fire="${esc(d.id)}">${fireSure.id===d.id&&Date.now()<fireSure.until?'Tap again to confirm':'Let '+esc(d.name.split(' ')[0])+' go'}</button></div>`}
+ <details style="margin-top:16px"><summary class="note" style="cursor:pointer;color:var(--bad)">Delete ${esc(d.name.split(' ')[0])} permanently</summary>
+ <p class="note" style="margin:8px 0">Removes them from the app: their profile, driver page, sign-up info, training, crew replies and document photos. This can't be undone.${hasMoney?' Their deliveries and pay records stay in your books (you need them for taxes).':''}${signed?' Their signed contract is kept as a legal record.':''}</p>
+ <label>Type <b>${esc(d.name)}</b> to confirm<input id="delName" autocomplete="off"></label>
+ <div class="row" style="margin-top:8px"><button type="button" class="btn sm dangerbtn" data-deldrv="${esc(d.id)}">Delete permanently</button></div></details></div>`}
+async function fireDriver(d){const why=$('#fireWhy').value,note=$('#fireNote').value.trim(),day=$('#fireDay').value||today(),ban=$('#fireBan').checked;
+ const ok=await save('drivers/'+d.id,{...d,status:ban?'Blacklisted':'Inactive',reason:why+(note?': '+note:''),endDate:day});if(!ok)return;
+ if(d.portal)await del('portal/'+d.portal);
+ for(const x of S.schedule.filter(x=>x.driverId===d.id&&x.date>today()))await del('schedule/'+x.id);
+ toast(d.name+' was let go. Their driver page is off.')}
+const deleting=new Set();
+async function deleteDriver(d){const id=d.id,P=d.portal,col=(c,f)=>S[c].filter(f).map(x=>c+'/'+x.id);deleting.add(id);
+ // Driver page and replies go first, so nothing re-creates their crew days while this runs
+ const paths=[...(P?['portal/'+P]:[]),...col('replies',x=>x.driverId===id),...col('drvinfo',x=>x.driverId===id||x.id===P),...col('training',x=>x.driverId===id||x.id===P),...col('uploads',x=>x.driverId===id),...col('contracts',x=>x.driverId===id&&x.status!=='signed'),...col('schedule',x=>x.driverId===id)];
+ let bad=0;for(const p of paths)if(!await del(p))bad++;
+ if(!await del('drivers/'+id)){deleting.delete(id);toast('That didn\'t delete. Try again.');return}
+ for(const x of S.schedule.filter(x=>x.driverId===id))await del('schedule/'+x.id);deleting.delete(id);
+ S.drivers.forEach(x=>{if(x.referredBy===id)save('drivers/'+x.id,{...x,referredBy:''})});
+ location.hash='drivers';toast(`Deleted ${d.name}.${bad?' A few linked records couldn\'t be removed.':''}`)}
+document.addEventListener('click',async e=>{const f=e.target.closest('[data-fire],[data-deldrv],[data-rehire]');if(!f||!S.owner)return;const d=S.drivers.find(x=>x.id===(f.dataset.fire||f.dataset.deldrv||f.dataset.rehire));if(!d)return;
+ if(f.dataset.rehire){await save('drivers/'+d.id,{...d,status:'Active',reason:'',endDate:''});toast(d.name+' is Active again. Make them a new driver page link if they need one.');return}
+ if(f.dataset.fire){if(!(fireSure.id===d.id&&Date.now()<fireSure.until)){fireSure={id:d.id,until:Date.now()+5000};f.textContent='Tap again to confirm';setTimeout(()=>{const b=document.querySelector(`[data-fire="${d.id}"]`);if(b&&Date.now()>=fireSure.until)b.textContent='Let '+d.name.split(' ')[0]+' go'},5100);return}fireSure={};f.disabled=true;await fireDriver(d);return}
+ if(f.dataset.deldrv){const typed=($('#delName').value||'').trim().toLowerCase().replace(/\s+/g,' ');if(typed!==d.name.trim().toLowerCase().replace(/\s+/g,' ')){toast('Type their full name exactly to confirm');$('#delName').focus();return}f.disabled=true;f.textContent='Deleting…';await deleteDriver(d)}});
 let prF='open';
 function payStatus(n,w){const t=today();if(S.paid[n+'|'+w])return'paid';if(addDays(w,7)>t)return'pending';return addDays(w,11)<t?'overdue':'due'}
 const SNAME={overdue:'Overdue',due:'Due',pending:'Pending',paid:'Paid',carried:'Carried'};
@@ -1228,7 +1296,20 @@ function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
  return{first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
-  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:x.name.split(' ')[0],st:x.status,paid:!!x.refBonusAt})),contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||''}))}}
+  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||''}))}}
+// Incentives a driver earned: show-up bonuses on their deliveries plus every bonus or extra pay added for them (weekly, referral, emergency route…). Deductions don't count.
+function incOf(name,from,to){const inR=dt=>(!from||dt>=from)&&(!to||dt<=to);
+ return cents(S.deliveries.filter(d=>d.driver===name&&inR(d.date)).reduce((a,d)=>a+(rowCalc(d).show||0),0)+S.extras.filter(x=>x.driver===name&&+x.amount>0&&inR(x.date||'')).reduce((a,x)=>a+(+x.amount),0))}
+const shortName=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1?w[0]+' '+w[w.length-1][0].toUpperCase()+'.':w[0]||''};
+// The public driver leaderboard (leaderboard.html) reads one summary doc. Only first names with a last initial, packages and incentives go in it.
+let boardT,boardBusy=false;
+function boardJson(){const t=today(),m=t.slice(0,7),from=m+'-01',ds=S.drivers.filter(d=>current(d)&&d.status!=='Applicant');
+ const rows=ds.map(d=>{const L=S.deliveries.filter(x=>x.driver===d.name),M=L.filter(x=>x.date>=from&&x.date<=t),per={};L.forEach(x=>per[x.date]=(per[x.date]||0)+(+x.packages||0));
+  return{id:d.id,n:shortName(d.name),pkM:M.reduce((a,x)=>a+(+x.packages||0),0),pkA:L.reduce((a,x)=>a+(+x.packages||0),0),dM:new Set(M.map(x=>x.date)).size,dA:Object.keys(per).length,best:Math.max(0,...Object.values(per)),incM:incOf(d.name,from,t),incA:incOf(d.name),b:(window.badgesOf?badgesOf(d.name):[]).length}}).filter(r=>r.pkA>0||r.incA>0);
+ const names={};S.drivers.filter(current).forEach(d=>names[d.id]=shortName(d.name));
+ return{month:m,rows,names}}
+function syncBoard(){clearTimeout(boardT);boardT=setTimeout(async()=>{if(!S.loaded||!db||boardBusy)return;let json;try{json=JSON.stringify(boardJson())}catch(x){return}
+ const cur=S.pub.find(p=>p.id==='board');if(cur&&cur.json===json)return;boardBusy=true;try{await db.doc('public/board').set({json,updatedAt:Date.now()})}catch(x){}boardBusy=false},2000)}
 let portT,portBusy=new Set();
 function syncPortals(now){clearTimeout(portT);portT=setTimeout(()=>{if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal))return;let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
   const cur=S.portal.find(p=>p.id===d.portal);if(cur&&cur.json===json&&cur.driverId===d.id)return;portBusy.add(d.portal);
@@ -1307,7 +1388,7 @@ const onboardText=d=>`Hi ${d.name.split(' ')[0]}, this is D.A. Logistics. To be 
 const onboardSms=d=>d.phone&&onboardLeft(d).length?`sms:${String(d.phone).replace(/[^0-9+]/g,'')}?&body=${encodeURIComponent(onboardText(d))}`:'';
 const readyOf=d=>!!(d.contract&&d.license&&d.platePhoto&&(!newDrv(d)||!OB.lessons.length||trained(d)));
 const repBusy=new Set();
-function syncReplies(){if(!S.loaded||!db)return;S.replies.forEach(r=>{const d=S.drivers.find(x=>x.id===r.driverId);if(!d||!/^\d{4}-\d\d-\d\d$/.test(r.date||''))return;const k=r.date+'_'+d.id;if(repBusy.has(k))return;
+function syncReplies(){if(!S.loaded||!db)return;S.replies.forEach(r=>{const d=S.drivers.find(x=>x.id===r.driverId);if(!d||deleting.has(d.id)||!/^\d{4}-\d\d-\d\d$/.test(r.date||''))return;const k=r.date+'_'+d.id;if(repBusy.has(k))return;
  const rec=S.schedule.find(x=>x.id===k);if(rec&&(rec.reply===r.reply||(rec.repliedAt||0)>=(r.at||0)))return;repBusy.add(k);
  save('schedule/'+k,{asked:null,reply:'',...(rec||{}),id:k,date:r.date,driverId:d.id,name:d.name,reply:r.reply,repliedAt:r.at||Date.now(),via:'page'}).finally(()=>repBusy.delete(k))})}
 const portText=d=>`Hi ${d.name.split(' ')[0]}, here's your D.A. Logistics driver page. See your packages, pay and pay stubs, and send photos of your license and insurance: ${portalUrl(d.portal)}`;
@@ -1416,8 +1497,10 @@ function remindLink(d){if(newDrv(d)&&d.portal){const sms=onboardSms(d);return sm
  const list=[...m.map(x=>x==='insurance'?'proof of insurance':x==='license'?'driver\'s license':'signed contract'),...ex.map(x=>'updated '+(x.k==='licenseExp'?'driver\'s license':'insurance'))],j=list.length>1?list.slice(0,-1).join(', ')+' and '+list[list.length-1]:list[0];
  const body=`Hi ${d.name.split(' ')[0]}, this is D.A. Logistics. Please send us your ${j} so your file is complete. Thank you!`;
  return`<a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="sms:${esc(String(d.phone).replace(/[^0-9+]/g,''))}?&body=${esc(encodeURIComponent(body))}">Text reminder</a>`}
+// A trial starts on the driver's first day worked, not the day they were added.
+const trialStart=d=>S.deliveries.filter(x=>x.driver===d.name).map(x=>x.date).sort()[0]||'';
 function trialStats(d){const t=today(),dels=S.deliveries.filter(x=>x.driver===d.name&&x.date<=t),pk=dels.reduce((a,x)=>a+(+x.packages||0),0),f=dels.reduce((a,x)=>a+(+x.failed||0),0),days=new Set(dels.map(x=>x.date)).size;
- const inDays=d.start&&d.start<=t?Math.round((parse(t)-parse(d.start))/864e5)+1:0;return{pk,f,days,avg:days?Math.round(pk/days):0,inDays,due:d.status==='Trial'&&inDays>=8}}
+ const ts=trialStart(d),inDays=ts&&ts<=t?Math.round((parse(t)-parse(ts))/864e5)+1:0;return{pk,f,days,avg:days?Math.round(pk/days):0,inDays,ts,due:d.status==='Trial'&&inDays>=8}}
 function appCard(a,key){const twin=sameName(a.name),fl=appFlags(a.app);
  return`<div class="card" style="background:#121212;margin-bottom:10px"><strong>${esc(a.name)}</strong><div class="note">${esc(a.phone||'No phone')}${a.email?' · '+esc(a.email):''}${a.app.zip?' · ZIP '+esc(a.app.zip):''}${a.at?' · sent '+esc(new Date(a.at).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'})):''}</div>
  <div class="row" style="gap:6px;margin:8px 0">${[['age','18+'],['lic','License'],['ins','Insurance'],['car','Vehicle']].map(([k,l])=>`<span class="pill ${a.app[k]?'ok':'warn'}">${a.app[k]?'✓':'✗'} ${l}</span>`).join(' ')}</div>
@@ -1429,11 +1512,11 @@ function renderInbox(){const rs=$('#refSet');if(rs&&!rs.contains(document.active
  el.innerHTML=L.length?L.map(r=>{const a=parseApp(r.text);if(!a)return`<div class="card" style="background:#121212;margin-bottom:10px"><strong>${esc(r.name||'Unreadable application')}</strong><p class="note">This application couldn't be read.</p><button type="button" class="btn ghost sm" data-drop="${esc(r.id)}">Dismiss</button></div>`;a.at=r.at;const rb=r.ref&&S.drivers.find(x=>x.id===r.ref);return appCard(a,`data-inbox="${esc(r.id)}"`).replace('</strong>','</strong>'+(rb?` <span class="pill ok">Referred by ${esc(rb.name)}</span>`:''))}).join(''):'<p class="note" style="margin:0 0 10px">No new applications.</p>'}
 function renderHiring(){renderInbox();const L=S.drivers.filter(d=>d.status==='Applicant'||d.status==='Trial').map(d=>({d,...trialStats(d)})).sort((a,b)=>(b.due-a.due)||((a.d.status==='Applicant'?0:1)-(b.d.status==='Applicant'?0:1))||(a.d.start||'').localeCompare(b.d.start||''));
  const due=L.filter(x=>x.due).length;
- $('#hiring').innerHTML=L.length?`<h2 style="margin-top:32px">Hiring</h2><p class="note">Applicant → Trial → Active. Trials are reviewed after 7 days.${due?` <b style="color:var(--gold)">${due} ${due===1?'review is':'reviews are'} due.</b>`:''}</p><div class="cards">${L.map(({d,pk,f,days,avg,inDays,due})=>{const miss=missingDocs(d),ex=docDates(d).filter(x=>x.days<=30);
+ $('#hiring').innerHTML=L.length?`<h2 style="margin-top:32px">Hiring</h2><p class="note">Applicant → Trial → Active. A trial starts on the driver's first day worked and is reviewed 7 days later.${due?` <b style="color:var(--gold)">${due} ${due===1?'review is':'reviews are'} due.</b>`:''}</p><div class="cards">${L.map(({d,pk,f,days,avg,inDays,ts:tStart,due})=>{const miss=missingDocs(d),ex=docDates(d).filter(x=>x.days<=30);
  const chk=[['contract','Contract'],['license','License'],['platePhoto','Plate photo'],['insurance','Insurance'],['phone','Phone']].map(([k,l])=>`<span class="pill ${d[k]?'ok':'warn'}">${d[k]?'✓':'✗'} ${l}</span>`).join(' ');
  const ts=trainSt(d),chk2=OB.lessons.length?` <span class="pill ${ts.n===ts.N?'ok':'warn'}">${ts.n===ts.N?'✓':'✗'} Training ${ts.n}/${ts.N}</span>${ts.missed.length?` <span class="pill overdue">🔒 ${ts.missed.length} locked</span>`:''} <span class="pill ${ts.hb?'ok':'warn'}">${ts.hb?'✓':'✗'} Handbook</span>`:'';
  return`<div class="card"${due?' style="border-color:var(--goldl)"':''}><div class="row" style="justify-content:space-between"><h3><a class="dl" href="#driver/${encodeURIComponent(d.id)}">${esc(d.name)}</a></h3><span class="pill ${esc(d.status)}">${esc(d.status)}</span></div>
- ${d.app?`<p class="note" style="margin:6px 0 4px">Applied ${esc(nice(d.app.received))}${d.screen==='passed'?' · <span style="color:var(--gold)">Passed screening</span>':''}${appLine(d.app)?' · '+esc(appLine(d.app)):''}</p>${appFlags(d.app).length?`<p class="note" style="margin:0 0 6px;color:var(--bad)">Flags: ${esc(appFlags(d.app).join(', '))}</p>`:''}`:''}${d.status==='Trial'?`<p style="margin:6px 0 2px">${gradePill(scoreOf(d).grade)} ${inDays?`Day ${inDays} of trial`:'Trial not started'}${due?' · <b style="color:var(--gold)">Review due</b>':''}</p><p class="note" style="margin:0 0 8px">${days} ${days===1?'day':'days'} worked · ${pk.toLocaleString()} packages${days?' · '+avg+' a day':''}${pk?' · '+(f/pk*100).toFixed(1)+'% failed':''}</p>`:`<p class="note" style="margin:6px 0 8px">Waiting to start a trial</p>`}
+ ${d.app?`<p class="note" style="margin:6px 0 4px">Applied ${esc(nice(d.app.received))}${d.screen==='passed'?' · <span style="color:var(--gold)">Passed screening</span>':''}${appLine(d.app)?' · '+esc(appLine(d.app)):''}</p>${appFlags(d.app).length?`<p class="note" style="margin:0 0 6px;color:var(--bad)">Flags: ${esc(appFlags(d.app).join(', '))}</p>`:''}`:''}${d.status==='Trial'?`<p style="margin:6px 0 2px">${gradePill(scoreOf(d).grade)} ${inDays?`Day ${inDays} of trial <span class="note">(first day worked ${esc(nice(tStart))})</span>`:'Trial starts on their first day worked'}${due?' · <b style="color:var(--gold)">Review due</b>':''}</p><p class="note" style="margin:0 0 8px">${days} ${days===1?'day':'days'} worked · ${pk.toLocaleString()} packages${days?' · '+avg+' a day':''}${pk?' · '+(f/pk*100).toFixed(1)+'% failed':''}</p>`:`<p class="note" style="margin:6px 0 8px">Waiting to start a trial</p>`}
  <div class="row" style="gap:6px;margin-bottom:8px">${chk}${chk2}</div>
  ${d.status==='Trial'||d.screen==='passed'?contractBox(d,true):''}
  ${ex.length?`<p class="note" style="margin:0 0 8px;color:var(--bad)">${ex.map(x=>esc(x.label[0].toUpperCase()+x.label.slice(1))+(x.days<0?' expired ':' expires ')+esc(nice(x.date))).join(' · ')}</p>`:''}
@@ -1507,20 +1590,21 @@ let sim=null;
 function currentPace(){const t=today(),first=S.deliveries.map(d=>d.date).sort()[0]||t,from=addDays(t,-6)<first?first:addDays(t,-6);
  const win=Math.max(1,Math.round((parse(t)-parse(from))/864e5)+1),rows=S.deliveries.filter(d=>d.date>=from&&d.date<=t),drows=rows.filter(d=>!isOwnRow(d));
  const dd=new Set(drows.map(d=>d.driver+'|'+d.date)).size,dpk=drows.reduce((a,d)=>a+(+d.packages||0),0),opk=rows.filter(isOwnRow).reduce((a,d)=>a+(+d.packages||0),0);
- const worked=new Set(rows.map(d=>d.date)).size;
- return{drivers:Math.max(1,Math.round(dd/Math.max(1,worked))),ppd:Math.round(dpk/Math.max(1,dd))||100,own:Math.round(opk/Math.max(1,worked)),days:Math.min(31,Math.max(10,Math.round(worked/win*30))),rate:+clientRateOn(t).toFixed(2),dr:ratesOn(t).driverRate,fail:+(rows.reduce((a,d)=>a+(+d.failed||0),0)/Math.max(1,rows.reduce((a,d)=>a+(+d.packages||0),0))*100).toFixed(1),exp:0,show:true}}
-function simCalc(v){const r=ratesOn(today()),dpk=v.drivers*v.ppd*v.days,opk=v.own*v.days,pk=dpk+opk,fails=pk*v.fail/100,dfails=dpk*v.fail/100;
+ const worked=new Set(rows.map(d=>d.date)).size,ownDays=new Set(rows.filter(isOwnRow).map(d=>d.date)).size,ownMo=Math.min(31,Math.round(ownDays/win*30));
+ return{kDays:ownMo,bDays:ownMo,own:ownDays?Math.round(opk/ownDays/2):0,drivers:Math.max(1,Math.round(dd/Math.max(1,worked))),ppd:Math.round(dpk/Math.max(1,dd))||100,days:Math.min(31,Math.max(10,Math.round(worked/win*30))),rate:+clientRateOn(t).toFixed(2),dr:ratesOn(t).driverRate,fail:+(rows.reduce((a,d)=>a+(+d.failed||0),0)/Math.max(1,rows.reduce((a,d)=>a+(+d.packages||0),0))*100).toFixed(1),exp:0,show:true}}
+// Konnor and Bryan each have their own days worked; 'own' is packages per person on a day they work.
+function simCalc(v){const r=ratesOn(today()),dpk=v.drivers*v.ppd*v.days,opk=v.own*((+v.kDays||0)+(+v.bDays||0)),pk=dpk+opk,fails=pk*v.fail/100,dfails=dpk*v.fail/100;
  const rev=pk*v.rate,cb=fails*r.chargeback,dpay=dpk*v.dr-dfails*r.fine,showB=v.show&&v.ppd>=r.showUpMin&&v.fail===0?v.drivers*v.days*r.showUp:0;
  const weeks=v.days/(v.days>26?7:6),wkPk=v.ppd*Math.min(v.days,v.days>26?7:6),tier=tierOf(r.tiers,wkPk),wb=v.drivers*(v.days/ (v.days>26?7:6))*((tier?tier.bonus:0)+(wkPk>=r.weekMin&&v.fail===0?r.cleanBonus:0));
  const profit=rev-cb-dpay-showB-wb-v.exp;return{pk,rev,cb,dpay,showB,wb,exp:v.exp,profit,each:profit*r.konnorShare,other:profit*(1-r.konnorShare)}}
 const neg=v=>v>0.004?'−'+money(v):money(0);
 function renderSim(force){if(!sim||force)sim=currentPace();const v=sim,r=ratesOn(today());
- const F=[['drivers','Drivers working per day',0,40,1,x=>x],['ppd','Packages per driver per day',20,300,5,x=>x],['own','Packages you two deliver per day',0,400,5,x=>x],['days','Working days per month',10,31,1,x=>x],['rate','Client pays per package',1,3,.05,x=>money(x)],['dr','Driver rate per package',.4,1.5,.05,x=>money(x)],['fail','Failed packages (%)',0,5,.1,x=>x+'%'],['exp','Monthly expenses & hourly pay',0,5000,50,x=>money(x).replace('.00','')]];
+ const F=[['drivers','Drivers working per day',0,40,1,x=>x],['ppd','Packages per driver per day',20,300,5,x=>x],['kDays','Days Konnor delivers per month',0,31,1,x=>x],['bDays','Days Bryan delivers per month',0,31,1,x=>x],['own','Packages each of you delivers per day',0,300,5,x=>x],['days','Working days per month',10,31,1,x=>x],['rate','Client pays per package',1,3,.05,x=>money(x)],['dr','Driver rate per package',.4,1.5,.05,x=>money(x)],['fail','Failed packages (%)',0,5,.1,x=>x+'%'],['exp','Monthly expenses & hourly pay',0,5000,50,x=>money(x).replace('.00','')]];
  // Built once, then only updated, so a drag or a held button is never interrupted by a redraw
  if(!$('#sim_show'))$('#simIn').innerHTML=F.map(([k,l,mn,mx,st])=>`<div class="sl"><div class="slh"><label for="sim_${k}">${esc(l)}</label><output id="so_${k}"></output></div><div class="slr"><button type="button" class="slb" data-sk="${k}" data-sd="-1" aria-label="Less: ${esc(l)}">−</button><input type="range" id="sim_${k}" data-k="${k}" min="${mn}" max="${mx}" step="${st}"><button type="button" class="slb" data-sk="${k}" data-sd="1" aria-label="More: ${esc(l)}">+</button></div></div>`).join('')+`<label class="chk"><input type="checkbox" id="sim_show">Include show-up & weekly bonuses</label>`;
  $('#sim_show').checked=v.show;
  const o=simCalc(v),goal=r.partnerGoal,pct=Math.max(0,Math.min(100,o.each/goal*100)),cur=simCalc(currentPace());
- const margin=v.rate-v.dr,needDrivers=margin>0&&v.ppd>0?Math.max(0,Math.ceil(((goal/r.konnorShare)+v.exp-v.own*v.days*v.rate)/(v.ppd*v.days*margin))):null;
+ const margin=v.rate-v.dr,needDrivers=margin>0&&v.ppd>0?Math.max(0,Math.ceil(((goal/r.konnorShare)+v.exp-v.own*((+v.kDays||0)+(+v.bDays||0))*v.rate)/(v.ppd*v.days*margin))):null;
  $('#simOut').innerHTML=`<div class="simbig"><span class="lbl2">Projected monthly profit</span><div class="big">${money(o.profit)}</div><div class="delta">${money(o.each)} each · ${o.pk.toLocaleString()} packages</div><div class="track"><div style="width:${pct}%"></div></div><span class="lbl2">${Math.round(pct)}% of ${money(goal).replace('.00','')} each</span></div>
  <div class="simrows" style="margin-top:10px"><div><span>Revenue</span><b>${money(o.rev)}</b></div><div><span>Driver pay (after fines)</span><b>${neg(o.dpay)}</b></div><div><span>Bonuses</span><b>${neg(o.showB+o.wb)}</b></div><div><span>Chargebacks</span><b>${neg(o.cb)}</b></div><div><span>Expenses & hourly</span><b>${neg(o.exp)}</b></div>
  <div><span>vs. your current pace</span><b style="color:${o.profit>=cur.profit?'var(--gold)':'var(--bad)'}">${o.profit>=cur.profit?'+':'−'}${money(Math.abs(o.profit-cur.profit))}/mo</b></div></div>
@@ -1583,6 +1667,8 @@ function route(){const v=decodeURIComponent((location.hash||'#home').slice(1));l
  paint();window.pageTurn&&pageTurn(ok,was);
  document.querySelectorAll('#nav a,#teamBtn,#appsBtn').forEach(a=>{if(a.getAttribute('href')==='#'+(ok==='profile'?'drivers':ok))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
 addEventListener('hashchange',route);route();routed=true;
+$('#alertsList').addEventListener('click',e=>{const x=e.target.closest('[data-dismiss]');if(x){DISM[x.dataset.dismiss]=Date.now();dismSave();const li=x.closest('li');li&&li.animate?li.animate([{opacity:1},{opacity:0,transform:'translateX(30px)'}],{duration:180}).onfinish=alertsRefresh:alertsRefresh();toast('Alert cleared for a week');return}
+ if(e.target.closest('[data-undismiss]')){DISM={};dismSave();alertsRefresh()}});
 // Back from a driver's profile: to the screen you came from (Drivers, Applications, Home…), or Drivers if you opened the link directly.
 addEventListener('scroll',()=>{const b=$('#backFab');if(b)b.classList.toggle('show',view==='profile'&&scrollY>160)},{passive:true});
 $('#backFab').addEventListener('click',()=>{location.hash=profFrom&&profFrom!=='profile'?profFrom:'drivers'});
@@ -1695,7 +1781,7 @@ $('#bRows').addEventListener('click',async e=>{if(e.target.closest('[data-bx]'))
 // Tapping anywhere on a delivery opens it for editing, except its links. Delete is inside the edit form.
 const logClick=e=>{if(e.target.closest('a'))return;const ed=e.target.closest('[data-edit]');
  if(ed){const d=S.deliveries.find(x=>x.id===ed.dataset.edit);if(!d)return;editId=d.id;$('#fDate').value=d.date;$('#fDriver').innerHTML+=`<option>${esc(d.driver)}</option>`;$('#fDriver').value=d.driver;$('#fPk').value=d.packages;$('#fFail').value=d.failed||0;$('#fAcct').value=d.account||'';$('#fNote').value=d.note||'';$('#fRate').value=d.rate??'';$('#fDRate').value=d.dRate??'';$('#fOn').checked=!!d.onTime;$('#fFull').checked=!!d.fullRoute;$('#logPanel').open=true;$('#fSave').textContent='Save changes';$('#logTitle').textContent='Edit delivery';$('#fCancel').hidden=$('#fDel').hidden=false;renderLog();$('#logTitle').scrollIntoView({behavior:'smooth'})}};
-$('#logTable').addEventListener('click',logClick);$('#opsBoard').addEventListener('click',logClick);
+$('#logTable').addEventListener('click',logClick);$('#ownTable').addEventListener('click',logClick);$('#opsBoard').addEventListener('click',logClick);
 $('#payTable').addEventListener('click',e=>{const b=e.target.closest('[data-stub]');if(b)openStub(b.dataset.stub,wk)});
 $('#stubClose').addEventListener('click',()=>$('#stub').close());
 $('#stub').addEventListener('click',e=>{if(e.target.id==='stub')$('#stub').close()});
@@ -1921,16 +2007,20 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
  const timer=setTimeout(()=>{if(!S.loaded)status('Still connecting to your data. If this keeps up, reopen the app.',true)},10000);
  clearTimeout(timer);status('');({db,user}=await window.fbReady);
  S.owner=await user.isOwner();myId=await user.id();
+ dismLoad();user.mine&&user.mine().then(m=>{if(m&&m.dismissed&&typeof m.dismissed==='object'){Object.entries(m.dismissed).forEach(([k,v])=>{if(!DISM[k]||DISM[k]<v)DISM[k]=v});if(S.loaded)alertsRefresh()}});
  $('#who').textContent=user.email;$('#outBtn').onclick=()=>user.signOut();
  const timer2=setTimeout(()=>{if(!S.loaded)status('Still connecting to your data. If this keeps up, reopen the app.',true)},10000);
- const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices','drvinfo','templates','reports','training'],seen=new Set();
- cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>{const v={id:d.id,...d.data()};for(const k in v)if(v[k]&&v[k].toMillis)v[k]=v[k].toMillis();return v});
+ const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices','drvinfo','templates','reports','training','public'],seen=new Set();
+ let portIds='';cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>{const v={id:d.id,...d.data()};for(const k in v)if(v[k]&&v[k].toMillis)v[k]=v[k].toMillis();return v});
   if(c==='paid'){S.paidDocs=docs;S.paid={};docs.forEach(d=>{if(d.paid)S.paid[d.driver+'|'+d.week]=true})}
   else if(c==='settings'){const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF};const iv=docs.find(d=>d.id==='invoice');S.invDays=iv&&+iv.days>=0?+iv.days:7;const rf=docs.find(d=>d.id==='referral');S.refBonus=rf&&+rf.amount>=0?+rf.amount:50}
+  else if(c==='public')S.pub=docs;
   else if(c==='team')S.team=docs.sort((a,b)=>(a.order??99)-(b.order??99));
   else S[c]=docs;
   seen.add(c);window.spProg&&spProg(seen.size/cols.length);const first=seen.size===cols.length&&!S.loaded;if(first){S.loaded=1;clearTimeout(timer2);status('');importCheck()}
-  render();syncSigned();syncReplies();syncInfo();syncTemplate();syncRefs();syncPortals();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
+  // The app's own published copies (leaderboard summary, driver pages) don't change anything on screen, so they don't redraw it. That keeps a half-typed number from being reset.
+  if(!first&&(c==='public'||(c==='portal'&&portIds===docs.map(d=>d.id).sort().join())))return;if(c==='portal')portIds=docs.map(d=>d.id).sort().join();
+  render();syncSigned();syncReplies();syncInfo();syncTemplate();syncRefs();syncPortals();syncBoard();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
 })();
 /* ---------- Make it feel good: splash, page swipes, pull to refresh, count-ups, goal ring, badges, confetti ---------- */
 (function(){

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><link rel="icon" href="favicon.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>D.A. Logistics driver leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#f5f1e6;--soft:#a8a29a;--line:#2b2618;--card:rgba(20,18,14,.9);--gold:#d4af37;--gold2:#f3d77a}
+*{box-sizing:border-box;min-width:0}
+html{background:radial-gradient(120% 80% at 50% 0%,#2a2210 0%,#0b0b0b 60%) fixed,#0b0b0b}
+body{margin:0;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body::before{content:"";position:fixed;inset:0;background:url(damask.png) 0 0/240px 340px;opacity:.07;pointer-events:none;z-index:-1}
+h1,h2{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.05;margin:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:28px 16px calc(40px + env(safe-area-inset-bottom))}
+.brand{display:flex;align-items:center;gap:10px;font:700 14px 'Space Grotesk',sans-serif;letter-spacing:.08em;color:var(--gold)}
+.brand img{width:34px;height:34px;border-radius:9px}
+h1{font-size:clamp(32px,9vw,46px);margin:14px 0 6px;background:linear-gradient(180deg,#f8e7a8,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--soft);margin:0 0 18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.4);margin-bottom:10px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--soft);font:600 15px Inter,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#f0cf62,#c59f2a);color:#111}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:22px 0 14px}
+.pod{text-align:center}
+.pod .av{position:relative;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;color:#141210;background:linear-gradient(145deg,#f6dd86,#c99a2a)}
+.pod.p1 .av{width:70px;height:70px;font-size:23px;box-shadow:0 0 0 3px rgba(243,215,122,.25),0 8px 26px rgba(212,175,55,.35)}
+.pod .nm{font-weight:700;font-size:15px}.pod .vl{font:700 20px 'Space Grotesk',sans-serif;color:var(--gold2)}
+.pod .blk{margin-top:8px;border-radius:12px 12px 0 0;background:linear-gradient(180deg,rgba(212,175,55,.35),rgba(212,175,55,.06));border:1px solid rgba(212,175,55,.35);border-bottom:0;font:800 26px 'Space Grotesk',sans-serif;color:#f8e7a8;display:grid;place-items:center}
+.p1 .blk{height:96px}.p2 .blk{height:70px}.p3 .blk{height:54px}
+.list{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.r{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--line)}
+.r:first-child{border-top:0}.r .k{font:700 16px 'Space Grotesk',sans-serif;color:var(--soft);text-align:center}
+.r .n{font-weight:600}.r small{display:block;color:var(--soft);font-size:13px}
+.r .v{font:700 18px 'Space Grotesk',sans-serif;text-align:right}
+.r.me{background:rgba(212,175,55,.1);box-shadow:inset 3px 0 0 var(--gold)}
+.av .you{position:absolute;top:-6px;right:-14px;margin:0;box-shadow:0 0 0 2px #0b0b0b}
+.you{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--gold);color:#111;font-size:11px;font-weight:800;vertical-align:2px}
+.bar{height:5px;border-radius:99px;background:#2a2a2a;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#b8901f,#f3d77a)}
+.note{color:var(--soft);font-size:14px}
+.cta{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:20px;border-radius:14px;border:1.5px solid rgba(212,175,55,.5);color:var(--gold);font-weight:700;text-decoration:none}
+.empty{padding:28px 16px;text-align:center;color:var(--soft)}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="brand"><img src="icon-192.png?v=4" alt="">D.A. LOGISTICS · PHOENIX</div>
+<h1>Driver leaderboard</h1>
+<p class="sub" id="sub">Loading…</p>
+<div class="seg" role="group" aria-label="Rank by"><button type="button" data-by="pk" aria-pressed="true">Most packages</button><button type="button" data-by="inc" aria-pressed="false">Incentives earned</button></div>
+<div class="seg" role="group" aria-label="Time"><button type="button" data-per="M" aria-pressed="true">This month</button><button type="button" data-per="A" aria-pressed="false">All time</button></div>
+<div id="board" aria-live="polite"></div>
+<p class="note" id="how" style="margin:16px 4px 0"></p>
+<a class="cta" href="apply.html" id="cta">Want to be on this board? Apply to drive →</a>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fs=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
+const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+const q=new URLSearchParams(location.search),ME=q.get('me')||'',REF=q.get('ref')||ME;
+const money=v=>'$'+(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ini=n=>String(n).split(/\s+/).map(w=>w[0]).join('').replace('.','').slice(0,2).toUpperCase();
+let B=null,by='pk',per='M';
+if(/^[A-Za-z0-9]{1,20}$/.test(REF))$('cta').href='apply.html?ref='+encodeURIComponent(REF);
+// A driver looking at their own spot gets an invite button instead of 'apply'
+if(/^[A-Za-z0-9]{1,20}$/.test(ME))$('cta').textContent='Invite a friend to drive with you →';
+function render(){if(!B)return;const key=(by==='pk'?'pk':'inc')+per,mName=new Date(B.month+'-15T12:00').toLocaleDateString('en-US',{month:'long'});
+ $('sub').textContent=(per==='M'?mName+' so far':'All time')+(B.updatedAt?' · updated '+new Date(B.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Phoenix'}):'');
+ const L=(B.rows||[]).filter(r=>(+r[key]||0)>0).sort((a,b)=>(b[key]-a[key])||(b.pkA-a.pkA)),fmt=v=>by==='pk'?(+v).toLocaleString():money(v),top=L[0]?+L[0][key]:1;
+ const detail=r=>by==='pk'?`${per==='M'?r.dM:r.dA} ${(per==='M'?r.dM:r.dA)===1?'day':'days'} · best day ${r.best}`:`${(per==='M'?r.pkM:r.pkA).toLocaleString()} packages`;
+ if(!L.length){$('board').innerHTML=`<div class="list"><div class="empty">${by==='pk'?'No packages':'No incentives'} yet ${per==='M'?'this month':''}. The first spot is open.</div></div>`;return}
+ const pod=[L[1],L[0],L[2]].map((r,i)=>r?`<div class="pod p${[2,1,3][i]}"><div class="av">${e(ini(r.n))}${r.id===ME?'<span class="you">YOU</span>':''}</div><div class="nm">${e(r.n)}</div><div class="vl">${fmt(r[key])}</div><div class="blk">${[2,1,3][i]}</div></div>`:'<div></div>').join('');
+ $('board').innerHTML=`<div class="podium">${pod}</div><div class="list">${L.map((r,i)=>`<div class="r${r.id===ME?' me':''}"><span class="k">${i+1}</span><div><span class="n">${e(r.n)}</span>${r.id===ME?'<span class="you">YOU</span>':''}<small>${e(detail(r))}</small><div class="bar"><i style="width:${Math.max(4,Math.round(r[key]/top*100))}%"></i></div></div><span class="v">${fmt(r[key])}</span></div>`).join('')}</div>`;
+ $('how').textContent=by==='pk'?'Packages delivered by D.A. Logistics drivers.':'Incentives are show-up bonuses, weekly and referral bonuses, and extra pay.'}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-by],[data-per]');if(!b)return;if(b.dataset.by)by=b.dataset.by;if(b.dataset.per)per=b.dataset.per;
+ document.querySelectorAll('[data-by]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.by===by));document.querySelectorAll('[data-per]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.per===per));render()});
+async function load(){try{const s=await getDoc(doc(fs,'public/board'));if(s.exists()){const v=s.data();B={...JSON.parse(v.json),updatedAt:v.updatedAt}}else B={rows:[],month:new Date().toISOString().slice(0,7)};render()}
+ catch(x){$('sub').textContent='The leaderboard couldn\'t load. Check your connection and refresh.'}}
+load();setInterval(load,120000);
+</script>
+</body>
+</html>

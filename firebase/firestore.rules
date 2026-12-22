@@ -117,6 +117,8 @@ service cloud.firestore {
 
     // Each person's display name, written by that person
     // The contract text a driver's own page may use. Only Konnor's app changes it.
+    // Public driver leaderboard summary: first name + last initial, packages and incentives. Anyone can read it.
+    match /public/{id} { allow get: if true; allow list, write: if team(); }
     match /templates/{id} { allow read: if team(); allow write: if owner(); }
 
     // Training progress and the signed driver handbook, from a driver's own page.

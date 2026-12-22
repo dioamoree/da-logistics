@@ -66,6 +66,15 @@ input[type=date],input[type=text],input[type=number]{display:block;width:100%;ma
 .hb h3{font-size:16px;margin:14px 0 4px;color:var(--gold)}.hb ul{padding-left:20px;margin:4px 0}.hb li{margin:3px 0;line-height:1.5}
 .faq details{border-top:1px solid var(--line);padding:12px 0}.faq details:first-of-type{border-top:0}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:8px 0 0;color:var(--soft);line-height:1.55}
 .art{display:block;width:100%;max-width:340px;margin:6px auto 4px}
+.rec{border-color:rgba(212,175,55,.5);background:radial-gradient(120% 120% at 0 0,rgba(212,175,55,.16),rgba(212,175,55,0) 60%),var(--card)}
+.kick{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--gold)}.rect{display:block;font-size:20px;line-height:1.2;margin-top:4px}
+.reclink{padding:12px 14px;border:1px dashed rgba(212,175,55,.5);border-radius:12px;background:rgba(0,0,0,.35);font-size:14px;word-break:break-all;color:var(--gold)}
+.recstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}.recstats div{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.recstats b{display:block;font-size:22px;font-family:'Space Grotesk',sans-serif}.recstats span{font-size:13px;color:var(--soft)}
+@media(min-width:600px){.recstats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.reclist{margin-top:14px;border-top:1px solid var(--line)}.recrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.recrow small{display:block;color:var(--soft);font-size:13px}
+.steps{display:flex;gap:4px}.steps i{width:18px;height:6px;border-radius:99px;background:#333}.steps i.on{background:linear-gradient(90deg,#b8901f,#f3d77a)}
+.lblink{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-top:12px}.lblink>span:first-child{font-size:26px}.lblink small{display:block;color:var(--soft);font-size:13px}.lblink .go{margin-left:auto;color:var(--gold);font-size:22px}
 </style>
 </head>
 <body>
@@ -186,15 +195,25 @@ function renderReport(){const el=$('report');if(!P.crew){el.innerHTML='';return}
  $('rDay').onchange=()=>{repEdit=false;REP._img='';renderReport()};const ph=$('rPh');if(ph)ph.onchange=async()=>{const f=ph.files[0];if(!f)return;$('rPhL').firstChild.textContent='Getting photo ready…';try{REP._img=await shrink(f)}catch(x){REP._img='';$('rM').className='note bad';$('rM').textContent=x.message==='too big'?'That photo is too large. Try a closer photo.':'That photo didn\'t work. Try again.'}keepForm(()=>renderReport())}}
 function keepForm(fn){const v={};['rPk','rF','rAcct','rNote'].forEach(k=>{if($(k))v[k]=$(k).value});const c={};['rOn','rFull'].forEach(k=>{if($(k))c[k]=$(k).checked});fn();Object.entries(v).forEach(([k,x])=>{if($(k))$(k).value=x});Object.entries(c).forEach(([k,x])=>{if($(k))$(k).checked=x})}
 // Refer a driver
-function renderRefer(){const el=$('refer'),u=location.origin+location.pathname.replace(/driver\.html$/,'')+'apply.html?ref='+encodeURIComponent(P.driverId),refs=P.refs||[];
- el.innerHTML=`<div class="card"><b>Refer a driver${P.refBonus>0?', get '+money(P.refBonus):''}</b><p class="note" style="margin:4px 0 8px">Send friends your link to apply.${P.refBonus>0?' When someone you referred finishes their trial, '+money(P.refBonus)+' is added to your pay.':''}</p>
- <div class="btnrow"><button type="button" class="btn sm" data-r="share">Share my link</button><button type="button" class="btn sm ghost" data-r="copy">Copy</button></div><p class="note" id="refM" style="margin:6px 0 0;word-break:break-all">${e(u)}</p>
- ${refs.length?`<p class="note" style="margin:8px 0 0">${refs.map(x=>`${e(x.n)}: ${x.paid?'bonus added ✓':x.st==='Active'?'bonus coming':x.st==='Trial'?'in trial':x.st==='Applicant'?'applied':e(x.st.toLowerCase())}`).join(' · ')}</p>`:''}</div>`;
+// Copy that also works where the clipboard API is blocked (older phones, in-app browsers)
+async function copyText(t){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(x){}
+ try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}
+// Recruit & earn: the driver's personal link and what their referrals have earned them.
+function renderRefer(){const el=$('refer'),base=location.origin+location.pathname.replace(/driver\.html$/,''),u=base+'apply.html?ref='+encodeURIComponent(P.driverId),refs=P.refs||[],B=P.refBonus||0;
+ const step=x=>x.paid?4:x.st==='Active'?3:x.st==='Trial'?2:x.st==='Applicant'?1:0,lbl=['Not hired','Applied','In trial','Hired','Bonus added'];
+ const hired=refs.filter(x=>step(x)>=3).length,trial=refs.filter(x=>step(x)===2).length,applied=refs.filter(x=>step(x)===1).length+(P.refApps||0),coming=refs.filter(x=>step(x)===3).length*B;
+ el.innerHTML=`<div class="card rec"><div class="rechd"><div><span class="kick">RECRUIT &amp; EARN</span><b class="rect">${B>0?'Get '+money(B)+' for every driver you bring in':'Bring in drivers you trust'}</b></div></div>
+ <p class="note" style="margin:6px 0 12px">Share your personal link. When someone applies with it, they're tied to you.${B>0?' Once they finish their trial and we hire them, '+money(B)+' is added to your pay.':''}</p>
+ <div class="reclink"><span id="refM">${e(u.replace(/^https?:\/\//,''))}</span></div>
+ <div class="btnrow" style="margin-top:10px"><button type="button" class="btn sm" data-r="share">Share my link</button><button type="button" class="btn sm ghost" data-r="copy">Copy</button><a class="btn sm ghost" href="sms:?&body=${encodeURIComponent('Want to deliver packages with D.A. Logistics in Phoenix? Paid every Friday. Apply with my link: '+u)}">Text a friend</a></div>
+ <div class="recstats"><div><b>${money(P.refEarned||0)}</b><span>Earned from referrals</span></div><div><b>${money(coming)}</b><span>Coming to you</span></div><div><b>${hired}</b><span>Hired</span></div><div><b>${trial+applied}</b><span>In progress</span></div></div>
+ ${refs.length||P.refApps?`<div class="reclist">${refs.map(x=>`<div class="recrow"><div><b>${e(x.n)}</b><small>${e(lbl[step(x)])}${x.pk?' · '+x.pk.toLocaleString()+' packages':''}</small></div><div class="steps" aria-label="${e(lbl[step(x)])}">${[1,2,3,4].map(i=>`<i class="${step(x)>=i?'on':''}"></i>`).join('')}</div></div>`).join('')}${P.refApps?`<div class="recrow"><div><b>${P.refApps} new ${P.refApps===1?'application':'applications'}</b><small>Waiting for us to review</small></div><div class="steps">${[1,2,3,4].map(i=>`<i class="${i===1?'on':''}"></i>`).join('')}</div></div>`:''}</div><p class="note" style="margin:8px 0 0">Steps: applied · trial · hired · bonus added</p>`:'<p class="note" style="margin:12px 0 0">Nobody yet. Your first referral shows up here as soon as they apply.</p>'}</div>
+ <a class="card lblink" href="leaderboard.html?me=${encodeURIComponent(P.driverId)}"><span>🏆</span><div><b>Driver leaderboard</b><small>See where you rank in packages and incentives</small></div><span class="go">›</span></a>`;
  el.dataset.u=u}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-r]');if(!b)return;ev.preventDefault();const a=b.dataset.r;
  if(a==='edit'){repEdit=true;renderReport();return}
  if(a==='share'||a==='copy'){const u=$('refer').dataset.u,t='Want to deliver packages with D.A. Logistics in Phoenix? Apply here: '+u;
-  if(a==='share'&&navigator.share){try{await navigator.share({text:t});return}catch(x){if(x.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);$('refM').textContent='Copied. Paste it in a text to a friend.'}catch(x){}return}
+  if(a==='share'&&navigator.share){try{await navigator.share({text:t});return}catch(x){if(x.name==='AbortError')return}}const done=await copyText(t);$('refM').textContent=done?'Copied. Paste it in a text to a friend.':'Press and hold the link below to copy it.';setTimeout(()=>{const m=$('refM');if(m)m.textContent=u.replace(/^https?:\/\//,'')},done?3500:6000);return}
  if(a==='send'){const dt=$('rDay').value,pk=Math.round(+$('rPk').value),f=Math.round(+$('rF').value||0),m=$('rM');m.className='note bad';
   if(!($('rPk').value!==''&&pk>=0&&pk<=1500)){m.textContent='Enter how many packages you delivered.';return}
   if(!(f>=0&&f<=pk)){m.textContent='Failed can\'t be more than packages.';return}
