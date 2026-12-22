@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>D.A. Logistics · Style guide</title>
+<style>html,body{background:#0b0b0b;color:#f5f1e6}</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="stylesheet" href="da-theme.css?v=1">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 Inter,system-ui,sans-serif}
+main{padding:16px 16px 0}
+.sg-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px}
+.sg-logo{font:700 17px 'Space Grotesk',Inter,sans-serif;letter-spacing:.02em}.sg-logo i{font-style:normal;color:#d4af37}
+.grid2{display:grid;gap:12px}.grid2>*{min-width:0}
+@media (min-width:900px){.grid2{grid-template-columns:1.2fr 1fr;align-items:start}}
+.row-gap{display:flex;flex-wrap:wrap;gap:8px}
+.sp{height:10px}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative;z-index:1}
+.hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;position:relative;z-index:1}
+.view{min-height:60px}
+</style>
+</head>
+<body class="dx">
+<main class="dx-wrap">
+ <div class="sg-top"><div class="sg-logo">D.A. <i>Logistics</i></div><span class="dx-chip gold"><span class="dx-dot"></span> Style guide</span></div>
+
+ <div class="dx-seg" role="tablist" id="seg" style="margin-bottom:14px">
+  <button aria-pressed="true" data-v="home">Home</button><button aria-pressed="false" data-v="driver">Driver</button><button aria-pressed="false" data-v="forms">Forms</button>
+ </div>
+
+ <!-- ============ HOME (CEO) ============ -->
+ <section class="view" id="v-home">
+  <div class="dx-hero">
+   <div class="hero-top"><div><span class="dx-kicker">Tuesday briefing</span><h1 class="dx-h" style="font-size:24px;margin-top:6px">Good morning, Konnor</h1><p class="dx-note" style="margin:6px 0 0">12 routes out · 2 need a look</p></div>
+   <span class="dx-chip ok"><span class="dx-dot"></span> Live</span></div>
+   <div style="margin-top:14px;position:relative;z-index:1"><span class="dx-note">Week to date</span><div class="dx-num gold" data-count="18420.5" data-fmt="money">$0.00</div></div>
+   <div class="hero-meta"><span class="dx-chip gold">98.6% delivered</span><span class="dx-chip warn">3 not delivered</span><span class="dx-chip">2 trials today</span></div>
+  </div>
+
+  <div class="dx-kpis">
+   <div class="dx-kpi hot"><b data-count="1284">0</b><span>Packages today</span></div>
+   <div class="dx-kpi"><b data-count="12">0</b><span>Drivers out</span></div>
+   <div class="dx-kpi"><b data-count="97.4" data-fmt="pct">0</b><span>On time <em class="up" style="font-style:normal">▲ 1.2</em></span></div>
+   <div class="dx-kpi"><b data-count="4">0</b><span>New applicants</span></div>
+  </div>
+
+  <div class="grid2">
+   <div>
+    <div class="dx-sec"><h2>Needs you</h2><a href="#" class="dx-link">See all</a></div>
+    <div class="dx-list">
+     <div class="dx-row tap"><span class="dx-chip bad">!</span><div class="grow"><b>Route 7 is behind</b><small>41 stops left · last scan 38 min ago</small></div><button class="dx-btn sm ghost">Text</button></div>
+     <div class="dx-row tap"><span class="dx-chip warn">W-9</span><div class="grow"><b>Two W-9s waiting</b><small>Submitted yesterday</small></div><button class="dx-btn sm ghost">Review</button></div>
+     <div class="dx-row tap"><span class="dx-chip gold">★</span><div class="grow"><b>Trial day result: Jesus</b><small>Finished 142/145 · on time</small></div><button class="dx-btn sm">Hire</button></div>
+    </div>
+   </div>
+   <div>
+    <div class="dx-sec"><h2>Package tracker</h2><span class="dx-chip">Today</span></div>
+    <div class="dx-list">
+     <div class="dx-row"><div class="grow"><b class="dx-mono">1Z 84A 2F9 03 1182 4471</b><small>Assigned · Route 3</small></div><span class="dx-chip ok">Delivered</span></div>
+     <div class="dx-row"><div class="grow"><b class="dx-mono">TBA 3051 8820 1937</b><small>Received 7:42 AM</small></div><span class="dx-chip gold">Out</span></div>
+     <div class="dx-row"><div class="grow"><b class="dx-mono">9400 1118 9922 3305 7710</b><small>Gate code missing</small></div><span class="dx-chip bad">Not delivered</span></div>
+     <div class="dx-row"><div class="grow"><div class="dx-skel" style="width:70%"></div><div class="dx-skel" style="width:40%;margin-top:6px;min-height:10px"></div></div></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <!-- ============ DRIVER ============ -->
+ <section class="view" id="v-driver" hidden>
+  <div class="dx-hero">
+   <div class="hero-top"><div><span class="dx-kicker">Your day</span><h1 class="dx-h" style="font-size:24px;margin-top:6px">Route 3 · 145 stops</h1></div><div class="dx-av" style="width:46px;height:46px;font-size:16px">MR</div></div>
+   <div style="margin-top:14px;position:relative;z-index:1">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="dx-note">Delivered</span><b class="dx-num" style="font-size:26px" data-count="96">0</b></div>
+    <div class="dx-bar" style="margin-top:8px"><i style="transform:scaleX(.66)"></i></div>
+   </div>
+   <div class="hero-meta"><span class="dx-chip gold">Pay this week $812.40</span><span class="dx-chip ok">On time</span></div>
+  </div>
+  <div class="dx-card">
+   <span class="dx-kicker">Quick actions</span>
+   <div class="row-gap" style="margin-top:10px">
+    <button class="dx-btn" onclick="DX.haptic();DX.toast('Scanner opened')">Scan packages</button>
+    <button class="dx-btn ghost" onclick="DX.sheet(document.getElementById('sheet'),true)">Not delivered</button>
+   </div>
+  </div>
+  <div class="dx-sec"><h2>Leaderboard</h2><span class="dx-chip">This week</span></div>
+  <div class="dx-list">
+   <div class="dx-row"><div class="dx-av">1</div><div class="grow"><b>You</b><small>99.1% · 612 delivered</small></div><span class="dx-chip gold">★ Top</span></div>
+   <div class="dx-row"><div class="dx-av">2</div><div class="grow"><b>Route 5</b><small>98.4% · 590 delivered</small></div></div>
+  </div>
+ </section>
+
+ <!-- ============ FORMS ============ -->
+ <section class="view" id="v-forms" hidden>
+  <div class="dx-card">
+   <span class="dx-kicker">Pickup</span><h2 class="dx-h" style="margin:6px 0 4px">Choose a pickup time</h2>
+   <label class="dx-lab" for="f1">Name</label><input class="dx-in" id="f1" placeholder="Full name" autocomplete="name">
+   <label class="dx-lab" for="f2">Pickup time</label><select class="dx-in" id="f2"><option>7:00 AM</option><option>7:30 AM</option><option>8:00 AM</option></select>
+   <div class="sp"></div>
+   <div class="row-gap"><button class="dx-btn" onclick="DX.toast('Saved')">Save</button><button class="dx-btn ghost">Cancel</button><button class="dx-btn danger" onclick="document.getElementById('dlg').showModal()">Delete…</button></div>
+  </div>
+  <div class="dx-card">
+   <span class="dx-kicker">Buttons</span>
+   <div class="row-gap" style="margin-top:10px"><button class="dx-btn sm">Primary</button><button class="dx-btn sm ghost">Ghost</button><button class="dx-btn sm danger">Danger</button><button class="dx-btn sm" disabled>Disabled</button></div>
+   <span class="dx-kicker" style="margin-top:14px">Chips</span>
+   <div class="row-gap" style="margin-top:8px"><span class="dx-chip">Neutral</span><span class="dx-chip gold">Gold</span><span class="dx-chip ok">Good</span><span class="dx-chip warn">Heads up</span><span class="dx-chip bad">Problem</span></div>
+  </div>
+ </section>
+
+ <div class="dx-navpad"></div>
+</main>
+
+<nav class="dx-nav" aria-label="Sections">
+ <a href="#" aria-current="page" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+ <a href="#" data-v="driver"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Routes</a>
+ <a href="#" data-v="forms"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg>Forms</a>
+ <a href="#" onclick="DX.toast('Scanner');return false"><svg viewBox="0 0 24 24"><path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M7 12h10"/></svg>Scan</a>
+</nav>
+
+<dialog class="dx-dlg" id="dlg"><div class="in"><h2 class="dx-h">Delete this record?</h2><p class="dx-note">This can't be undone.</p><div class="row-gap" style="justify-content:flex-end"><button class="dx-btn ghost sm" onclick="dlg.close()">Keep</button><button class="dx-btn danger sm" onclick="dlg.close()">Delete</button></div></div></dialog>
+<div class="dx-sheet" id="sheet"><h2 class="dx-h">Not delivered</h2><p class="dx-note">Pick a reason.</p><div class="dx-list"><div class="dx-row tap">No access / gate code</div><div class="dx-row tap">Business closed</div><div class="dx-row tap">Damaged</div></div><div class="sp"></div><button class="dx-btn block" onclick="DX.sheet(sheet,false)">Done</button></div>
+
+<script src="da-motion.js?v=1"></script>
+<script>
+(function(){
+ var cur='home';
+ function show(v){if(v===cur)return;var el=document.getElementById('v-'+v);document.getElementById('v-'+cur).hidden=true;el.hidden=false;cur=v;window.scrollTo(0,0);
+  document.querySelectorAll('#seg button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.v===v)});
+  document.querySelectorAll('.dx-nav [data-v]').forEach(function(a){a.toggleAttribute('aria-current',a.dataset.v===v);if(a.dataset.v===v)a.setAttribute('aria-current','page')});
+  DX.swap(el);el.querySelectorAll('[data-count]').forEach(function(n){DX.countUp(n)});DX.stagger(el)}
+ window.sgShow=show;
+ document.addEventListener('click',function(e){var t=e.target.closest('[data-v]');if(t){e.preventDefault();show(t.dataset.v)}});
+ document.querySelectorAll('#v-home [data-count]').forEach(function(n){DX.countUp(n)});DX.stagger(document.getElementById('v-home'));
+})();
+</script>
+<script src="back.js?v=2"></script>
+<script src="offline.js?v=1"></script>
+</body></html>

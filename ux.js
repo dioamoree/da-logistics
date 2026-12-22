@@ -157,7 +157,7 @@ addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.c
  if(st.v==='profile'&&dx>0){e.stopPropagation();const b=document.querySelector('#profile a.back')||$('#backFab');if(b){b.click();buzz(10)}else history.back()}},{passive:true,capture:true});
 
 // ---------- #27 first-time tour ----------
-const STEPS=[['#nav','Your main pages','Home, Operations, Drivers, Payroll and Money live in this bar. Tap to switch.'],
+const STEPS=[['#nav','Your main pages','Home, Packages, Deliveries and Drivers live in this bar. More has every other dashboard.'],
  ['#scanFab:not([hidden]),#pkBtn','Scan packages','Receive packages from the warehouse, assign them to drivers and mark ones not delivered.'],
  ['#bell','Alerts','Anything that needs you (no-shows, late pay, missing packages) shows up here.'],
  ['#srchBtn','Search everything','Find a driver, a tracking number, an applicant or a page in one place.'],
@@ -185,7 +185,7 @@ skel();new MutationObserver(skel).observe(document.body,{attributes:true,attribu
 
 // ---------- wire up ----------
 function render(view){try{hookSearch();addGear();document.querySelectorAll('.btn:not(.uxpress)').forEach(b=>b.classList.add('uxpress'));
- const S=D().S;if(S&&S.loaded&&view==='home'&&!tourEl)setTimeout(()=>{try{if(D().view==='home')startTour(false)}catch(e){}},900)}catch(e){console.error('ux',e)}}
+ const S=D().S;if(S&&S.loaded&&(view==='home'||view==='hub')&&!tourEl)setTimeout(()=>{try{if(D().view==='hub')startTour(false)}catch(e){}},900)}catch(e){console.error('ux',e)}}
 (window.DA_RENDER=window.DA_RENDER||[]).push(render);
 window.DA_UX={openSettings,startTour,driverSheet,search:uxSearch,prefs};
 function boot(){try{if(window.DA&&D().S&&D().S.loaded)render(D().view)}catch(e){}}

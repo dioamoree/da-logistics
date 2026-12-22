@@ -68,6 +68,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .fine{font-size:13px;color:var(--soft);margin:12px 0 0}
 </style>
 <main class="wrap">
+<div class="cont" id="cont" hidden><div><b id="contHi">Welcome back!</b><span>Pick up where you left off on your application.</span></div><a class="btn" id="contGo" href="#">Continue your application →</a><button type="button" class="nm" id="contNo">Not me</button></div>
 <form id="app" novalidate>
 <fieldset><legend>About you</legend>
  <label>Full legal name<input id="name" autocomplete="name" required></label>
@@ -127,15 +128,32 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .btn{transition:transform .12s,background .2s}.btn:active{transform:scale(.97)}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:50}
 .num{font:700 22px 'Space Grotesk',sans-serif;color:var(--gold)}
+.mypage{position:relative;margin:18px 0 6px;padding:18px;border-radius:20px;border:1px solid rgba(212,175,55,.55);background:radial-gradient(120% 140% at 0% 0%,rgba(212,175,55,.2),rgba(212,175,55,0) 60%),linear-gradient(160deg,#17140d,#0e0d0b);box-shadow:0 18px 40px -22px rgba(212,175,55,.6);animation:yin .5s ease .2s both}
+.mypage[hidden],.cont[hidden]{display:none}
+.mypage b{display:block;font:800 20px/1.2 'Space Grotesk',sans-serif}.mypage>span{display:block;color:var(--soft);font-size:15px;margin:4px 0 12px}
+.mypage .big{display:flex;width:100%;justify-content:center;font-size:17px;min-height:56px;margin:0}
+.mypage .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.mypage .row .btn{margin:0;width:100%;justify-content:center;text-align:center}
+.mypage small{display:block;color:var(--soft);font-size:13px;margin-top:10px}
+.cont{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:14px 16px;border-radius:16px;border:1px solid rgba(212,175,55,.55);background:linear-gradient(160deg,rgba(212,175,55,.14),rgba(212,175,55,.03))}
+.cont div{flex:1 1 180px}.cont b{display:block;font-size:16px}.cont span{display:block;color:var(--soft);font-size:14px}.cont .btn{margin:0}
+.cont .nm{background:none;border:0;color:var(--soft);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:4px}
+@media (prefers-reduced-motion:reduce){.mypage{animation:none}}
 </style>
 <section id="done" hidden aria-live="polite">
  <div id="okBox">
   <div class="yay"><div class="ychk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
    <h2>You're in<span id="okName"></span>!</h2><p>Application sent ✓ It's with Konnor now. Here's what happens next.</p></div>
+  <div class="mypage" id="myPage" hidden>
+   <b>Your applicant page is ready</b>
+   <span>Get hired faster: scan your license, add your car and insurance, sign, and do the short training. About 20 minutes, all on your phone.</span>
+   <a class="btn big" id="openPage" href="#">Open my applicant page →</a>
+   <div class="row"><a class="btn ghost" id="textPage" href="#">Text it to myself</a><button class="btn ghost" type="button" id="copyPage">Copy link</button></div>
+   <small id="pageNote">The link is private to you. Save it so you can come back anytime.</small>
+  </div>
   <ol class="tline">
    <li><b>We review it</b><span>Within 24 hours, usually the same day.</span></li>
    <li><b>Quick call or text</b><span>Konnor or our HR team reaches out from 520-370-2162 with a few questions.</span></li>
-   <li><b>Your driver page</b><span>We text you a private link. Send photos of your license and insurance and sign your contract there.</span></li>
+   <li><b>Your driver page</b><span id="step3">We text you a private link. Send photos of your license and insurance and sign your contract there.</span></li>
    <li><b>Your first route</b><span>Finish the short training, then pick up your first packages.</span></li>
   </ol>
   <div class="ready"><b>Have these ready</b><ul><li>Your driver's license</li><li>Proof of car insurance in your name</li><li>Your license plate and car details</li><li>A smartphone with data</li></ul></div>
@@ -160,12 +178,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 <script type="module">
 // Saves the application to the D.A. Logistics database. Anyone may add one; only the team can read them.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,addDoc,serverTimestamp,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,serverTimestamp,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
 const REF=new URLSearchParams(location.search).get('ref')||'';
 // "Invited by" from the public leaderboard names (first name and last initial only)
 if(/^[A-Za-z0-9]{1,20}$/.test(REF)){document.getElementById('lbLink').href='leaderboard.html?ref='+encodeURIComponent(REF);getDoc(doc(db,'public/board')).then(s=>{if(!s.exists())return;const n=(JSON.parse(s.data().json).names||{})[REF];if(!n)return;const el=document.getElementById('invite');el.textContent='⭐ '+n+' invited you to drive with us';el.hidden=false}).catch(()=>{})}
 window.saveApplication=(text,name)=>Promise.race([addDoc(collection(db,'applications'),{text:text.slice(0,3000),name:name.slice(0,80),at:serverTimestamp(),...(/^[A-Za-z0-9]{1,20}$/.test(REF)?{ref:REF}:{})}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
+// The applicant's private page (driver.html?k=KEY). Made right after the application; the app turns it into a driver record.
+window.makePortal=async(appId,p)=>{if(!/^[A-Za-z0-9]{1,40}$/.test(appId||''))throw new Error('id');const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(24)),K=Array.from(r,x=>A[x%A.length]).join('');
+ const json=JSON.stringify({first:String(p.first||'').slice(0,40),name:String(p.name||'').slice(0,80),applicant:true,phone:String(p.phone||'').slice(0,30),email:String(p.email||'').slice(0,120),createdAt:Date.now()});
+ await Promise.race([setDoc(doc(db,'portal/'+K),{driverId:'a_'+appId,applicant:true,appId,json,at:serverTimestamp()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))]);return K};
 </script>
 <script>
 {
@@ -197,8 +219,17 @@ $('app').addEventListener('submit',e=>{e.preventDefault();
  $('okName').textContent=fn?', '+fn:'';
  $('vcard').href='data:text/vcard;charset=utf-8,'+encodeURIComponent('BEGIN:VCARD\nVERSION:3.0\nFN:D.A. Logistics (Konnor)\nORG:D.A. Logistics\nTEL;TYPE=CELL:+15203702162\nNOTE:Delivery driver jobs in Phoenix\nEND:VCARD\n');
  const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
- const show=ok=>{b.disabled=false;b.textContent='Send application';$('okBox').hidden=!ok;$('failBox').hidden=ok;$('app').hidden=true;$('done').hidden=false;scrollTo(0,0);if(ok)cheer()};
- (window.saveApplication?window.saveApplication(text,$('name').value.trim()):Promise.reject()).then(()=>show(true),()=>show(false))});
+ const show=(ok,K)=>{b.disabled=false;b.textContent='Send application';$('okBox').hidden=!ok;$('failBox').hidden=ok;$('app').hidden=true;$('cont').hidden=true;$('done').hidden=false;if(ok&&K){myPage(K,fn,$('phone').value);try{localStorage.setItem(LK,JSON.stringify({k:K,n:fn,at:Date.now()}))}catch(x){}}scrollTo(0,0);if(ok)cheer()};
+ (window.saveApplication?window.saveApplication(text,nm):Promise.reject()).then(async r=>{let K='';try{if(r&&r.id&&window.makePortal)K=await window.makePortal(r.id,{first:fn,name:nm,phone:$('phone').value.trim(),email:$('email').value.trim()})}catch(x){}show(true,K)},()=>show(false))});
+// Applicant page link: open, text to yourself, copy. Saved on this phone so coming back offers "Continue".
+const LK='daApplicant',pageUrl=K=>new URL('driver.html?k='+encodeURIComponent(K),location.href).href;
+function myPage(K,fn,ph){const u=pageUrl(K),d=String(ph||'').replace(/\D/g,'').slice(-10);$('openPage').href=u;
+ $('textPage').href='sms:'+(d.length===10?d:'')+'?&body='+encodeURIComponent('My D.A. Logistics applicant page: '+u);
+ $('step3').textContent='Open your applicant page now (button above). Scan your license, add photos, sign and train, all from your phone.';$('myPage').hidden=false}
+$('copyPage').addEventListener('click',async()=>{const u=$('openPage').href,c=$('copyPage');let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(x){try{const t=document.createElement('textarea');t.value=u;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}catch(y){}}
+ c.textContent=ok?'Copied ✓':'Press and hold the button above to copy';setTimeout(()=>{c.textContent='Copy link'},2200)});
+try{const s=JSON.parse(localStorage.getItem(LK)||'null');if(s&&/^[A-Za-z0-9]{20,40}$/.test(s.k||'')){$('contGo').href=pageUrl(s.k);$('contHi').textContent='Welcome back'+(s.n?', '+s.n:'')+'!';$('cont').hidden=false}}catch(x){}
+$('contNo').addEventListener('click',()=>{try{localStorage.removeItem(LK)}catch(x){}$('cont').hidden=true});
 function cheer(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas');c.className='conf';document.body.appendChild(c);const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
  const P=[...Array(110)].map(()=>({x:innerWidth/2,y:innerHeight*.22,vx:(Math.random()-.5)*12,vy:-Math.random()*11-4,r:Math.random()*6+3,c:['#f3d77a','#d4af37','#fff3c4','#8fe3a8'][Math.random()*4|0],a:Math.random()*6}));let f=0;
  (function t(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.33;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<130)requestAnimationFrame(t);else c.remove()})()}

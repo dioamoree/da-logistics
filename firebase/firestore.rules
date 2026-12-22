@@ -13,6 +13,7 @@ service cloud.firestore {
     // Recruiters: added by Konnor in roles/{email}. They only see applications, their own leads and their own results.
     function roleDoc() { return /databases/$(database)/documents/roles/$(email()); }
     function recruiter() { return signedIn() && exists(roleDoc()) && get(roleDoc()).data.role == 'recruiter' && get(roleDoc()).data.active == true; }
+    function hr() { return signedIn() && exists(roleDoc()) && get(roleDoc()).data.role == 'hr' && get(roleDoc()).data.active == true; }
     function d() { return request.resource.data; }
     function isDate(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
 
@@ -22,12 +23,15 @@ service cloud.firestore {
       allow create, update: if team() && isDate(d().date) && d().packages is number && d().packages >= 0
         && d().failed is number && d().failed >= 0 && d().driver is string;
     }
-    match /drivers/{id}  { allow read, write: if team(); }
+    match /drivers/{id}  { allow read: if team() || hr(); allow write: if team(); }
     match /team/{id}     { allow read, write: if team(); }
     match /schedule/{id} { allow read, write: if team(); }
     match /hours/{id} {
       allow read, delete: if team();
+      allow read: if hr() && resource.data.get('by','') == email();
       allow create, update: if team() && isDate(d().date) && d().person is string;
+      allow create: if hr() && d().by == email() && isDate(d().date) && d().person is string && d().person.size() <= 80
+        && d().keys().hasOnly(['id','person','date','start','end','note','by']);
     }
 
     // Money records: the whole team can see them, only Konnor can change them
@@ -50,7 +54,7 @@ service cloud.firestore {
     // Driver applications from the public apply page: anyone can send one, nobody can change one,
     // only the team can read or remove them. Short text only, stamped with the server time.
     match /applications/{id} {
-      allow read: if team() || recruiter();
+      allow read: if team() || recruiter() || hr();
       allow delete: if team();
       allow create: if d().keys().hasOnly(['text','name','at','ref']) && d().keys().hasAll(['text','name','at'])
         && (!('ref' in d()) || (d().ref is string && d().ref.size() <= 20))
@@ -94,6 +98,14 @@ service cloud.firestore {
     match /portal/{id} {
       allow get: if true;
       allow list, write: if team();
+      allow create: if id.size() >= 20 && id.size() <= 40
+        && d().keys().hasOnly(['driverId','applicant','appId','json','at']) && d().keys().hasAll(['driverId','applicant','appId','json','at'])
+        && d().applicant == true && d().appId is string && d().appId.size() <= 40
+        && d().driverId == 'a_' + d().appId
+        && exists(/databases/$(database)/documents/applications/$(d().appId))
+        && !exists(/databases/$(database)/documents/drivers/$(d().driverId))
+        && d().json is string && d().json.size() < 2000
+        && d().at == request.time;
     }
 
     // Document photos. A driver can add a license or insurance photo through their own page link; only the team can see them.
@@ -110,8 +122,13 @@ service cloud.firestore {
 
     // Packages a driver couldn't deliver, sent from their own page. One record per tracking number; only the team can change or read them.
     match /undeliv/{id} {
-      allow read, update, delete: if team();
-      allow create: if team() || (d().keys().hasOnly(['driverId','portal','date','tracking','reason','note','img','status','at'])
+      allow read, delete: if team();
+      allow update: if team() || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['img','imgAt'])
+        && d().imgAt == request.time && d().img is string && d().img.size() > 1000 && d().img.size() < 1000000
+        && resource.data.status == 'open' && id == resource.data.portal + '_' + resource.data.tracking
+        && request.time < resource.data.at + duration.value(24, 'h'));
+      allow create: if team() || (d().keys().hasOnly(['driverId','portal','date','tracking','reason','note','img','status','at','num'])
+        && (!('num' in d()) || (d().num is string && d().num.matches('^[0-9]{1,6}$')))
         && d().status == 'open' && isDate(d().date) && d().at == request.time
         && d().tracking is string && d().tracking.matches('^[A-Z0-9-]{4,40}$') && id == d().portal + '_' + d().tracking
         && d().reason in ['address','access','closed','signature','nosafe','refused','damaged','unsafe','other']
@@ -124,14 +141,52 @@ service cloud.firestore {
 
     // Packages received from the warehouse and who each one is assigned to (team only).
     match /intake/{id} { allow read, write: if team(); }
+    // Package cases (customer says not received, stolen, found, returned) and handwritten-number ranges per driver.
+    match /claims/{id} { allow read, write: if team(); }
+    match /ranges/{id} { allow read, write: if team(); }
 
     // Client portals: read-only summary per client account, opened by a private link.
     match /clients/{id} { allow get: if true; allow list, write: if team(); }
 
     // HR: hiring board stages, notes & warnings, clock-in sessions (team only)
-    match /hiring/{id}  { allow read, write: if team(); }
-    match /hrnotes/{id} { allow read, write: if team(); }
-    match /clock/{id}   { allow read, write: if team(); }
+    match /hiring/{id}  { allow read, write: if team() || hr(); }
+    match /hrnotes/{id} { allow read: if team() || hr(); allow create: if team() || (hr() && d().by is string && d().text is string && d().text.size() <= 500); allow update, delete: if team(); }
+    match /clock/{id}   { allow read: if team() || hr(); allow create, update: if team() || (hr() && d().by == email()); allow delete: if team() || (hr() && resource.data.by == email()); }
+    // Who has read the activity center up to when (per signed-in team member)
+    match /seen/{em} { allow read: if team(); allow write: if team() && em == email(); }
+    // Driver <-> team messages. Doc id is the driver's private page key.
+    match /msgs/{k} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() || (k == d().portal
+        && d().keys().hasOnly(['driverId','portal','items','readTeam','readDrv','at']) && d().at == request.time
+        && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().portal))
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId
+        && d().items is list && d().items.size() <= 500
+        && ((resource == null && d().items.size() == 1 && d().items[0].from == 'driver' && d().items[0].text.size() <= 500)
+          || (resource != null && d().readTeam == resource.data.get('readTeam', 0) && (d().items == resource.data.items
+            || (d().items.size() == resource.data.items.size() + 1 && d().items[0:resource.data.items.size()] == resource.data.items
+              && d().items[resource.data.items.size()].from == 'driver' && d().items[resource.data.items.size()].text.size() <= 500)))));
+    }
+    // Shift swaps: a driver posts a day; another driver claims it; the team approves.
+    match /swaps/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create: if team() || (d().keys().hasOnly(['date','driverId','portal','first','note','status','at'])
+        && d().status == 'open' && isDate(d().date) && d().at == request.time
+        && d().first is string && d().first.size() <= 40 && d().note is string && d().note.size() <= 120
+        && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().portal))
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId);
+      allow update: if team() || (resource.data.status == 'open' && d().status == 'claimed'
+        && d().diff(resource.data).affectedKeys().hasOnly(['status','claimBy','claimPortal','claimName','claimAt'])
+        && d().claimAt == request.time && d().claimBy != resource.data.driverId
+        && d().claimName is string && d().claimName.size() <= 80
+        && d().claimPortal is string && d().claimPortal.size() >= 20 && d().claimPortal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().claimPortal))
+        && get(/databases/$(database)/documents/portal/$(d().claimPortal)).data.driverId == d().claimBy);
+    }
 
     // Problems a client reports from their portal link
     match /clientissues/{id} {
@@ -211,6 +266,58 @@ service cloud.firestore {
     // Each person's display name, written by that person
     // The contract text a driver's own page may use. Only Konnor's app changes it.
     // Public driver leaderboard summary: first name + last initial, packages and incentives. Anyone can read it.
+    // ---- Driver extras (drvx.js / drvx-admin.js) ----
+    function drvOK() { return d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().portal))
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId; }
+
+    // Route status a driver taps on their page (one record per driver, named by their private link).
+    match /live/{id} {
+      allow read, delete: if team();
+      allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','date','status','left','at'])
+        && id == d().portal && isDate(d().date) && d().at == request.time
+        && d().status in ['loaded','out','half','last','done','issue']
+        && d().left is int && d().left >= -1 && d().left <= 400 && drvOK());
+    }
+    // Days a driver can / can't work (next 2 weeks). Named by their private link, so only they and the team can open it.
+    match /avail/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','days','at'])
+        && id == d().portal && d().days is map && d().days.size() <= 31 && d().at == request.time && drvOK());
+    }
+    // Mileage log a driver keeps for taxes.
+    match /miles/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','log','at'])
+        && id == d().portal && d().log is map && d().log.size() <= 400 && d().at == request.time && drvOK());
+    }
+    // Route tips sent for review. The team publishes approved ones to public/tips.
+    match /tips/{id} {
+      allow read, update, delete: if team();
+      allow create: if team() || (d().keys().hasOnly(['driverId','portal','area','text','status','at'])
+        && d().status == 'new' && d().text is string && d().text.size() >= 8 && d().text.size() <= 280
+        && d().area is string && d().area.size() <= 40 && d().at == request.time && drvOK());
+    }
+    // Incident reports (accident, injury, dog…) from a driver's page.
+    match /incidents/{id} {
+      allow read, update, delete: if team();
+      allow create: if team() || (d().keys().hasOnly(['driverId','portal','date','kind','note','img','status','at'])
+        && d().status == 'open' && isDate(d().date) && d().at == request.time
+        && d().kind in ['accident','injury','dog','vehicle','property','customer','other']
+        && d().note is string && d().note.size() >= 5 && d().note.size() <= 500
+        && (!('img' in d()) || (d().img is string && d().img.size() > 1000 && d().img.size() < 1000000)) && drvOK());
+    }
+    // Announcements on every driver page. Anyone can read. The team posts; only Konnor changes the referral boost.
+    match /announcements/{id} {
+      allow get: if true;
+      allow list: if team();
+      allow delete: if owner();
+      allow create, update: if team() && (!('items' in d()) || (d().items is list && d().items.size() <= 5))
+        && (owner() || (resource == null && !('boost' in d())) || (resource != null && d().get('boost', null) == resource.data.get('boost', null)));
+    }
+
     match /public/{id} { allow get: if true; allow list, write: if team(); }
     match /templates/{id} { allow read: if team(); allow write: if owner(); }
 

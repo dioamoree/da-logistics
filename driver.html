@@ -164,8 +164,10 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-750x1334.png">
 <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1242x2208.png">
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-640x1136.png">
+<link rel="stylesheet" href="da-theme.css?v=1">
+<script src="da-motion.js?v=1" defer></script>
 </head>
-<body>
+<body class="dx">
 <div class="viewbar" id="viewBar" hidden><span>👀 You're viewing <b id="viewName">this driver</b>'s page exactly as they see it.</span><a class="ceobar" id="ceoBar" href="./"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to CEO dashboard</a></div>
 <header class="hero"><div class="in">
 <div class="brand">D.A. LOGISTICS · PHOENIX, AZ</div>
@@ -227,10 +229,14 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <script src="scanengine.js?v=20261222a"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc as _setDoc,collection,addDoc as _addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 const fs=initializeFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}),{localCache:persistentLocalCache()});
 const key=new URLSearchParams(location.search).get('k')||'';
+// Konnor/Bryan viewing from the app (&from=app) see the page exactly, but nothing they tap is saved as the driver.
+const RO=new URLSearchParams(location.search).get('from')==='app';
+const roNo=()=>{const m='View only — this is the driver\'s page';try{window.DX&&DX.toast?DX.toast(m):alert(m)}catch(x){}const er=new Error(m);er.viewOnly=true;return Promise.reject(er)};
+const setDoc=(...a)=>RO?roNo():_setDoc(...a),addDoc=(...a)=>RO?roNo():_addDoc(...a);
 // Konnor/Bryan opening this page from the main app (Open driver page adds &from=app) get a way back. Drivers never see it.
 {const q=new URLSearchParams(location.search);if(q.get('from')==='app'){const b=$('ceoBar'),d=q.get('d')||'';b.href='./'+(d?'#driver/'+encodeURIComponent(d):'');$('viewBar').hidden=false;document.body.classList.add('viewas');b.addEventListener('click',ev=>{ev.preventDefault();const go=()=>{location.href=b.href};let same=false;try{same=new URL(document.referrer).origin===location.origin&&!/driver\.html/.test(document.referrer)}catch(x){}if(window.opener&&!window.opener.closed){try{window.close()}catch(x){}setTimeout(go,350);return}if(same&&history.length>1){history.back();setTimeout(()=>{if(!document.hidden)go()},450);return}go()})}}
 const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -536,6 +542,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-mpnd],[d
 // ---------- Tabs ----------
 const TABS=['home','scan','pay','learn','refer','help'];let TAB='home';
 function showTab(t,push){if(!TABS.includes(t))t='home';TAB=t;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));
+ if(push&&window.DX)try{DX.swap(document.querySelector('.pane.on'))}catch(x){}
  document.querySelectorAll('#dtab [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(push){try{const u=location.pathname+location.search+(t==='home'?'':'#'+t);if(u!==location.pathname+location.search+location.hash)history.pushState({tab:t},'',u)}catch(x){}window.scrollTo({top:0,behavior:'smooth'})}}
 // Phone back button: closes the scanner or an open lesson first, then goes back through the tabs.
@@ -609,13 +616,28 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  if(!s.exists())return fail('This link is no longer active. Ask D.A. Logistics to text you a new one.');
  try{const r=s.data();P={...JSON.parse(r.json),driverId:r.driverId,updatedAt:r.updatedAt&&r.updatedAt.toMillis?r.updatedAt.toMillis():r.updatedAt}}catch(x){return fail('Your page couldn\'t be read. Ask D.A. Logistics to send a new link.')}
  try{const i=await getDoc(doc(fs,'drvinfo/'+key));if(i.exists())INFO=i.data()}catch(x){}
+ if(P.applicant||(P.hired&&!new URLSearchParams(location.search).has('full'))){
+  try{const A=await import('./applicant.js?v=20261222a');$('app').hidden=false;
+   A.mountApplicant($('app'),{fs,key,P,INFO,doc,getDoc,setDoc,addDoc,collection,serverTimestamp})}
+  catch(x){fail('Your page couldn\'t load. Check your connection and open the link again.')}
+  return}
  CID=(INFO&&INFO.contractId)||(P.contract&&P.contract.id)||'';CST=P.contract&&P.contract.id===CID?P.contract.status:'';
  if(CID){try{const c=await getDoc(doc(fs,'contracts/'+CID));if(c.exists())CST=c.data().status;else{CST='';CID=''}}catch(x){}}
  if(!CID&&P.contract&&P.contract.status==='signed')CST='signed';
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  await scanLoad();
- $('app').hidden=false;tabsOn();render()})();
+ $('app').hidden=false;tabsOn();render();mountDX();mountDO()})();
+let DO=null;
+async function mountDO(){try{const m=await import('./drvops.js?v=1');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
+ if(DO)return DO.refresh(P);
+ DO=m.mountDriverOps({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:pane('home'),help:pane('help'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('drvops',x)}}
+let DXM=null;
+async function mountDX(){try{const m=await import('./drvx.js?v=1');
+ const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
+ if(DXM)return DXM.refresh(P);
+ DXM=m.mountDriverExtras({fs,P,key,fb:{doc,getDoc,setDoc,addDoc,collection,serverTimestamp},today:()=>azDay(0),
+  home:pane('home'),pay:pane('pay'),help:pane('help'),shrink,readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('drvx',x)}}
 </script>
 <script src="offline.js?v=1"></script>
 </body>

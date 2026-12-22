@@ -79,9 +79,15 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="recboard.js?v=20261222a" defer></script>
 <script src="hr.js?v=20261222a" defer></script>
 <script src="ceo.js?v=20261222a" defer></script>
-<script src="ux.js?v=20261222a" defer></script>
+<script src="ux.js?v=20261222b" defer></script>
 <script src="pulse.js?v=20261222a" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
+<script src="hiring.js?v=20261222a" defer></script>
+<script src="pkgs.js?v=20261222b" defer></script>
+<script src="ops.js?v=1" defer></script>
+<script src="drvx-admin.js?v=2" defer></script>
+<script src="da-motion.js?v=1" defer></script>
+<link rel="stylesheet" href="da-theme.css?v=1">
 <script type="module">
 // Firebase: sign-in and database. The rest of the app talks to `db` and `user` exactly as before.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -104,7 +110,7 @@ onAuthStateChanged(auth,async u=>{
  const em=(u.email||'').toLowerCase();
  try{await setDoc(doc(fs,'users/'+u.uid),{email:em,name:NAMES[em]||em},{merge:true})}catch(e){
   // Recruiters have their own side of the app
-  try{const r=await getDoc(doc(fs,'roles/'+em));if(r.exists()&&r.data().role==='recruiter'){location.replace('recruiter.html');return}}catch(x){}
+  try{const r=await getDoc(doc(fs,'roles/'+em));if(r.exists()&&r.data().role==='recruiter'){location.replace('recruiter.html');return}if(r.exists()&&r.data().role==='hr'){location.replace('hrdash.html');return}}catch(x){}
   show(true);L('lErr').textContent='This account doesn\'t have access yet. Ask Konnor to add '+em+'.';L('lErr').hidden=false;await signOut(auth);return}
  show(false);if(started)return;started=true;
  // Package scans pile up daily, so only the last 45 days are loaded.
@@ -141,7 +147,7 @@ L('lForgot').addEventListener('click',async()=>{const em=L('lEmail').value.trim(
 <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1242x2208.png">
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-640x1136.png">
 </head>
-<body>
+<body class="dx">
 <div id="splash" aria-hidden="true">
 <canvas id="spDust"></canvas>
 <svg class="spMap" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="spV" cx="50%" cy="50%" r="60%"><stop offset="40%" stop-color="#0b0b0b" stop-opacity="0"/><stop offset="100%" stop-color="#0b0b0b"/></radialGradient><filter id="spG" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4"/></filter></defs>
@@ -350,9 +356,9 @@ nav .s{display:none}
 <header><div class="bar">
 <a class="brand" href="#home">D.A. Logistics</a>
 <nav id="nav" aria-label="Sections">
-<a href="#home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg><span class="l">Dashboard</span><span class="s">Home</span></a><a href="#log"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="l">Operations</span><span class="s">Ops</span></a><a href="#drivers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span class="l">Drivers</span><span class="s">Drivers</span></a><a href="#payroll"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg><span class="l">Payroll</span><span class="s">Payroll</span></a><a href="#money"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/></svg><span class="l">Money</span><span class="s">Money</span></a>
+<a href="#home"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10"/></svg><span class="l">Home</span><span class="s">Home</span></a><a href="#packages"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg><span class="l">Packages</span><span class="s">Packages</span></a><a href="#log"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="l">Deliveries</span><span class="s">Deliveries</span></a><a href="#drivers"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg><span class="l">Drivers</span><span class="s">Drivers</span></a><a href="#more"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg><span class="l">More</span><span class="s">More</span></a>
 </nav>
-<div class="hicons"><span class="who" id="who">Connecting…</span><button type="button" class="ibtn" id="outBtn" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l4-4-4-4M14 12H4"/></svg></button>
+<div class="hicons"><a class="who" id="who" href="#me" title="My account">Connecting…</a><a class="ibtn meav" id="meBtn" href="#me" aria-label="My account" title="My account"><span id="meIni">·</span></a>
 <button type="button" class="ibtn scanbtn" id="scanFab" title="Scan packages" data-whopen aria-label="Scan packages" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Scan</span></button>
 <button type="button" class="ibtn" id="srchBtn" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
 <button type="button" class="ibtn" id="bell" aria-label="Alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg><span class="badge" id="bellN" hidden></span></button>
@@ -393,23 +399,56 @@ a.kpi:hover{border-color:var(--goldl)}
 .attn h3{font-size:18px;margin-bottom:6px;color:var(--gold)}
 .attn ul{margin:0;padding-left:18px}.attn li{margin:6px 0}
 </style>
+<style>
+/* CEO hub + mini dashboards (works with da-theme.css body.dx) */
+body.dx .card{contain:none}
+body.dx #hello{position:relative;overflow:hidden;border-radius:22px;padding:16px 16px 16px 18px;margin:2px 0 12px;border:1px solid rgba(212,175,55,.45);background:linear-gradient(160deg,#1d170b,#0b0a07 62%);box-shadow:0 18px 44px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,243,196,.12)}
+body.dx #hello b{font-size:24px}body.dx #hello::after{content:"";position:absolute;right:-25%;top:-70%;width:70%;height:170%;background:radial-gradient(closest-side,rgba(243,215,122,.16),transparent);pointer-events:none}
+.hubtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+@media(min-width:760px){.hubtiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.htile{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;min-height:108px;padding:14px;border-radius:18px;text-decoration:none;color:inherit;
+ background:linear-gradient(165deg,rgba(32,27,17,.92),rgba(14,13,11,.94) 60%);border:1px solid rgba(212,175,55,.2);box-shadow:0 10px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,243,196,.07);transition:transform .14s cubic-bezier(.2,.8,.2,1),border-color .14s}
+.htile:active{transform:scale(.97)}.htile:hover{border-color:rgba(212,175,55,.5)}
+.htile .hic{grid-row:1;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(212,175,55,.12);color:#f3d77a}
+.htile .hic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.htile .hl{grid-row:1;font:700 13px/1.2 Inter,sans-serif;color:#d9d2c3;letter-spacing:.01em}
+.htile .hn{grid-column:1/-1;margin-top:10px;font:700 26px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#f5f1e6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.htile .hs{grid-column:1/-1;margin-top:5px;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htile .hs.bad{color:var(--bad)}.htile .hs.warn{color:#f3d77a}.htile .hs.gold{color:#f3d77a}.htile .hs.ok{color:#8fe3a8}
+.htile.big{grid-column:span 2;border-color:rgba(212,175,55,.5);background:linear-gradient(160deg,#1d170b,#0b0a07 62%)}
+.htile.big .hn{font-size:34px;background:linear-gradient(90deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(min-width:760px){.htile.big{grid-column:span 2}}
+#logTable tr.dayh td{padding:14px 4px 6px!important;border:0;background:none}#logTable tr.dayh td::before{display:none}#logTable tr.dayh b{font:700 15px 'Space Grotesk',Inter,sans-serif;color:#f3d77a;margin-right:8px}#logTable tr.dayh span{font-size:12px;color:var(--soft)}
+.logq{display:block;margin:0 0 10px}.logjump{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.logjump a{flex:none;text-decoration:none}.logq input{width:100%}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){#logTable tbody tr[data-edit]{grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:11px 12px;margin:0 0 6px;border:1px solid rgba(212,175,55,.14);border-radius:14px;background:rgba(255,255,255,.02)}
+ #logTable tbody tr[data-edit] td{padding:0;display:block}#logTable tbody tr[data-edit] td::before{display:none}
+ #logTable tbody tr[data-edit] td:nth-child(1),#logTable tbody tr[data-edit] td:nth-child(4),#logTable tbody tr[data-edit] td.goc{display:none}
+ #logTable tbody tr[data-edit] td:nth-child(2){grid-column:1;grid-row:1;font-weight:700}
+ #logTable tbody tr[data-edit] td:nth-child(3){grid-column:2;grid-row:1;text-align:end;font:700 20px/1 'Space Grotesk',Inter,sans-serif}
+ #logTable tbody tr[data-edit] td:nth-child(5){grid-column:1;grid-row:2;font-size:13px;color:var(--soft)}
+ #logTable tbody tr[data-edit] td:nth-child(6){grid-column:2;grid-row:2;text-align:end;font-size:12px;color:var(--soft)}#logTable tbody tr[data-edit] td:nth-child(6):not(:empty)::after{content:" pay"}
+ #logTable tbody tr[data-edit] td:nth-child(7){grid-column:2;grid-row:3;text-align:end;font-size:12px;color:#f3d77a}#logTable tbody tr[data-edit] td:nth-child(7)::after{content:" profit"}
+ #logTable tbody tr[data-edit] td:nth-child(8){grid-column:1;grid-row:3;font-size:12px;color:var(--soft)}}
+section[data-page=today].on{display:flex;flex-direction:column}section[data-page=today]>*{min-width:0}section[data-page=today]>.back,section[data-page=today]>.mdhead,section[data-page=today]>#quick{order:-1}
+.mdhead{margin:6px 2px 14px}.mdhead h2{font:700 24px/1.15 'Space Grotesk',Inter,sans-serif;margin:4px 0 2px}.mdhead .note{margin:2px 0 0}
+section[data-view] > a.back{display:inline-block;margin:2px 0 6px}
+.who{text-decoration:none;color:inherit}#pkBtn{display:none!important}@media(max-width:720px){#teamBtn{display:none!important}}
+.meav{display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#f3d77a,#b8901f);color:#0b0b0b!important;font:800 14px/1 Inter,sans-serif;text-decoration:none}
+#meBtn.meav{width:34px;height:34px;min-width:34px;padding:0}
+.meav.big{width:56px;height:56px;font-size:22px;flex:none}
+.mehero{display:flex;gap:14px;align-items:center}.mehero h2{margin:4px 0 2px}.mehero p{margin:0}
+.mecard{padding:4px 0!important;margin-bottom:12px}
+.merow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;padding:14px 16px;background:none;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+.merow:last-child{border-bottom:0}.merow b{grid-column:1}.merow .note{grid-column:1;margin:0}.merow i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;color:var(--gold);font-size:20px}
+.meout{width:100%;margin-top:18px;color:var(--bad)!important;border-color:rgba(255,138,128,.4)!important}
+.melink{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;padding:16px}
+</style>
 <main>
 <div class="status" id="status">Loading your data…</div>
 
-<section data-view="home">
+<section data-view="hub">
 <div class="todaybar" id="todayBar"></div>
-<div class="seg" id="pSel" role="group" aria-label="Period"><button type="button" data-p="today">Today</button><button type="button" data-p="week">Week</button><button type="button" data-p="month" aria-pressed="true">Month</button><button type="button" data-p="last">Last month</button></div>
-<div class="exec">
- <div class="hero2"><span class="lbl2" id="hLbl">Net profit</span><div class="big" id="hProfit">—</div><div class="delta" id="hDelta"></div><div id="hGoalWrap"><div class="track"><div id="hGoalBar"></div></div><span class="lbl2" id="hGoal"></span></div></div>
- <div class="kgrid" id="kgrid"></div>
-</div>
 <div class="attn" id="attn" hidden></div>
-<div class="card chartcard"><div class="row" style="justify-content:space-between"><h3 id="cTitle">Profit by day</h3><div class="seg sm" id="cSel"><button type="button" data-c="profit" aria-pressed="true">Profit</button><button type="button" data-c="pk">Packages</button></div></div>
- <div id="chart"></div><p class="cap" id="cCap"></p></div>
-<div class="card" id="mix"></div>
-<div class="quick" id="quick"><a class="btn" href="#log" data-jump="logPanel">+ Log delivery</a><a class="btn ghost" href="#payroll">Payday</a><a class="btn ghost" href="#team" data-jump="hrAdd">Log hours</a><a class="btn ghost" href="#money" data-jump="acTable">Accounts</a><button type="button" class="btn ghost" id="eodBtn">Today's summary</button></div>
-<a class="card pklink" id="pkLink" href="#packages"><span><b>Packages today</b><span class="note" id="pkLinkN">Scan packages in from the warehouse</span></span><span class="pkgo">Open ›</span></a>
-<div class="card" id="growth" style="margin-bottom:16px"></div>
 
 <style>
 table{width:100%;border-collapse:collapse}
@@ -539,6 +578,7 @@ body[data-v=profile] #backFab,body[data-v=apps] #backFab,body[data-v=team] #back
 body[data-v=profile] #backFab.show,body[data-v=apps] #backFab.show,body[data-v=team] #backFab.show,body[data-v=packages] #backFab.show{opacity:1;transform:none;pointer-events:auto}
 body[data-v=profile] main{padding-bottom:150px}
 @media(max-width:720px){#backFab{bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(max-width:720px){body[data-v=packages] main,body[data-v=apps] main,body[data-v=team] main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}}
 .phero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;padding:20px;margin-bottom:14px;border-radius:22px;border:1px solid rgba(212,175,55,.32);background:radial-gradient(120% 140% at 0% 0%,rgba(212,175,55,.18),rgba(212,175,55,0) 55%),rgba(17,15,12,.86);box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
 .phero:after{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(243,215,122,.7),transparent)}
 .pav{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;line-height:1;letter-spacing:.5px;color:#141210;background:linear-gradient(145deg,#f6dd86,#c99a2a);box-shadow:0 0 0 3px rgba(212,175,55,.18),0 6px 18px rgba(212,175,55,.25)}
@@ -586,12 +626,49 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 .card.danger{border-color:rgba(255,138,128,.35)}.warnbtn{background:#3a2a12;color:#ffb37a;border:1px solid rgba(255,179,122,.5)}.dangerbtn{background:#3a1414;color:#ff8a80;border:1px solid rgba(255,138,128,.55)}
 .linkbtn{background:none;border:0;padding:0;color:var(--gold);font:inherit;text-decoration:underline;cursor:pointer}
 </style>
+<div class="dx-sec hubsec"><h2>Your dashboards</h2><a href="#more" class="dx-link">All ›</a></div>
+<div class="hubtiles" id="hubTiles"></div>
+</section>
+
+<section data-view="profit">
+<a href="#home" class="back">← Home</a>
+<div class="mdhead"><span class="dx-kicker">Mini dashboard</span><h2>Profit &amp; goals</h2></div>
+<div class="seg" id="pSel" role="group" aria-label="Period"><button type="button" data-p="today">Today</button><button type="button" data-p="week">Week</button><button type="button" data-p="month" aria-pressed="true">Month</button><button type="button" data-p="last">Last month</button></div>
+<div class="exec">
+ <div class="hero2"><span class="lbl2" id="hLbl">Net profit</span><div class="big" id="hProfit">—</div><div class="delta" id="hDelta"></div><div id="hGoalWrap"><div class="track"><div id="hGoalBar"></div></div><span class="lbl2" id="hGoal"></span></div></div>
+ <div class="kgrid" id="kgrid"></div>
+</div>
+<div class="card chartcard"><div class="row" style="justify-content:space-between"><h3 id="cTitle">Profit by day</h3><div class="seg sm" id="cSel"><button type="button" data-c="profit" aria-pressed="true">Profit</button><button type="button" data-c="pk">Packages</button></div></div>
+ <div id="chart"></div><p class="cap" id="cCap"></p></div>
+<div class="card" id="mix"></div>
+<div class="card" id="growth" style="margin-bottom:16px"></div>
 <div class="card"><div class="row" style="justify-content:space-between"><h3>Top drivers</h3><a href="#drivers" class="note">Leaderboard →</a></div><div id="topDrv"></div></div>
 </section>
 
+<section data-view="home" data-page="today">
+<a href="#home" class="back">← Home</a>
+<div class="mdhead"><span class="dx-kicker">Mini dashboard</span><h2>Today's plan</h2><p class="note">Briefing, tasks, routine and your inbox.</p></div>
+<div id="todayHost"></div>
+<div class="quick" id="quick"><a class="btn" href="#log" data-jump="logPanel">+ Log delivery</a><a class="btn ghost" href="#payroll">Payday</a><a class="btn ghost" href="#team" data-jump="hrAdd">Log hours</a><a class="btn ghost" href="#money" data-jump="acTable">Accounts</a><button type="button" class="btn ghost" id="eodBtn">Today's summary</button></div>
+<a class="card pklink" id="pkLink" href="#packages"><span><b>Packages today</b><span class="note" id="pkLinkN">Scan packages in from the warehouse</span></span><span class="pkgo">Open ›</span></a>
+</section>
+
+<section data-view="more">
+<a href="#home" class="back">← Home</a>
+<div class="mdhead"><span class="dx-kicker">Everything</span><h2>All dashboards</h2></div>
+<div class="hubtiles" id="moreTiles"></div>
+<a class="card melink" href="#me"><b>My account</b><span class="note">Appearance, app info and sign out</span></a>
+</section>
+
+<section data-view="me">
+<a href="#home" class="back">← Home</a>
+<div id="meBox"></div>
+</section>
+
 <section data-view="log">
-<div class="opshd"><h2>Operations</h2><div class="daynav"><button type="button" class="ibtn" id="opsPrev" aria-label="Previous day">‹</button><strong id="opsDay"></strong><button type="button" class="ibtn" id="opsNext" aria-label="Next day">›</button><button type="button" class="btn ghost sm" id="opsToday">Today</button></div></div>
+<div class="opshd"><h2>Deliveries</h2><div class="daynav"><button type="button" class="ibtn" id="opsPrev" aria-label="Previous day">‹</button><strong id="opsDay"></strong><button type="button" class="ibtn" id="opsNext" aria-label="Next day">›</button><button type="button" class="btn ghost sm" id="opsToday">Today</button></div></div>
 <div class="ptiles" id="opsTiles"></div>
+<div class="chips logjump" role="navigation" aria-label="Jump to"><a class="chip" href="#log" data-jump="planCard">Route plan</a><a class="chip" href="#log" data-jump="schCard">Crew</a><a class="chip" href="#log" data-jump="opsBoard">Driver board</a><a class="chip" href="#log" data-jump="logHead">Driver log</a><a class="chip" href="#log" data-jump="ownCard">You two</a></div>
 <div class="row" style="margin-bottom:12px"><button type="button" class="btn" id="opsAdd">+ Log delivery</button><button type="button" class="btn ghost" id="bCrew">Fill from crew</button><button type="button" class="btn ghost" id="bRepeat">Repeat last day</button><button type="button" class="btn ghost" id="bOpen">Paste a list</button></div>
 <div class="card" id="bulk" hidden style="margin-bottom:16px">
  <div id="bPaste"><label>Paste counts: one per line, or separated by commas<textarea id="bText" rows="3" placeholder="Rudy 117, Jessica 46, Renee P 53, us 40"></textarea></label>
@@ -618,7 +695,8 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <div class="card" id="planCard" style="margin-bottom:12px"></div>
 <div class="card" id="schCard" style="margin-bottom:12px"></div>
 <div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3>Driver board</h3><span class="note" id="logSum"></span></div><div class="achips" id="opsAccts"></div><div id="opsBoard"></div></div>
-<h3 style="font-size:20px;margin:24px 0 8px">Driver deliveries</h3>
+<h3 style="font-size:20px;margin:24px 0 8px" id="logHead">Driver deliveries</h3>
+<label class="logq"><span class="sr">Search deliveries</span><input id="logQ" class="dx-in" type="search" placeholder="Search driver, account or note" autocomplete="off"></label>
 <div class="row" style="margin-bottom:8px"><span class="lbl">Show</span><div class="chips" id="rangeChips" style="margin:0"><button type="button" class="chip" data-r="7" aria-pressed="true">7 days</button><button type="button" class="chip" data-r="30">30 days</button><button type="button" class="chip" data-r="all">All</button></div></div>
 <div class="scroll"><table class="stack" id="logTable"><thead><tr><th>Date</th><th>Driver</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Driver earns</th><th class="num">Profit</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div>
 <div class="card" id="ownCard" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3>Konnor &amp; Bryan's deliveries</h3><span class="note">Not part of driver pay</span></div>
@@ -1083,7 +1161,9 @@ function renderGrowth(st){const t=today(),r=ratesOn(t),dim=new Date(+t.slice(0,4
  <div class="grow-track"><div style="width:${pct}%"></div></div>
  <p style="margin:6px 0 2px"><strong>${avg.toLocaleString()}</strong> packages a day lately · need <strong>${need.toLocaleString()}</strong> a day</p>
  <p class="note" style="margin:0">At this pace ${esc(parse(st.m+'-01').toLocaleDateString('en-US',{month:'long'}))} ends near ${esc(money(proj))} profit, about ${esc(money(proj/2))} each. ${avg<need?`That's ${(need-avg).toLocaleString()} more a day, or about ${Math.ceil((need-avg)/115)} more drivers at 115 a day.`:'You\'re on pace.'}</p><a href="#money" data-jump="simCard" class="btn ghost sm" style="margin-top:10px;display:inline-flex;align-items:center;text-decoration:none">Open growth simulator →</a>`}
-function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,hot:!!hot});
+// Several parts of one redraw ask for the same alert list; work it out once per redraw.
+let alMemo=null;function alerts(){if(alMemo)return alMemo;alMemo=alerts0();queueMicrotask(()=>{alMemo=null});return alMemo}
+function alerts0(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,hot:!!hot});
  unpaidList().filter(x=>addDays(x.w,7)<=t).sort((a,b)=>a.w.localeCompare(b.w)).forEach(x=>{const due=addDays(x.w,11),late=due<t;A('Payroll',`${late?'<b class="late">Overdue:</b> ':''}Pay <strong>${esc(x.n)}</strong> ${money(x.owed)} for ${esc(nice(x.w))}–${esc(nice(addDays(x.w,6)))}, ${late?'was ':''}due ${esc(nice(due))}${late?', now on the '+esc(nice(nextFri()))+' payday':''}. <a href="#payroll" data-week="${esc(x.w)}">Open payroll</a>`,late)});
  ledger().filter(x=>x.st!=='paid'&&x.adj&&!x.closes.length).forEach(x=>A('Payroll',`<strong>${esc(x.n)}</strong>'s pay for the week of ${esc(nice(x.w))} includes ${money(x.adj)}, because a week already paid has changed. <a href="#payroll" data-week="${esc(x.w)}">Open payroll</a>`));
  ledger().filter(x=>x.st==='carried').forEach(x=>A('Payroll',`<strong>${esc(x.n)}</strong> is ${money(x.bal)} for the week of ${esc(nice(x.w))}. It carries into the next week. <a href="#payroll" data-week="${esc(x.w)}">Open payroll</a>`));
@@ -1128,7 +1208,7 @@ const alertKey=a=>{const t=(a.cat+'|'+String(a.html).replace(/<[^>]*>/g,' ').rep
 const dismissedNow=k=>DISM[k]&&Date.now()-DISM[k]<DISM_MS;
 function dismLoad(){try{DISM=JSON.parse(localStorage['dism:'+(user&&user.email)]||'{}')||{}}catch(e){DISM={}}}
 function dismSave(){const now=Date.now();Object.keys(DISM).forEach(k=>{if(now-DISM[k]>=DISM_MS)delete DISM[k]});try{localStorage['dism:'+user.email]=JSON.stringify(DISM)}catch(e){}user&&user.setMine&&user.setMine({dismissed:DISM}).catch(()=>{})}
-function alertsRefresh(){if(!S.loaded)return;renderAlerts(alerts());if(view==='home')paint()}
+function alertsRefresh(){if(!S.loaded)return;renderAlerts(alerts());if(view==='home'||view==='today')paint()}
 function doSearch(q){q=q.trim().toLowerCase();const el=$('#sRes');if(q.length<2){el.innerHTML='<p class="muted">Try a name, an account, a date like “Dec 14”, or an amount.</p>';return}
  const hit=(...f)=>f.some(x=>String(x??'').toLowerCase().includes(q)),hl=v=>{const t=String(v??''),i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))};
  const G=[];const add=(title,items)=>{if(items.length)G.push(`<div class="sgrp"><h4>${title} · ${items.length}</h4>${items.slice(0,8).join('')}${items.length>8?`<p class="note" style="margin:4px 8px">+${items.length-8} more</p>`:''}</div>`)};
@@ -1148,7 +1228,7 @@ function confirmPay(list){return new Promise(res=>{const d=$('#cfm'),tot=list.re
  const done=v=>{d.close();$('#cfmYes').onclick=$('#cfmNo').onclick=d.oncancel=null;res(v)};$('#cfmYes').onclick=()=>done(true);$('#cfmNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#cfmNo').focus()})}
 let bellWas=null;
 function renderAlerts(al){{const n=S.applications.length,b=$('#appsN'),l=$('#appLinkN'),c=$('#appCount');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}$('#appsBtn')&&$('#appsBtn').setAttribute('aria-label',n?`Applications, ${n} new`:'Applications');if(l)l.textContent=n?`${n} new ${n===1?'application':'applications'} waiting`:'No new applications';if(c)c.textContent=n?`New applications (${n})`:'New applications';$('#appLink')&&$('#appLink').style.setProperty('border-color',n?'var(--goldl)':'')}const n=$('#bellN');if(bellWas!==null&&al.length>bellWas&&!calm.matches)$('#bell svg').animate?.({rotate:['0deg','14deg','-12deg','8deg','-4deg','0deg']},{duration:480,easing:'ease-in-out'});bellWas=al.length;n.hidden=!al.length;n.textContent=al.length;n.classList.toggle('hot',al.some(a=>a.hot));
- const cats=['Payroll','Money','Operations','Drivers','Team','Activity'];$('#alertsList').innerHTML=al.length?cats.filter(c=>al.some(a=>a.cat===c)).map(c=>`<h4 class="acat">${c} <span>${al.filter(a=>a.cat===c).length}</span></h4><ul class="alist">${al.filter(a=>a.cat===c).map(a=>`<li class="${a.hot?'hot':''}"><div class="atext">${a.html}</div><button type="button" class="aclr" data-dismiss="${a.key}" aria-label="Clear this alert" title="Clear">×</button></li>`).join('')}</ul>`).join(''):'<p class="muted">Nothing needs attention right now.</p>';
+ const cats=['Payroll','Money','Operations','Packages','Drivers','Team','Activity'];$('#alertsList').innerHTML=al.length?cats.filter(c=>al.some(a=>a.cat===c)).map(c=>`<h4 class="acat">${c} <span>${al.filter(a=>a.cat===c).length}</span></h4><ul class="alist">${al.filter(a=>a.cat===c).map(a=>`<li class="${a.hot?'hot':''}"><div class="atext">${a.html}</div><button type="button" class="aclr" data-dismiss="${a.key}" aria-label="Clear this alert" title="Clear">×</button></li>`).join('')}</ul>`).join(''):'<p class="muted">Nothing needs attention right now.</p>';
  if(al.cleared)$('#alertsList').insertAdjacentHTML('beforeend',`<p class="note" style="margin:14px 0 0">${al.cleared} cleared ${al.cleared===1?'alert':'alerts'} hidden for now. <button type="button" class="linkbtn" data-undismiss>Show them again</button></p>`)}
 let homeP='month',chartM='profit';
 function periodRange(p){const t=today(),m=t.slice(0,7),lastDay=x=>ymd(new Date(+x.slice(0,4),+x.slice(5,7),0));
@@ -1335,10 +1415,10 @@ async function whCode(raw,typed){const t=whTrk(raw),now=Date.now();if(t.length<6
  if(!typed&&t===WH.last.t&&now-WH.last.at<2500)return;WH.last={t,at:now};const dt=today(),cur=intakeOf(dt)[t];
  if(WH.mode==='nd'){const u=S.undeliv.find(x=>x.tracking===t&&(x.status||'open')==='open');if(u){whBeep(false);whFlash('dup','Already marked not delivered: '+t);return}WH.pend=t;whBeep(true);whFlash('dup','Why wasn\'t '+t+' delivered?');whPaint();return}
  if(WH.mode==='in'){if(cur){whBeep(false);whFlash('dup','Already received'+(cur.d?' · '+dFirst(cur.d):'')+': '+t);return}
-  const v={at:now,by:user.email,d:''},en={t,mode:'in',prev:null};whBeep(true);whFlash('ok','✓ Received '+t);WH.sess.unshift(en);whPaint();if(!await whWrite(dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}}
+  const v={at:now,by:user.email,d:''},en={t,mode:'in',prev:null};whBeep(true);whFlash('ok','✓ Received '+t);WH.sess.unshift(en);whPaint();if(!await whWrite(dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}else if(window.DAPKG)DAPKG.afterScan(t,{mode:WH.mode})}
  else{if(!WH.drv){whBeep(false);whFlash('bad','Pick a driver first');return}if(cur&&cur.d===WH.drv){whBeep(false);whFlash('dup','Already '+dFirst(WH.drv)+'\'s: '+t);return}
   if(WH.sweep){if(!WH.grp.items.some(x=>x.t===t)){WH.grp.items.push({t});whBeep(true);whFlash('ok','+ '+t)}else{whBeep(false);whFlash('dup','Already in the group: '+t)}grpPaint();return}
-  const v={...(cur||{at:now,by:user.email}),d:WH.drv,as:now,aby:user.email},en={t,mode:'as',prev:cur||null};whBeep(true);whFlash(cur&&cur.d?'dup':'ok',cur&&cur.d?'Moved from '+dFirst(cur.d)+' to '+dFirst(WH.drv)+': '+t:'✓ '+dFirst(WH.drv)+': '+t);WH.sess.unshift(en);whPaint();if(!await whWrite(dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}}
+  const v={...(cur||{at:now,by:user.email}),d:WH.drv,as:now,aby:user.email},en={t,mode:'as',prev:cur||null};whBeep(true);whFlash(cur&&cur.d?'dup':'ok',cur&&cur.d?'Moved from '+dFirst(cur.d)+' to '+dFirst(WH.drv)+': '+t:'✓ '+dFirst(WH.drv)+': '+t);WH.sess.unshift(en);whPaint();if(!await whWrite(dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}else if(window.DAPKG)DAPKG.afterScan(t,{mode:WH.mode})}
  whPaint()}
 function whPaint(){const ui=$('#whUI');if(!ui)return;const dt=today(),IN=intakeOf(dt),all=Object.values(IN),un=all.filter(v=>!v.d).length,mine=WH.drv?all.filter(v=>v.d===WH.drv).length:0;
  const nd=S.undeliv.filter(x=>x.date===dt).length;$('#whN').textContent=WH.mode==='in'?all.length:WH.mode==='nd'?nd:mine;$('#whK').textContent=WH.mode==='in'?'RECEIVED TODAY':WH.mode==='nd'?'NOT DELIVERED TODAY':(WH.drv?dName(WH.drv).toUpperCase():'PICK A DRIVER');
@@ -1477,7 +1557,8 @@ function renderLog(){renderReports();renderSched();renderOps();const opts=[OWNER
  const from=range==='all'?'':addDays(today(),-(+range));
  const allRows=S.deliveries.filter(d=>d.date>=from).sort((x,y)=>y.date.localeCompare(x.date)||x.driver.localeCompare(y.driver)),rows=allRows.filter(d=>!isOwnRow(d));
  renderOwn(allRows.filter(isOwnRow));
- $('#logTable tbody').innerHTML=(rows.length?'':`<tr><td colspan="9" class="muted">No driver deliveries in this range.</td></tr>`)+rows.map(d=>{const c=rowCalc(d);return`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td>${esc(d.driver)}</td><td class="num"><strong>${+d.packages||0}</strong></td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${isOwnRow(d)?'':money(c.pay+c.show)}</td><td class="num">${money(c.profit-c.show)}</td><td>${d.rate!=null&&d.rate!==''?`<span class="pill ok">Client ${money(+d.rate)} each</span> `:''}${d.dRate!=null&&d.dRate!==''?`<span class="pill ok">Driver ${money(+d.dRate)} each</span> `:''}${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit ${esc(d.driver)}, ${esc(nice(d.date))}">›</button></td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Nothing logged in this range.</td></tr>'}
+ const dayT={};rows.forEach(d=>{const x=dayT[d.date]||(dayT[d.date]={n:0,pk:0,pr:0});x.n++;x.pk+=+d.packages||0;const c=rowCalc(d);x.pr+=c.profit-c.show});let lastD='';
+ $('#logTable tbody').innerHTML=(rows.length?'':`<tr><td colspan="9" class="muted">No driver deliveries in this range.</td></tr>`)+rows.map(d=>{const c=rowCalc(d),hd=d.date!==lastD?(lastD=d.date,`<tr class="dayh" data-day="${esc(d.date)}"><td colspan="9"><b>${esc(niceDay(d.date))}</b><span>${dayT[d.date].n} ${dayT[d.date].n===1?'driver':'drivers'} · ${dayT[d.date].pk.toLocaleString()} packages · ${esc(money(dayT[d.date].pr))} profit</span></td></tr>`):'';return hd+`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td>${esc(d.driver)}</td><td class="num"><strong>${+d.packages||0}</strong></td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${isOwnRow(d)?'':money(c.pay+c.show)}</td><td class="num">${money(c.profit-c.show)}</td><td>${d.rate!=null&&d.rate!==''?`<span class="pill ok">Client ${money(+d.rate)} each</span> `:''}${d.dRate!=null&&d.dRate!==''?`<span class="pill ok">Driver ${money(+d.dRate)} each</span> `:''}${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit ${esc(d.driver)}, ${esc(nice(d.date))}">›</button></td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Nothing logged in this range.</td></tr>'}
 
 // Konnor & Bryan's own deliveries, kept apart from the drivers'. Revenue here isn't paid out as driver pay.
 function renderOwn(rows){const t=today(),wk=monday(t),m=t.slice(0,7),all=S.deliveries.filter(isOwnRow);
@@ -1655,7 +1736,7 @@ function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.
  const unpaid=L.filter(x=>x.st!=='paid'&&x.st!=='carried'&&x.owed>0),paid=L.filter(x=>x.st==='paid'&&x.owed>0);
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
- return{first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
+ return{...(d.appId?{applicant:d.status==='Applicant',appId:d.appId,hired:(d.status==='Trial'||d.status==='Active')&&!dl.length}:{}),first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
   pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||'',pickup:x.pickup||''})),pkgs:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id).map(([t])=>t).slice(0,800),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl)}}
 // Extra driver-page data: this week's goal math, routes from the route plan, and their rank this month (rank only, no other names).
 function portalExtra(d,dl){const t=today(),w=monday(t),r=ratesOn(t),m=t.slice(0,7);
@@ -2031,28 +2112,75 @@ function renderHistory(){if(!S.owner)return;
  ${(h.changes||[]).map(c=>`<div class="chg">${esc(c[0])}: ${esc(c[1]||'blank')} → ${esc(c[2]||'blank')}</div>`).join('')}</div>`}).join('')||'<p class="muted">No changes here yet. Changes are tracked from now on.</p>';
  const ids=[...new Set(list.map(h=>h.by).filter(i=>i&&i!==myId))];
  if(user&&ids.length)user.profiles(ids).then(ps=>document.querySelectorAll('#histList [data-uid]').forEach(el=>{const p=ps?.[el.dataset.uid];if(el.dataset.uid!==myId&&p?.name)el.textContent=p.name})).catch(()=>{})}
+// Data often arrives as several snapshots in a row; draw once for the batch instead of once per snapshot.
+let rsT=0;function renderSoon(){clearTimeout(rsT);rsT=setTimeout(render,40)}
 function render(){if(!S.loaded)return;document.body.classList.toggle('ro',!S.owner);
  if(view!=='home')renderAlerts(alerts());paint()}
 // Draws only the open screen. The others are drawn when someone opens them, so each change stays quick as records grow.
 let view='home';
-const PAINT={home:()=>renderHome(),log:()=>renderLog(),drivers:()=>renderDrivers(),payroll:()=>renderDrivers(),team:()=>renderTeam(),money:()=>{renderMoney();renderHistory()},profile:()=>renderProfile(),apps:()=>renderInbox(),packages:()=>{renderPickups();renderScans();renderUnd()}};
-const paint=()=>{if(S.loaded){PAINT[view]();try{const f=$('#scanFab');if(f)f.hidden=false;if(WH.open&&view!=='packages')whPaint();renderPkLink()}catch(e){}(window.DA_RENDER||[]).forEach(f=>{try{f(view)}catch(e){console.error(e)}});window.afterPaint&&afterPaint()}};
+const PAINT={home:()=>{renderHome();renderHub()},profit:()=>renderHome(),today:()=>{},more:()=>renderMore(),me:()=>renderMe(),log:()=>{renderLog();window.afterLog&&afterLog()},drivers:()=>renderDrivers(),payroll:()=>renderDrivers(),team:()=>renderTeam(),money:()=>{renderMoney();renderHistory()},profile:()=>renderProfile(),apps:()=>renderInbox(),packages:()=>{renderPickups();renderScans();renderUnd()}};
+const paint=()=>{if(S.loaded){PAINT[view]();try{const f=$('#scanFab');if(f)f.hidden=false;if(WH.open&&view!=='packages')whPaint();renderPkLink()}catch(e){}{const av=view==='home'?'hub':view==='today'?'home':view;(window.DA_RENDER||[]).forEach(f=>{try{f(av)}catch(e){console.error(e)}})};window.afterPaint&&afterPaint()}};
+// CEO hub: Home is a clean briefing + top alerts + one tile per mini dashboard. Each tile opens its own focused page.
+// Add-ons can add their own mini dashboard with DA.section(id,{title,kicker,note,tile:{label,icon,num:()=>,sub:()=>,hot:()=>}}) and get its container back.
+const XSEC={},XTILE=[];
+const HUBIC={log:'<path d="M4 7h16M4 12h16M4 17h10"/>',packages:'<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',drivers:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',payroll:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',profit:'<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>',money:'<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>',today:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14.5l2 2 4-4"/>',apps:'<path d="M4 13.5 6.5 5h11l2.5 8.5V19H4zM4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/>',team:'<circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M15 14.6c2.6-.3 4.8 1 5.5 4.1"/>',clients:'<path d="M4 20V8l8-4 8 4v12M9 20v-6h6v6"/>',insights:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8 12l2-2 2 2 2-3"/>',planner:'<path d="M5 19c3-6 6 2 9-4s3-6 5-8"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="7" r="1.6"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
+const hubSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${HUBIC[k]||HUBIC.insights}</svg>`;
+const nf=n=>(+n||0).toLocaleString('en-US'),m0=n=>money(n).replace('.00','');
+function hubTiles(){const t=today(),td=S.deliveries.filter(d=>d.date===t),tpk=td.reduce((a,d)=>a+(+d.packages||0),0),out=new Set(td.filter(d=>!isOwnRow(d)).map(d=>d.driver)).size;
+ let pk={rec:0,w:0,un:0};try{const {IN,P}=pkgDay(t);pk={rec:Object.keys(IN).length,w:P.filter(p=>p.st==='with').length,un:P.filter(p=>p.st==='unassigned').length}}catch(e){}
+ const und=S.undeliv.filter(x=>(x.status||'open')==='open').length,act=S.drivers.filter(d=>current(d)&&d.status!=='Applicant'),trials=act.filter(d=>d.status==='Trial').length;
+ const up=unpaidList(),upT=up.reduce((a,x)=>a+x.owed,0),late=up.filter(x=>addDays(x.w,11)<t).length,mst=monthStats(),g=R().goal?Math.round(mst.profit/R().goal*100):0;
+ const apps=S.applications.length,al=alerts(),hot=al.filter(a=>a.hot).length;
+ return [
+ {k:'log',h:'#log',l:'Deliveries',n:nf(tpk),s:tpk?`today · ${out} ${out===1?'driver':'drivers'}`:'none logged today',c:''},
+ {k:'packages',h:'#packages',l:'Packages',n:nf(pk.rec),s:und?`${und} not delivered`:pk.un?`${pk.un} not assigned`:pk.rec?`${pk.w} with drivers`:'scan packages in',c:und?'bad':pk.un?'warn':''},
+ {k:'drivers',h:'#drivers',l:'Drivers',n:nf(act.length),s:trials?`${trials} on trial`:'active',c:''},
+ {k:'payroll',h:'#payroll',l:'Payroll',n:m0(upT),s:late?`owed · ${late} overdue`:up.length?`owed · ${up.length} to pay`:'all paid',c:late?'bad':upT>0?'gold':'ok'},
+ {k:'profit',h:'#profit',l:'Profit',n:m0(mst.profit),s:R().goal?`${g}% of monthly goal`:'this month',c:'gold',big:1},
+ {k:'today',h:'#today',l:"Today's plan",n:nf(al.length),s:hot?`${hot} urgent`:al.length?'to check':'all clear',c:hot?'bad':''},
+ {k:'apps',h:'#apps',l:'Hiring',n:nf(apps),s:apps===1?'application':'applications',c:apps?'warn':''},
+ {k:'money',h:'#money',l:'Money',n:m0(mst.rev),s:'revenue this month',c:''},
+ {k:'team',h:'#team',l:'Team & HR',n:nf(S.team?S.team.length:0),s:'hours, notes, hiring',c:''},
+ ...XTILE.map(x=>{let n='',s='',c='';try{n=x.tile.num?x.tile.num():'';s=x.tile.sub?x.tile.sub():'';c=x.tile.hot&&x.tile.hot()?'bad':''}catch(e){}return{k:x.id,h:'#'+x.id,l:x.tile.label||x.title,n,s,c,ic:x.tile.icon}})]}
+const tileHtml=x=>`<a class="htile${x.big?' big':''}" href="${x.h}"${x.j?` data-jump="${x.j}"`:''}><span class="hic">${x.ic||hubSvg(x.k)}</span><span class="hl">${esc(x.l)}</span><b class="hn">${esc(String(x.n))}</b><small class="hs ${x.c||''}">${esc(x.s||'')}</small></a>`;
+let hubSig='';
+function renderHub(){const main=hubTiles().filter(x=>['log','packages','drivers','payroll','profit','today','apps','money','team'].includes(x.k)),sig=JSON.stringify(main);if(sig===hubSig)return;hubSig=sig;
+ $('#hubTiles').innerHTML=main.map(tileHtml).join('')}
+function renderMore(){const T=hubTiles(),extra=[{k:'clients',h:'#money',j:'cliCard',l:'Clients',n:'',s:'portals & reports'},{k:'insights',h:'#money',j:'insCard',l:'Insights',n:'',s:'profit per account, pace'},{k:'planner',h:'#log',j:'planCard',l:'Route planner',n:'',s:'morning plan & backups'}];
+ $('#moreTiles').innerHTML=[...T,...extra].map(tileHtml).join('')}
+function renderMe(){const em=user&&user.email||'',own=S.owner;
+ $('#meBox').innerHTML=`<div class="dx-hero mehero"><span class="meav big">${esc($('#meIni').textContent)}</span><div><span class="dx-kicker">My account</span><h2 class="dx-h">${esc(em.startsWith('bryan')?'Bryan Corredor':'Konnor Cleveland')}</h2><p class="dx-note">${esc(em)} · ${own?'Owner':'Partner'} · CEO</p></div></div>
+ <div class="card mecard"><button type="button" class="merow" data-me="look"><b>Appearance</b><span class="note">Text size, Sunlight mode, tap feedback</span><i>›</i></button><button type="button" class="merow" data-me="tour"><b>Show me around</b><span class="note">Quick tour of the app</span><i>›</i></button><a class="merow" href="#team"><b>Team &amp; access</b><span class="note">Recruiters, HR and who can sign in</span><i>›</i></a></div>
+ <div class="card mecard"><div class="merow"><b>Add to Home Screen</b><span class="note">On iPhone: Share → Add to Home Screen. Re-add it after big updates to get the newest launch screen.</span></div><div class="merow"><b>App version</b><span class="note">${esc((document.querySelector('script[src^="ux.js"]')||{src:''}).src.split('v=')[1]||'')}</span></div></div>
+ <button type="button" class="btn ghost meout" id="outBtn">Sign out</button><p class="note" style="text-align:center;margin:8px 0 24px">You'll need your password to sign back in.</p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-me],#outBtn');if(!b)return;
+ if(b.id==='outBtn'){if(confirm('Sign out of D.A. Logistics?'))user.signOut();return}
+ if(b.dataset.me==='look'&&window.DA_UX)DA_UX.openSettings();if(b.dataset.me==='tour'&&window.DA_UX){location.hash='#home';setTimeout(()=>DA_UX.startTour(true),200)}});
+function daSection(id,o={}){if(!/^[a-z][a-z0-9-]{1,20}$/.test(id))throw new Error('bad section id');
+ const map={today:'home',home:'hub'};let sec=document.querySelector(`section[data-view="${map[id]||id}"]`);
+ if(!sec){sec=document.createElement('section');sec.dataset.view=id;sec.innerHTML=`<a href="#home" class="back">← Home</a><div class="mdhead"><span class="dx-kicker">${esc(o.kicker||'Mini dashboard')}</span><h2>${esc(o.title||id)}</h2>${o.note?`<p class="note">${esc(o.note)}</p>`:''}</div>`;
+  document.querySelector('main').appendChild(sec);XSEC[id]=1;if(!PAINT[id])PAINT[id]=()=>{};VNAME[id]=o.title||id;if(o.tile)XTILE.push({id,title:o.title,tile:o.tile});hubSig='';if(location.hash==='#'+id)route()}
+ let box=sec.querySelector(`:scope>.dasec[data-owner="${o.owner||'x'}"]`);if(!box){box=document.createElement('div');box.className='dasec';box.dataset.owner=o.owner||'x';sec.appendChild(box)}return box}
 // Bridge for the add-on files (insights.js, planner.js). Read-only views of app data plus the normal save/delete helpers.
-window.DA={watch:(c,cb)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>{}),get S(){return S},get view(){return view},get owner(){return S.owner},get user(){try{return user}catch(e){return window.user}},
+window.DA={watch:(c,cb)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),()=>{}),get S(){return S},get view(){return view==='home'?'hub':view==='today'?'home':view},get route(){return view},get owner(){return S.owner},get user(){try{return user}catch(e){return window.user}},
  save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
- today,addDays,parse,nice,money,esc,ratesOn,periodStats,rowCalc,scoreOf,noShows,trialStats,working,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R()};
+ today,addDays,parse,nice,money,esc,ratesOn,periodStats,rowCalc,scoreOf,noShows,trialStats,working,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R(),section:(id,o)=>daSection(id,o)};
 
 let profId=null,payDone=null;
 let profFrom='',pgFrom='home',routed=false;
-const VNAME={packages:'Packages',home:'Home',apps:'Applications',log:'Operations',drivers:'Drivers',payroll:'Payroll',money:'Money',team:'Team',profile:'Driver'};
+const VNAME={packages:'Packages',home:'Home',apps:'Hiring',log:'Deliveries',profit:'Profit',today:"Today's plan",more:'More',me:'My account',drivers:'Drivers',payroll:'Payroll',money:'Money',team:'Team',profile:'Driver'};
 const pgBackHref=()=>pgFrom==='profile'&&profId?'driver/'+encodeURIComponent(profId):pgFrom;
-function route(){const v=decodeURIComponent((location.hash||'#home').slice(1));let ok=['home','log','drivers','payroll','team','money','apps','packages'].includes(v)?v:'home';
+function route(){const v=decodeURIComponent((location.hash||'#home').slice(1));let ok=['home','log','drivers','payroll','team','money','apps','packages','profit','today','more','me'].includes(v)||XSEC[v]?v:'home';
  if(v.startsWith('driver/')){profId=v.slice(7);ok='profile';if(view!=='profile')profFrom=routed?view:'drivers'}
  if(ok!==view)payDone=null;const was=view;if((ok==='apps'||ok==='team'||ok==='packages')&&was!==ok)pgFrom=routed&&was&&was!==ok?was:'home';view=ok;document.body.dataset.v=ok;
  document.querySelectorAll('.pgback').forEach(a=>{a.setAttribute('href','#'+pgBackHref());a.textContent='← '+(pgFrom==='profile'?((S.drivers.find(x=>x.id===profId)||{}).name||'Driver'):VNAME[pgFrom]||'Home')});
- document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===ok));
+ {const sv=ok==='home'?'hub':ok==='today'?'home':ok;document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===sv))}
  paint();window.pageTurn&&pageTurn(ok,was);
- document.querySelectorAll('#nav a,#teamBtn,#appsBtn,#pkBtn').forEach(a=>{if(a.getAttribute('href')==='#'+(ok==='profile'?'drivers':ok))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
+ {const nv=ok==='profile'?'drivers':ok==='today'?'home':['payroll','money','team','apps','profit','more','me'].includes(ok)?'more':ok;document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+nv)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+ document.querySelectorAll('#teamBtn,#appsBtn,#pkBtn').forEach(a=>{if(a.getAttribute('href')==='#'+(ok==='profile'?'drivers':ok))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
+HUBIC.inbox='<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12.5h5"/>';HUBIC.hr='<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5M17.5 4.5l1.5 1.5 3-3"/>';
+daSection('inbox',{title:'Driver messages',note:'Messages from drivers\' pages. Reply here and they see it on their page.',tile:{label:'Messages',num:()=>'',sub:()=>'driver inbox'}});
+daSection('hr',{title:'HR team',note:"Hailey's hiring board, hours and notes, and who has HR access.",tile:{label:'HR',num:()=>'',sub:()=>'hiring, hours, notes'}});
 addEventListener('hashchange',route);route();routed=true;
 $('#alertsList').addEventListener('click',e=>{const x=e.target.closest('[data-dismiss]');if(x){DISM[x.dataset.dismiss]=Date.now();dismSave();const li=x.closest('li');li&&li.animate?li.animate([{opacity:1},{opacity:0,transform:'translateX(30px)'}],{duration:180}).onfinish=alertsRefresh:alertsRefresh();toast('Alert cleared for a week');return}
  if(e.target.closest('[data-undismiss]')){DISM={};dismSave();alertsRefresh()}});
@@ -2168,6 +2296,9 @@ $('#bRows').addEventListener('click',async e=>{if(e.target.closest('[data-bx]'))
 // Tapping anywhere on a delivery opens it for editing, except its links. Delete is inside the edit form.
 const logClick=e=>{if(e.target.closest('a'))return;const ed=e.target.closest('[data-edit]');
  if(ed){const d=S.deliveries.find(x=>x.id===ed.dataset.edit);if(!d)return;editId=d.id;$('#fDate').value=d.date;$('#fDriver').innerHTML+=`<option>${esc(d.driver)}</option>`;$('#fDriver').value=d.driver;$('#fPk').value=d.packages;$('#fFail').value=d.failed||0;$('#fAcct').value=d.account||'';$('#fNote').value=d.note||'';$('#fRate').value=d.rate??'';$('#fDRate').value=d.dRate??'';$('#fOn').checked=!!d.onTime;$('#fFull').checked=!!d.fullRoute;$('#logPanel').open=true;$('#fSave').textContent='Save changes';$('#logTitle').textContent='Edit delivery';$('#fCancel').hidden=$('#fDel').hidden=false;renderLog();$('#logTitle').scrollIntoView({behavior:'smooth'})}};
+function logFilter(){const q=($('#logQ').value||'').trim().toLowerCase();const trs=[...document.querySelectorAll('#logTable tbody tr')];let hd=null,any=false;
+ const fin=()=>{if(hd)hd.hidden=!any};trs.forEach(tr=>{if(tr.classList.contains('dayh')){fin();hd=tr;any=false;return}const show=!q||tr.textContent.toLowerCase().includes(q);tr.hidden=!show;if(show)any=true});fin()}
+$('#logQ').addEventListener('input',logFilter);window.afterLog=logFilter;
 $('#logTable').addEventListener('click',logClick);$('#ownTable').addEventListener('click',logClick);$('#opsBoard').addEventListener('click',logClick);
 $('#payTable').addEventListener('click',e=>{const b=e.target.closest('[data-stub]');if(b)openStub(b.dataset.stub,wk)});
 $('#stubClose').addEventListener('click',()=>$('#stub').close());
@@ -2397,7 +2528,7 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
  clearTimeout(timer);status('');({db,user}=await window.fbReady);
  S.owner=await user.isOwner();myId=await user.id();
  dismLoad();user.mine&&user.mine().then(m=>{if(m&&m.dismissed&&typeof m.dismissed==='object'){Object.entries(m.dismissed).forEach(([k,v])=>{if(!DISM[k]||DISM[k]<v)DISM[k]=v});if(S.loaded)alertsRefresh()}});
- $('#who').textContent=user.email;$('#outBtn').onclick=()=>user.signOut();
+ $('#who').textContent=user.email;{const n=(user.email||'').toLowerCase().startsWith('bryan')?'B':(user.email||'?')[0].toUpperCase();$('#meIni').textContent=n}
  const timer2=setTimeout(()=>{if(!S.loaded)status('Still connecting to your data. If this keeps up, reopen the app.',true)},10000);
  const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices','drvinfo','templates','reports','training','public','leads','recstats','undeliv','scans','intake'],seen=new Set();
  let portIds='';cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>{const v={id:d.id,...d.data()};for(const k in v)if(v[k]&&v[k].toMillis)v[k]=v[k].toMillis();return v});
@@ -2410,7 +2541,7 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
   seen.add(c);window.spProg&&spProg(seen.size/cols.length);const first=seen.size===cols.length&&!S.loaded;if(first){S.loaded=1;clearTimeout(timer2);status('');importCheck()}
   // The app's own published copies (leaderboard summary, driver pages) don't change anything on screen, so they don't redraw it. That keeps a half-typed number from being reset.
   if(!first&&(c==='public'||c==='recstats'||(c==='portal'&&portIds===docs.map(d=>d.id).sort().join())))return;if(c==='portal')portIds=docs.map(d=>d.id).sort().join();
-  render();syncSigned();syncReplies();syncInfo();syncTemplate();syncRefs();syncPortals();syncBoard();syncRecstats();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
+  if(first)render();else renderSoon();syncSigned();syncReplies();syncInfo();syncTemplate();syncRefs();syncPortals();syncBoard();syncRecstats();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
  // Recruiter accounts: only Konnor can see and manage them, so only his app listens (and a refusal never blocks loading).
  db.collection('roles').onSnapshot(snap=>{S.roles=snap.docs.map(d=>({id:d.id,...d.data()}));if(S.loaded){render();syncRecstats();syncBoard()}},()=>{});
 })();
