@@ -2,11 +2,14 @@
 <html lang="en">
 <head><link rel="icon" href="favicon.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <meta charset="utf-8">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="color-scheme" content="dark">
+<style>html,body{background:#0b0b0b;color:#f5f1e6}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>My D.A. Logistics page</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{color-scheme:dark;--bg:#0b0b0b;--ink:#f5f1e6;--soft:#a8a29a;--line:#2b2b2b;--card:#151515;--gold:#d4af37;--bad:#ff8a80;--ok:#7fd99b;--warn:#f0c674}
 *{box-sizing:border-box;min-width:0}
@@ -79,7 +82,7 @@ input[type=date],input[type=text],input[type=number]{display:block;width:100%;ma
 /* Tabs */
 .pane{display:none;animation:pin .35s ease both}.pane.on{display:block}body.all .pane{display:block}
 @keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-main{padding-bottom:110px}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 .dtab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:2px;padding:6px;border-radius:22px;background:rgba(18,16,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(212,175,55,.25);box-shadow:0 10px 30px rgba(0,0,0,.55);width:min(440px,calc(100% - 20px))}
 .dtab button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border:0;border-radius:16px;background:transparent;color:#9a927f;font:600 11px/1 inherit;cursor:pointer;transition:background .2s,color .2s}
 .dtab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -121,7 +124,16 @@ body.all .dtab{display:none}
 
 
 .pback{display:inline-flex;align-items:center;gap:4px;margin:0 0 12px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.35);color:var(--gold);text-decoration:none;font-weight:600;font-size:14px;background:rgba(212,175,55,.06)}body.all .pback{display:none}
-.lsback{position:sticky;top:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;margin:4px 0 10px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.45);background:rgba(17,15,12,.92);color:var(--gold);font:600 14px/1 inherit;cursor:pointer;backdrop-filter:blur(8px)}
+.lsback{position:static;display:inline-flex;align-items:center;gap:4px;margin:4px 0 10px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.45);background:rgba(17,15,12,.92);color:var(--gold);font:600 14px/1 inherit;cursor:pointer;backdrop-filter:blur(8px)}
+
+/* Scan tab */
+.schow ol{margin:8px 0 0;padding-left:20px}.schow li{margin:4px 0;line-height:1.45;font-size:14px}
+.stepk{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#e3c25a;margin-bottom:2px}
+.pksum{display:flex;align-items:center;gap:10px;border-color:rgba(212,175,55,.45)}.pksum .pkl{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-decoration:none;color:inherit}.pksum .pkic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#f3d77a,#b8901f)}
+.pksum .pkic svg{width:24px;height:24px;fill:none;stroke:#0b0b0b;stroke-width:2.1;stroke-linecap:round}.pksum .pkt{flex:1;min-width:0}.pksum .pkt small{display:block;color:var(--soft);font-size:13px}.pksum .pkgo{color:var(--gold);font-weight:700;font-size:14px;flex:none}
+#tabScan:not([aria-current]){color:#f3d77a}#tabScan:not([aria-current]) svg{filter:drop-shadow(0 0 6px rgba(243,215,122,.5))}
+.dtab button[hidden]{display:none}
+.ceobar{display:flex;align-items:center;gap:6px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:#0b0b0b;color:#e3c25a;font:700 14px/1 inherit;text-decoration:none;border-bottom:1px solid rgba(212,175,55,.35)}.ceobar[hidden]{display:none}
 /* Scanner */
 .scard .row2{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.scbig{text-align:right;flex:none}.scbig b{display:block;font:700 34px/1 'Space Grotesk',sans-serif;color:#f6e7b0}.scbig span{font-size:12px;color:var(--soft)}
 body.scanning{overflow:hidden}body.scanning .dtab{display:none}
@@ -137,8 +149,21 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 .scrow{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:14px}.scrow small{font-family:inherit;color:var(--soft);font-size:11px;margin-left:6px}
 .scrow button{border:1px solid var(--line);background:transparent;color:var(--soft);border-radius:10px;min-width:38px;height:34px;font-size:16px;cursor:pointer}.scrow button.sure{color:#ff8a80;border-color:#ff8a80;font-size:13px;padding:0 8px}
 </style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1080x2340.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-640x1136.png">
 </head>
 <body>
+<a class="ceobar" id="ceoBar" href="./" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to CEO dashboard</a>
 <header class="hero"><div class="in">
 <div class="brand">D.A. LOGISTICS · PHOENIX, AZ</div>
 <h1 id="hi">Your driver page</h1>
@@ -151,13 +176,18 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
  <section id="week"></section>
  <section id="route"></section>
  <section id="start"></section>
- <section id="scan"></section>
- <section id="mypk"></section>
+ <section id="pkSum"></section>
  <section id="work"></section>
  <section id="report"></section>
- <section id="und"></section>
  <section id="todo"></section>
  <section id="badges"></section>
+ </div>
+ <div class="pane" data-pane="scan">
+ <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
+ <div class="card schow" id="scHow"><b>How package scanning works</b><ol><li><b>Load up:</b> scan every package as you put it in your car.</li><li><b>On your route:</b> if you can't deliver one, tap <b>Not delivered</b> on it below, or scan it.</li><li><b>Bring back</b> anything not delivered to the warehouse.</li></ol></div>
+ <section id="scan"></section>
+ <section id="mypk"></section>
+ <section id="und"></section>
  </div>
  <div class="pane" data-pane="pay">
  <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
@@ -181,21 +211,24 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 </div>
 <nav class="dtab" id="dtab" hidden aria-label="Sections">
  <button type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+ <button type="button" data-tab="scan" id="tabScan"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Scan</span></button>
  <button type="button" data-tab="pay"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Pay</span></button>
  <button type="button" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5h11a4 4 0 0 1 4 4v11H8a4 4 0 0 1-4-4z"/><path d="M8 10h7"/></svg><span>Training</span><i class="dot" id="dotLearn" hidden></i></button>
  <button type="button" data-tab="refer"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M18 8v6M15 11h6"/></svg><span>Refer</span></button>
  <button type="button" data-tab="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.5"/></svg><span>Help</span></button>
 </nav>
 </div></main>
-<script src="contract.js?v=20261221e"></script>
-<script src="onboarding.js?v=20261221e"></script>
-<script src="idscan.js?v=20261221e"></script>
+<script src="contract.js?v=20261222a"></script>
+<script src="onboarding.js?v=20261222a"></script>
+<script src="idscan.js?v=20261222a"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,doc,getDoc,setDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
-const fs=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
+const fs=initializeFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}),{localCache:persistentLocalCache()});
 const key=new URLSearchParams(location.search).get('k')||'';
+// Konnor/Bryan opening this page from the main app (Open driver page adds &from=app) get a way back. Drivers never see it.
+{const q=new URLSearchParams(location.search);if(q.get('from')==='app'){const b=$('ceoBar'),d=q.get('d')||'';b.href='./'+(d?'#driver/'+encodeURIComponent(d):'');b.hidden=false;b.addEventListener('click',ev=>{let same=false;try{same=new URL(document.referrer).origin===location.origin&&!/driver\.html/.test(document.referrer)}catch(x){}if(same&&history.length>1){ev.preventDefault();history.back()}})}}
 const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const SN={paid:'Paid',due:'Due',pending:'This week',overdue:'Late',carried:'Carried over'};
@@ -435,8 +468,11 @@ function scanAdd(raw,how){const t=trk(raw);if(t.length<6||t.length>40)return 'ba
 function scanFlash(kind,t){const f=$('scFlash');if(!f)return;f.className='scflash '+kind;f.textContent=kind==='warn'?'⚠ Not assigned to you: '+t:kind==='ok'?'✓ '+t:kind==='dup'?'Already scanned: '+t:'That didn\'t look like a tracking number';clearTimeout(scanFlash.t);scanFlash.t=setTimeout(()=>{f.className='scflash'},1600)}
 function onCode(txt){if(PICK){const t=trk(txt);if(t.length<6)return;const f=PICK;PICK=null;beep(true);scanCloseUI().then(()=>f(t));return}const t=trk(txt),now=Date.now();if(t===lastHit.t&&now-lastHit.at<2500)return;lastHit={t,at:now};const r=scanAdd(txt,'cam');beep(r==='ok');scanFlash(r==='ok'&&(P.pkgs||[]).length&&!(P.pkgs||[]).includes(t)?'warn':r,t);scanList()}
 function scanList(){const n=scanned().length,c=$('scN');if(c)c.textContent=n;const l=$('scL');if(l)l.innerHTML=scanned().slice(0,60).map(x=>`<div class="scrow"><span>${e(x.t)}${x.m?' <small>typed</small>':''}</span><button type="button" data-scrm="${e(x.t)}" aria-label="Remove ${e(x.t)}">×</button></div>`).join('')||'<p class="note" style="text-align:center;margin:14px 0">Point the camera at a package barcode.</p>';renderScanCard()}
-function renderScanCard(){const el=$('scan');if(!el)return;if(!P.crew){el.innerHTML='';return}const L=scanned(),n=L.length,plan=(P.plan||[]).find(x=>x.date===azDay(0));
- el.innerHTML=`<div class="card scard"><div class="row2"><div><b>Scan your packages</b><p class="note" style="margin:2px 0 0">Scan every package when you load up, so we know which packages are with you.</p></div><div class="scbig"><b>${n}</b><span>${(P.pkgs||[]).length?'of '+(P.pkgs||[]).length+' assigned':'today'+(plan?' / '+plan.pk:'')}</span></div></div>
+function renderPkSum(){const el=$('pkSum'),t=$('tabScan');if(t)t.hidden=!P.crew;if(!el)return;if(!P.crew){el.innerHTML='';return}
+ const n=scanned().length,a=(P.pkgs||[]).length,nd=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===azDay(0)).length;
+ el.innerHTML=`<div class="card pksum"><a href="#" class="pkl" data-go="scan"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span><span class="pkt"><b>Packages today</b><small>${n} scanned${a?' of '+a+' assigned':''}${nd?` · <span style="color:#ff8a80">${nd} not delivered</span>`:''}</small></span></a><button type="button" class="btn sm" data-scopen>Scan</button></div>`}
+function renderScanCard(){renderPkSum();const el=$('scan');if(!el)return;if(!P.crew){el.innerHTML='';return}const L=scanned(),n=L.length,plan=(P.plan||[]).find(x=>x.date===azDay(0));
+ el.innerHTML=`<div class="card scard"><div class="row2"><div><span class="stepk">STEP 1 · LOAD UP</span><b>Scan your packages</b><p class="note" style="margin:2px 0 0">Scan every package as it goes in your car, so we know which packages are with you.</p></div><div class="scbig"><b>${n}</b><span>${(P.pkgs||[]).length?'of '+(P.pkgs||[]).length+' assigned':'today'+(plan?' / '+plan.pk:'')}</span></div></div>
  <button type="button" class="btn" data-scopen style="width:100%;margin-top:12px;display:flex;justify-content:center;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>${n?'Keep scanning':'Start scanning'}</button>
  ${n?`<p class="note" style="margin:8px 0 0">Last: ${e(L[0].t)} · <a href="#" data-scopen style="color:var(--gold)">See all ${n}</a></p>`:''}</div>`}
 async function scanStart(){const box=$('scCam');if(!box)return;const msg=$('scCamMsg');
@@ -470,7 +506,7 @@ function myPkgs(){const A=new Set(P.pkgs||[]),Sx=new Set(scanned().map(x=>x.t)),
  return [...new Set([...A,...Sx,...[...R.values()].filter(x=>x.date===azDay(0)).map(x=>x.tracking)])].map(t=>({t,a:A.has(t),s:Sx.has(t),u:R.get(t)}))}
 function renderMyPk(){const el=$('mypk');if(!el)return;if(!P.crew){el.innerHTML='';return}const L=myPkgs();if(!L.length){el.innerHTML='';return}
  const q=trk(MP.q),F=q?L.filter(x=>x.t.includes(q)):L,show=MP.all||q?F:F.slice(0,15),bad=L.filter(x=>x.u).length,notMine=(P.pkgs||[]).length?L.filter(x=>x.s&&!x.a).length:0,missing=L.filter(x=>x.a&&!x.s).length;
- el.innerHTML=`<div class="card"><div class="row2" style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>My packages today</b><p class="note" style="margin:2px 0 0">Tap <b>Not delivered</b> on any package you couldn't drop off, or scan it.</p><button type="button" class="btn sm" data-mpscan style="margin-top:8px">Scan a package I couldn't deliver</button></div><div class="scbig"><b>${L.length}</b><span>${bad?bad+' not delivered':'packages'}</span></div></div>
+ el.innerHTML=`<div class="card"><div class="row2" style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><span class="stepk">STEP 2 · ON YOUR ROUTE</span><b>My packages today</b><p class="note" style="margin:2px 0 0">Tap <b>Not delivered</b> on any package you couldn't drop off, or scan it.</p><button type="button" class="btn sm" data-mpscan style="margin-top:8px">Scan a package I couldn't deliver</button></div><div class="scbig"><b>${L.length}</b><span>${bad?bad+' not delivered':'packages'}</span></div></div>
  ${(P.pkgs||[]).length?`<p class="note" style="margin:8px 0 0">${(P.pkgs||[]).length} assigned to you${missing?` · <span style="color:#f3d77a">${missing} not scanned yet</span>`:' · all scanned ✓'}${notMine?` · <span style="color:var(--bad)">${notMine} scanned that aren't assigned to you. Check with Konnor.</span>`:''}</p>`:''}
  ${L.length>15?`<input type="search" id="mpQ" placeholder="Search your packages" value="${e(MP.q)}" style="margin:10px 0 0">`:''}
  <div class="mplist">${show.map(x=>{const st=x.u?(UST[x.u.status]||UST.open):null;return`<div class="mprow"><div class="mpt"><span>${e(x.t)}</span><small>${x.u?`<span style="color:var(--bad)">Not delivered · ${e(URN[x.u.reason]||'Other')}</span>`:[x.a?'assigned':'',x.s?'scanned ✓':'not scanned'].filter(Boolean).join(' · ')}</small></div>
@@ -479,14 +515,14 @@ function renderMyPk(){const el=$('mypk');if(!el)return;if(!P.crew){el.innerHTML=
  ${!q&&F.length>15?`<button type="button" class="btn ghost sm" data-mpall style="margin-top:8px">${MP.all?'Show less':'Show all '+F.length}</button>`:''}</div>`;
  const qi=$('mpQ');if(qi)qi.oninput=()=>{MP.q=qi.value;const p=qi.selectionStart;renderMyPk();const n=$('mpQ');if(n){n.focus();n.setSelectionRange(p,p)}}}
 async function quickUnd(t,r,btn){if([...UNDsent,...(P.undeliv||[])].some(x=>x.tracking===t))return;btn.disabled=true;btn.textContent='Sending…';const dt=azDay(0);
- try{await setDoc(doc(fs,'undeliv/'+key+'_'+t),{driverId:P.driverId,portal:key,date:dt,tracking:t,reason:r,note:'',status:'open',at:serverTimestamp()});UNDsent.unshift({tracking:t,date:dt,reason:r,status:'open'});MP.open='';renderMyPk();renderUnd();renderReport()}
+ try{await setDoc(doc(fs,'undeliv/'+key+'_'+t),{driverId:P.driverId,portal:key,date:dt,tracking:t,reason:r,note:'',status:'open',at:serverTimestamp()});UNDsent.unshift({tracking:t,date:dt,reason:r,status:'open'});MP.open='';renderMyPk();renderPkSum();renderUnd();renderReport()}
  catch(x){btn.disabled=false;btn.textContent='Try again';}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-mpnd],[data-mpx],[data-mpr],[data-mpall],[data-mpscan]');if(!b)return;ev.preventDefault();
  if(b.dataset.mpscan!=null){pickOpen(t=>{const L=myPkgs(),x=L.find(y=>y.t===t);if(x){if(x.u)return;MP.open=t;MP.q='';MP.all=true;renderMyPk();const r=document.querySelector(`[data-mpt="${CSS.escape(t)}"]`);if(r)r.scrollIntoView({block:'center',behavior:'smooth'})}else{const det=document.querySelector('#und details');if(det)det.open=true;const i=$('uT');if(i){i.value=t;const m=$('uM');m.className='note';m.textContent=t+' isn\'t on your list. Pick a reason and tap Report it.';i.scrollIntoView({block:'center',behavior:'smooth'})}}});return}
  if(b.dataset.mpnd){MP.open=b.dataset.mpnd;renderMyPk();return}if(b.dataset.mpx!=null){MP.open='';renderMyPk();return}if(b.dataset.mpall!=null){MP.all=!MP.all;renderMyPk();return}
  quickUnd(b.dataset.mpt,b.dataset.mpr,b)});
 // ---------- Tabs ----------
-const TABS=['home','pay','learn','refer','help'];let TAB='home';
+const TABS=['home','scan','pay','learn','refer','help'];let TAB='home';
 function showTab(t,push){if(!TABS.includes(t))t='home';TAB=t;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));
  document.querySelectorAll('#dtab [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
  if(push){try{const u=location.pathname+location.search+(t==='home'?'':'#'+t);if(u!==location.pathname+location.search+location.hash)history.pushState({tab:t},'',u)}catch(x){}window.scrollTo({top:0,behavior:'smooth'})}}
@@ -569,5 +605,6 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  await scanLoad();
  $('app').hidden=false;tabsOn();render()})();
 </script>
+<script src="offline.js?v=1"></script>
 </body>
 </html>
