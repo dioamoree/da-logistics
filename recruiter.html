@@ -9,7 +9,7 @@
 
 <title>D.A. Logistics · Recruiter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{color-scheme:dark;--bg:#0b0b0b;--ink:#f5f1e6;--soft:#a8a29a;--line:#2b2618;--card:rgba(20,18,14,.92);--gold:#d4af37;--gold2:#f3d77a;--ok:#8fe3a8;--bad:#ff8a80;--warn:#ffb37a}
 *{box-sizing:border-box;min-width:0}
@@ -110,8 +110,6 @@ input:focus,textarea:focus{border-color:var(--gold);outline:none}
 .hnext{margin:8px 0 12px;font-size:14px;color:var(--ink)}
 .hstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hstats div{padding:10px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.hstats b{display:block;font:700 22px/1.1 'Space Grotesk',sans-serif;color:#f6e7b0}.hstats span{font-size:11px;color:var(--soft)}
 .hbtns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.hbtns .btn{flex:1}
-.rnav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:8px 0;margin:0 0 6px;background:linear-gradient(#0b0b0b 70%,transparent);scrollbar-width:none}.rnav::-webkit-scrollbar{display:none}
-.rnav a{flex:none;padding:8px 14px;border-radius:99px;border:1px solid rgba(212,175,55,.35);color:#f3d77a;text-decoration:none;font-weight:600;font-size:13px;background:rgba(212,175,55,.06)}
 #tiles{display:none}
 .echart{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;align-items:end;height:130px;margin:0 0 12px;padding-bottom:4px;border-bottom:1px solid var(--line)}.echart div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
 .echart i{width:100%;max-width:36px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#f3d77a,#b8901f);box-shadow:0 0 14px rgba(227,194,90,.3);animation:grow .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}.echart em{font-style:normal;font-size:10px;color:#f3d77a;font-weight:700}.echart small{font-size:11px;color:var(--soft)}
@@ -119,9 +117,31 @@ input:focus,textarea:focus{border-color:var(--gold);outline:none}
 .card,.lead,.drv{transition:transform .2s,border-color .2s}.lead:hover{border-color:rgba(212,175,55,.45)}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:100}
 @media (prefers-reduced-motion:reduce){.hglow,.rhero,.echart i{animation:none}}
-@media print{.rhero,.rnav,.viewbar{display:none}}
+@media print{.rhero,.viewbar{display:none}}
 .viewbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border-radius:14px;background:rgba(127,231,255,.08);border:1px solid rgba(127,231,255,.4);font-size:14px}.viewbar a{color:#7fe7ff;font-weight:700;white-space:nowrap}
 body.viewas textarea{pointer-events:none;opacity:.85}body.viewas #outBtn{display:none}
+
+/* Pages + bottom tab bar (same look as the driver page) */
+#dash .pane{display:none;animation:pin .35s ease both}#dash .pane.on{display:block}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.rtab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:2px;padding:6px;border-radius:22px;background:rgba(18,16,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(212,175,55,.25);box-shadow:0 10px 30px rgba(0,0,0,.55);width:min(460px,calc(100% - 20px))}
+.rtab[hidden]{display:none}
+.rtab button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border:0;border-radius:16px;background:transparent;color:#9a927f;font:600 11px/1 Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.rtab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rtab button[aria-current="page"]{color:#0b0b0b;background:linear-gradient(160deg,#f3d77a,#c9a227)}
+.rtab .dot{position:absolute;top:5px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#ff8a80;box-shadow:0 0 0 2px #121010}.rtab .dot[hidden]{display:none}
+.pback{display:inline-flex;align-items:center;gap:4px;margin:0 0 12px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.35);color:var(--gold);text-decoration:none;font-weight:600;font-size:14px;background:rgba(212,175,55,.06)}
+#toast{bottom:calc(92px + env(safe-area-inset-bottom))!important}
+.btn,.rtab button,.tdy button,.pback{-webkit-tap-highlight-color:transparent}
+.btn:active,.rtab button:active,.tdy button:active,.pback:active{transform:scale(.97)}
+.today h3{margin:0}.tdy{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tdy button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;text-align:left;cursor:pointer;transition:border-color .2s,transform .15s}
+.tdy button b{font:700 20px/1.1 'Space Grotesk',sans-serif;color:#f6e7b0}.tdy button span{font-size:11px;color:var(--soft)}.tdy button.hot{border-color:rgba(212,175,55,.6);background:rgba(212,175,55,.08)}
+details.script summary{cursor:pointer;list-style:none}details.script summary::-webkit-details-marker{display:none}details.script summary b::after{content:' ▾';color:var(--gold)}details.script[open] summary b::after{content:' ▴'}
+body.viewas #outBtn{display:none}
+@media (prefers-reduced-motion:reduce){#dash .pane{animation:none}.btn:active,.rtab button:active,.tdy button:active{transform:none}}
+@media print{.rtab{display:none}}
 </style>
 </head>
 <body>
@@ -150,34 +170,21 @@ body.viewas textarea{pointer-events:none;opacity:.85}body.viewas #outBtn{display
 
 <!-- Dashboard -->
 <section id="dash" hidden>
+ <div class="pane on" data-pane="home">
  <div class="hello"><h1 id="hiName"></h1><p class="note" id="hiSub" style="margin:0"></p></div>
  <div class="rhero" id="rhero"></div>
- <nav class="rnav" id="rnav"><a href="#pipeH">Pipeline</a><a href="#drvH">Drivers</a><a href="#earnH">Earnings</a><a href="#linkH">My link</a><a href="#toolsH">Tools</a></nav>
  <div class="tiles" id="tiles"></div>
-
+ <div class="card today" id="today"></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3>How you get paid</h3><span class="note">Per driver you place</span></div>
   <div class="row" style="align-items:flex-end;gap:12px;margin-top:10px"><span class="big" id="planBig"></span><span style="font-weight:700;line-height:1.3">per driver placed,<br>plus residual income</span></div>
   <div class="plan" id="plan"></div>
   <p class="note" style="margin:10px 0 0">Commission-only contractor · New candidates only. Questions? <a href="sms:5203702162">Text Konnor 520-370-2162</a>.</p></div>
-
- <div class="card" id="linkH"><h3>Your recruiting link</h3>
-  <p class="note" style="margin:4px 0 10px">Anyone who applies with this link is tied to you and shows up in your pipeline.</p>
-  <div class="reclink" id="myLink"></div>
-  <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-a="share">Share</button><button type="button" class="btn sm ghost" data-a="copy">Copy</button><a class="btn sm ghost" id="txtFriend" href="#">Text a friend</a></div>
-  <p class="note" id="linkMsg" role="status" style="margin:8px 0 0;min-height:20px"></p></div>
-
+ </div>
+ <div class="pane" data-pane="pipeline">
+ <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
  <h2 id="pipeH">Your pipeline</h2>
- <div class="tabs" role="group" aria-label="Pipeline" id="tabs"></div>
- <div id="leads"></div>
-
- <h2 id="drvH">Your drivers</h2>
- <div class="card" id="drivers"></div>
-
- <h2 id="earnH">Earnings history</h2>
- <div class="card" id="earnings"></div>
-
- <h2 id="toolsH">Pre-screen script</h2>
- <div class="card script"><p class="note" style="margin:0">Ask every candidate these before you recommend them. Write their answers in the lead's notes.</p>
+ <details class="card script" id="toolsH"><summary><b>Pre-screen script</b><span class="note"> · ask every candidate before you recommend them</span></summary>
+  <p class="note" style="margin:8px 0 0">Ask every candidate these before you recommend them. Write their answers in the lead's notes.</p>
   <ol>
    <li>Are you 18 or older?</li>
    <li>Do you have a valid driver's license? When does it expire?</li>
@@ -188,13 +195,40 @@ body.viewas textarea{pointer-events:none;opacity:.85}body.viewas #outBtn{display
    <li>Any delivery experience? Where, and for how long?</li>
    <li>Are you OK working as an independent contractor using your own vehicle, insurance and gas?</li>
    <li>Pay is $0.80 per delivered package, paid every Friday for the week before. Does that work for you?</li>
-  </ol></div>
-
+  </ol></details>
+ <div class="tabs" role="group" aria-label="Pipeline" id="tabs"></div>
+ <div id="leads"></div>
+ </div>
+ <div class="pane" data-pane="drivers">
+ <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
+ <h2 id="drvH">Your drivers</h2>
+ <div class="card" id="drivers"></div>
+ </div>
+ <div class="pane" data-pane="earnings">
+ <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
+ <h2 id="earnH">Earnings</h2>
+ <div class="card" id="earnings"></div>
+ </div>
+ <div class="pane" data-pane="tools">
+ <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
+ <h2>Your tools</h2>
+ <div class="card" id="linkH"><h3>Your recruiting link</h3>
+  <p class="note" style="margin:4px 0 10px">Anyone who applies with this link is tied to you and shows up in your pipeline.</p>
+  <div class="reclink" id="myLink"></div>
+  <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-a="share">Share</button><button type="button" class="btn sm ghost" data-a="copy">Copy</button><a class="btn sm ghost" id="txtFriend" href="#">Text a friend</a></div>
+  <p class="note" id="linkMsg" role="status" style="margin:8px 0 0;min-height:20px"></p></div>
  <h2>Ready-made ads &amp; flyers</h2>
  <div class="card" id="ads"></div>
-
  <p class="foot">Questions? <a href="sms:5203702162">Text Konnor Cleveland · 520-370-2162</a><br><button type="button" class="linkbtn" id="outBtn" style="margin-top:10px">Sign out</button></p>
+ </div>
 </section>
+<nav class="rtab" id="rtab" hidden aria-label="Sections">
+ <button type="button" data-page="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+ <button type="button" data-page="pipeline"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span>Pipeline</span><i class="dot" id="dotPipe" hidden></i></button>
+ <button type="button" data-page="drivers"><svg viewBox="0 0 24 24"><path d="M3 16V8a1 1 0 0 1 1-1h10v9M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Drivers</span></button>
+ <button type="button" data-page="earnings"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Earnings</span></button>
+ <button type="button" data-page="tools"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><span>Tools</span></button>
+</nav>
 </main>
 
 <div id="toast" role="status" hidden></div>
@@ -225,7 +259,7 @@ function parseApp(r){const o={},k={'name':'name','phone':'phone','email':'email'
  return{id:r.id,ref:r.ref||'',at:ms(r.at),name:(o.name||r.name||'Applicant').replace(/\s+/g,' '),phone:o.phone||'',email:o.email||'',zip:o.zip||'',age:yes(o.age),lic:yes(o.lic),licExp:lx?lx[1]:'',ins:yes(o.ins),car:yes(o.car),vehicle:vh?vh[1]:'',days:o.days&&o.days!=='Not given'?o.days:'',canStart:/^\d{4}-/.test(o.canStart||'')?o.canStart:'',exp:o.exp&&o.exp!=='None given'?o.exp:'',heard:o.heard&&o.heard!=='Not given'?o.heard:''}}
 
 // ---------- Sign in ----------
-const showOnly=id=>['loginBox','loading','dash'].forEach(x=>$(x).hidden=x!==id);
+const showOnly=id=>{['loginBox','loading','dash'].forEach(x=>$(x).hidden=x!==id);const t=$('rtab');if(t)t.hidden=id!=='dash'};
 function lgErr(t,good){const m=$('lgErr');m.textContent=t||'';m.hidden=!t;m.className=good?'err ok':'err'}
 function setMode(c){creating=c;$('lgTitle').textContent=c?'Create your password':'Recruiter sign in';$('lgSub').textContent=c?'Use the email Konnor added for you. Pick a password with at least 6 characters.':'For D.A. Logistics recruiting partners.';
  $('lgPass2L').hidden=!c;$('lgPass').autocomplete=c?'new-password':'current-password';$('lgGo').textContent=c?'Create password and sign in':'Sign in';$('lgMode').textContent=c?'Already have a password? Sign in':'First time? Create your password';lgErr('')}
@@ -262,7 +296,7 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];clearInterval(s
  ROLE={m1:75,m1pk:500,m2:75,m2days:7,perPkg:.02,months:6,...r,email:em};start()});
 
 // ---------- Dashboard ----------
-function start(){$('who').innerHTML=`${e(ROLE.name||ROLE.email)}`;showOnly('dash');renderStatic();
+function start(){$('who').innerHTML=`${e(ROLE.name||ROLE.email)}`;showOnly('dash');showPage(location.hash.slice(1)||'home');renderStatic();
  unsub.push(onSnapshot(collection(fs,'applications'),q=>{APPS=q.docs.map(d=>parseApp({id:d.id,...d.data()}));render()},()=>{}));
  unsub.push(onSnapshot(collection(fs,'leads'),q=>{LEADS={};q.docs.forEach(d=>LEADS[d.id]=d.data());render()},()=>{}));
  loadStats();statsT=setInterval(loadStats,60000)}
@@ -323,6 +357,14 @@ async function brag(){const H=heroStats(),L=lvlOf(H.placed),W=1080,Hh=1350,c=doc
 // Earnings by month mini chart
 function earnChart(E){if(!E.length)return'';const m={};E.forEach(x=>{const k=String(x.date).slice(0,7);m[k]=(m[k]||0)+(+x.amount||0)});const ks=Object.keys(m).sort().slice(-6),mx=Math.max(1,...ks.map(k=>m[k]));
  return`<div class="echart" role="img" aria-label="Earnings by month">${ks.map(k=>`<div><em>${money(m[k]).replace('.00','')}</em><i style="height:${Math.max(6,m[k]/mx*90)}px"></i><small>${new Date(k+'-15T12:00:00').toLocaleDateString('en-US',{month:'short'})}</small></div>`).join('')}</div>`}
+// ---------- Pages (bottom tab bar) ----------
+const PAGES=['home','pipeline','drivers','earnings','tools'];let PAGE='home';
+const esc2=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function showPage(p,push){if(!PAGES.includes(p))p='home';PAGE=p;document.querySelectorAll('#dash .pane').forEach(x=>x.classList.toggle('on',x.dataset.pane===p));
+ document.querySelectorAll('#rtab [data-page]').forEach(b=>{if(b.dataset.page===p)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(push){try{const u=location.pathname+location.search+(p==='home'?'':'#'+p);if(u!==location.pathname+location.search+location.hash)history.pushState({page:p},'',u)}catch(x){}window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+addEventListener('popstate',()=>showPage(location.hash.slice(1)||'home'));
+document.addEventListener('click',ev=>{const b=ev.target.closest('#rtab [data-page],[data-go]');if(!b)return;ev.preventDefault();ev.stopPropagation();showPage(b.dataset.page||b.dataset.go,true)},true);
 function myLeads(st){return Object.values(LEADS).filter(l=>l.recruiter===ROLE.email&&(!st||st.includes(l.stage)))}
 function render(){if(!ROLE)return;const keep=keepUI();
  const fresh=APPS.filter(a=>!LEADS[a.id]).sort((a,b)=>(b.ref===ROLE.code)-(a.ref===ROLE.code)||b.at-a.at);
@@ -334,6 +376,10 @@ function render(){if(!ROLE)return;const keep=keepUI();
  const tabs=[['new','New'],['working','Working'],['rec','Recommended'],['notfit','Not a fit']];
  $('tabs').innerHTML=tabs.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${l}<span class="n">${T[k].length}</span></button>`).join('');
  const L=T[tab];$('leads').innerHTML=L.length?L.map(card).join(''):`<div class="card empty">${{new:'No new applications right now. Share your link to bring some in.',working:'Nothing in progress. Start working a lead from New.',rec:"No one recommended yet. When a candidate passes your pre-screen, tap Recommend to Konnor.",notfit:'No one marked as not a fit.'}[tab]}</div>`;
+ $('dotPipe').hidden=!T.new.length;
+ $('today').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Today</h3><span class="note">${esc2(new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</span></div>
+ <div class="tdy"><button type="button" data-go="pipeline" class="${T.new.length?'hot':''}"><b>${T.new.length}</b><span>new ${T.new.length===1?'application':'applications'} waiting</span></button><button type="button" data-go="pipeline"><b>${T.working.length}</b><span>in progress</span></button><button type="button" data-go="earnings"><b>${money(S.owed)}</b><span>owed to you</span></button></div>
+ <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-go="pipeline">Open pipeline</button><button type="button" class="btn sm ghost" data-go="earnings">See earnings</button></div>`;
  renderDrivers(S);try{renderHero()}catch(x){console.error(x)}restoreUI(keep)}
 function card(a){const l=LEADS[a.id],mine=l&&l.recruiter===ROLE.email,fromMe=a.ref===ROLE.code,miss=[!a.age&&'not 18+',!a.lic&&'no license',!a.ins&&'no insurance',!a.car&&'no vehicle'].filter(Boolean);
  const ph=phoneDigits(a.phone),sms=`sms:${ph}?&body=${encodeURIComponent(`Hi ${first(a.name)}, this is ${first(ROLE.name)||'your recruiter'} with D.A. Logistics about your driver application. Do you have a few minutes to talk today?`)}`;
