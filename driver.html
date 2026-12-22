@@ -152,6 +152,27 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 .sclist{flex:1;overflow:auto;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
 .scrow{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:14px}.scrow small{font-family:inherit;color:var(--soft);font-size:11px;margin-left:6px}
 .scrow button{border:1px solid var(--line);background:transparent;color:var(--soft);border-radius:10px;min-width:38px;height:34px;font-size:16px;cursor:pointer}.scrow button.sure{color:#ff8a80;border-color:#ff8a80;font-size:13px;padding:0 8px}
+/* Today checklist */
+.tdc{position:relative;border-radius:22px;padding:16px 16px 14px;margin:0 0 12px;border:1px solid rgba(212,175,55,.55);background:radial-gradient(130% 90% at 100% 0,rgba(243,215,122,.16),transparent 55%),linear-gradient(180deg,#16130c,#0e0d0a);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tdh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tdh>span:first-child{flex:1;min-width:0}.tdh .k{display:block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#e3c25a}.tdh b{display:block;font:700 20px/1.2 'Space Grotesk',sans-serif;color:#f6e7b0;margin-top:2px}.tdh small{display:block;color:var(--soft);font-size:13px;margin-top:2px}
+.tdh .chev{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(212,175,55,.4);display:grid;place-items:center;color:var(--gold)}.tdh .chev svg{width:18px;height:18px;transition:transform .2s}.tdh[aria-expanded="false"] .chev svg{transform:rotate(-90deg)}
+.tdbar{height:6px;border-radius:6px;background:#2a261d;overflow:hidden;margin:12px 0 4px}.tdbar i{display:block;height:100%;background:linear-gradient(90deg,#b8901f,#f3d77a);transition:width .5s}
+.tdl{list-style:none;margin:8px 0 0;padding:0}
+.tds{display:flex;gap:12px;align-items:flex-start;padding:11px 10px;margin:0 -10px;border-radius:14px;border:1px solid transparent}
+.tds+.tds{margin-top:2px}.tds .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;border:1px solid #4a4a4a;color:var(--soft)}
+.tds.ok .n{background:linear-gradient(160deg,#f3d77a,#c9a227);border-color:#f3d77a;color:#0b0b0b}.tds.ok .tt b{color:var(--soft);font-weight:600}
+.tds.now{border-color:rgba(243,215,122,.6);background:rgba(212,175,55,.08)}.tds.now .n{border-color:#f3d77a;color:#f3d77a;box-shadow:0 0 0 4px rgba(243,215,122,.12)}
+.tds.skip .n{border-style:dashed}.tds .tt{flex:1;min-width:0}.tds .tt b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.tds .tt small{display:block;color:var(--soft);font-size:13px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.tds .tt small b{display:inline;color:#f3d77a;font-size:inherit}
+.tdgo{display:flex;width:100%;margin-top:10px;min-height:52px;font-size:17px;text-align:center;line-height:1.2;padding:8px 14px}
+.tdlk{display:inline-block;margin-top:6px;color:var(--gold);font-size:13px;font-weight:600;background:none;border:0;padding:4px 0;cursor:pointer;font-family:inherit}
+.tdpk{margin-top:10px}.tdpk .pkchips{flex-wrap:wrap;overflow:visible}
+.tdoff{margin:0 0 12px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--soft);font-size:14px}
+.tdoff a{color:var(--gold)}
+.tdro{margin:8px 0 0;font-size:13px;color:#7fe7ff}
+.tdflash{animation:tdf 1.6s ease}@keyframes tdf{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 3px rgba(243,215,122,.7)}}
+@media (prefers-reduced-motion:reduce){.tdbar i,.tdh .chev svg{transition:none}.tdflash{animation:none;outline:3px solid rgba(243,215,122,.7)}}
 </style>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1320x2868.png">
@@ -182,6 +203,7 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <p class="bad" id="bad" role="alert" hidden></p>
 <div id="app" hidden>
  <div class="pane" data-pane="home">
+ <section id="today"></section>
  <section id="week"></section>
  <section id="route"></section>
  <section id="start"></section>
@@ -323,7 +345,7 @@ function renderReport(){const el=$('report');if(!P.crew){el.innerHTML='';return}
  <p class="note" id="rM" style="margin:8px 0 0"></p>`;
  const sn=dt===azDay(0)?scanned().length:0,un=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===dt).length;
  el.innerHTML=`<div class="card"><b>Report your day</b>${sn&&!st?`<p class="note" style="margin:4px 0 0">You scanned <b>${sn}</b> packages today${un?` and reported <b>${un}</b> you couldn't deliver`:''}.</p>`:''}<label style="margin-top:6px">Day<select id="rDay" style="width:100%;min-height:46px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px">${days.map(x=>`<option value="${x}" ${x===dt?'selected':''}>${nm(x)}</option>`).join('')}</select></label>${st}${form}</div>`;
- $('rDay').onchange=()=>{repEdit=false;REP._img='';renderReport()};const ph=$('rPh');if(ph)ph.onchange=async()=>{const f=ph.files[0];if(!f)return;$('rPhL').firstChild.textContent='Getting photo ready…';try{REP._img=await shrink(f)}catch(x){REP._img='';$('rM').className='note bad';$('rM').textContent=x.message==='too big'?'That photo is too large. Try a closer photo.':'That photo didn\'t work. Try again.'}keepForm(()=>renderReport())}}
+ $('rDay').onchange=()=>{repEdit=false;REP._img='';renderReport()};const ph=$('rPh');if(ph)ph.onchange=async()=>{const f=ph.files[0];if(!f)return;$('rPhL').firstChild.textContent='Getting photo ready…';try{REP._img=await shrink(f)}catch(x){REP._img='';$('rM').className='note bad';$('rM').textContent=x.message==='too big'?'That photo is too large. Try a closer photo.':'That photo didn\'t work. Try again.'}keepForm(()=>renderReport())};try{renderToday()}catch(x){}}
 function keepForm(fn){const v={};['rPk','rF','rAcct','rNote'].forEach(k=>{if($(k))v[k]=$(k).value});const c={};['rOn','rFull'].forEach(k=>{if($(k))c[k]=$(k).checked});fn();Object.entries(v).forEach(([k,x])=>{if($(k))$(k).value=x});Object.entries(c).forEach(([k,x])=>{if($(k))$(k).checked=x})}
 // Refer a driver
 // Copy that also works where the clipboard API is blocked (older phones, in-app browsers)
@@ -378,6 +400,51 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-wo
  document.querySelectorAll('[data-work],[data-pickup]').forEach(x=>x.disabled=true);$('wmsg').textContent='Sending…';
  try{await sendReply(dt,v,pk);ans[dt]=v;pku[dt]=v==='yes'?pk:'';renderWork()}
  catch(x){renderWork();$('wmsg').className='note bad';$('wmsg').textContent='It didn\'t send. Check your connection and try again, or text us.'}});
+// ---------- Today checklist: one card that walks the driver through today, each step checks itself from real data ----------
+let tdPick=false;
+const tdKey=()=>'tdc:'+key,tdCollapsed=()=>{try{return localStorage.getItem(tdKey())===azDay(0)}catch(x){return false}};
+function tdLive(){let L=DXM&&DXM.state&&DXM.state.live;if(!L){try{L=JSON.parse(localStorage.getItem('dxLive:'+key)||'null')}catch(x){L=null}}return L&&L.date===azDay(0)?L:null}
+function tdData(){const td=azDay(0),sc=(P.sched||[]).find(x=>x.date===td)||{},r=ans[td]!=null?ans[td]:sc.reply||'',pk=pku[td]!=null?pku[td]:(sc.pickup||'');
+ const A=P.pkgs||[],n=scanned().length,I=loadInfo(),plan=(P.plan||[]).find(x=>x.date===td),L=tdLive(),rep=REP[td],lg=logged(td);
+ const working=!!P.crew&&(A.length>0||(r!=='no'&&(r==='yes'||!!plan||n>0||!!L||!!rep)));
+ return{td,r,pk,A,n,I,plan,L,rep,lg,working}}
+function renderToday(){const el=$('today');if(!el||!P)return;const home=el.parentElement;if(home&&home.firstElementChild!==el)home.prepend(el);
+ if(!P.crew){el.innerHTML='';return}const D=tdData();
+ if(!D.working){el.innerHTML=`<p class="tdoff">Not on today's crew.${D.r==='no'?' You said you\'re off today.':''} <a href="#work" data-tdgo="work">Working tomorrow? ›</a></p>`;return}
+ const st=D.L&&D.L.status||'',started=['out','half','last','done'].includes(st),fin=st==='done',repOk=!!(D.rep&&(D.rep.status==='sent'||D.rep.status==='approved'))||!!D.lg;
+ const a=D.A.length,ld=D.I.loaded;
+ const S=[
+  {id:'pick',ok:D.r==='yes'&&!!D.pk,t:D.r==='yes'&&D.pk?`Working today · pickup ${pkNice(D.pk)}`:D.r==='yes'?'Pick your pickup time':'Confirm you\'re working today',
+   d:D.r==='yes'&&D.pk?'You\'re on today\'s crew.':'So the team has your packages ready when you arrive.',b:tdPick?'':'Pick pickup time'},
+  {id:'load',ok:a?ld>=a:D.n>0,t:a?`Loaded ${ld} of ${a}`:D.n?`${D.n} packages scanned`:'Load and scan your packages',
+   d:a?(ld>=a?'Every package is in your car.':D.I.next?`Next to load: <b>#${D.I.next}</b>`:`${a-ld} still to scan.`):'Scan each package as it goes in your car.',b:D.n?'Keep scanning':'Start scanning'},
+  {id:'start',ok:started,t:started?'Route started':'Start your route',d:started?(st==='done'?'':'The office can see you\'re on route.'):'One tap tells the office you\'re on the road.',b:'Start route'},
+  {id:'done',ok:fin,t:fin?'Route finished':'Finish your route',d:fin?'Nice work.':st==='issue'?'You asked for help. The office will reach out.':'Tap when your last package is delivered.',b:'I\'m done'},
+  {id:'rep',ok:repOk,t:repOk?'Report sent':'Send today\'s report',d:repOk?(D.rep&&D.rep.status==='approved'?'Approved ✓':D.lg&&!D.rep?'Logged ✓':'Waiting for approval.'):'Packages delivered, failed, and a photo of your scanner summary.',b:'Send report'}];
+ let last=-1;S.forEach((x,i)=>{if(x.ok)last=i});let nx=S.findIndex((x,i)=>!x.ok&&i>last);const n=S.filter(x=>x.ok).length,all=n===S.length;
+ const col=tdCollapsed(),nxt=nx>=0?S[nx]:null;
+ const row=(x,i)=>{const now=i===nx,skip=!x.ok&&i<last;
+  const extra=now&&x.id==='pick'&&tdPick?`<div class="tdpk"><div class="pkchips" role="group" aria-label="Pickup time today">${PK_TIMES.map(t=>`<button type="button" class="pkc${t===D.pk?' on':''}" data-tdpk="${t}" aria-pressed="${t===D.pk}"${RO?' disabled':''}>${pkNice(t)}</button>`).join('')}</div><p class="note" id="tdpM" style="margin:4px 0 0"></p></div>`:'';
+  const lk=(x.id==='start'||x.id==='done')&&document.getElementById('dxLive')?`<button type="button" class="tdlk" data-tdgo="live">Route status card ›</button>`:'';
+  return`<li class="tds${x.ok?' ok':''}${now?' now':''}${skip?' skip':''}" data-tds="${x.id}"${now?' aria-current="step"':''}><span class="n" aria-hidden="true">${x.ok?'✓':i+1}</span><div class="tt"><b>${e(x.t)}</b>${x.d?`<small>${x.d}</small>`:''}${skip?'<small>Skipped</small>':''}${now&&x.b?`<button type="button" class="btn tdgo" data-tdo="${x.id}"${RO?' disabled':''}>${e(x.b)}</button>`:''}${extra}${now||x.ok?lk:''}</div><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${x.ok?'done':now?'next step':'not done'}</span></li>`};
+ el.innerHTML=`<div class="tdc" id="tdCard"><button type="button" class="tdh" data-tdtog aria-expanded="${!col}" aria-controls="tdBody"><span><span class="k">TODAY · ${e(new Date(D.td+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}).toUpperCase())}</span><b>${all?'All done for today ✓':nxt?'Next: '+e(nxt.t):n+' of 5 done'}</b><small>${n} of 5 done${D.plan?' · '+e(D.plan.account):''}</small></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
+ <div class="tdbar" aria-hidden="true"><i style="width:${n*20}%"></i></div>
+ <div id="tdBody"${col?' hidden':''}><ol class="tdl">${S.map(row).join('')}</ol>${RO?'<p class="tdro">View only. Buttons are off so nothing is saved as the driver.</p>':''}</div></div>`}
+const tdLater=()=>[80,600,1800].forEach(ms=>setTimeout(()=>{try{renderToday()}catch(x){}},ms));
+const tdFlash=x=>{if(!x)return;x.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});x.classList.remove('tdflash');void x.offsetWidth;x.classList.add('tdflash');setTimeout(()=>x.classList.remove('tdflash'),1700)};
+document.addEventListener('click',async ev=>{if(ev.target.closest('[data-dx="live"]')){tdLater();return}
+ const b=ev.target.closest('[data-tdtog],[data-tdo],[data-tdpk],[data-tdgo]');if(!b)return;ev.preventDefault();
+ if(b.dataset.tdtog!=null){const c=!tdCollapsed();try{c?localStorage.setItem(tdKey(),azDay(0)):localStorage.removeItem(tdKey())}catch(x){}renderToday();const h=$('today').querySelector('[data-tdtog]');h&&h.focus();return}
+ if(b.dataset.tdgo==='live')return tdFlash($('dxLive'));
+ if(b.dataset.tdgo==='work')return tdFlash($('work'));
+ if(RO)return;
+ if(b.dataset.tdpk){const td=azDay(0),t=b.dataset.tdpk;$('today').querySelectorAll('[data-tdpk]').forEach(x=>x.disabled=true);const m=$('tdpM');if(m){m.className='note';m.textContent='Sending…'}
+  try{await sendReply(td,'yes',t);ans[td]='yes';pku[td]=t;tdPick=false;renderToday()}catch(x){renderToday();const m2=$('tdpM');if(m2){m2.className='note bad';m2.textContent='It didn\'t send. Check your connection and try again.'}}return}
+ const a=b.dataset.tdo;
+ if(a==='pick'){tdPick=true;renderToday();const c=$('today').querySelector('.tdpk .pkc');c&&c.focus();return}
+ if(a==='load'){showTab('scan',true);return}
+ if(a==='start'||a==='done'){const c=document.querySelector(`#dxLive [data-dx="live"][data-v="${a==='start'?'out':'done'}"]`);if(c&&!c.disabled){c.click();tdLater()}else tdFlash($('dxLive'));return}
+ if(a==='rep'){const s=$('rDay');if(s&&s.value!==azDay(0)){s.value=azDay(0);s.dispatchEvent(new Event('change'))}const r=$('report');tdFlash(r);const i=$('rPk');if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}});
 function render(){const t=P.totals;
  $('hi').textContent='Hi, '+P.first+'!';{const vn=$('viewName');if(vn)vn.textContent=P.name||P.first}
  $('sub').textContent='Updated '+new Date(P.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Phoenix'});
@@ -385,7 +452,7 @@ function render(){const t=P.totals;
  <div class="tile"><span>Paid so far</span><b>${money(t.paid)}</b><small>${t.paidWeeks} ${t.paidWeeks===1?'week':'weeks'}</small></div>
  <div class="tile"><span>Packages</span><b>${(t.pk||0).toLocaleString()}</b><small>${t.days} ${t.days===1?'day':'days'} worked</small></div>
  <div class="tile"><span>Failed</span><b>${(t.f||0).toLocaleString()}</b><small>${t.pk?((t.f/t.pk)*100).toFixed(1)+'% of packages':'—'}</small></div>`;
- renderBadges();renderStart();renderTrain();renderWork();renderReport();renderRefer();renderWeek();renderRoute();renderCalc();renderUnd();renderScanCard();renderMyPk();tabDots();
+ renderBadges();renderStart();renderTrain();renderWork();renderReport();renderToday();renderRefer();renderWeek();renderRoute();renderCalc();renderUnd();renderScanCard();renderMyPk();tabDots();
  const c=P.contract;$('todo').innerHTML=false&&c?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
  renderHelp();
  $('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
@@ -491,7 +558,7 @@ function scanAdd(raw,how){const t=trk(raw);if(t.length<6||t.length>40)return 'ba
 function scanFlash(kind,t){const f=$('scFlash');if(!f)return;f.className='scflash '+kind;f.textContent=kind==='nt'?'No tracking number in that code. Try the barcode.':kind==='warn'?'⚠ Not assigned to you: '+t:kind==='ok'?'✓ '+t:kind==='dup'?'Already scanned: '+t:'That didn\'t look like a tracking number';clearTimeout(scanFlash.t);scanFlash.t=setTimeout(()=>{f.className='scflash'},1600)}
 function onCode(txt){if(PICK){const t=trk(txt);if(t.length<6)return;const f=PICK;PICK=null;beep(true);scanCloseUI().then(()=>f(t));return}const t=trk(txt),now=Date.now();if(t===lastHit.t&&now-lastHit.at<2500)return;lastHit={t,at:now};const r=scanAdd(txt,'cam');beep(r==='ok');scanFlash(r==='ok'&&(P.pkgs||[]).length&&!(P.pkgs||[]).includes(t)?'warn':r,t);scanList()}
 function scanList(){const n=scanned().length,c=$('scN');if(c)c.textContent=n;const l=$('scL');if(l){const N=P.pkn||{},nb=t=>N[t]?+N[t]:null,hasN=Object.keys(N).length>0;l.innerHTML=scanned().slice(0,60).sort((a,b)=>{const x=nb(a.t),y=nb(b.t);return x!=null&&y!=null?x-y:x!=null?-1:y!=null?1:0}).map(x=>`<div class="scrow"><span>${hasN?`<b class="mpn sc${N[x.t]?'':' none'}">${N[x.t]?'#'+e(N[x.t]):'—'}</b> `:''}${e(x.t)}${x.m?' <small>typed</small>':''}</span><button type="button" data-scrm="${e(x.t)}" aria-label="Remove ${e(x.t)}">×</button></div>`).join('')||'<p class="note" style="text-align:center;margin:14px 0">Point the camera at a package barcode.</p>'}renderScanCard()}
-function renderPkSum(){const el=$('pkSum'),t=$('tabScan');if(t)t.hidden=!P.crew;if(!el)return;if(!P.crew){el.innerHTML='';return}
+function renderPkSum(){const el=$('pkSum'),t=$('tabScan');if(t)t.hidden=!P.crew;try{renderToday()}catch(x){}if(!el)return;if(!P.crew){el.innerHTML='';return}
  const n=scanned().length,a=(P.pkgs||[]).length,nd=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===azDay(0)).length;
  el.innerHTML=`<div class="card pksum"><a href="#" class="pkl" data-go="scan"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span><span class="pkt"><b>Packages today</b><small>${n} scanned${a?' of '+a+' assigned':''}${nd?` · <span style="color:#ff8a80">${nd} not delivered</span>`:''}</small></span></a><button type="button" class="btn sm" data-scopen>Scan</button></div>`}
 function renderScanCard(){renderPkSum();const el=$('scan');if(!el)return;if(!P.crew){el.innerHTML='';return}const L=scanned(),n=L.length,plan=(P.plan||[]).find(x=>x.date===azDay(0));
@@ -641,17 +708,17 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
 let DO=null;
 async function mountDO(){try{const m=await import('./drvops.js?v=1');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DO)return DO.refresh(P);
- DO=m.mountDriverOps({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:pane('home'),help:pane('help'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('drvops',x)}}
+ DO=m.mountDriverOps({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:pane('home'),help:pane('help'),readOnly:RO||document.body.classList.contains('viewas')});renderToday()}catch(x){console.error('drvops',x)}}
 let B4M=null;
 async function mountB4(){try{const m=await import('./b4drv.js?v=1');
  if(B4M)return B4M.refresh(P);
- B4M=m.mountB4({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),train:$('train'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('b4',x)}}
+ B4M=m.mountB4({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),train:$('train'),readOnly:RO||document.body.classList.contains('viewas')});renderToday()}catch(x){console.error('b4',x)}}
 let DXM=null;
 async function mountDX(){try{const m=await import('./drvx.js?v=1');
  const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DXM)return DXM.refresh(P);
  DXM=m.mountDriverExtras({fs,P,key,fb:{doc,getDoc,setDoc,addDoc,collection,serverTimestamp},today:()=>azDay(0),
-  home:pane('home'),pay:pane('pay'),help:pane('help'),shrink,readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('drvx',x)}}
+  home:pane('home'),pay:pane('pay'),help:pane('help'),shrink,readOnly:RO||document.body.classList.contains('viewas')});renderToday()}catch(x){console.error('drvx',x)}}
 </script>
 <script src="offline.js?v=2"></script>
 </body>
