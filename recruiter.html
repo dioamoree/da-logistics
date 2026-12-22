@@ -116,7 +116,9 @@ input:focus,textarea:focus{border-color:var(--gold);outline:none}
 .card,.lead,.drv{transition:transform .2s,border-color .2s}.lead:hover{border-color:rgba(212,175,55,.45)}
 .conf{position:fixed;inset:0;pointer-events:none;z-index:100}
 @media (prefers-reduced-motion:reduce){.hglow,.rhero,.echart i{animation:none}}
-@media print{.rhero,.rnav{display:none}}
+@media print{.rhero,.rnav,.viewbar{display:none}}
+.viewbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border-radius:14px;background:rgba(127,231,255,.08);border:1px solid rgba(127,231,255,.4);font-size:14px}.viewbar a{color:#7fe7ff;font-weight:700;white-space:nowrap}
+body.viewas textarea{pointer-events:none;opacity:.85}body.viewas #outBtn{display:none}
 </style>
 </head>
 <body>
@@ -201,7 +203,7 @@ input:focus,textarea:focus{border-color:var(--gold);outline:none}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,setDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"});
 const auth=getAuth(app),fs=getFirestore(app);
 const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
@@ -237,12 +239,21 @@ $('lgForm').addEventListener('submit',async ev=>{ev.preventDefault();const em=$(
 $('lgForgot').addEventListener('click',async()=>{const em=$('lgEmail').value.trim();if(!em){lgErr('Type your email first.');return}try{await sendPasswordResetEmail(auth,em)}catch(x){}lgErr('If that email has an account, a reset link is on its way.',true)});
 $('outBtn').addEventListener('click',()=>signOut(auth));
 
+let VIEWAS=false;
 onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];clearInterval(statsT);U=u;ROLE=null;
  if(!u){$('who').textContent='';showOnly('loginBox');return}
  showOnly('loading');const em=(u.email||'').toLowerCase();let r=null;
  try{const s=await getDoc(doc(fs,'roles/'+em));if(s.exists())r=s.data()}catch(x){}
+ // Konnor or Bryan can open any recruiter's dashboard read-only: recruiter.html?as=<their email>
+ const TEAMX=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'],asEm=(new URLSearchParams(location.search).get('as')||'').toLowerCase();
+ if(TEAMX.includes(em)&&asEm){let ar=null;try{const s2=await getDoc(doc(fs,'roles/'+asEm));if(s2.exists())ar=s2.data()}catch(x){}
+  if(ar&&ar.role==='recruiter'){VIEWAS=true;document.body.classList.add('viewas');ROLE={m1:75,m1pk:500,m2:75,m2days:7,perPkg:.02,months:6,...ar,email:asEm};start();
+   $('who').innerHTML=`<a href="./#team" style="color:#e3c25a">← Back to app</a>`;
+   if(!$('viewBar'))$('dash').insertAdjacentHTML('afterbegin',`<div id="viewBar" class="viewbar"><span>👀 You're viewing <b>${e(first(ar.name)||asEm)}</b>'s dashboard exactly as they see it. View only.</span><a href="./#team">Back to app</a></div>`);return}}
  // Konnor or Bryan opening this page: keep them signed in (the main app shares this sign-in) and point them back.
- if(['konnorcleveland@gmail.com','bryandalogistics@gmail.com'].includes(em)&&(!r||r.role!=='recruiter')){showOnly('loginBox');$('lgEmail').value=em;lgErr('');const b=$('loginBox');if(b&&!$('teamNote')){b.insertAdjacentHTML('afterbegin','<div id="teamNote" style="padding:14px;border:1px solid rgba(212,175,55,.5);border-radius:14px;margin-bottom:16px"><b>You\'re signed in as '+(em.startsWith('konnor')?'Konnor':'Bryan')+'.</b><br>This page is for recruiters. <a href="./" style="color:#e3c25a">Go back to the main app →</a><br><span style="font-size:14px;opacity:.8">To see what a recruiter sees, add a recruiter on the Team page.</span></div>')}return}
+ if(['konnorcleveland@gmail.com','bryandalogistics@gmail.com'].includes(em)&&(!r||r.role!=='recruiter')){showOnly('loginBox');$('lgEmail').value=em;lgErr('');const b=$('loginBox');if(b&&!$('teamNote')){b.insertAdjacentHTML('afterbegin','<div id="teamNote" style="padding:14px;border:1px solid rgba(212,175,55,.5);border-radius:14px;margin-bottom:16px"><b>You\'re signed in as '+(em.startsWith('konnor')?'Konnor':'Bryan')+'.</b><br>This page is for recruiters. <a href="./" style="color:#e3c25a">Go back to the main app →</a><br><span style="font-size:14px;opacity:.8" id="teamRecs">To see what a recruiter sees, add a recruiter on the Team page.</span></div>')}
+  try{const q=await getDocs(collection(fs,'roles'));const L=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.role==='recruiter');if(L.length)$('teamRecs').innerHTML='See a recruiter\'s dashboard: '+L.map(x=>`<a style="color:#e3c25a" href="?as=${encodeURIComponent(x.id)}">${e(x.name||x.id)}</a>`).join(' · ')}catch(x){}
+  return}
  if(!r||r.role!=='recruiter'||r.active!==true){await signOut(auth);showOnly('loginBox');setMode(false);$('lgEmail').value=em;
   lgErr(r&&r.role==='recruiter'?'Your recruiter access is paused. Text Konnor at 520-370-2162.':"Konnor hasn't added this email as a recruiter yet. Text 520-370-2162.");return}
  ROLE={m1:75,m1pk:500,m2:75,m2days:7,perPkg:.02,months:6,...r,email:em};start()});
@@ -352,7 +363,7 @@ function keepUI(){const a=document.activeElement;return a&&a.id&&$('dash').conta
 function restoreUI(k){if(!k)return;const el=$(k.id);if(!el)return;el.value=k.v;el.focus();try{el.setSelectionRange(k.s,k.e2)}catch(x){}}
 
 // ---------- Saving a lead ----------
-async function saveLead(id,patch){const old=LEADS[id]||{};const v={appId:id,recruiter:ROLE.email,recruiterName:(ROLE.name||ROLE.email).slice(0,80),stage:old.stage||'contacted',notes:old.notes||'',reason:old.reason||'',...patch,updatedAt:serverTimestamp()};
+async function saveLead(id,patch){if(VIEWAS)return false;const old=LEADS[id]||{};const v={appId:id,recruiter:ROLE.email,recruiterName:(ROLE.name||ROLE.email).slice(0,80),stage:old.stage||'contacted',notes:old.notes||'',reason:old.reason||'',...patch,updatedAt:serverTimestamp()};
  v.notes=String(v.notes).slice(0,2000);v.reason=String(v.reason).slice(0,200);
  try{await setDoc(doc(fs,'leads/'+id),v);return true}catch(x){toastMsg(x.code==='permission-denied'?'Another recruiter is already working this lead.':"That didn't save. Check your connection.");return false}}
 let toastT;function toastMsg(t){const m=$('toast');m.textContent=t;m.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{m.hidden=true},4000)}
@@ -364,6 +375,7 @@ async function saveNotes(n){const el=$('notes_'+n);if(!el||!LEADS[n])return;if((
 async function copyText(t){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(x){}
  try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}
 document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t||!ROLE)return;
+ if(VIEWAS&&(t.dataset.claim||t.dataset.stage||t.dataset.fit||t.dataset.fitok)){ev.preventDefault();toastMsg('View only. '+(first(ROLE.name)||'The recruiter')+' makes these changes from their own sign-in.');return}
  if(t.dataset.tab){tab=t.dataset.tab;openFit=null;render();return}
  if(t.dataset.a==='share'||t.dataset.a==='copy'){const u=link(),txt='Looking for delivery work in Phoenix? D.A. Logistics pays $0.80 a package, every Friday. Apply here: '+u;
   if(t.dataset.a==='share'&&navigator.share){try{await navigator.share({text:txt});return}catch(x){if(x.name==='AbortError')return}}

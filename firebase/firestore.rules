@@ -213,7 +213,7 @@ service cloud.firestore {
 
     match /roles/{em} {
       allow get: if team() || (signedIn() && em == email());
-      allow list, write: if owner();
+      allow list, write: if team();
     }
     // A recruiter's work on one application: stage and notes. One recruiter per lead; the team can change anything.
     match /leads/{id} {
