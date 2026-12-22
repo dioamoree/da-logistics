@@ -481,5 +481,6 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
  if(t.dataset.fitok){const why=($('fitWhy').value||'').trim();if(!why){$('fitWhy').focus();$('fitWhy').placeholder='Add a short reason first';return}
   const id=t.dataset.fitok,notes=$('notes_'+id);if(await saveLead(id,{stage:'notfit',reason:why,...(notes?{notes:notes.value}:{})})){openFit=null;toastMsg('Marked not a fit.')}return}});
 </script>
+<script src="offline.js?v=1"></script>
 </body>
 </html>
