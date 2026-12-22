@@ -3,10 +3,10 @@
 // Bump VERSION on a deploy that changes this file's caching so old caches are cleared.
 // Scripts, styles, images, Firebase SDK, fonts: stale-while-revalidate (instant from cache, refreshed in the background).
 // Firestore / sign-in traffic is never cached (Firestore has its own offline storage).
-const VERSION='da-v2';
+const VERSION='da-v3';
 const SHELL=['./','index.html','driver.html','recruiter.html','apply.html','leaderboard.html','client.html','preview.html','partners.html','sign.html',
  'onboarding.js','contract.js','idscan.js','back.js','offline.js','insights.js','planner.js','eod.js','clients.js','apps.js','recboard.js',
- 'hrdash.html','da-theme.css','da-motion.js','ceo.js','ops.js','pkgs.js','pulse.js','ux.js','hr.js','hiring.js','w9.js','w9form.js','scanengine.js','drvx.js','drvops.js','drvx-admin.js','applicant.js','vendor/qrcode.js',
+ 'hrdash.html','da-theme.css','da-motion.js','ceo.js','ops.js','pkgs.js','pulse.js','ux.js','hr.js','hiring.js','w9.js','w9form.js','scanengine.js','scan.css','vendor/bd/ponyfill.js','vendor/bd/zxing_reader.wasm','b4.js','b4drv.js','b4rec.js','drvx.js','drvops.js','drvx-admin.js','applicant.js','vendor/qrcode.js',
  'vendor/html5-qrcode.min.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','favicon.png'];
 const BYPASS=/(firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseinstallations\.googleapis\.com|googleapis\.com\/(?!css))/;
 const SWR=/(gstatic\.com\/firebasejs|fonts\.googleapis\.com\/css|fonts\.gstatic\.com)/;

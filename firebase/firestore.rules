@@ -272,6 +272,15 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId; }
 
     // Route status a driver taps on their page (one record per driver, named by their private link).
+    match /late/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','date','reason','mins','note','at'])
+        && id == d().portal + '_' + d().date && isDate(d().date) && d().at == request.time
+        && d().reason in ['traffic','car','warehouse','personal','other']
+        && d().mins in [10,20,30,45,60]
+        && d().note is string && d().note.size() <= 120 && drvOK());
+    }
     match /live/{id} {
       allow read, delete: if team();
       allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','date','status','left','at'])

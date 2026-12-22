@@ -20,6 +20,10 @@ const me=()=>{const u=A().user;return (u&&u.email)||''},myOwn=()=>/bryan/i.test(
 const $=s=>document.querySelector(s);
 function dName(id){if(!id)return'';if(OWN[id])return OWN[id];const d=S().drivers.find(x=>x.id===id);return d?d.name:'Unknown driver'}
 const dFirst=id=>dName(id).split(' ')[0];
+// "Not picked up by us" (assign.js): those packages/numbers are never ours — skipped in gaps, counts, pie, cases.
+const isNPp=p=>!!(p&&p.in&&p.in.np);
+const npBtn=(x,dt)=>window.DAASSIGN?`<button type="button" class="btn ghost sm" onclick="DAASSIGN.notPickedUp('${E(x)}',{dt:'${E(dt)}'}).then(()=>DA.paint())">Not picked up by us</button>`:'';
+const rmBtn=p=>p.d&&window.DAASSIGN?`<button type="button" class="btn ghost sm" style="border-color:#e5534b;color:#ff9a92" onclick="DAASSIGN.removeFromDriver('${E(p.t)}',{dt:'${E(p.dt)}'}).then(()=>DA.paint())">Remove from ${E(dFirst(p.d))}</button>`:'';
 const tm=v=>v?new Date(v).toLocaleTimeString('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit'}):'';
 const numOK=n=>/^[0-9]{1,6}$/.test(String(n||''));
 async function merge(path,v){const D=A();if(D.merge)return D.merge(path,v);const m=await import(FS);await m.setDoc(m.doc(m.getFirestore(),path),v,{merge:true});return true}
@@ -37,7 +41,7 @@ const liveOf=(drv,dt)=>st.live.find(l=>l.driverId===drv&&l.date===dt);
 function pickupOf(drv,dt){const s=S().schedule.find(x=>x.driverId===drv&&x.date===dt);return s&&s.pickup||''}
 const nowHM=()=>new Date().toLocaleTimeString('en-GB',{timeZone:'America/Phoenix',hour:'2-digit',minute:'2-digit',hour12:false});
 // Where a package is now, in plain words.
-function status(p){const c=claimOf(p.t),d=p.d||p.by[0]||(p.und&&p.und.driverId)||'',who=d?' @'+dFirst(d):'';
+function status(p){if(p.in&&p.in.np)return{k:'np',cls:'np',line:'Not picked up by us'};const c=claimOf(p.t),d=p.d||p.by[0]||(p.und&&p.und.driverId)||'',who=d?' @'+dFirst(d):'';
  if(c&&CLAIM[c.status])return{k:c.status,cls:CLAIM[c.status][1],line:CLAIM[c.status][0]+who};
  if(p.und){const s=p.und.status||'open';if(s==='returned')return{k:'returned',cls:'due',line:'Returned to warehouse'+who};if(s==='redelivered'||s==='resolved')return{k:'delivered',cls:'ok',line:'Delivered later'+who};
   return{k:'und',cls:'bad',line:'Not delivered'+who+' · '+(REASON[p.und.reason]||'Other')}}
@@ -147,8 +151,8 @@ function rFind(){const el=$('#pgFind');const R=st.q.trim()?find(st.q):[];
  ${st.q.trim()?(R.length?R.map(p=>{const s=p.claimOnly?{cls:'bad',line:CLAIM[p.claimOnly.status][0]}:status(p),key=(p.t||'n')+'|'+p.dt,op=st.open===key;
   return`<div class="pgres"><button type="button" class="pgresh" data-pgopen="${E(key)}" aria-expanded="${op}"><span class="pgline"><b>${p.num?'#'+E(p.num):E(p.t.slice(-8))}</b> — ${E(s.line)}</span><span class="note">${E(p.t||'No tracking number')} · ${E(nice(p.dt))}</span></button>
   ${op?`<ul class="pgtl">${p.t?timeline(p.t).map(e=>`<li class="${e.bad?'bad':''}"><span>${E(nice(e.dt))} ${E(tm(e.at))}</span>${E(e.x)}</li>`).join(''):''}</ul>
-  <div class="pgcase"><label class="note" for="pgN_${E(key)}">Notes for this case</label><input id="pgN_${E(key)}" data-pgnote placeholder="e.g. Customer called 2pm, porch camera checked" maxlength="200" value="${E((claimOf(p.t)||{}).notes||'')}">
-  <div class="pgbtns">${Object.entries(CLAIM).filter(([k])=>k!=='missing').map(([k,[l,c]])=>`<button type="button" class="chipq pgc ${c}" data-pgclaim="${k}" data-pgkey="${E(key)}">${E(l)}</button>`).join('')}</div></div>`:''}</div>`}).join(''):`<p class="pgline" style="margin:8px 0 0"><b>${E(st.q.replace(/^#/,''))}</b> — Never scanned in <span class="note">(nothing in the last 45 days)</span></p>`):''}`;
+  <div class="pgcase"${isNPp(p)?' hidden':''}><label class="note" for="pgN_${E(key)}">Notes for this case</label><input id="pgN_${E(key)}" data-pgnote placeholder="e.g. Customer called 2pm, porch camera checked" maxlength="200" value="${E((claimOf(p.t)||{}).notes||'')}">
+  <div class="pgbtns">${Object.entries(CLAIM).filter(([k])=>k!=='missing').map(([k,[l,c]])=>`<button type="button" class="chipq pgc ${c}" data-pgclaim="${k}" data-pgkey="${E(key)}">${E(l)}</button>`).join('')}</div></div>`:''}${op&&!p.claimOnly?`<div class="pgbtns" style="margin-top:6px">${rmBtn(p)}${isNPp(p)?'':npBtn(p.t||p.num,p.dt)}</div>`:''}</div>`}).join(''):(()=>{const q0=st.q.trim().replace(/^#/,'').toUpperCase(),np=window.DAASSIGN&&DAASSIGN.isNP(q0);return`<p class="pgline" style="margin:8px 0 0"><b>${E(q0)}</b> — ${np?'<span class="pgst np">Not picked up by us</span>':'Never scanned in <span class="note">(nothing in the last 45 days)</span>'}</p>${np?'':`<div class="pgbtns" style="margin-top:6px">${npBtn(q0,today())}</div>`}`})()):''}`;
  const q=$('#pgQ');q.oninput=()=>{st.q=q.value;const c=q.selectionStart;rFind();const n=$('#pgQ');n.focus();try{n.setSelectionRange(c,c)}catch(x){}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pgopen],[data-pgclaim],[data-pgscanfind],[data-pgper],[data-pgrec],[data-pggap],[data-pgrng],[data-pgrsave],[data-pgtog],[data-pgcf]');if(!b)return;e.preventDefault();
  if(b.dataset.pgopen){st.open=st.open===b.dataset.pgopen?'':b.dataset.pgopen;rFind();return}
@@ -167,7 +171,7 @@ async function scanFind(){if(!window.DAScan){flash('Scanner not loaded','bad');r
  try{c=await window.DAScan.start($('#pgSFcam'),{onCode:async t=>{st.q=t;await close();rFind();const r=find(t)[0];if(r){st.open=r.t+'|'+r.dt;rFind()}}})}catch(x){flash('Camera didn\'t start','bad');close()}}
 
 // Morning count
-function morning(dt){const P=Object.values(day(dt)),rec=P.filter(p=>p.in),asg=rec.filter(p=>p.d),loaded=asg.filter(p=>p.by.includes(p.d)),drv=[...new Set(asg.map(p=>p.d))];
+function morning(dt){const P=Object.values(day(dt)),rec=P.filter(p=>p.in&&!p.in.np),asg=rec.filter(p=>p.d),loaded=asg.filter(p=>p.by.includes(p.d)),drv=[...new Set(asg.map(p=>p.d))];
  const out=drv.filter(d=>{const L=liveOf(d,dt);return (L&&L.status!=='loaded')||S().scans.some(s=>s.date===dt&&s.driverId===d)}),notLoaded=asg.filter(p=>!p.by.includes(p.d)&&!OWN[p.d]&&!p.und),un=rec.filter(p=>!p.d&&!p.by.length&&!p.und);
  const pus=drv.map(d=>pickupOf(d,dt)).filter(Boolean).sort();return{rec:rec.length,asg:asg.length,loaded:loaded.length,drv:drv.length,out:out.length,notLoaded,un,first:pus[0]||''}}
 function rMorning(){const el=$('#pgMorning'),dt=pkDay(),M=morning(dt);if(!M.rec){el.hidden=true;return}el.hidden=false;const late=dt===today()&&(nowHM()>='10:00'||(M.first&&nowHM()>=M.first));
@@ -179,7 +183,7 @@ function rMorning(){const el=$('#pgMorning'),dt=pkDay(),M=morning(dt);if(!M.rec)
 // Pie chart
 function period(){const t=today();if(st.period==='week'){const d=new Date(t+'T12:00:00Z'),wd=(d.getUTCDay()+6)%7;return[addDays(t,-wd),t,'This week']}if(st.period==='month')return[t.slice(0,8)+'01',t,'This month'];return[t,t,'Today']}
 function pieData(){const [a,b]=period(),cats={delivered:{},out:{},und:0,wh:0},seen=new Set();let total=0;
- days().filter(d=>d>=a&&d<=b).forEach(dt=>Object.values(day(dt)).forEach(p=>{const k=dt+'|'+p.t;if(seen.has(k))return;seen.add(k);total++;const s=status(p),drv=p.d||p.by[0]||'';
+ days().filter(d=>d>=a&&d<=b).forEach(dt=>Object.values(day(dt)).forEach(p=>{const k=dt+'|'+p.t;if(seen.has(k)||isNPp(p))return;seen.add(k);total++;const s=status(p),drv=p.d||p.by[0]||'';
   if(['und','returned','not_received','stolen','missing','wrong'].includes(s.k)&&s.k!=='wrong')cats.und++;else if(s.k==='delivered'||s.k==='found')cats.delivered[drv]=(cats.delivered[drv]||0)+1;else if(s.k==='out'||s.k==='wrong')cats.out[drv]=(cats.out[drv]||0)+1;else cats.wh++}));
  // Driver logs for the same days (only days with scanning) — if they say more were delivered than we tracked, show the gap.
  const tracked=new Set(days().filter(d=>d>=a&&d<=b));const logged=S().deliveries.filter(x=>tracked.has(x.date)).reduce((s,x)=>s+(+x.packages||0),0),sum=o=>Object.values(o).reduce((s,x)=>s+x,0);
@@ -200,10 +204,11 @@ function rPie(){const el=$('#pgPie'),D=pieData(),{cats,sum}=D,dl=sum(cats.delive
  <p class="pgcheck ${check===T?'ok':'bad'}" data-pgcheck="${check===T?1:0}">${check===T?'✓':'⚠'} Total ${T} = ${outer.map(x=>x[1]+' '+x[0].toLowerCase()).join(' + ')||'0'}${D.un?` <br><small>Drivers logged ${D.logged} but only ${D.logged-D.un} were tracked by scans — ${D.un} unaccounted.</small>`:''}</p>`}
 
 // Batch check (gaps in each driver's number sequence)
-function batches(dt){const P=Object.values(day(dt)),R=rangesFor(dt),by={};P.forEach(p=>{if(p.d)(by[p.d]=by[p.d]||[]).push(p)});
+function batches(dt){const P=Object.values(day(dt)),R=rangesFor(dt),by={};P.forEach(p=>{if(p.d&&!isNPp(p))(by[p.d]=by[p.d]||[]).push(p)});
+ const npn=new Set([...Object.keys(window.DAASSIGN&&DAASSIGN.npNums?DAASSIGN.npNums(dt):{}),...P.filter(p=>isNPp(p)&&p.num).map(p=>p.num)]);
  const ids=[...new Set([...Object.keys(by),...Object.keys(R)])];
  return ids.map(d=>{const mine=by[d]||[],nums=mine.map(p=>+p.num).filter(n=>n>0).sort((a,b)=>a-b),L=(R[d]&&R[d].length)?R[d]:(nums.length>=2?[{a:nums[0],b:nums[nums.length-1],auto:1}]:[]),have=new Set(nums);
-  const gaps=[];L.forEach(x=>{if(x.b-x.a>2000)return;for(let n=x.a;n<=x.b;n++)if(!have.has(n))gaps.push(n)});
+  const gaps=[];L.forEach(x=>{if(x.b-x.a>2000)return;for(let n=x.a;n<=x.b;n++)if(!have.has(n)&&!npn.has(String(n)))gaps.push(n)});
   const outside=L.length?nums.filter(n=>!L.some(x=>n>=x.a&&n<=x.b)):[];
   return{d,mine,nums,L,gaps,outside,noNum:mine.filter(p=>!p.num).length}}).sort((x,y)=>y.gaps.length-x.gaps.length||y.mine.length-x.mine.length)}
 function gapWhere(n,dt,owner){n=String(n);const p=Object.values(day(dt)).find(x=>x.num===n);const c=st.claims.find(x=>x.num===n&&x.date===dt&&!x.t);
@@ -217,7 +222,7 @@ function rRec(){const el=$('#pgRec'),dt=pkDay(),B=batches(dt),gaps=B.reduce((s,b
  el.innerHTML=`<div class="pgrow"><h3>Batch check</h3><span class="note">${E(nice(dt))}</span></div>
  <p class="note" style="margin:2px 0 8px">Each driver's handwritten numbers in order. A missing number shows where that package is now.</p>
  ${B.length?B.map(b=>{const op=st.recOpen===b.d,rg=b.L.map(x=>x.a+'–'+x.b).join(', ');return`<div class="scdrv"><button type="button" class="scdh" data-pgrec="${E(b.d)}" aria-expanded="${op}"><span><strong>${E(dName(b.d))}</strong><span class="note">${rg?'#'+E(rg)+(b.L[0].auto?' (from numbers)':b.L[0].def?' (every day)':''):'No range set'} · ${b.mine.length} package${b.mine.length===1?'':'s'}${b.noNum?' · '+b.noNum+' without a number':''}${b.outside.length?' · '+b.outside.length+' outside range':''}</span></span><b class="${b.gaps.length?'pgbadn':'pgokn'}">${b.gaps.length?b.gaps.length+' missing':'✓'}</b></button>
-  ${op?`<div class="pggaps">${b.gaps.slice(0,60).map(n=>{const w=gapWhere(n,dt,b.d),k=dt+'|'+n+'|'+b.d;return`<div class="pggap"><span class="pgline"><b>#${n}</b> — <span class="pgst ${w.cls}">${E(w.line)}</span></span><span class="pgbtns">${w.p&&w.p.d!==b.d?`<button type="button" class="chipq" data-pggap="${E(k)}" data-pga="give">Give to ${E(dFirst(b.d))}</button>`:''}${!w.p?`<button type="button" class="chipq" data-pggap="${E(k)}" data-pga="found">Found — scan it</button>`:''}<button type="button" class="chipq bad" data-pggap="${E(k)}" data-pga="missing">Mark missing</button></span></div>`}).join('')||'<p class="pgok" style="margin:4px 0">✓ No gaps in this batch.</p>'}
+  ${op?`<div class="pggaps">${b.gaps.slice(0,60).map(n=>{const w=gapWhere(n,dt,b.d),k=dt+'|'+n+'|'+b.d;return`<div class="pggap"><span class="pgline"><b>#${n}</b> — <span class="pgst ${w.cls}">${E(w.line)}</span></span><span class="pgbtns">${w.p&&w.p.d!==b.d?`<button type="button" class="chipq" data-pggap="${E(k)}" data-pga="give">Give to ${E(dFirst(b.d))}</button>`:''}${!w.p?`<button type="button" class="chipq" data-pggap="${E(k)}" data-pga="found">Found — scan it</button>`:''}${npBtn(String(n),dt)}<button type="button" class="chipq bad" data-pggap="${E(k)}" data-pga="missing">Mark missing</button></span></div>`}).join('')||'<p class="pgok" style="margin:4px 0">✓ No gaps in this batch.</p>'}
   ${b.outside.length?`<p class="note">Outside the range: ${b.outside.map(n=>'#'+n).join(', ')}</p>`:''}
   ${rngBox(b.d,b.L)}</div>`:''}</div>`}).join(''):'<p class="muted" style="margin:0 0 6px">No numbered packages assigned yet.</p>'}
  <div class="pgset"><button type="button" class="chipq ghost" data-pgrng="_new">+ Set a driver's number range</button>${st.rngEdit==='_new'?`<div class="pgrng"><select data-drv aria-label="Driver"><option value="${myOwn()}">${E(dFirst(myOwn()))} (me)</option>${drvs.map(d=>`<option value="${E(d.id)}">${E(d.name)}</option>`).join('')}</select>${rngInputs()}<button type="button" class="btn sm" data-pgrsave="_new">Save</button></div>`:''}</div>
@@ -250,14 +255,14 @@ function alerts(){const out=[];try{const t=today(),old=st.claims.filter(c=>CLAIM
 function start(){if(st.started||!window.DA||!A().watch)return;st.started=true;const W=(c,k)=>{try{A().watch(c,L=>{st[k]=L;st.ver++;if(A().view==='packages')render();try{A().alertsRefresh()}catch(e){}})}catch(e){}};W('claims','claims');W('ranges','ranges');W('live','live');observe()}
 (window.DA_RENDER=window.DA_RENDER||[]).push(v=>{start();render()});
 (window.DA_ALERTS=window.DA_ALERTS||[]).push(alerts);
-window.DAPKG={start,afterScan:(t,ctx)=>{window.DAPKG.hooked=true;afterScan(t,ctx)},find,status:t=>{for(const dt of days()){const p=day(dt)[t];if(p)return status(p).line}return'Never scanned in'},lookup:q=>find(q).map(p=>(p.num?p.num+' — ':'')+status(p).line),batches,pieData,morning,rangeOwner,ocrHook:null,get pad(){return st.pad},render,setClaim};
+window.DAPKG={start,afterScan:(t,ctx)=>{window.DAPKG.hooked=true;afterScan(t,ctx)},find,status:t=>{for(const dt of days()){const p=day(dt)[t];if(p)return status(p).line}return'Never scanned in'},lookup:q=>{if(window.DAASSIGN&&DAASSIGN.isNP(q))return [String(q).replace(/^#/,'').trim()+' — Not picked up by us'];return find(q).map(p=>(p.num?p.num+' — ':'')+status(p).line)},batches,pieData,morning,rangeOwner,ocrHook:null,get pad(){return st.pad},render,setClaim};
 
 const css=document.createElement('style');css.textContent=`
 .pgcard h3{margin:0}.pgrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
 .pgsearch{display:flex;gap:8px;margin:6px 0 4px}.pgsearch input{flex:1;min-width:0;font-size:17px}
 .pgres{border-top:1px solid var(--line,rgba(255,255,255,.08));padding:8px 0}.pgresh{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;background:none;border:0;color:inherit;padding:0;cursor:pointer;font:inherit}
 .pgline{font-size:15px;line-height:1.35;overflow-wrap:anywhere}.pgline b{color:var(--gold,#d4af37);font-size:17px}
-.pgst{font-weight:600}.pgst.ok{color:#8fe3a8}.pgst.bad{color:var(--bad,#ff8a80)}.pgst.due{color:#f3d77a}
+.pgst{font-weight:600}.pgst.ok{color:#8fe3a8}.pgst.bad{color:var(--bad,#ff8a80)}.pgst.due{color:#f3d77a}.pgst.np{color:#a9a49a;background:rgba(255,255,255,.07);border-radius:999px;padding:1px 8px;font-weight:600}
 .pgtl{list-style:none;margin:8px 0;padding:0 0 0 12px;border-left:2px solid rgba(212,175,55,.35)}.pgtl li{font-size:13px;margin:0 0 6px;overflow-wrap:anywhere}.pgtl li span{display:block;color:var(--soft,#a8a29a);font-size:12px}.pgtl li.bad{color:var(--bad,#ff8a80)}
 .pgcase input{width:100%;margin:4px 0 8px}.pgbtns{display:flex;flex-wrap:wrap;gap:6px}.chipq.pgc.bad,.chipq.bad{border-color:rgba(255,138,128,.5);color:#ffb4ab}.chipq.pgc.ok{border-color:rgba(143,227,168,.5);color:#8fe3a8}
 .pgflow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pgflow div{display:flex;flex-direction:column;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid rgba(212,175,55,.25);background:rgba(212,175,55,.05);min-width:64px}.pgflow b{color:var(--gold,#d4af37);font-size:20px}.pgflow span{font-size:12px;opacity:.85}.pgflow i{opacity:.5;font-style:normal}

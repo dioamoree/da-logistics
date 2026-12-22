@@ -300,10 +300,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 window.addEventListener('hashchange',()=>{if(location.hash!=='#assign')stopCam()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCam();else if(onView()&&st.mode==='scan')startCam()});
 
+// Ranges listener: if it starts before sign-in it is denied, so try again on the next paint.
+let rangesW=false;function watchRanges(){if(rangesW)return;rangesW=true;try{A().watch('ranges',L=>{st.ranges=L;st.sig='';if(onView())render()},()=>{rangesW=false})}catch(e){rangesW=false}}
 function start(){if(st.started||!window.DA||!A().section)return;st.started=true;
  A().section('assign',{title:'Assign packages',kicker:'Packages',note:'Tap a driver, then scan, tap or auto-assign by number.',owner:'assign',tile:{label:'Assign',num:()=>Object.values(intakeOf(today())).filter(isUn).length,sub:()=>'not assigned yet',hot:()=>false}});
- try{A().watch('ranges',L=>{st.ranges=L;st.sig='';if(onView())render()},()=>{})}catch(e){}
- (window.DA_RENDER=window.DA_RENDER||[]).push(v=>{if(v==='assign')render();else if(st.cam)stopCam();if(v==='packages')try{packagesBtn()}catch(e){}});
+ watchRanges();
+ (window.DA_RENDER=window.DA_RENDER||[]).push(v=>{watchRanges();if(v==='assign')render();else if(st.cam)stopCam();if(v==='packages')try{packagesBtn()}catch(e){}});
  if(onView())render(true);else if(A().view==='packages')try{packagesBtn()}catch(e){}}
 window.DAASSIGN={copyList,shareList,clientList,csvList,start,code,assignMany,undo,removeFromDriver,notPickedUp,restoreNP,isNP,npNums:dt=>npNums(dt||today()),render:()=>render(true),state:st,drivers:()=>drivers(today()),rangePlan:()=>rangePlan(today()),stopCam};
 (function boot(n){if(window.DA&&window.DA.section&&window.DA.S){start()}else if(n<200)setTimeout(()=>boot(n+1),100)})(0);

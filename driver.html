@@ -229,7 +229,8 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <script src="contract.js?v=20261222a"></script>
 <script src="onboarding.js?v=20261222a"></script>
 <script src="idscan.js?v=20261222a"></script>
-<script src="scanengine.js?v=20261222a"></script>
+<link rel="stylesheet" href="scan.css?v=1" data-dsv>
+<script src="scanengine.js?v=20261222c"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc as _setDoc,collection,addDoc as _addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -630,11 +631,15 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  await scanLoad();
- $('app').hidden=false;tabsOn();render();mountDX();mountDO()})();
+ $('app').hidden=false;tabsOn();render();mountDX();mountDO();mountB4()})();
 let DO=null;
 async function mountDO(){try{const m=await import('./drvops.js?v=1');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DO)return DO.refresh(P);
  DO=m.mountDriverOps({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:pane('home'),help:pane('help'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('drvops',x)}}
+let B4M=null;
+async function mountB4(){try{const m=await import('./b4drv.js?v=1');
+ if(B4M)return B4M.refresh(P);
+ B4M=m.mountB4({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),train:$('train'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('b4',x)}}
 let DXM=null;
 async function mountDX(){try{const m=await import('./drvx.js?v=1');
  const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
