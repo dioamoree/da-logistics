@@ -157,17 +157,45 @@ body{background:radial-gradient(1200px 500px at 50% -260px,rgba(212,175,55,.13),
 .pod .pb{width:100%;border-radius:12px 12px 6px 6px;display:grid;place-items:start center;padding-top:8px;transform-origin:50% 100%}
 .pod .pb b{font:700 26px 'Space Grotesk',sans-serif;color:#0b0b0b}
 .p1 .pb{height:110px;background:linear-gradient(160deg,#f6dd82,#c59f2a);box-shadow:0 10px 30px rgba(212,175,55,.3)}.p2 .pb{height:80px;background:linear-gradient(160deg,#e8e8e8,#9a9a9a)}.p3 .pb{height:60px;background:linear-gradient(160deg,#e0a46a,#9a5a2a)}
-#story{position:fixed;inset:0;z-index:9995;background:radial-gradient(800px 600px at 50% 20%,#2a2208,#0b0b0b 70%);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+#story{position:fixed;inset:0;z-index:9995;overflow:hidden;background:#0b0b0b;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 16px);--a:#d4af37;--b:#7a5a12}
 #story[hidden]{display:none}
-.sbars{display:flex;gap:4px}.sbars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}.sbars i b{display:block;height:100%;width:0;background:var(--gold)}
-.sbars i.done b{width:100%}.sbars i.on b{animation:sfill 4.2s linear forwards}@keyframes sfill{to{width:100%}}
-.sx{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 26px);background:none;border:0;color:var(--ink);font-size:34px;line-height:1;cursor:pointer;padding:6px 10px}
-.scard{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:10px 6px;cursor:pointer}
-.scard .sk{font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
-.scard .sb{font:700 clamp(40px,13vw,84px)/1.02 'Space Grotesk',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
-.scard.gold .sb{background:linear-gradient(160deg,#f6dd82,#c59f2a);-webkit-background-clip:text;background-clip:text;color:transparent}
-.scard .ss{font-size:18px;color:var(--gold2)}
-.snav{display:flex;gap:8px;justify-content:space-between}.snav .btn{flex:1}
+#story.t1{--a:#e3c25a;--b:#5b3d0a}#story.t2{--a:#f3d77a;--b:#2f4a1c}#story.t3{--a:#ffcf5c;--b:#5a2a0a}#story.t4{--a:#e9b949;--b:#1d3550}#story.t5{--a:#d4af37;--b:#3d1f4a}
+.sglow{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;z-index:0}
+.sglow.g1{width:120vw;height:120vw;max-width:900px;max-height:900px;left:-30vw;top:-35vw;background:radial-gradient(circle,var(--a),transparent 62%);animation:sdrift 9s ease-in-out infinite alternate}
+.sglow.g2{width:110vw;height:110vw;max-width:800px;max-height:800px;right:-40vw;bottom:-40vw;background:radial-gradient(circle,var(--b),transparent 65%);animation:sdrift 11s ease-in-out infinite alternate-reverse}
+@keyframes sdrift{to{transform:translate(8vw,6vh) scale(1.08)}}
+#story>*:not(.sglow){position:relative;z-index:1}
+.sbars{display:flex;gap:4px}.sbars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}.sbars i b{display:block;height:100%;width:0;background:#f5f1e6}
+.sbars i.done b{width:100%}.sbars i.on b{animation:sfill linear forwards}#story.paused .sbars i.on b{animation-play-state:paused}@keyframes sfill{to{width:100%}}
+.stop{display:flex;justify-content:space-between;align-items:center;margin-top:10px}.sbrand{display:flex;align-items:center;gap:8px;font:700 14px 'Space Grotesk',sans-serif;letter-spacing:.06em;color:#f5f1e6}.sbrand img{width:26px;height:26px;border-radius:7px}
+.sx{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);color:#f5f1e6;width:40px;height:40px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer}
+.scard{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:10px 4px;cursor:pointer;user-select:none;-webkit-user-select:none;max-width:560px;width:100%;margin:0 auto}
+.scard .sk{font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:rgba(245,241,230,.75)}
+.scard .sb{font:700 clamp(44px,14vw,92px)/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere;color:#f5f1e6;text-shadow:0 6px 30px rgba(0,0,0,.35)}
+.scard .sb.gold{background:linear-gradient(170deg,#fff3c4,#e3c25a 45%,#b8901f);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.scard .ss{font-size:19px;color:#f3d77a}.scard .ss2{font-size:14px;color:rgba(245,241,230,.6)}
+.schip{align-self:flex-start;padding:6px 12px;border-radius:99px;font-size:14px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}.schip.up{color:#9be7b0;border-color:rgba(155,231,176,.4)}.schip.down{color:#ff9d94;border-color:rgba(255,157,148,.4)}
+.sin{display:flex;flex-direction:column;gap:12px}.slogo{width:96px;height:96px;border-radius:24px;box-shadow:0 0 0 4px rgba(212,175,55,.25),0 20px 60px rgba(212,175,55,.35);animation:spulse 2.4s ease-in-out infinite}@keyframes spulse{50%{transform:scale(1.05)}}
+.shint{font-size:13px;color:rgba(245,241,230,.5);margin-top:18px}
+.sbarsC{display:flex;align-items:flex-end;gap:8px;height:170px;margin-top:14px;padding:12px;border-radius:18px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.08)}
+.sbc{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}.sbc i{display:flex;flex-direction:column-reverse;width:100%;height:var(--h);border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#fff7dc,#d9d2c3);transform-origin:50% 100%;animation:sgrow .7s cubic-bezier(.2,1.1,.3,1) var(--d) backwards;overflow:hidden}
+.sbc i u{display:block;width:100%;background:linear-gradient(180deg,#f3d77a,#b8901f)}.sbc.hl i{background:linear-gradient(180deg,#fff3c4,#e3c25a);box-shadow:0 0 24px rgba(227,194,90,.6)}.sbc.fut i{opacity:.25}
+.sbv{font:700 11px 'Space Grotesk',sans-serif;color:rgba(245,241,230,.8)}.sbd{font-size:12px;font-weight:700;color:rgba(245,241,230,.55)}@keyframes sgrow{from{transform:scaleY(0)}}
+.scmp{display:grid;gap:10px;margin-top:10px}.scmp div{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:10px;font-size:13px;color:rgba(245,241,230,.7)}.scmp i{height:12px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.scmp i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:99px;background:rgba(245,241,230,.55);animation:swide .9s cubic-bezier(.2,.8,.3,1) .2s backwards}.scmp .now i::after{background:linear-gradient(90deg,#b8901f,#f3d77a)}.scmp b{color:#f5f1e6;font-family:'Space Grotesk',sans-serif}@keyframes swide{from{width:0}}
+.ssplit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.ssplit div{padding:12px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08)}.ssplit span{display:block;font-size:12px;color:rgba(245,241,230,.6)}.ssplit b{font:700 17px 'Space Grotesk',sans-serif;color:#f3d77a}
+.spod{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin-top:16px}.spd{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sav{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:800 15px Inter,sans-serif;color:#141210;background:linear-gradient(145deg,#f6dd86,#c99a2a);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.spd.p1 .sav{width:60px;height:60px;font-size:19px;box-shadow:0 0 0 3px rgba(255,243,196,.35),0 10px 30px rgba(212,175,55,.5)}.spn{font-weight:700;font-size:14px}.spv{font:700 17px 'Space Grotesk',sans-serif;color:#f3d77a}
+.spb{width:100%;display:grid;place-items:center;font:800 24px 'Space Grotesk',sans-serif;color:#141210;border-radius:12px 12px 4px 4px;transform-origin:50% 100%;animation:sgrow .7s cubic-bezier(.2,1.2,.4,1) backwards}
+.spd.p1 .spb{height:100px;background:linear-gradient(170deg,#fff3c4,#d4af37);animation-delay:.25s}.spd.p2 .spb{height:72px;background:linear-gradient(170deg,#f2f2f2,#9a9a9a);animation-delay:.1s}.spd.p3 .spb{height:54px;background:linear-gradient(170deg,#f0b47a,#9a5a2a);animation-delay:.4s}
+.savs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.savs .sav{animation:spop .45s cubic-bezier(.2,1.4,.4,1) var(--d) backwards}.savs .sav.more{background:rgba(255,255,255,.15);color:#f5f1e6}.savs .sav.own{background:#141210;color:#f3d77a;border:2px solid #e3c25a;font-size:12px}@keyframes spop{from{transform:scale(0)}}
+.sring{display:flex;align-items:center;gap:16px;margin-top:14px}.sring svg{width:120px;height:120px;transform:rotate(-90deg)}.sring circle{fill:none;stroke-width:12}.rbg{stroke:rgba(255,255,255,.12)}.rfg{stroke:#e3c25a;stroke-linecap:round;stroke-dashoffset:var(--off);animation:sring 1.2s cubic-bezier(.2,.8,.3,1) .2s backwards}@keyframes sring{from{stroke-dashoffset:339.3}}
+.sring b{display:block;font:700 34px 'Space Grotesk',sans-serif;color:#f5f1e6}.sring span{font-size:14px;color:rgba(245,241,230,.65)}
+.swrap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.swrap div{padding:14px;border-radius:16px;background:rgba(0,0,0,.32);border:1px solid rgba(212,175,55,.3)}.swrap span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:rgba(245,241,230,.6)}
+.swrap b{font:700 24px 'Space Grotesk',sans-serif;color:#f5f1e6}.swrap small{margin-left:6px;font-size:13px;font-weight:700;color:rgba(245,241,230,.6)}.swrap small.up{color:#9be7b0}.swrap small.down{color:#ff9d94}
+.snav{display:flex;gap:8px;justify-content:space-between;max-width:560px;width:100%;margin:0 auto}.snav .btn{flex:1}.snav .btn.ghost{background:rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){.sglow{animation:none}.slogo{animation:none}}
 @media (prefers-reduced-motion:reduce){.sbars i.on b{animation:none;width:100%}}
 /* polish 3 */
 /* blur lives on a layer behind the header: a filter on the header itself would pin the bottom menu to the header */
@@ -2273,45 +2301,89 @@ function podium(){const tb=Q('#lbTable');if(!tb)return;const rows=[...tb.querySe
  p.innerHTML=ord.map(i=>{const r=rows[i];return`<a class="pod p${i+1}" href="${esc(r.id)}"><span class="pn">${esc((r.n||'').split(' ')[0])}</span><span class="pv">${esc(r.v)}<small>/day</small></span><div class="pb"><b>${i+1}</b></div></a>`}).join('');
  if(!quiet())p.querySelectorAll('.pb').forEach((b,j)=>b.animate?.({transform:['scaleY(0)','scaleY(1)']},{duration:520,delay:j*110,easing:'cubic-bezier(.2,1.2,.4,1)',fill:'backwards'}))}
 
-// ---------- Weekly story ----------
+// ---------- Weekly story ("Your week" recap) ----------
 function weekCards(){const t=today(),w0=monday(addDays(t,-7)<monday(t)&&t===monday(t)?addDays(t,-7):t),w1=addDays(w0,6),pw=addDays(w0,-7);
- const inW=(d,a,b)=>d>=a&&d<=b,dl=S.deliveries.filter(x=>inW(x.date,w0,w1)),pdl=S.deliveries.filter(x=>inW(x.date,pw,addDays(pw,6)));
+ // While the week is still going, compare with the same days of last week (Mon–today vs last Mon–same day)
+ const partial=w1>t,pEnd=partial?addDays(t,-7):addDays(pw,6);
+ const inW=(d,a,b)=>d>=a&&d<=b,dl=S.deliveries.filter(x=>inW(x.date,w0,w1)),pdl=S.deliveries.filter(x=>inW(x.date,pw,pEnd));
  const pk=dl.reduce((a,x)=>a+(+x.packages||0),0),ppk=pdl.reduce((a,x)=>a+(+x.packages||0),0),f=dl.reduce((a,x)=>a+(+x.failed||0),0);
- const st=periodStats(w0,w1>t?t:w1),pst=periodStats(pw,addDays(pw,6)),by={};dl.forEach(x=>{if(x.driver!==OWNERS)by[x.driver]=(by[x.driver]||0)+(+x.packages||0)});
- const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0],days={};dl.forEach(x=>days[x.date]=(days[x.date]||0)+(+x.packages||0));const best=Object.entries(days).sort((a,b)=>b[1]-a[1])[0];
- const crew=new Set(dl.map(x=>x.driver)).size,rng=nice(w0)+' – '+nice(w1);
- const pct=(a,b)=>b?Math.round((a-b)/b*100):null,pp=pct(pk,ppk),pr=pct(st.profit,pst.profit);
- return[{k:'Your week',big:rng,sub:'D.A. Logistics recap',tone:'gold'},
-  {k:'Packages delivered',big:pk.toLocaleString(),sub:pp===null?'First week on record':(pp>=0?'▲ ':'▼ ')+Math.abs(pp)+'% vs the week before'},
-  {k:'Profit',big:money(st.profit),sub:pr===null?'':(pr>=0?'▲ ':'▼ ')+Math.abs(pr)+'% vs the week before'},
-  {k:'Top driver',big:top?top[0]:'—',sub:top?top[1].toLocaleString()+' packages'+((badgesOf(top[0])[0])?' · ★ '+badgesOf(top[0])[0].l:''):''},
-  {k:'Best day',big:best?best[1].toLocaleString()+' packages':'—',sub:best?parse(best[0]).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}):''},
-  {k:'The crew',big:crew+' on the road',sub:(pk?(100-f/pk*100).toFixed(1):'100')+'% delivered without a failure',tone:'gold'}]}
-let stI=0,stT=0,stC=[];
-function openStory(){stC=weekCards();stI=0;let o=Q('#story');if(!o){o=document.createElement('div');o.id='story';o.setAttribute('role','dialog');o.setAttribute('aria-label','Your week');document.body.append(o)}
+ const st=periodStats(w0,partial?t:w1),pst=periodStats(pw,pEnd),by={};dl.forEach(x=>{if(x.driver!==OWNERS)by[x.driver]=(by[x.driver]||0)+(+x.packages||0)});
+ const days=[...Array(7)].map((_,i)=>{const d=addDays(w0,i),L=dl.filter(x=>x.date===d);return{d,pk:L.reduce((a,x)=>a+(+x.packages||0),0),own:L.filter(x=>x.driver===OWNERS).reduce((a,x)=>a+(+x.packages||0),0),future:d>t}});
+ const best=days.reduce((m,x)=>x.pk>(m?m.pk:0)?x:m,null),tops=Object.entries(by).sort((a,b)=>b[1]-a[1]),crew=tops.map(x=>x[0]);
+ const ownPk=days.reduce((a,x)=>a+x.own,0),share=ratesOn(w0).konnorShare,clean=pk?Math.max(0,100-f/pk*100):100,worked=days.filter(x=>x.pk>0).length;
+ const pct=(a,b)=>b?Math.round((a-b)/b*100):null,rng=nice(w0)+' – '+nice(w1);
+ const W={w0,w1,rng,pk,ppk,f,profit:st.profit,pprofit:pst.profit,rev:st.rev,days,best,tops,crew,ownPk,share,clean,worked,pp:pct(pk,ppk),pr:pct(st.profit,pst.profit),partial};
+ return[{type:'intro',tone:'t0',W},{type:'packages',tone:'t1',W},{type:'profit',tone:'t2',W},{type:'top',tone:'t3',W},{type:'best',tone:'t4',W},{type:'crew',tone:'t5',W},{type:'wrap',tone:'t0',W}]}
+let stI=0,stT=0,stC=[],stPause=false;
+const STDUR=5200,ini2=n=>String(n||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+let chipSame=false;const chip=v=>v===null?'<span class="schip">First week on record</span>':`<span class="schip ${v>=0?'up':'down'}">${v>=0?'▲':'▼'} ${Math.abs(v)}% vs ${chipSame?'same days last week':'last week'}</span>`;
+function weekBars(W,hl){const max=Math.max(1,...W.days.map(x=>x.pk));
+ return`<div class="sbarsC">${W.days.map((x,i)=>`<div class="sbc${hl&&x.d===hl?' hl':''}${x.future?' fut':''}"><span class="sbv">${x.pk||''}</span><i style="--h:${Math.max(x.pk?6:2,Math.round(x.pk/max*100))}%;--d:${i*70}ms"><u style="height:${x.pk?Math.round(x.own/x.pk*100):0}%"></u></i><span class="sbd">${'MTWTFSS'[i]}</span></div>`).join('')}</div>`}
+function cardHtml(c){const W=c.W;chipSame=!!W.partial;
+ if(c.type==='intro')return`<div class="sin"><img src="icon-512.png?v=4" alt="" class="slogo"><span class="sk">D.A. LOGISTICS · WEEKLY RECAP</span><b class="sb gold">Your week</b><span class="ss">${esc(W.rng)}</span><span class="shint">Tap the right side to keep going →</span></div>`;
+ if(c.type==='packages')return`<span class="sk">Packages delivered</span><b class="sb" data-count="${W.pk}">${W.pk.toLocaleString()}</b>${chip(W.pp)}${weekBars(W)}<span class="ss2">Gold = Konnor &amp; Bryan · ${W.worked} ${W.worked===1?'day':'days'} on the road</span>`;
+ if(c.type==='profit'){const mx=Math.max(1,Math.abs(W.profit),Math.abs(W.pprofit));return`<span class="sk">Profit this week</span><b class="sb gold" data-count="${W.profit}" data-money="1">${money(W.profit)}</b>${chip(W.pr)}
+  <div class="scmp"><div><span>${W.partial?'Same days last wk':'Last week'}</span><i style="--w:${Math.round(Math.max(0,W.pprofit)/mx*100)}%"></i><b>${money(W.pprofit)}</b></div><div class="now"><span>This week</span><i style="--w:${Math.round(Math.max(0,W.profit)/mx*100)}%"></i><b>${money(W.profit)}</b></div></div>
+  <div class="ssplit"><div><span>Konnor</span><b>${money(W.profit*W.share)}</b></div><div><span>Bryan</span><b>${money(W.profit*(1-W.share))}</b></div><div><span>Revenue</span><b>${money(W.rev)}</b></div></div>`}
+ if(c.type==='top'){const t=W.tops;if(!t.length)return`<span class="sk">Top driver</span><b class="sb">—</b><span class="ss">No driver deliveries yet this week.</span>`;
+  const b=badgesOf(t[0][0])[0],pod=[t[1],t[0],t[2]].map((x,i)=>x?`<div class="spd p${[2,1,3][i]}"><span class="sav">${esc(ini2(x[0]))}</span><span class="spn">${esc(x[0].split(' ')[0])}</span><span class="spv">${x[1].toLocaleString()}</span><div class="spb">${[2,1,3][i]}</div></div>`:'<div></div>').join('');
+  return`<span class="sk">Driver of the week</span><b class="sb gold">${esc(t[0][0])}</b><span class="ss">${t[0][1].toLocaleString()} packages${b?' · ★ '+esc(b.l):''}</span><div class="spod">${pod}</div>`}
+ if(c.type==='best'){if(!W.best)return`<span class="sk">Best day</span><b class="sb">—</b><span class="ss">No deliveries logged yet.</span>`;
+  return`<span class="sk">Best day</span><b class="sb">${esc(parse(W.best.d).toLocaleDateString('en-US',{weekday:'long'}))}</b><span class="ss"><b data-count="${W.best.pk}">${W.best.pk.toLocaleString()}</b> packages · ${esc(nice(W.best.d))}</span>${weekBars(W,W.best.d)}`}
+ if(c.type==='crew'){const R=54,C=2*Math.PI*R,off=C*(1-W.clean/100);return`<span class="sk">The crew</span><b class="sb"><span data-count="${W.crew.length}">${W.crew.length}</span> on the road</b>
+  <div class="savs">${W.crew.slice(0,10).map((n,i)=>`<span class="sav" style="--d:${i*60}ms" title="${esc(n)}">${esc(ini2(n))}</span>`).join('')}${W.crew.length>10?`<span class="sav more">+${W.crew.length-10}</span>`:''}${W.ownPk?'<span class="sav own" title="Konnor & Bryan">K&amp;B</span>':''}</div>
+  <div class="sring"><svg viewBox="0 0 128 128"><circle cx="64" cy="64" r="${R}" class="rbg"/><circle cx="64" cy="64" r="${R}" class="rfg" style="stroke-dasharray:${C.toFixed(1)};--off:${off.toFixed(1)}"/></svg><div><b>${W.clean.toFixed(1)}%</b><span>delivered with no failure</span></div></div>
+  <span class="ss2">${W.f} failed of ${W.pk.toLocaleString()} packages</span>`}
+ return`<span class="sk">That's a wrap</span><b class="sb gold">${esc(W.rng)}</b><div class="swrap">
+  <div><span>Packages</span><b>${W.pk.toLocaleString()}</b>${W.pp!==null?`<small class="${W.pp>=0?'up':'down'}">${W.pp>=0?'▲':'▼'}${Math.abs(W.pp)}%</small>`:''}</div>
+  <div><span>Profit</span><b>${money(W.profit)}</b>${W.pr!==null?`<small class="${W.pr>=0?'up':'down'}">${W.pr>=0?'▲':'▼'}${Math.abs(W.pr)}%</small>`:''}</div>
+  <div><span>Top driver</span><b>${esc(W.tops[0]?W.tops[0][0].split(' ')[0]:'—')}</b>${W.tops[0]?`<small>${W.tops[0][1].toLocaleString()} pk</small>`:''}</div>
+  <div><span>Best day</span><b>${W.best?esc(parse(W.best.d).toLocaleDateString('en-US',{weekday:'short'})):'—'}</b>${W.best?`<small>${W.best.pk.toLocaleString()} pk</small>`:''}</div>
+  <div><span>Crew</span><b>${W.crew.length}</b><small>drivers</small></div><div><span>No-fail rate</span><b>${W.clean.toFixed(1)}%</b></div></div><span class="ss2">Share it with the team ↓</span>`}
+function countUp(el){const to=+el.dataset.count,isM=!!el.dataset.money;if(quiet()||!isFinite(to)){return}const t0=performance.now(),dur=900;
+ const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3),v=to*e;el.textContent=isM?money(v):Math.round(v).toLocaleString();if(k<1&&el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function openStory(){stC=weekCards();stI=0;stPause=false;let o=Q('#story');if(!o){o=document.createElement('div');o.id='story';o.setAttribute('role','dialog');o.setAttribute('aria-label','Your week');document.body.append(o)}
  o.hidden=false;document.body.style.overflow='hidden';showCard()}
-function showCard(){const o=Q('#story'),c=stC[stI];clearTimeout(stT);
- o.innerHTML=`<div class="sbars">${stC.map((_,i)=>`<i class="${i<stI?'done':i===stI?'on':''}"><b></b></i>`).join('')}</div>
- <button type="button" class="sx" data-sclose aria-label="Close">×</button>
- <div class="scard ${c.tone||''}"><span class="sk">${esc(c.k)}</span><b class="sb">${esc(c.big)}</b><span class="ss">${esc(c.sub||'')}</span></div>
- <div class="snav"><button type="button" class="btn ghost sm" data-sprev ${stI?'':'disabled'}>Back</button><button type="button" class="btn sm" data-sshare>Share</button><button type="button" class="btn sm" data-snext>${stI===stC.length-1?'Done':'Next'}</button></div>`;
- if(!quiet())o.querySelector('.scard').animate?.({opacity:[0,1],transform:['translateY(14px) scale(.98)','none']},{duration:320,easing:'cubic-bezier(.2,.8,.3,1)'});
- if(stI===stC.length-1&&!quiet())setTimeout(()=>confetti&&confetti(90),250);
- stT=setTimeout(()=>{if(Q('#story')&&!Q('#story').hidden&&stI<stC.length-1){stI++;showCard()}},quiet()?600000:4200)}
+function showCard(){const o=Q('#story'),c=stC[stI];clearTimeout(stT);o.className=c.tone;
+ o.innerHTML=`<div class="sglow g1"></div><div class="sglow g2"></div><div class="sbars">${stC.map((_,i)=>`<i class="${i<stI?'done':i===stI?'on':''}"><b style="animation-duration:${STDUR}ms"></b></i>`).join('')}</div>
+ <div class="stop"><span class="sbrand"><img src="icon-192.png?v=4" alt="">D.A. Logistics</span><button type="button" class="sx" data-sclose aria-label="Close">×</button></div>
+ <div class="scard st-${c.type}" aria-live="polite">${cardHtml(c)}</div>
+ <div class="snav"><button type="button" class="btn ghost sm" data-sprev ${stI?'':'disabled'}>Back</button><button type="button" class="btn sm sshare" data-sshare>${c.type==='wrap'?'Share my week':'Share'}</button><button type="button" class="btn sm" data-snext>${stI===stC.length-1?'Done':'Next'}</button></div>`;
+ if(!quiet()){o.querySelector('.scard').animate?.({opacity:[0,1],transform:['translateY(18px) scale(.97)','none']},{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'});
+  o.querySelectorAll('.scard > *').forEach((el,i)=>el.animate?.({opacity:[0,1],transform:['translateY(10px)','none']},{duration:420,delay:80+i*70,easing:'cubic-bezier(.2,.8,.3,1)',fill:'backwards'}))}
+ o.querySelectorAll('[data-count]').forEach(countUp);
+ if(stI===stC.length-1&&!quiet())setTimeout(()=>window.confetti&&confetti(120),300);
+ if(c.type==='top'&&!quiet())setTimeout(()=>window.confetti&&confetti(50),500);
+ stT=setTimeout(()=>{if(Q('#story')&&!Q('#story').hidden&&!stPause&&stI<stC.length-1){stI++;showCard()}},quiet()?600000:STDUR)}
 function closeStory(){clearTimeout(stT);const o=Q('#story');if(o)o.hidden=true;document.body.style.overflow=''}
-async function shareCard(){const c=stC[stI],cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
- const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#1a1607');g.addColorStop(1,'#0b0b0b');x.fillStyle=g;x.fillRect(0,0,1080,1350);
- x.fillStyle='#d4af37';x.font='700 44px "Space Grotesk",sans-serif';x.fillText('D.A. Logistics',80,130);x.fillStyle='#a8a29a';x.font='500 40px "Space Grotesk",sans-serif';x.fillText(c.k.toUpperCase(),80,520);
- x.fillStyle='#f5f1e6';let fs=150;x.font=`700 ${fs}px "Space Grotesk",sans-serif`;while(x.measureText(c.big).width>920&&fs>60){fs-=8;x.font=`700 ${fs}px "Space Grotesk",sans-serif`}x.fillText(c.big,80,700);
- x.fillStyle='#d4af37';x.font='500 46px "Space Grotesk",sans-serif';x.fillText(c.sub||'',80,800);x.fillStyle='#d4af37';x.fillRect(80,1180,920,6);
- x.fillStyle='#a8a29a';x.font='500 34px "Space Grotesk",sans-serif';x.fillText(stC[0].big,80,1250);
+// Share: one picture of the card on screen, or the whole week on the last card
+async function shareCard(){const c=stC[stI],W=c.W,cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+ const g=x.createRadialGradient(540,260,40,540,500,1100);g.addColorStop(0,'#3a2e0c');g.addColorStop(.55,'#141109');g.addColorStop(1,'#0b0b0b');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+ const F=(w,sz)=>`${w} ${sz}px "Space Grotesk",Inter,sans-serif`,gold='#e3c25a';
+ x.fillStyle=gold;x.font=F(700,44);x.fillText('D.A. Logistics',80,120);x.fillStyle='#a8a29a';x.font=F(500,34);x.fillText('Week of '+W.rng,80,172);
+ const fit=(t,max,sz,w)=>{let s=sz;x.font=F(w||700,s);while(x.measureText(t).width>max&&s>40){s-=6;x.font=F(w||700,s)}};
+ if(c.type==='wrap'||c.type==='intro'){const items=[['PACKAGES',W.pk.toLocaleString()],['PROFIT',money(W.profit)],['TOP DRIVER',W.tops[0]?W.tops[0][0].split(' ')[0]:'—'],['BEST DAY',W.best?parse(W.best.d).toLocaleDateString('en-US',{weekday:'long'}):'—'],['CREW',String(W.crew.length)],['NO-FAIL RATE',W.clean.toFixed(1)+'%']];
+  x.fillStyle='#f5f1e6';x.font=F(700,96);x.fillText('Our week',80,330);
+  items.forEach((it,i)=>{const cx=80+(i%2)*470,cy=420+Math.floor(i/2)*270;x.fillStyle='rgba(212,175,55,.10)';x.strokeStyle='rgba(212,175,55,.45)';x.lineWidth=3;x.beginPath();x.roundRect?x.roundRect(cx,cy,440,230,28):x.rect(cx,cy,440,230);x.fill();x.stroke();
+   x.fillStyle='#a8a29a';x.font=F(600,30);x.fillText(it[0],cx+32,cy+64);x.fillStyle=i%2?gold:'#f5f1e6';fit(it[1],380,88);x.fillText(it[1],cx+32,cy+170)})}
+ else{const lbl=c.type==='packages'?'PACKAGES DELIVERED':c.type==='profit'?'PROFIT THIS WEEK':c.type==='top'?'DRIVER OF THE WEEK':c.type==='best'?'BEST DAY':'THE CREW';
+  const big=c.type==='packages'?W.pk.toLocaleString():c.type==='profit'?money(W.profit):c.type==='top'?(W.tops[0]?W.tops[0][0]:'—'):c.type==='best'?(W.best?parse(W.best.d).toLocaleDateString('en-US',{weekday:'long'}):'—'):W.crew.length+' on the road';
+  const sub=c.type==='packages'?(W.pp===null?'':(W.pp>=0?'▲ ':'▼ ')+Math.abs(W.pp)+'% vs last week'):c.type==='profit'?(W.pr===null?'':(W.pr>=0?'▲ ':'▼ ')+Math.abs(W.pr)+'% vs last week'):c.type==='top'?(W.tops[0]?W.tops[0][1].toLocaleString()+' packages':''):c.type==='best'?(W.best?W.best.pk.toLocaleString()+' packages':''):W.clean.toFixed(1)+'% delivered with no failure';
+  x.fillStyle='#a8a29a';x.font=F(600,40);x.fillText(lbl,80,470);x.fillStyle=c.type==='profit'||c.type==='top'?gold:'#f5f1e6';fit(big,920,170);x.fillText(big,80,660);x.fillStyle=gold;x.font=F(500,48);x.fillText(sub,80,750);
+  if(c.type==='packages'||c.type==='best'){const max=Math.max(1,...W.days.map(d=>d.pk));W.days.forEach((d,i)=>{const h=Math.round(d.pk/max*300),bx=80+i*132,by=1130;x.fillStyle=c.type==='best'&&W.best&&d.d===W.best.d?gold:'rgba(245,241,230,.85)';x.fillRect(bx,by-h,96,h);x.fillStyle='#a8a29a';x.font=F(600,30);x.fillText('MTWTFSS'[i],bx+36,by+44)})}}
+ x.fillStyle=gold;x.fillRect(80,1230,920,5);x.fillStyle='#a8a29a';x.font=F(500,30);x.fillText('Phoenix · every package, every day',80,1290);
  const blob=await new Promise(r=>cv.toBlob(r,'image/png')),file=new File([blob],'DA-week.png',{type:'image/png'});
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:'D.A. Logistics: '+c.k+' '+c.big});return}}catch(e){if(e.name==='AbortError')return}
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:'D.A. Logistics, week of '+W.rng});return}}catch(e){if(e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='DA-week.png';document.body.append(a);a.click();a.remove();toast('Saved the picture')}
 document.addEventListener('click',e=>{if(e.target.closest('[data-story]')){openStory();return}if(!e.target.closest('#story'))return;
  if(e.target.closest('[data-sclose]'))return closeStory();if(e.target.closest('[data-sshare]'))return shareCard();
  if(e.target.closest('[data-sprev]')){stI=Math.max(0,stI-1);return showCard()}
- if(e.target.closest('[data-snext]')||e.target.closest('.scard')){if(stI<stC.length-1){stI++;showCard()}else closeStory()}});
+ if(e.target.closest('[data-snext]')){if(stI<stC.length-1){stI++;showCard()}else closeStory();return}
+ // Tap the left third to go back, anywhere else to go forward (like stories)
+ const sc=e.target.closest('.scard');if(sc){const r=sc.getBoundingClientRect();if(e.clientX<r.left+r.width/3){if(stI>0){stI--;showCard()}}else if(stI<stC.length-1){stI++;showCard()}else closeStory()}});
+// Press and hold to pause
+document.addEventListener('pointerdown',e=>{if(e.target.closest('#story .scard')){stPause=true;Q('#story')?.classList.add('paused')}});
+document.addEventListener('pointerup',()=>{if(stPause){stPause=false;const o=Q('#story');if(o&&!o.hidden){o.classList.remove('paused');clearTimeout(stT);stT=setTimeout(()=>{if(!o.hidden&&!stPause&&stI<stC.length-1){stI++;showCard()}},2500)}}});
 document.addEventListener('keydown',e=>{if(Q('#story')&&!Q('#story').hidden){if(e.key==='Escape')closeStory();if(e.key==='ArrowRight'&&stI<stC.length-1){stI++;showCard()}if(e.key==='ArrowLeft'&&stI>0){stI--;showCard()}}});
 
 const prev=window.afterPaint;window.afterPaint=function(){prev&&prev();try{if(view==='home'){hello();sparks();growBars()}else grown=false;if(view==='drivers')podium()}catch(e){console.warn(e)}};
