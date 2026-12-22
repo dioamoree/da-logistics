@@ -276,7 +276,7 @@ const azDay=(add=0)=>{const d=new Date(Date.now()+add*864e5);return d.toLocaleDa
 // Sign-up: ID barcode → license photo → plate → contract filled in from the ID.
 const done1=()=>!!(INFO&&INFO.legalName&&INFO.address),done2=()=>{const d=P.docs.license||{};return!!(d.onFile||d.pending||sent.license||(INFO&&INFO.licPhoto))},
  done3=()=>{const d=P.docs.plate||{};return!!(INFO&&INFO.plateNo&&(d.onFile||d.pending||sent.plate||INFO.platePhoto))},done4=()=>CST==='signed'||!!(P.onFile&&P.onFile.contract);
-function renderStart(){const el=$('start'),all=[done1(),done2(),done3(),done4()],n=all.filter(Boolean).length;
+function renderStart(){if(P.gone){$('start').innerHTML='';return}const el=$('start'),all=[done1(),done2(),done3(),done4()],n=all.filter(Boolean).length;
  if(n===4&&!edit1){el.innerHTML=`<div class="card"><b>You're signed up ✓</b><p class="note" style="margin:4px 0 0">ID, plate and agreement are done.${(P.docs.license||{}).onFile&&(P.docs.plate||{}).onFile?'':' We\'ll check your photos soon.'}</p></div>`;return}
  const f=scan1||INFO||{},num=(i,ok)=>`<span class="num${ok?' ok':''}">${ok?'✓':i}</span>`;
  const s1=done1()&&!edit1?`<p class="note" style="margin:2px 0 0">${e(INFO.legalName)} · ${e(INFO.address)}${INFO.licExp?' · expires '+e(nice(INFO.licExp)):''} <a href="#" data-s="edit1" style="color:var(--gold)">Change</a></p>`
@@ -455,14 +455,14 @@ function render(){const t=P.totals;
  renderBadges();renderStart();renderTrain();renderWork();renderReport();renderToday();renderRefer();renderWeek();renderRoute();renderCalc();renderUnd();renderScanCard();renderMyPk();tabDots();
  const c=P.contract;$('todo').innerHTML=false&&c?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
  renderHelp();
- $('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
+ if(P.gone){$('docs').innerHTML='<p class="note">Nothing needed from you. Your pay history is on the Pay tab.</p>'}else{$('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
   const st=pend?'<span class="pill due">Sent, waiting for review</span>':d.onFile?`<span class="pill ${d.expDays!=null&&d.expDays<0?'overdue':d.expDays!=null&&d.expDays<=30?'due':'paid'}">${d.expDays!=null&&d.expDays<0?'Expired':'On file'}${d.exp?' · expires '+e(nice(d.exp)):''}</span>`:'<span class="pill overdue">Needed</span>';
   return`<div class="card"><div class="doc"><b>${l}</b>${st}</div>${d.rejected&&!pend?'<p class="note bad" style="margin:6px 0 0">Your last photo couldn\'t be used. Please send a clear photo.</p>':''}
   <details class="up" ${!d.onFile&&!pend&&done1()&&done2()&&done3()&&done4()?'open':''}><summary style="cursor:pointer;color:var(--gold);font-weight:600">${d.onFile||pend?'Send a new photo':'Upload a photo'}</summary>
   <label>Expiration date<input type="date" id="x_${k}" value="${e(d.exp||'')}"></label>
   <label class="btn ghost" style="display:flex;cursor:pointer">Take or choose a photo<input type="file" accept="image/*" id="f_${k}" hidden></label>
   <p class="note" id="m_${k}" style="margin:8px 0 0">Make sure every word is readable.</p></details></div>`}).join('');
- [['license'],['insurance']].forEach(([k])=>$('f_'+k).addEventListener('change',ev=>upload(k,ev.target)));
+ [['license'],['insurance']].forEach(([k])=>$('f_'+k).addEventListener('change',ev=>upload(k,ev.target)))}
  $('weeks').innerHTML=P.weeks.length?P.weeks.slice().reverse().map((w,i)=>`<div class="card"><button type="button" class="wk" data-i="${P.weeks.length-1-i}" aria-expanded="false"><div class="top"><div><b>${e(nice(w.w))} – ${e(nice(w.end))}</b><div class="meta"><span class="pill ${e(w.st)}">${SN[w.st]||e(w.st)}</span> ${w.pk} packages${w.f?' · '+w.f+' failed':''}${w.st==='paid'&&w.paidOn?' · paid '+e(nice(w.paidOn)):w.payday&&w.st!=='carried'?' · payday '+e(nice(w.payday)):''}</div></div><div class="amt">${money(w.total)}</div></div></button><div class="det" hidden></div></div>`).join(''):'<p class="note">No deliveries yet.</p>';
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('.wk');if(!b)return;const w=P.weeks[+b.dataset.i],d=b.nextElementSibling,open=d.hidden;
@@ -495,7 +495,7 @@ async function trSave(x,lid,picks){const r=await getDoc(doc(fs,'training/'+key))
  if(lid){if(TR.attempts[lid])return 'taken';TR.attempts={...TR.attempts,[lid]:{picks,at:Date.now()}}}
  TR={...TR,...x};const v={driverId:P.driverId,portal:key,lessons:OB.lessons.filter(l=>trDone(l.id)).map(l=>l.id),attempts:TR.attempts,hbName:TR.hbName,hbVer:TR.hbVer,hbDate:TR.hbDate,at:serverTimestamp()};
  if(Object.keys(TR.resets).length)v.resets=TR.resets;await setDoc(doc(fs,'training/'+key),v);return 'ok'}
-function renderTrain(){const el=$('train');if(!OB.lessons.length){el.innerHTML='';return}
+function renderTrain(){const el=$('train');if(P.gone||!OB.lessons.length){el.innerHTML='';return}
  const N=OB.lessons.length,n=trN(),hb=hbOk(),all=n===N&&hb;
  if(all&&trOpen!=='all'&&!trOpen){el.innerHTML=`<div class="card"><b>Training complete ✓</b><p class="note" style="margin:4px 0 0">All ${N} lessons passed · handbook signed ${e(nice(TR.hbDate))}. <a href="#" data-t="all" style="color:var(--gold)">Review lessons</a></p></div>`;return}
  const rows=OB.lessons.map((l,i)=>{const ok=trDone(l.id),open=trOpen===l.id;
@@ -628,7 +628,7 @@ addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}if(scanOpen){s
 const pushLayer=k=>{try{history.pushState({layer:k},'',location.href)}catch(x){}},dropLayer=k=>{if(history.state&&history.state.layer===k){popSkip=true;history.back()}};
 document.addEventListener('click',ev=>{const b=ev.target.closest('#dtab [data-tab],[data-go]');if(!b)return;ev.preventDefault();showTab(b.dataset.tab||b.dataset.go,true)});
 function tabsOn(){let all=false;try{all=sessionStorage.dtabAll==='1'}catch(x){}document.body.classList.toggle('all',all);$('dtab').hidden=all;showTab(location.hash.slice(1)||'home')}
-function tabDots(){const d=$('dotLearn');if(d)d.hidden=!(OB.lessons.length&&(trN()<OB.lessons.length||!hbOk()))}
+function tabDots(){const d=$('dotLearn');if(d)d.hidden=!(!P.gone&&OB.lessons.length&&(trN()<OB.lessons.length||!hbOk()))}
 // ---------- This week ----------
 const dayOf=(w,i)=>{const[y,m,d]=w.split('-').map(Number);const x=new Date(y,m-1,d+i);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 function renderWeek(){const el=$('week'),W=P.wk;if(!el)return;if(!W||!P.crew&&!(P.totals&&P.totals.pk)){el.innerHTML='';return}
@@ -704,7 +704,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  await scanLoad();
- $('app').hidden=false;tabsOn();render();mountDX();mountDO();mountB4()})();
+ $('app').hidden=false;tabsOn();render();if(!P.gone){mountDX();mountDO();mountB4()}})();
 let DO=null;
 async function mountDO(){try{const m=await import('./drvops.js?v=1');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DO)return DO.refresh(P);

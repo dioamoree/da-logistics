@@ -29,12 +29,14 @@ const pk12=p=>{if(!p)return'';const [h,m]=String(p).split(':').map(Number);if(is
 async function merge(path,v){const D=A();if(D.merge)return D.merge(path,v);const m=await import(FS);await m.setDoc(m.doc(m.getFirestore(),path),v,{merge:true});return true}
 
 // Drivers shown as chips: everyone who said yes for today (by pickup time), anyone already holding packages today, Konnor and Bryan.
+const bl=id=>(S().drivers||[]).some(d=>d.id===id&&d.status==='Blacklisted');
 function drivers(dt){const IN=intakeOf(dt),sch=(S().schedule||[]).filter(x=>x.date===dt),yes={};
- sch.forEach(x=>{if(x.reply==='yes'&&x.driverId)yes[x.driverId]=x.pickup||''});
+ // Blacklisted drivers are never offered work; one still holding packages today shows last so they can be moved off.
+ sch.forEach(x=>{if(x.reply==='yes'&&x.driverId&&!bl(x.driverId))yes[x.driverId]=x.pickup||''});
  const has=new Set(Object.values(IN).map(v=>v.d).filter(Boolean)),ids=new Set([...Object.keys(yes),...has]);
- if(st.sel)ids.add(st.sel);
+ if(st.sel&&!bl(st.sel))ids.add(st.sel);
  const L=[...ids].filter(id=>!OWN[id]&&S().drivers.some(d=>d.id===id)).map(id=>({id,pickup:yes[id]||'',yes:id in yes}));
- L.sort((a,b)=>(b.yes-a.yes)||(a.pickup||'99').localeCompare(b.pickup||'99')||dName(a.id).localeCompare(dName(b.id)));
+ L.sort((a,b)=>(bl(a.id)-bl(b.id))||(b.yes-a.yes)||(a.pickup||'99').localeCompare(b.pickup||'99')||dName(a.id).localeCompare(dName(b.id)));
  const mine=myOwn(),other=mine==='own:konnor'?'own:bryan':'own:konnor';
  L.push({id:mine,pickup:'',own:1},{id:other,pickup:'',own:1});return L}
 function others(dt){const shown=new Set(drivers(dt).map(x=>x.id)),w=A().working||(()=>true);
@@ -234,7 +236,7 @@ function shell(box){css();
 
 function chips(dt){const IN=intakeOf(dt),all=Object.values(IN).filter(v=>!v.np),un=all.filter(v=>!v.d).length;
  const L=drivers(dt).map(x=>{const n=all.filter(v=>v.d===x.id).length,u=x.own?0:usual(x.id),pct=u?Math.min(1,n/u):0;
-  return`<button type="button" class="asc" data-asdrv="${E(x.id)}" aria-pressed="${st.sel===x.id}"><b>${E(dFirst(x.id))}${x.own?` <small style="display:inline">(${x.id===myOwn()?'me':'partner'})</small>`:''}</b><span class="n">${n}</span><small>${x.pickup?'pickup '+E(pk12(x.pickup)):x.own?'owner route':x.yes?'working':'not on crew'}${u?' · usual '+u:''}</small>${u?`<span class="asbar${n>u?' over':''}"><i style="transform:scaleX(${pct.toFixed(3)})"></i></span>`:''}</button>`}).join('');
+  return`<button type="button" class="asc" data-asdrv="${E(x.id)}" aria-pressed="${st.sel===x.id}"${bl(x.id)?' style="opacity:.55"':''}><b>${E(dFirst(x.id))}${x.own?` <small style="display:inline">(${x.id===myOwn()?'me':'partner'})</small>`:''}</b><span class="n">${n}</span><small>${bl(x.id)?'Blacklisted · move these off':x.pickup?'pickup '+E(pk12(x.pickup)):x.own?'owner route':x.yes?'working':'not on crew'}${u?' · usual '+u:''}</small>${u?`<span class="asbar${n>u?' over':''}"><i style="transform:scaleX(${pct.toFixed(3)})"></i></span>`:''}</button>`}).join('');
  const O=others(dt);
  return`<button type="button" class="asc un" data-assrc="un" aria-pressed="${st.mode==='tap'&&st.src==='un'}"><b>Unassigned</b><span class="n">${un}</span><small>${all.length} received</small></button>${L}${O.length?`<button type="button" class="asc add" data-asmore aria-expanded="${st.more}"><b>${st.more?'Less':'+ '+O.length}</b><small>${st.more?'':'more'}</small></button>`:''}${st.more?O.map(d=>`<button type="button" class="asc" data-asdrv="${E(d.id)}" aria-pressed="${st.sel===d.id}"><b>${E(d.name.split(' ')[0])}</b><span class="n">${all.filter(v=>v.d===d.id).length}</span><small>not on today's crew</small></button>`).join(''):''}`}
 
@@ -250,7 +252,7 @@ function runsC(nums){const n=[...new Set(nums.map(Number).filter(x=>x>0))].sort(
 function blockLine(id,dt){const IN=intakeOf(dt),L=Object.entries(IN).filter(([t,v])=>v.d===id&&!v.np),nums=L.map(([,v])=>v.num).filter(Boolean);if(!L.length)return'';
  const gN=L.filter(([,v])=>v.g).length,nx=L.filter(([t,v])=>v.num&&!v.g).map(([,v])=>+v.num).sort((a,b)=>a-b)[0];
  return`<div class="asblk" data-asblk><b>${E(dFirst(id))}</b>: ${nums.length?E(runsC(nums)):'no numbers yet'} · ${L.length} total${L.length>nums.length?` <span class="asnote" style="display:inline">(${L.length-nums.length} without a number)</span>`:''}<br><span data-asgrabn>${gN} of ${L.length} grabbed</span>${nums.length?` · <span data-asnext>${nx?`Next to grab: <b>#${nx}</b>`:'✓ All numbered grabbed'}</span>`:''}</div>`}
-function splitDrivers(dt){return drivers(dt).filter(x=>!x.own)}
+function splitDrivers(dt){return drivers(dt).filter(x=>!x.own&&!bl(x.id))}
 function splitPlan(dt){const IN=intakeOf(dt),npSet=new Set([...Object.keys(npNums(dt)),...Object.values(IN).filter(v=>v.np&&v.num).map(v=>String(v.num))]);
  const un=Object.entries(IN).filter(([t,v])=>isUn(v)&&v.num&&/^[0-9]{1,6}$/.test(String(v.num))).sort((a,b)=>(+a[1].num-+b[1].num)||a[0].localeCompare(b[0])),
   none=Object.entries(IN).filter(([t,v])=>isUn(v)&&!(v.num&&/^[0-9]{1,6}$/.test(String(v.num)))).map(([t])=>t),D=splitDrivers(dt),N=un.length;

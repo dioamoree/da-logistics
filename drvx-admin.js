@@ -29,7 +29,7 @@ function watch(){if(watching||!D()||!D().watch||!(D().S&&D().S.loaded))return;wa
 function card(sec,id,where){let el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;el.className='card dxa';el.style.marginTop='16px';where==='top'?sec.prepend(el):sec.appendChild(el)}return el}
 
 // ---- tonight's leaderboard text ----
-function boardText(dt){const d=D(),day=dt||d.today(),by={};(d.S.deliveries||[]).filter(x=>x.date===day&&x.driver!==d.OWNERS).forEach(x=>by[x.driver]=(by[x.driver]||0)+(+x.packages||0));
+function boardText(dt){const d=D(),day=dt||d.today(),by={};(d.S.deliveries||[]).filter(x=>x.date===day&&x.driver!==d.OWNERS&&!(d.S.drivers||[]).some(y=>y.name===x.driver&&y.status==='Blacklisted')).forEach(x=>by[x.driver]=(by[x.driver]||0)+(+x.packages||0));
  const R=Object.entries(by).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);if(!R.length)return'';const tot=R.reduce((a,[,n])=>a+n,0),medal=['🥇','🥈','🥉'];
  return `D.A. Logistics — ${d.nice?d.nice(day):day} 🏆\n`+R.slice(0,5).map(([n,k],i)=>`${medal[i]||(i+1)+'.'} ${short(n)} — ${k} pkgs`).join('\n')+`\nTeam total: ${tot} packages by ${R.length} driver${R.length===1?'':'s'}. Great work today! 💪`}
 window.DA_DRVX={boardText,X};
