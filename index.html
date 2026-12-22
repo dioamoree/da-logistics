@@ -18,14 +18,17 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
+.undrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.undrow:first-of-type{border-top:0}
+.undtrk{font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--gold);background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:3px 8px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.undact{display:flex;gap:6px;align-items:center}.undact select{margin:0;min-height:36px;padding:4px 8px;max-width:200px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png?v=4"><meta name="theme-color" content="#0b0b0b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <script>window.fbReady=new Promise(r=>window.fbResolve=r)</script>
-<script src="contract.js?v=20261220c"></script>
-<script src="onboarding.js?v=20261220c"></script>
-<script src="insights.js?v=20261221a" defer></script>
-<script src="planner.js?v=20261221a" defer></script>
+<script src="contract.js?v=20261221b"></script>
+<script src="onboarding.js?v=20261221b"></script>
+<script src="insights.js?v=20261221b" defer></script>
+<script src="planner.js?v=20261221b" defer></script>
 <script type="module">
 // Firebase: sign-in and database. The rest of the app talks to `db` and `user` exactly as before.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -544,6 +547,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <datalist id="accts"></datalist>
 <div class="card" id="repCard" style="margin-bottom:12px;border-color:var(--gold)" hidden></div>
 <div class="card" id="planCard" style="margin-bottom:12px"></div>
+<div class="card" id="undCard" style="margin-bottom:12px"></div>
 <div class="card" id="schCard" style="margin-bottom:12px"></div>
 <div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3>Driver board</h3><span class="note" id="logSum"></span></div><div class="achips" id="opsAccts"></div><div id="opsBoard"></div></div>
 <h3 style="font-size:20px;margin:24px 0 8px">Driver deliveries</h3>
@@ -827,7 +831,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
 
 const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:0.5,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}]};
-const S={roles:[],leads:[],recstats:[],pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
+const S={undeliv:[],roles:[],leads:[],recstats:[],pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
 let db=null,user=null,myId=null,editId=null,wk=monday(today()),range='7',dFilter='cur',hFilter='others',aRange='month',lbRange='30',bulk=[],sheetText='';
 const hrsOf=h=>{if(!h.start||!h.end)return +h.hours||0;const [a,b]=h.start.split(':').map(Number),[c,d]=h.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return Math.round(m/60*100)/100};
 const hrRate=(n,dt=today())=>{const r=R();return+rateAt((r.hrRates||{})[n],(r.hrRateChanges||{})[n],dt)||0};
@@ -1029,6 +1033,7 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
  // Recruiters
  S.leads.filter(l=>l.stage==='recommended').forEach(l=>{const ap=S.applications.find(x=>x.id===l.id);if(!ap)return;A('Drivers',`<strong>${esc(l.recruiterName||recInfo(l.recruiter).name)}</strong> recommended <strong>${esc(ap.name||'an applicant')}</strong>. <a href="#apps">Review the application</a>`)});
  if(S.owner)S.roles.filter(r=>r.role==='recruiter').forEach(r=>{const e=recEarn(r);if(e.owed>0)A('Money',`<strong>${esc(r.name)}</strong> is owed ${money(e.owed)} in recruiter pay. <a href="#team">Pay or review</a>`)});
+ {const o=S.undeliv.filter(x=>(x.status||'open')==='open');if(o.length)A('Drivers',`<strong>${o.length} undeliverable package${o.length>1?'s':''}</strong> reported by drivers ${o.length>1?'are':'is'} still open. <a href="#log">Review</a>`,o.some(x=>x.date<addDays(today(),-2)))}
  (window.DA_ALERTS||[]).forEach(f=>{try{(f()||[]).forEach(a=>A(a.cat||'Drivers',a.html,a.hot))}catch(e){console.error(e)}});
  out.forEach(a=>a.key=alertKey(a));const shown=out.filter(a=>!dismissedNow(a.key));shown.cleared=out.length-shown.length;
  return shown.sort((a,b)=>(b.hot?1:0)-(a.hot?1:0))}
@@ -1180,6 +1185,31 @@ function renderAccts(){const{all,out}=acctLists(),av=$('#fAcct').value.trim(),dr
  $('#accts').innerHTML=all.map(a=>`<option value="${esc(a)}">`).join('');
  const show=acctMore||list.length<8?[...list]:list.slice(0,6),left=list.length-show.length;if(all.includes(av)&&!show.includes(av))show.push(av);
  $('#acctChips').innerHTML=show.map(a=>`<button type="button" class="chip" data-acct="${esc(a)}" aria-pressed="${a===av}">${esc(a)}</button>`).join('')+(left?`<button type="button" class="chip" data-more style="border-style:dashed">+ ${left} more</button>`:'')}
+// Packages a driver couldn't deliver, sent from their page as undeliv/<portal>_<tracking>. The team sorts out each one.
+const UREASON={address:'Address wrong or doesn\'t exist',access:'Gate, code or building access',closed:'Business closed',signature:'Needs a signature, nobody home',nosafe:'No safe place to leave it',refused:'Customer refused',damaged:'Damaged package',unsafe:'Dog or unsafe',other:'Other'};
+const USTAT={open:'Open',returned:'Returned to warehouse',redelivered:'Delivered later',resolved:'Resolved'};
+let undAll=false,undQ='';
+const undDrv=x=>S.drivers.find(d=>d.id===x.driverId);
+function renderUnd(){const el=$('#undCard');if(!el)return;if(el.contains(document.activeElement)&&document.activeElement.matches('input,select,textarea'))return;
+ const all=S.undeliv.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0)),open=all.filter(x=>(x.status||'open')==='open'),q=undQ.trim().toUpperCase();
+ let L=undAll?all:open;if(q)L=all.filter(x=>String(x.tracking).includes(q)||(undDrv(x)?.name||'').toUpperCase().includes(q));
+ const byR={};open.forEach(x=>byR[x.reason]=(byR[x.reason]||0)+1);
+ el.innerHTML=`<div class="row" style="justify-content:space-between"><h3>Undeliverable packages</h3><div class="seg sm"><button type="button" data-undall="0" aria-pressed="${!undAll}">Open (${open.length})</button><button type="button" data-undall="1" aria-pressed="${undAll}">All</button></div></div>
+ <p class="note" style="margin:4px 0 8px">Drivers report these from their page with the tracking number. ${open.length?Object.entries(byR).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${esc(UREASON[k]||k).toLowerCase()}`).join(' · '):'Nothing open right now.'}</p>
+ ${all.length>4?`<input type="search" id="undQ" placeholder="Search tracking number or driver" value="${esc(undQ)}" style="margin-bottom:8px">`:''}
+ ${L.slice(0,40).map(x=>{const d=undDrv(x),st=x.status||'open';return`<div class="undrow"><div style="min-width:0"><div class="row" style="gap:8px;align-items:center"><button type="button" class="undtrk" data-undcopy="${esc(x.tracking)}" title="Copy">${esc(x.tracking)}</button>${x.img?`<a href="#" data-undimg="${esc(x.id)}" class="note" style="color:var(--gold)">Photo</a>`:''}</div>
+  <div class="note">${d?dlink(d.name):'Unknown driver'} · ${esc(nice(x.date))} · ${esc(UREASON[x.reason]||'Other')}</div>${x.note?`<div class="note" style="color:var(--ink)">“${esc(x.note)}”</div>`:''}${x.teamNote?`<div class="note">Team: ${esc(x.teamNote)}</div>`:''}</div>
+  <div class="undact"><select data-undst="${esc(x.id)}" aria-label="Status for ${esc(x.tracking)}">${Object.entries(USTAT).map(([k,l])=>`<option value="${k}" ${k===st?'selected':''}>${l}</option>`).join('')}</select><button type="button" class="btn ghost sm" data-undnote="${esc(x.id)}">Note</button></div></div>`}).join('')||`<p class="muted" style="margin:6px 0 0">${q?'No matches.':undAll?'No packages reported yet.':'All clear. Nothing waiting.'}</p>`}
+ ${L.length>40?`<p class="note">Showing 40 of ${L.length}. Search to find others.</p>`:''}`;
+ const qi=$('#undQ');if(qi)qi.oninput=()=>{undQ=qi.value;const p=qi.selectionStart;qi.blur();renderUnd();const n=$('#undQ');if(n){n.focus();n.setSelectionRange(p,p)}}}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-undall],[data-undcopy],[data-undimg],[data-undnote]');if(!t||!t.closest('#undCard'))return;e.preventDefault();
+ if(t.dataset.undall!=null){undAll=t.dataset.undall==='1';renderUnd();return}
+ if(t.dataset.undcopy){try{await navigator.clipboard.writeText(t.dataset.undcopy);toast('Copied '+t.dataset.undcopy)}catch(x){toast(t.dataset.undcopy)}return}
+ const x=S.undeliv.find(y=>y.id===(t.dataset.undimg||t.dataset.undnote));if(!x)return;
+ if(t.dataset.undimg){const w=window.open('','_blank');if(w){w.document.title=x.tracking;w.document.body.style.cssText='margin:0;background:#000';const i=w.document.createElement('img');i.src=x.img;i.style.cssText='max-width:100%';w.document.body.appendChild(i)}return}
+ const n=prompt('Note for '+x.tracking+' (seen by the team only)',x.teamNote||'');if(n===null)return;if(await save('undeliv/'+x.id,{...x,teamNote:n.trim().slice(0,300),updatedBy:user.email}))toast('Saved note')});
+document.addEventListener('change',async e=>{const t=e.target.closest('[data-undst]');if(!t)return;const x=S.undeliv.find(y=>y.id===t.dataset.undst);if(!x)return;t.blur();
+ if(await save('undeliv/'+x.id,{...x,status:t.value,statusAt:Date.now(),updatedBy:user.email}))toast('Marked '+USTAT[t.value].toLowerCase()+': '+x.tracking)});
 // Days a driver said Yes but has no delivery logged. Excused ones don't count.
 function noShows(d,from=''){const t=today();return S.schedule.filter(x=>x.driverId===d.id&&x.reply==='yes'&&!x.excused&&x.date<t&&x.date>=from&&!S.deliveries.some(y=>y.driver===d.name&&y.date===x.date)).map(x=>x.date).sort()}
 // Scorecard: three checks, each shown with its number. Grade A = all three met, then B, C, D. Fewer than 3 days worked = New.
@@ -1212,7 +1242,7 @@ function renderSched(){const el=$('#schCard');if(!el)return;const dt=schDate(),L
  ${next?`<a class="btn" style="text-decoration:none;display:flex;justify-content:center;align-items:center;margin-bottom:10px" href="${esc(smsHref(next.d,dt))}" data-schask="${esc(next.d.id)}">Text next driver: ${esc(next.d.name.split(' ')[0])}</a>`:R.length&&!todo.length&&!wait.length?'':''}${R.length?`<button type="button" class="btn ghost sm" data-bcopen style="margin-bottom:10px">Text the crew…</button>`:''}
  ${R.map(({d,r})=>`<div class="schrow"><div><strong>${dlink(d.name)}</strong><div class="note">${r.reply==='yes'?'<span style="color:var(--gold)">Working</span>'+(r.via==='page'?' · answered on their page':''):r.reply==='no'?'Off'+(r.via==='page'?' · answered on their page':''):r.asked?'Asked '+esc(tm(r.asked))+', waiting':d.phone?'Not asked yet':'<span style="color:var(--bad)">No phone number</span>'}</div></div>
   <div class="schact">${d.phone?`<a class="btn ghost sm" href="${esc(smsHref(d,dt))}" data-schask="${esc(d.id)}" aria-label="Text ${esc(d.name)}">Text</a>`:''}<button type="button" class="btn sm ${r.reply==='yes'?'':'ghost'}" data-schrep="${esc(d.id)}|yes" aria-pressed="${r.reply==='yes'}">Yes</button><button type="button" class="btn sm ${r.reply==='no'?'':'ghost'}" data-schrep="${esc(d.id)}|no" aria-pressed="${r.reply==='no'}">No</button></div></div>`).join('')||'<p class="muted">No active or trial drivers.</p>'}`}
-function renderLog(){renderReports();renderSched();renderOps();const opts=[OWNERS,...S.drivers.filter(working).map(d=>d.name)];if(!document.activeElement?.closest('#bRows'))renderBulk();
+function renderLog(){renderReports();renderUnd();renderSched();renderOps();const opts=[OWNERS,...S.drivers.filter(working).map(d=>d.name)];if(!document.activeElement?.closest('#bRows'))renderBulk();
  let cur=$('#fDriver').value;if(!cur||(!opts.includes(cur)&&!editId))cur=opts[1]||OWNERS;
  const all=opts.includes(cur)?opts:[...opts,cur];
  $('#fDriver').innerHTML=all.map(o=>`<option>${esc(o)}</option>`).join('');$('#fDriver').value=cur;
@@ -1405,7 +1435,15 @@ function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
  return{first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
-  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||''}))}}
+  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||''})),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl)}}
+// Extra driver-page data: this week's goal math, routes from the route plan, and their rank this month (rank only, no other names).
+function portalExtra(d,dl){const t=today(),w=monday(t),r=ratesOn(t),m=t.slice(0,7);
+ const plan=[t,addDays(t,1)].map(dt=>{const p=S.schedule.find(x=>x.id==='plan_'+dt),a=p&&p.assign&&p.assign[d.id];return a&&!a.noShow&&a.account?{date:dt,account:String(a.account),pk:+a.pk||0}:null}).filter(Boolean);
+ const mo={};S.deliveries.forEach(x=>{if(x.date.slice(0,7)===m&&x.date<=t&&x.driver!==OWNERS)mo[x.driver]=(mo[x.driver]||0)+(+x.packages||0)});
+ const mine=mo[d.name]||0,ranked=Object.values(mo).filter(v=>v>0).length,rank=mine?1+Object.values(mo).filter(v=>v>mine).length:0;
+ const days={};dl.forEach(x=>{if(x.date>=addDays(t,-27)&&x.date<=t)days[x.date]=(days[x.date]||0)+(+x.packages||0)});
+ return{wk:{w,rate:+r.driverRate||0,tiers:(r.tiers||[]).map(x=>({min:+x.min,bonus:+x.bonus})),cleanBonus:+r.cleanBonus||0,weekMin:+r.weekMin||0,showUp:+r.showUp||0,showUpMin:+r.showUpMin||0},
+  plan,rank:{n:rank,of:ranked,pk:mine},days}}
 // Incentives a driver earned: show-up bonuses on their deliveries plus every bonus or extra pay added for them (weekly, referral, emergency route…). Deductions don't count.
 function incOf(name,from,to){const inR=dt=>(!from||dt>=from)&&(!to||dt<=to);
  return cents(S.deliveries.filter(d=>d.driver===name&&inR(d.date)).reduce((a,d)=>a+(rowCalc(d).show||0),0)+S.extras.filter(x=>x.driver===name&&+x.amount>0&&inR(x.date||'')).reduce((a,x)=>a+(+x.amount),0))}
@@ -1445,13 +1483,13 @@ const repOpen=()=>S.reports.filter(r=>r.status==='sent').sort((a,b)=>(a.date||''
 function renderReports(){const el=$('#repCard');if(!el)return;const L=repOpen();el.hidden=!L.length;if(!L.length){el.innerHTML='';return}
  el.innerHTML=`<h3>Driver reports <span class="note">${L.length} waiting</span></h3>${L.map(r=>{const d=S.drivers.find(x=>x.id===r.driverId),dup=d&&S.deliveries.some(x=>x.driver===d.name&&x.date===r.date);
   return`<div class="schrow" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><div style="display:flex;gap:10px;align-items:flex-start;min-width:0;flex:1 1 220px">${String(r.img||'').startsWith('data:image/jpeg;base64,')?`<button type="button" data-repimg="${esc(r.id)}" style="flex:none;padding:0;border:0;background:none;cursor:pointer" aria-label="See scanner photo"><img src="${esc(r.img)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"></button>`:''}
-  <div><strong>${esc(d?d.name:'Unknown driver')}</strong><div class="note">${esc(nice(r.date))} · ${esc(r.account||'no account')} · <b>${+r.packages||0} packages</b>${+r.failed?` · <span style="color:var(--bad)">${+r.failed} failed</span>`:''}${r.onTime?' · on time':''}${r.fullRoute?' · full route':''}</div>${r.note?`<div class="note">"${esc(r.note)}"</div>`:''}${dup?`<div class="note" style="color:var(--bad)">There's already a delivery for ${esc(d.name.split(' ')[0])} on ${esc(nice(r.date))}. Approving adds another.</div>`:''}</div></div>
-  <div class="schact">${d?`<button type="button" class="btn sm" data-repok="${esc(r.id)}">Approve</button>`:''}<button type="button" class="btn ghost sm" data-repno="${esc(r.id)}">Can't use</button></div></div>`}).join('')}`}
+  <div><strong>${esc(d?d.name:'Unknown driver')}</strong><div class="note">${esc(nice(r.date))}${r.account?' · '+esc(r.account):''} · <b>${+r.packages||0} packages</b>${+r.failed?` · <span style="color:var(--bad)">${+r.failed} failed</span>`:''}${r.onTime?' · on time':''}${r.fullRoute?' · full route':''}</div>${r.note?`<div class="note">"${esc(r.note)}"</div>`:''}${dup?`<div class="note" style="color:var(--bad)">There's already a delivery for ${esc(d.name.split(' ')[0])} on ${esc(nice(r.date))}. Approving adds another.</div>`:''}</div></div>
+  <div class="schact">${d?`<label class="note" style="display:flex;gap:6px;align-items:center;margin:0 4px 0 0;cursor:pointer"><input type="checkbox" data-repon="${esc(r.id)}" ${r.onTime?'checked':''} style="width:18px;height:18px;margin:0">On time</label><button type="button" class="btn sm" data-repok="${esc(r.id)}">Approve</button>`:''}<button type="button" class="btn ghost sm" data-repno="${esc(r.id)}">Can't use</button></div></div>`}).join('')}`}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-repimg],[data-repok],[data-repno]');if(!t)return;const r=S.reports.find(x=>x.id===(t.dataset.repimg||t.dataset.repok||t.dataset.repno));if(!r)return;
  if(t.dataset.repimg){$('#imgViewI').src=r.img;$('#imgViewT').textContent='Scanner photo · '+nice(r.date);$('#imgView').showModal();return}
  if(t.dataset.repno){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again';return}if(await save('reports/'+r.id,{...r,status:'rejected',decidedAt:Date.now()}))toast('Report not used');return}
  const d=S.drivers.find(x=>x.id===r.driverId);if(!d)return;t.disabled=true;const id=uid(),pk=Math.max(0,Math.round(+r.packages||0)),f=Math.max(0,Math.min(pk,Math.round(+r.failed||0)));
- if(await save('deliveries/'+id,{id,date:r.date,driver:d.name,packages:pk,failed:f,account:r.account||'',note:r.note?'Driver: '+r.note:'',onTime:!!r.onTime,fullRoute:!!r.fullRoute,fromReport:r.id})){await save('reports/'+r.id,{...r,status:'approved',deliveryId:id,decidedAt:Date.now()});toast('Logged '+pk+' packages for '+d.name)}else t.disabled=false});
+ if(await save('deliveries/'+id,{id,date:r.date,driver:d.name,packages:pk,failed:f,account:r.account||'',note:r.note?'Driver: '+r.note:'',onTime:!!(document.querySelector(`[data-repon="${CSS.escape(r.id)}"]`)||{}).checked,fullRoute:!!r.fullRoute,fromReport:r.id})){await save('reports/'+r.id,{...r,status:'approved',deliveryId:id,decidedAt:Date.now()});toast('Logged '+pk+' packages for '+d.name)}else t.disabled=false});
 // Text the crew: one message, sent person by person (each gets their own page link) or as one group text.
 let bc={who:'yes',msg:'',link:true,sent:new Set()};
 function bcList(){const dt=schDate();return S.drivers.filter(working).filter(d=>d.phone&&(bc.who==='all'||schRec(dt,d).reply==='yes')).sort((a,b)=>a.name.localeCompare(b.name))}
@@ -2126,7 +2164,7 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
  dismLoad();user.mine&&user.mine().then(m=>{if(m&&m.dismissed&&typeof m.dismissed==='object'){Object.entries(m.dismissed).forEach(([k,v])=>{if(!DISM[k]||DISM[k]<v)DISM[k]=v});if(S.loaded)alertsRefresh()}});
  $('#who').textContent=user.email;$('#outBtn').onclick=()=>user.signOut();
  const timer2=setTimeout(()=>{if(!S.loaded)status('Still connecting to your data. If this keeps up, reopen the app.',true)},10000);
- const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices','drvinfo','templates','reports','training','public','leads','recstats'],seen=new Set();
+ const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices','drvinfo','templates','reports','training','public','leads','recstats','undeliv'],seen=new Set();
  let portIds='';cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>{const v={id:d.id,...d.data()};for(const k in v)if(v[k]&&v[k].toMillis)v[k]=v[k].toMillis();return v});
   if(c==='paid'){S.paidDocs=docs;S.paid={};docs.forEach(d=>{if(d.paid)S.paid[d.driver+'|'+d.week]=true})}
   else if(c==='settings'){const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF};const iv=docs.find(d=>d.id==='invoice');S.invDays=iv&&+iv.days>=0?+iv.days:7;const rf=docs.find(d=>d.id==='referral');S.refBonus=rf&&+rf.amount>=0?+rf.amount:50}

@@ -108,6 +108,20 @@ service cloud.firestore {
         && d().img is string && d().img.size() > 1000 && d().img.size() < 1000000);
     }
 
+    // Packages a driver couldn't deliver, sent from their own page. One record per tracking number; only the team can change or read them.
+    match /undeliv/{id} {
+      allow read, update, delete: if team();
+      allow create: if team() || (d().keys().hasOnly(['driverId','portal','date','tracking','reason','note','img','status','at'])
+        && d().status == 'open' && isDate(d().date) && d().at == request.time
+        && d().tracking is string && d().tracking.matches('^[A-Z0-9-]{4,40}$') && id == d().portal + '_' + d().tracking
+        && d().reason in ['address','access','closed','signature','nosafe','refused','damaged','unsafe','other']
+        && d().note is string && d().note.size() <= 200
+        && (!('img' in d()) || (d().img is string && d().img.size() > 1000 && d().img.size() < 1000000))
+        && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().portal))
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId);
+    }
+
     // "Working tomorrow?" answers from a driver's own page. The app copies them into the crew list.
     match /replies/{id} {
       allow read, delete: if team();

@@ -75,6 +75,43 @@ input[type=date],input[type=text],input[type=number]{display:block;width:100%;ma
 .reclist{margin-top:14px;border-top:1px solid var(--line)}.recrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.recrow small{display:block;color:var(--soft);font-size:13px}
 .steps{display:flex;gap:4px}.steps i{width:18px;height:6px;border-radius:99px;background:#333}.steps i.on{background:linear-gradient(90deg,#b8901f,#f3d77a)}
 .lblink{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;margin-top:12px}.lblink>span:first-child{font-size:26px}.lblink small{display:block;color:var(--soft);font-size:13px}.lblink .go{margin-left:auto;color:var(--gold);font-size:22px}
+
+/* Tabs */
+.pane{display:none;animation:pin .35s ease both}.pane.on{display:block}body.all .pane{display:block}
+@keyframes pin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main{padding-bottom:110px}
+.dtab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:2px;padding:6px;border-radius:22px;background:rgba(18,16,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(212,175,55,.25);box-shadow:0 10px 30px rgba(0,0,0,.55);width:min(440px,calc(100% - 20px))}
+.dtab button{flex:1;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border:0;border-radius:16px;background:transparent;color:#9a927f;font:600 11px/1 inherit;cursor:pointer;transition:background .2s,color .2s}
+.dtab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dtab button[aria-current="page"]{color:#0b0b0b;background:linear-gradient(160deg,#f3d77a,#c9a227)}
+.dtab .dot{position:absolute;top:5px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#ff8a80;box-shadow:0 0 0 2px #121010}
+body.all .dtab{display:none}
+/* This week hero */
+.wk2{position:relative;overflow:hidden;border-radius:22px;padding:18px 16px 16px;margin:0 0 12px;border:1px solid rgba(212,175,55,.45);background:radial-gradient(120% 90% at 100% 0,rgba(243,215,122,.22),transparent 55%),radial-gradient(90% 80% at 0 100%,rgba(184,144,31,.18),transparent 60%),#14120d}
+.wk2 .k{font-size:12px;font-weight:800;letter-spacing:.14em;color:#e3c25a}
+.wk2 .big{display:flex;align-items:baseline;gap:10px;margin:6px 0 2px;flex-wrap:wrap}.wk2 .big b{font:700 40px/1 'Space Grotesk',sans-serif;color:#f6e7b0;letter-spacing:-.02em}
+.wk2 .big span{color:var(--soft);font-size:14px}
+.wk2 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.wk2 .chips span{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);color:#f3d77a}
+.wbars{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:96px;margin:16px 0 4px}
+.wbars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.wbars i{display:block;width:100%;max-width:30px;border-radius:7px 7px 3px 3px;background:#2a261d;min-height:4px;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.wbars i.on{background:linear-gradient(180deg,#f3d77a,#b8901f);box-shadow:0 0 14px rgba(227,194,90,.35)}.wbars i.td{outline:1.5px dashed rgba(243,215,122,.7);outline-offset:2px}
+.wbars small{font-size:11px;color:var(--soft)}.wbars em{font-style:normal;font-size:10px;color:#f3d77a;font-weight:700;min-height:12px}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.goal{margin-top:12px;padding:12px;border-radius:14px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.goal p{margin:0 0 8px;font-size:14px}.goal b{color:#f3d77a}
+.goal .pbar{height:8px;margin:0}
+/* Route card */
+.rt{display:flex;gap:12px;align-items:center;border-color:rgba(212,175,55,.55)}
+.rt .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#f3d77a,#b8901f)}
+.rt .ic svg{width:24px;height:24px;fill:none;stroke:#0b0b0b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rt small{display:block;color:var(--soft);font-size:13px}.rt b{font-size:17px}
+/* Pay calculator */
+.calc label{display:block;margin:12px 0 0;font-size:14px;color:var(--soft)}.calc label b{float:right;color:#f3d77a}
+.calc input[type=range]{width:100%;accent-color:#e3c25a;margin:8px 0 0}
+.calc .out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.calc .out div{padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
+.calc .out b{display:block;font:700 24px/1.1 'Space Grotesk',sans-serif;color:#f6e7b0}.calc .out span{font-size:12px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){.pane,.wbars i{animation:none}}
 </style>
 </head>
 <body>
@@ -86,26 +123,43 @@ input[type=date],input[type=text],input[type=number]{display:block;width:100%;ma
 <main><div class="in">
 <p class="bad" id="bad" role="alert" hidden></p>
 <div id="app" hidden>
- <div class="tiles" id="tiles"></div>
- <section id="badges"></section>
+ <div class="pane" data-pane="home">
+ <section id="week"></section>
+ <section id="route"></section>
  <section id="start"></section>
- <section id="train"></section>
  <section id="work"></section>
  <section id="report"></section>
+ <section id="und"></section>
  <section id="todo"></section>
+ <section id="badges"></section>
+ </div>
+ <div class="pane" data-pane="pay">
+ <div class="tiles" id="tiles"></div>
+ <section id="calc"></section>
  <h2>Weekly pay</h2>
  <p class="note" style="margin:-4px 0 10px">Tap a week to see your pay stub. Paid every Friday for the week before. See something wrong? Text us within 14 days.</p>
  <div id="weeks"></div>
- <section id="refer"></section>
+ </div>
+ <div class="pane" data-pane="learn"><section id="train"></section></div>
+ <div class="pane" data-pane="refer"><section id="refer"></section></div>
+ <div class="pane" data-pane="help">
  <section id="help"></section>
  <h2>Your documents</h2>
  <div id="docs"></div>
  <p class="note" style="margin-top:24px">Questions about your pay? Text <a href="sms:5203702162" style="color:var(--gold)">520-370-2162</a>. This page is private to you. Please don't share the link.</p>
+ </div>
 </div>
+<nav class="dtab" id="dtab" hidden aria-label="Sections">
+ <button type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+ <button type="button" data-tab="pay"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Pay</span></button>
+ <button type="button" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5h11a4 4 0 0 1 4 4v11H8a4 4 0 0 1-4-4z"/><path d="M8 10h7"/></svg><span>Training</span><i class="dot" id="dotLearn" hidden></i></button>
+ <button type="button" data-tab="refer"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M18 8v6M15 11h6"/></svg><span>Refer</span></button>
+ <button type="button" data-tab="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.5"/></svg><span>Help</span></button>
+</nav>
 </div></main>
-<script src="contract.js?v=20261220c"></script>
-<script src="onboarding.js?v=20261220c"></script>
-<script src="idscan.js?v=20261220c"></script>
+<script src="contract.js?v=20261221b"></script>
+<script src="onboarding.js?v=20261221b"></script>
+<script src="idscan.js?v=20261221b"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,doc,getDoc,setDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -185,8 +239,6 @@ function renderReport(){const el=$('report');if(!P.crew){el.innerHTML='';return}
   :lg&&!repEdit?`<p class="note ok" style="margin:6px 0 0">Logged ✓ ${lg.pk} packages</p>`:'';
  const form=st&&!repEdit?'':`${r&&r.status==='rejected'?'<p class="note bad" style="margin:6px 0">Your last report for this day couldn\'t be used. Please send it again or text us.</p>':''}
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Packages delivered<input type="number" id="rPk" min="0" max="1500" inputmode="numeric" value="${r?r.packages:''}"></label><label>Failed / returned<input type="number" id="rF" min="0" max="1500" inputmode="numeric" value="${r?r.failed:'0'}"></label></div>
- ${(P.accounts||[]).length?`<label>Whose route (account)<select id="rAcct" style="width:100%;min-height:50px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:17px"><option value="">Not sure</option>${P.accounts.map(a=>`<option ${r&&r.account===a?'selected':''}>${e(a)}</option>`).join('')}</select></label>`:''}
- <label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;font-weight:400"><input type="checkbox" id="rOn" ${r&&r.onTime?'checked':''} style="width:22px;height:22px"> I started on time</label>
  <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:400"><input type="checkbox" id="rFull" ${r&&r.fullRoute?'checked':''} style="width:22px;height:22px"> I finished the whole route</label>
  <label>Note (optional)<input type="text" id="rNote" maxlength="200" value="${r?e(r.note||''):''}"></label>
  <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0" id="rPhL">${REP._img?'Scanner photo ✓ · Retake':'Photo of scanner summary'}<input type="file" accept="image/*" capture="environment" id="rPh" hidden></label><button type="button" class="btn sm" data-r="send">Send</button></div>
@@ -219,7 +271,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-r]
   if(!(f>=0&&f<=pk)){m.textContent='Failed can\'t be more than packages.';return}
   const img=REP._img||(REP[dt]&&REP[dt].img);if(!img){m.textContent='Add a photo of your scanner summary.';return}
   b.disabled=true;m.className='note';m.textContent='Sending…';
-  const v={driverId:P.driverId,portal:key,date:dt,account:$('rAcct')?$('rAcct').value:'',packages:pk,failed:f,onTime:$('rOn').checked,fullRoute:$('rFull').checked,img,note:$('rNote').value.trim().slice(0,200),at:serverTimestamp(),status:'sent'};
+  const v={driverId:P.driverId,portal:key,date:dt,account:(P.plan||[]).find(x=>x.date===dt)?.account||'',packages:pk,failed:f,onTime:false,fullRoute:$('rFull').checked,img,note:$('rNote').value.trim().slice(0,200),at:serverTimestamp(),status:'sent'};
   try{await setDoc(doc(fs,'reports/'+key+'_'+dt),v);REP[dt]={...v,at:Date.now()};REP._img='';repEdit=false;renderReport();const n=$('report').querySelector('.ok');if(n)n.textContent='Sent ✓ '+pk+' packages. We\'ll approve it soon.'}
   catch(x){b.disabled=false;m.className='note bad';m.textContent='It didn\'t send. Check your connection and try again.'}}});
 function renderBadges(){const b=P.badges||[],n=P.next,el=$('badges');if(!b.length&&!n){el.innerHTML='';return}
@@ -246,7 +298,7 @@ function render(){const t=P.totals;
  <div class="tile"><span>Paid so far</span><b>${money(t.paid)}</b><small>${t.paidWeeks} ${t.paidWeeks===1?'week':'weeks'}</small></div>
  <div class="tile"><span>Packages</span><b>${(t.pk||0).toLocaleString()}</b><small>${t.days} ${t.days===1?'day':'days'} worked</small></div>
  <div class="tile"><span>Failed</span><b>${(t.f||0).toLocaleString()}</b><small>${t.pk?((t.f/t.pk)*100).toFixed(1)+'% of packages':'—'}</small></div>`;
- renderBadges();renderStart();renderTrain();renderWork();renderReport();renderRefer();
+ renderBadges();renderStart();renderTrain();renderWork();renderReport();renderRefer();renderWeek();renderRoute();renderCalc();renderUnd();tabDots();
  const c=P.contract;$('todo').innerHTML=false&&c?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
  renderHelp();
  $('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
@@ -331,6 +383,71 @@ async function upload(k,input){const f=input.files[0],m=$('m_'+k);if(!f)return;m
   sent[k]=true;render();const n=$('m_'+k);if(n){n.className='note ok';n.textContent='Sent! We\'ll review it soon.'}}
  catch(x){m.className='note bad';m.textContent=x.message==='too big'?'That photo is too large. Try a closer, simpler photo.':'It didn\'t send. Check your connection and try again.'}
  input.value=''}
+
+// ---------- Tabs ----------
+const TABS=['home','pay','learn','refer','help'];let TAB='home';
+function showTab(t,push){if(!TABS.includes(t))t='home';TAB=t;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));
+ document.querySelectorAll('#dtab [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+ if(push){try{history.replaceState(null,'',location.pathname+location.search+(t==='home'?'':'#'+t))}catch(x){}window.scrollTo({top:0,behavior:'smooth'})}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('#dtab [data-tab],[data-go]');if(!b)return;ev.preventDefault();showTab(b.dataset.tab||b.dataset.go,true)});
+function tabsOn(){let all=false;try{all=sessionStorage.dtabAll==='1'}catch(x){}document.body.classList.toggle('all',all);$('dtab').hidden=all;showTab(location.hash.slice(1)||'home')}
+function tabDots(){const d=$('dotLearn');if(d)d.hidden=!(OB.lessons.length&&(trN()<OB.lessons.length||!hbOk()))}
+// ---------- This week ----------
+const dayOf=(w,i)=>{const[y,m,d]=w.split('-').map(Number);const x=new Date(y,m-1,d+i);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+function renderWeek(){const el=$('week'),W=P.wk;if(!el)return;if(!W||!P.crew&&!(P.totals&&P.totals.pk)){el.innerHTML='';return}
+ const days=P.days||{},td=azDay(0),L=[...Array(7)].map((_,i)=>{const dt=dayOf(W.w,i);return{dt,pk:days[dt]||0}}),pk=L.reduce((a,x)=>a+x.pk,0),mx=Math.max(1,...L.map(x=>x.pk));
+ const wkRow=(P.weeks||[]).find(x=>x.w===W.w),earn=wkRow?wkRow.total:pk*W.rate,f=wkRow?wkRow.f:0,worked=L.filter(x=>x.pk).length;
+ const tiers=(W.tiers||[]).slice().sort((a,b)=>a.min-b.min),next=tiers.find(t=>pk<t.min),got=tiers.filter(t=>pk>=t.min).pop();
+ let goal='';if(next){const pc=Math.min(100,pk/next.min*100);goal=`<p>${got?`<b>+${money(got.bonus)}</b> bonus unlocked. `:''}<b>${(next.min-pk).toLocaleString()} more packages</b> this week unlocks a <b>+${money(next.bonus)}</b> bonus (${next.min.toLocaleString()}+).</p><div class="pbar"><i style="width:${pc.toFixed(1)}%"></i></div>`}
+ else if(got)goal=`<p>🔥 Top bonus unlocked: <b>+${money(got.bonus)}</b> for ${got.min.toLocaleString()}+ packages.</p>`;
+ if(W.cleanBonus>0)goal+=`<p style="margin:${goal?'10px':'0'} 0 0">${pk>=W.weekMin&&!f?`✅ On track for the <b>+${money(W.cleanBonus)}</b> clean-week bonus. Keep it at 0 failed.`:f?`Clean-week bonus: needs 0 failed packages, so it's out this week. Next week is a fresh start.`:`Clean week: <b>${W.weekMin.toLocaleString()}+</b> packages with 0 failed earns <b>+${money(W.cleanBonus)}</b>.`}</p>`;
+ const rk=P.rank||{},chips=[rk.n?`#${rk.n} of ${rk.of} drivers this month`:'',worked?`${worked} day${worked>1?'s':''} worked`:'',P.totals&&P.totals.pk?(P.totals.pk).toLocaleString()+' packages all time':''].filter(Boolean);
+ const lbl=['M','T','W','T','F','S','S'];
+ el.innerHTML=`<div class="wk2"><span class="k">THIS WEEK · ${e(nice(W.w))} – ${e(nice(dayOf(W.w,6)))}</span>
+ <div class="big"><b data-cnt="${earn}">${money(earn)}</b><span>${pk.toLocaleString()} packages · bonuses are approved on payday</span></div>
+ <div class="wbars" role="img" aria-label="Packages each day this week">${L.map((x,i)=>`<div><em>${x.pk||''}</em><i class="${x.pk?'on':''} ${x.dt===td?'td':''}" style="height:${x.pk?Math.max(8,x.pk/mx*70):4}px;animation-delay:${i*60}ms"></i><small>${lbl[i]}</small></div>`).join('')}</div>
+ ${goal?`<div class="goal">${goal}</div>`:''}${chips.length?`<div class="chips">${chips.map(c=>`<span>${e(c)}</span>`).join('')}</div>`:''}</div>`;
+ const b=el.querySelector('[data-cnt]');if(b&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!b.dataset.done){b.dataset.done=1;const to=+b.dataset.cnt,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/900),v=to*(1-Math.pow(1-k,3));b.textContent=money(v);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}}
+// ---------- Route from the route plan ----------
+function renderRoute(){const el=$('route');if(!el)return;const L=(P.plan||[]).filter(x=>x.date>=azDay(0));if(!L.length){el.innerHTML='';return}
+ el.innerHTML=L.map(x=>{const t=x.date===azDay(0)?'Today':x.date===azDay(1)?'Tomorrow':nice(x.date);return`<div class="card rt"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19h7a3.5 3.5 0 0 0 0-7h-7a3.5 3.5 0 0 1 0-7h7"/></svg></span><div><small>${e(t)}'s route</small><b>${e(x.account)}</b><small>About ${x.pk} packages · about ${money(x.pk*((P.wk&&P.wk.rate)||0))} before bonuses</small></div></div>`}).join('')}
+// ---------- Pay calculator ----------
+let CALC={pk:150,days:5};
+function calcOut(){const W=P.wk||{},rate=W.rate||0,wk=CALC.pk*CALC.days,tiers=(W.tiers||[]).filter(t=>wk>=t.min).sort((a,b)=>b.min-a.min),tb=tiers[0]?tiers[0].bonus:0,cb=W.cleanBonus>0&&wk>=W.weekMin?W.cleanBonus:0,sb=W.showUp>0&&CALC.pk>=W.showUpMin?W.showUp*CALC.days:0;
+ return{wk,base:wk*rate,tb,cb,sb,total:wk*rate+tb+cb+sb}}
+function renderCalc(){const el=$('calc');if(!el||!P.wk||!P.wk.rate){if(el)el.innerHTML='';return}const o=calcOut();
+ el.innerHTML=`<div class="card calc"><b>What could I make?</b><p class="note" style="margin:4px 0 0">Slide to see a week at your pay rate of ${money(P.wk.rate)} a package.</p>
+ <label>Packages a day <b id="cPkV">${CALC.pk}</b><input type="range" id="cPk" min="25" max="350" step="5" value="${CALC.pk}"></label>
+ <label>Days a week <b id="cDV">${CALC.days}</b><input type="range" id="cD" min="1" max="7" step="1" value="${CALC.days}"></label>
+ <div class="out"><div><b id="cW">${money(o.total)}</b><span>a week</span></div><div><b id="cM">${money(o.total*52/12)}</b><span>a month</span></div></div>
+ <p class="note" id="cX" style="margin:10px 0 0"></p></div>`;
+ const up=()=>{CALC.pk=+$('cPk').value;CALC.days=+$('cD').value;const o=calcOut();$('cPkV').textContent=CALC.pk;$('cDV').textContent=CALC.days;$('cW').textContent=money(o.total);$('cM').textContent=money(o.total*52/12);
+  $('cX').textContent=[o.wk.toLocaleString()+' packages = '+money(o.base),o.tb?'+'+money(o.tb)+' volume bonus':'',o.cb?'+'+money(o.cb)+' clean week (0 failed)':'',o.sb?'+'+money(o.sb)+' show-up bonus (on time, full route, 0 failed)':''].filter(Boolean).join(' · ')+'. An estimate, not a promise: fines and bonus approval can change it.'};
+ $('cPk').oninput=up;$('cD').oninput=up;up()}
+// ---------- Packages I couldn't deliver ----------
+const UR=[['address','Address is wrong or doesn\'t exist'],['access','Gate, code or building access'],['closed','Business closed'],['signature','Needs a signature, nobody home'],['nosafe','No safe place to leave it'],['refused','Customer refused it'],['damaged','Damaged package'],['unsafe','Dog or unsafe to deliver'],['other','Other']];
+const URN=Object.fromEntries(UR),UST={open:['Reported','due'],returned:['Returned to warehouse','paid'],redelivered:['Delivered later','paid'],resolved:['Resolved','paid']};
+let UNDsent=[],UNDimg='';
+const trk=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+function renderUnd(){const el=$('und');if(!el)return;if(!P.crew){el.innerHTML='';return}
+ const have=new Set((P.undeliv||[]).map(x=>x.tracking)),L=[...UNDsent.filter(x=>!have.has(x.tracking)),...(P.undeliv||[])].sort((a,b)=>b.date.localeCompare(a.date));
+ const canScan='BarcodeDetector' in window;
+ el.innerHTML=`<div class="card"><b>Couldn't deliver a package?</b><p class="note" style="margin:4px 0 8px">Add the tracking number and why. Konnor, Bryan and HR see it right away. Bring the package back to the warehouse unless we tell you otherwise.</p>
+ <label>Tracking number<div style="display:flex;gap:8px"><input type="text" id="uT" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" placeholder="e.g. TBA123456789000" style="flex:1">${canScan?'<label class="btn sm ghost" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;white-space:nowrap">Scan<input type="file" accept="image/*" capture="environment" id="uScan" hidden></label>':''}</div></label>
+ <label>Why<select id="uR" style="width:100%;min-height:50px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px"><option value="">Choose a reason</option>${UR.map(([k,l])=>`<option value="${k}">${e(l)}</option>`).join('')}</select></label>
+ <label>Details (optional)<input type="text" id="uN" maxlength="200" placeholder="e.g. Gate code didn't work, called customer"></label>
+ <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0" id="uPhL">${UNDimg?'Photo ✓ · Retake':'Add a photo'}<input type="file" accept="image/*" capture="environment" id="uPh" hidden></label><button type="button" class="btn sm" data-und="send">Report it</button></div>
+ <p class="note" id="uM" style="margin:8px 0 0"></p>
+ ${L.length?`<div class="reclist">${L.slice(0,12).map(x=>`<div class="recrow"><div><b style="font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:.02em">${e(x.tracking)}</b><small>${e(nice(x.date))} · ${e(URN[x.reason]||'Other')}</small></div><span class="pill ${(UST[x.status]||UST.open)[1]}" style="white-space:nowrap;flex:none">${(UST[x.status]||UST.open)[0]}</span></div>`).join('')}</div>`:''}</div>`;
+ const ph=$('uPh');ph.onchange=async()=>{const f=ph.files[0];if(!f)return;try{UNDimg=await shrink(f);$('uPhL').firstChild.textContent='Photo ✓ · Retake'}catch(x){UNDimg='';$('uM').className='note bad';$('uM').textContent='That photo didn\'t work. Try again.'}ph.value=''};
+ const sc=$('uScan');if(sc)sc.onchange=async()=>{const f=sc.files[0];if(!f)return;$('uM').className='note';$('uM').textContent='Reading the barcode…';
+  try{const bm=await createImageBitmap(f),r=await new BarcodeDetector().detect(bm),c=r.map(x=>trk(x.rawValue)).filter(x=>x.length>=6).sort((a,b)=>b.length-a.length)[0];if(c){$('uT').value=c;$('uM').textContent='Got it. Check the number, then pick a reason.'}else $('uM').textContent='Couldn\'t read a barcode. Type the number instead.'}catch(x){$('uM').textContent='Couldn\'t read a barcode. Type the number instead.'}sc.value=''}}
+document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-und="send"]');if(!b)return;const m=$('uM'),t=trk($('uT').value),r=$('uR').value,n=$('uN').value.trim().slice(0,200);m.className='note bad';
+ if(t.length<4){m.textContent='Type the tracking number (at least 4 letters or numbers).';return}if(!r){m.textContent='Pick a reason.';return}
+ if([...UNDsent,...(P.undeliv||[])].some(x=>x.tracking===t)){m.textContent='You already reported that package.';return}
+ b.disabled=true;m.className='note';m.textContent='Sending…';const dt=azDay(0),v={driverId:P.driverId,portal:key,date:dt,tracking:t,reason:r,note:n,status:'open',at:serverTimestamp()};if(UNDimg)v.img=UNDimg;
+ try{await setDoc(doc(fs,'undeliv/'+key+'_'+t),v);UNDsent.unshift({tracking:t,date:dt,reason:r,status:'open'});UNDimg='';renderUnd();$('uM').className='note ok';$('uM').textContent='Reported ✓ '+t+'. Thanks!'}
+ catch(x){b.disabled=false;m.className='note bad';m.textContent=/permission/i.test(String(x&&x.message))?'That package was already reported.':'It didn\'t send. Check your connection and try again, or text us.'}});
 (async()=>{if(!/^[A-Za-z0-9]{20,40}$/.test(key))return fail('Ask D.A. Logistics to text you a new link.');
  let s;try{s=await getDoc(doc(fs,'portal/'+key))}catch(x){return fail('We couldn\'t open your page. Check your connection and open the link again.')}
  if(!s.exists())return fail('This link is no longer active. Ask D.A. Logistics to text you a new one.');
@@ -341,7 +458,7 @@ async function upload(k,input){const f=input.files[0],m=$('m_'+k);if(!f)return;m
  if(!CID&&P.contract&&P.contract.status==='signed')CST='signed';
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
- $('app').hidden=false;render()})();
+ $('app').hidden=false;tabsOn();render()})();
 </script>
 </body>
 </html>
