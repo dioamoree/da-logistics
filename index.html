@@ -74,7 +74,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="onboarding.js?v=20261222a"></script>
 <script src="insights.js?v=20261222a" defer></script>
 <link rel="stylesheet" href="scan.css?v=1" data-dsv>
-<script src="scanengine.js?v=20261222c"></script>
+<script src="scanengine.js?v=20261222d"></script>
 <script src="planner.js?v=20261222b" defer></script>
 <script src="eod.js?v=20261222a" defer></script>
 <script src="clients.js?v=20261222a" defer></script>
@@ -89,6 +89,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="pkgs.js?v=20261222f" defer></script>
 <script src="assign.js?v=6" defer></script>
 <script src="picklist.js?v=1" defer></script>
+<script src="trackedit.js?v=1" defer></script>
 <script src="b4.js?v=1" defer></script>
 <script src="ops.js?v=20261222b" defer></script>
 <script src="drvx-admin.js?v=2" defer></script>
@@ -1372,14 +1373,14 @@ const dName=id=>{if(OWNP[id])return OWNP[id];const d=S.drivers.find(x=>x.id===id
 function pkgDay(dt){const IN=intakeOf(dt),DS={},P={};S.scans.filter(x=>x.date===dt).forEach(s=>(s.items||[]).forEach(i=>{(DS[s.driverId]=DS[s.driverId]||new Set()).add(i.t);const p=P[i.t]=P[i.t]||{t:i.t,by:[]};p.by.push(s.driverId);p.sat=p.sat||i.at}));
  Object.entries(IN).forEach(([t,v])=>{const p=P[t]=P[t]||{t,by:[]};p.in=v;p.d=v.d||''});
  S.undeliv.forEach(u=>{if(P[u.tracking]&&(u.date===dt||P[u.tracking].in))P[u.tracking].und=u;else if(u.date===dt)P[u.tracking]={t:u.tracking,by:[u.driverId],und:u}});
- Object.values(P).forEach(p=>{p.st=p.in&&p.in.np?'np':p.und?'und':p.d?(p.by.includes(p.d)?'with':(p.by.length?'wrong':'assigned')):p.by.length?(p.in?'self':'self'):'unassigned'});
+ Object.values(P).forEach(p=>{p.st=p.in&&p.in.np?'np':p.und?'und':p.in&&p.in.dl?'del':p.d?(p.by.includes(p.d)?'with':(p.by.length?'wrong':'assigned')):p.by.length?(p.in?'self':'self'):'unassigned'});
  const R={};Object.entries(IN).forEach(([t,v])=>{if(!v.np)R[t]=v});return{IN:R,DS,P:Object.values(P)}}
-const PST={und:['Not delivered','bad'],with:['With driver','ok'],assigned:['Assigned, not scanned by driver','due'],wrong:['Scanned by a different driver','bad'],self:['Driver scanned, not assigned','due'],unassigned:['Not assigned yet','due'],np:['Not picked up by us','np']};
+const PST={und:['Not delivered','bad'],del:['Delivered','ok'],with:['With driver','ok'],assigned:['Assigned, not scanned by driver','due'],wrong:['Scanned by a different driver','bad'],self:['Driver scanned, not assigned','due'],unassigned:['Not assigned yet','due'],np:['Not picked up by us','np']};
 // Lists go in handwritten-number order (580, 581, 582…), then packages without a number, then by tracking, so boxes are grabbed in order.
 const pkNum=p=>{const n=p&&p.in&&p.in.num;return /^[0-9]{1,6}$/.test(String(n||''))?+n:null},byPkNum=(a,b)=>{const x=pkNum(a),y=pkNum(b);return x!=null&&y!=null?(x-y)||a.t.localeCompare(b.t):x!=null?-1:y!=null?1:a.t.localeCompare(b.t)};
 let scanQ='',scanOpenId='',pkPick='';
 function scanDay(){const i=$('#pkDate');if(i&&!i.value)i.value=today();return (i&&i.value)||today()}
-function renderPkLink(){const el=$('#pkLinkN');if(!el)return;const t=today(),{IN,P}=pkgDay(t),rec=Object.keys(IN).length,un=P.filter(p=>p.st==='unassigned').length,nd=P.filter(p=>p.st==='und').length,w=P.filter(p=>p.st==='with').length;
+function renderPkLink(){const el=$('#pkLinkN');if(!el)return;const t=today(),{IN,P}=pkgDay(t),rec=Object.keys(IN).length,un=P.filter(p=>p.st==='unassigned').length,nd=P.filter(p=>p.st==='und').length,w=P.filter(p=>p.st==='with'||p.st==='del').length;
  el.innerHTML=P.length?`<b>${rec}</b> received · <b>${w}</b> with drivers${un?` · <span style="color:#f3d77a">${un} not assigned</span>`:''}${nd?` · <span style="color:var(--bad)">${nd} not delivered</span>`:''}`:'Nothing scanned yet today. Tap to scan packages in.';
  const b=$('#pkN'),o=S.undeliv.filter(x=>(x.status||'open')==='open').length;if(b){b.hidden=!o;b.textContent=o>9?'9+':o}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pkday]');if(!b)return;const i=$('#pkDate'),d=+b.dataset.pkday;i.value=d?addDays(i.value||today(),d):today();scanOpenId='';renderScans()});
@@ -1399,12 +1400,12 @@ function renderScans(){if(WH.open)try{whPaint()}catch(e){}const el=$('#scanCard'
  const un=P.filter(p=>p.st==='unassigned');
  let res='';if(q.length>=4){const hits=[...new Set([...S.intake.flatMap(r=>Object.keys(r.pk||{}).filter(t=>r.pk[t])),...S.scans.flatMap(s=>(s.items||[]).map(i=>i.t)),...S.undeliv.map(u=>u.tracking)])].filter(t=>t.includes(q)).slice(0,6);
   res=`<div class="scres">${hits.length?hits.map(t=>`<div><button type="button" class="undtrk" data-undcopy="${esc(t)}">${esc(t)}</button><ul class="tl">${pkgTimeline(t).map(e=>`<li><span>${esc(nice(e.dt))} ${esc(tmOf(e.at))}</span>${e.txt}</li>`).join('')}</ul></div>`).join(''):`<p class="note" style="margin:0">No package matching ${esc(q)} in the last 45 days.</p>`}</div>`}
- const nb=p=>{const n=pkNum(p);return`<b class="pkn${n==null?' none':''}">${n==null?'—':'#'+n}</b>`},chip=p=>p.und?`<span class="pk pkrow bad" title="${esc(PST.und[0])}">${nb(p)}<span class="pkt">${esc(p.t)}</span></span>`:`<button type="button" class="pk pkrow ${PST[p.st][1]}" data-pkpick="${esc(p.t)}" title="${esc(PST[p.st][0])}. Tap to mark not delivered">${nb(p)}<span class="pkt">${esc(p.t)}</span></button>`;
+ const nb=p=>{const n=pkNum(p);return`<b class="pkn${n==null?' none':''}">${n==null?'—':'#'+n}</b>`},chip=p=>window.DATRK?`<button type="button" class="pk pkrow ${PST[p.st][1]}" data-trkopen="${esc(p.t)}|${esc(dt)}" title="${esc(PST[p.st][0])}. Tap to edit" aria-label="${esc((pkNum(p)!=null?'#'+pkNum(p)+' ':'')+p.t)}, ${esc(PST[p.st][0])}. Edit">${nb(p)}<span class="pkt">${esc(p.t)}</span></button>`:p.und?`<span class="pk pkrow bad" title="${esc(PST.und[0])}">${nb(p)}<span class="pkt">${esc(p.t)}</span></span>`:`<button type="button" class="pk pkrow ${PST[p.st][1]}" data-pkpick="${esc(p.t)}" title="${esc(PST[p.st][0])}. Tap to mark not delivered">${nb(p)}<span class="pkt">${esc(p.t)}</span></button>`;
  const pick=pkPick&&P.find(p=>p.t===pkPick&&!p.und);
- const list=(L,key)=>scanOpenId===key?`<div class="sclist2 pkrows">${L.slice().sort(byPkNum).map(chip).join('')||'<span class="note">None</span>'}</div>${pick&&L.includes(pick)?`<div class="whwhy"><p class="note" style="margin:6px 0"><b>${esc(pick.t)}</b>: mark as not delivered? Why?</p><div>${Object.entries(UREASON).map(([k,l])=>`<button type="button" class="chipq" data-pkwhy="${k}">${esc(l)}</button>`).join('')}<button type="button" class="chipq ghost" data-pkwhy="">Cancel</button></div></div>`:''}<button type="button" class="btn ghost sm" data-scancsv="${esc(key)}" style="margin-top:8px">Copy list</button>`:'';
+ const list=(L,key)=>scanOpenId===key?`<div class="sclist2 pkrows">${L.slice().sort(byPkNum).map(chip).join('')||'<span class="note">None</span>'}</div>${pick&&L.includes(pick)?`<div class="whwhy"><p class="note" style="margin:6px 0"><b>${esc(pick.t)}</b>: mark as not delivered? Why?</p><div>${Object.entries(UREASON).map(([k,l])=>`<button type="button" class="chipq" data-pkwhy="${k}">${esc(l)}</button>`).join('')}<button type="button" class="chipq ghost" data-pkwhy="">Cancel</button></div></div>`:''}<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn ghost sm" data-scancsv="${esc(key)}">Copy list</button>${window.DATRK&&L.some(p=>p.in&&!p.in.np&&(key==='_un'?!p.d:p.d===key))?`<button type="button" class="btn ghost sm" data-pkfull="${esc(key)}" data-pkdt="${esc(dt)}">⛶ Full screen</button>`:''}</div>`:'';
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Package tracker</h3><span class="note">${esc(nice(dt))}</span></div>
- <p class="note" style="margin:2px 0 8px">Tap a driver to see their packages. Tap any package to mark it not delivered.</p>
- <div class="pktiles"><div><b>${rec}</b><span>received</span></div><div><b>${asg}</b><span>assigned</span></div><div><b>${n('with')}</b><span>with drivers</span></div><div class="${un.length?'warn':''}"><b>${un.length}</b><span>unassigned</span></div><div class="${n('und')?'bad':''}"><b>${n('und')}</b><span>not delivered</span></div></div>
+ <p class="note" style="margin:2px 0 8px">Tap a driver to see their packages. Tap any package to edit it: driver, number, date, status.</p>
+ <div class="pktiles"><div><b>${rec}</b><span>received</span></div><div><b>${asg}</b><span>assigned</span></div><div><b>${n('with')+n('del')}</b><span>with drivers</span></div><div class="${un.length?'warn':''}"><b>${un.length}</b><span>unassigned</span></div><div class="${n('und')?'bad':''}"><b>${n('und')}</b><span>not delivered</span></div></div>
  <input type="search" id="scanQ" placeholder="Find a package: type the tracking number" value="${esc(scanQ)}" style="margin:10px 0 8px">${res}
  ${n('wrong')?`<p class="note" style="color:var(--bad);margin:6px 0">${n('wrong')} package${n('wrong')>1?'s were':' was'} scanned by a driver it isn't assigned to.</p>`:''}
  ${rows.map(r=>`<div class="scdrv"><button type="button" class="scdh" data-scanopen="${esc(r.id)}" aria-expanded="${scanOpenId===r.id}"><span><strong>${esc(dName(r.id))}</strong><span class="note">${r.asg} assigned · ${r.sc} scanned by them${r.pl?` · planned ${r.pl.pk}`:''}${r.miss?` · <span style="color:var(--warn,#f3d77a)">${r.miss} not scanned yet</span>`:''}${r.extra?` · <span style="color:var(--bad)">${r.extra} not theirs</span>`:''}${r.und?` · <span style="color:var(--bad)">${r.und} not delivered</span>`:''}</span></span><b>${r.asg||r.sc}</b></button>${list(r.mine,r.id)}</div>`).join('')}
@@ -2209,7 +2210,9 @@ function daSection(id,o={}){if(!/^[a-z][a-z0-9-]{1,20}$/.test(id))throw new Erro
  let box=sec.querySelector(`:scope>.dasec[data-owner="${o.owner||'x'}"]`);if(!box){box=document.createElement('div');box.className='dasec';box.dataset.owner=o.owner||'x';sec.appendChild(box)}return box}
 // Bridge for the add-on files (insights.js, planner.js). Read-only views of app data plus the normal save/delete helpers.
 window.DA={watch:(c,cb,er)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),e=>{try{er&&er(e)}catch(x){}}),get S(){return S},get view(){return view==='home'?'hub':view==='today'?'home':view},get route(){return view},get owner(){return S.owner},get user(){try{return user}catch(e){return window.user}},
- save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
+ save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),
+ // Partial writes (merge) and raw set/delete for add-ons. Use merge for intake/<date> — set would replace the whole day.
+ merge:(p,v)=>db.doc(p).merge(v),setDoc:(p,v)=>db.doc(p).set(v),delDoc:p=>db.doc(p).delete(),undPutBack:(...a)=>undPutBack(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
  today,addDays,parse,nice,money,esc,ratesOn,periodStats,rowCalc,scoreOf,noShows,trialStats,working,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R(),section:(id,o)=>daSection(id,o)};
 
 let profId=null,payDone=null;

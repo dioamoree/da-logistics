@@ -23,7 +23,9 @@
 @keyframes dsvFocus{0%{transform:scale(1.35);opacity:0}25%{transform:scale(1);opacity:1}100%{transform:scale(.92);opacity:0}}
 @media (prefers-reduced-motion:reduce){.dsv-line{animation:none;top:50%!important;opacity:.35}.dsv-focus{animation:none;opacity:.8}.dsv{transition:none}}
 /* Host boxes that used to cap the camera height: the viewfinder now sizes itself. */
-.sccam:has(>.dsv),.pgcam:has(>.dsv){max-height:none!important;min-height:0!important}
+.pgcam:has(>.dsv),.pgcam.dsv{max-height:none!important;min-height:0!important}
+/* How tall the camera may get (any CSS length; the engine measures it with this hidden probe). */
+.dsv-probe{position:absolute;left:0;top:0;width:0;height:var(--dsv-cap,min(62vh,560px));visibility:hidden;pointer-events:none}
 .sccam>.dsv+.note:empty{display:none}
 .sccam .sctorch{z-index:3}
 /* Flashlight / zoom buttons take the place of the corner guide they sit on. */
@@ -31,3 +33,75 @@
 .dsv-ov:has(.dsv-zoom:not([hidden])) .dsv-c.bl{display:none}
 .dsv-ov:has(.dsv-zoom:not([hidden])) .dsv-tip{bottom:auto;top:14px}
 @media (max-width:370px){.dsv-tip{font-size:11px}.dsv-zoom button{min-width:42px;height:38px}}
+
+/* ================= Every scanner fits on the screen =================
+   The whole camera view and every button stay on screen at once: no scrolling, nothing hidden under something else.
+   Pop-up scanners (.scui: driver Scan tab, scan-to-fill, warehouse scanner) are a column where the camera box
+   shrinks first when the screen is short; the engine reads the box it got and decodes exactly that area. */
+.scui{overflow:hidden;overscroll-behavior:contain;--T:calc(10px + env(safe-area-inset-top));--B:calc(10px + env(safe-area-inset-bottom))}
+.scui>*{flex:none;min-width:0}
+.scui>.sccam{--dsv-fill:1;--dsv-cap:min(54vh,560px);flex:0 1 var(--dsv-pref,46vh);height:auto!important;min-height:140px!important;max-height:none!important}
+.scui>.sccam>.dsv{position:absolute!important;inset:0!important;height:auto!important}
+.scui>.sccam>div:not(.dsv) video{height:100%!important;object-fit:cover}
+.scui>.sclist{flex:1 1 0;min-height:64px}
+#whUI>.sccam{--dsv-cap:min(46vh,520px)}
+/* While a reason or a group is on screen those buttons need the room; the list can fold away. */
+#whUI:has(#whWhy:not([hidden]))>.sclist,#whUI:has(#whGrp:not([hidden]))>.sclist{min-height:0}
+@media (orientation:landscape) and (max-height:560px){.scui>.sclist{min-height:0}}
+.scui>.whgrpbox{max-height:none}
+.scui .grpchips{max-height:84px}
+#whUI.grpph .grpimg img{max-height:calc(100vh - 330px);min-height:120px;object-fit:contain}
+/* A reason to pick, or a group in progress, takes the help line's place. */
+#whUI:has(#whWhy:not([hidden])) .whhelp,#whUI:has(#whGrp:not([hidden])) .whhelp{display:none}
+/* Shorter phones (iPhone SE, small Android): tighter spacing so the camera keeps its room. */
+@media (max-height:760px){
+ .scui{--T:calc(6px + env(safe-area-inset-top));--B:calc(6px + env(safe-area-inset-bottom))}
+ .scui .schead{padding:0 2px 6px}
+ .scui .schead b,#whUI.scui .schead b{font-size:34px}
+ .scui .schead small{font-size:11.5px}
+ #whUI .whsteps{margin-bottom:6px}
+ #whUI .whsteps button{flex-direction:row;justify-content:center;gap:6px;min-height:44px;padding:5px 4px;font-size:13px;line-height:1.15}
+ #whUI .whsteps svg{width:18px;height:18px;flex:none}
+ #whUI .whhelp{font-size:12.5px;line-height:1.3;margin:0 2px 6px}
+ #whUI .whdrv{padding:6px 10px;margin-bottom:6px}
+ #whUI .whdrv label{font-size:12.5px;margin-bottom:4px}
+ #whUI .whdrv select{min-height:42px;font-size:15px}
+ #whUI .whgrp{margin-bottom:6px}
+ #whUI .whgrpbox{padding:8px;margin-bottom:6px}
+ #whUI .grpn{margin-bottom:6px}
+ #whUI .grpchips{max-height:44px}
+ #whUI .whwhy{margin-bottom:6px}
+ #whUI .whwhy>div{gap:5px}
+ #whUI .whwhy .chipq{padding:7px 10px;font-size:12.5px;min-height:34px}
+ .scui .sctype{margin:8px 0 6px}
+}
+@media (max-height:760px) and (max-width:420px){#whUI .whsteps svg{display:none}}
+.scui{padding-top:var(--T)!important;padding-bottom:var(--B)!important}
+/* Phone turned sideways: camera on the left (with the type-a-number box under it), everything else on the right. */
+@media (orientation:landscape) and (max-height:560px){
+ .scui{--L:max(14px,env(safe-area-inset-left));--R:max(14px,env(safe-area-inset-right));max-width:none!important;margin:0!important;padding-left:calc(50% + 7px)!important;padding-right:var(--R)!important}
+ .scui>.sccam{position:absolute!important;left:var(--L);top:var(--T);bottom:calc(var(--B) + 56px);width:calc(50% - 7px - var(--L));min-height:0!important;flex:none}
+ .scui:not(:has(>.sctype))>.sccam{bottom:var(--B)}
+ .scui>.sctype{position:absolute;left:var(--L);bottom:var(--B);width:calc(50% - 7px - var(--L));margin:0!important;height:48px}
+ .scui>.sctype input{min-height:0;height:48px}
+ .scui.grpph{padding-left:var(--L)!important}
+ .scui .schead b,#whUI.scui .schead b{font-size:30px}
+ #whUI .whdrv label{display:none}
+ #whUI .whdrv{padding:6px 8px}
+ #whUI .whsteps svg{display:block}
+}
+/* Number pad after a scan and Scan to find (Packages page): bottom sheets that always fit, page behind stays put. */
+body:has(>.pgpad){overflow:hidden}
+.pgpad{overscroll-behavior:contain}
+.pgpadin{max-height:100%;overflow:auto;box-sizing:border-box}
+#pgScanF .pgcam{--dsv-cap:clamp(140px,calc(100vh - 120px),min(62vh,560px))}
+@media (max-height:600px){
+ #pgPad .pgdisp{margin:4px 0;font-size:32px}#pgPad .pgdisp.empty{padding:6px 0;font-size:15px}
+ #pgPad .pgkeys{gap:6px}#pgPad .pgkeys button{height:44px;font-size:20px}
+ #pgPad .pgfoot{margin-top:6px}#pgPad .pgsugb{padding:6px;margin-bottom:6px}
+ #pgScanF .pgpadin,#pgPad .pgpadin{padding-top:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+@media (orientation:landscape) and (max-height:560px){#pgPad .pgkeys{grid-template-columns:repeat(6,1fr)}#pgPad .pgpadin{width:min(560px,100%)}}
+/* Assign page, Scan mode: camera + type box fit under the top bar. */
+.as .ascam.dsv{--dsv-cap:clamp(140px,calc(100vh - 260px),min(46vh,560px))}
+.as .astorch{z-index:3}

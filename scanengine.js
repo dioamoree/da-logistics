@@ -16,7 +16,7 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const ANDROID=/Android/i.test(navigator.userAgent);
 // Viewfinder styles load with the engine so they're ready before the camera opens.
-(function css(){try{if(document.querySelector('link[data-dsv]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='scan.css?v=1';l.setAttribute('data-dsv','');(document.head||document.documentElement).appendChild(l)}catch(e){}})();
+(function css(){try{if(document.querySelector('link[data-dsv]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='scan.css?v=2';l.setAttribute('data-dsv','');(document.head||document.documentElement).appendChild(l)}catch(e){}})();
 // Tracking number from a scanned value. 1D: the value itself. 2D: look for a known tracking pattern.
 function trackOf(raw,fmt){const s=String(raw||'');
  if(is1D(fmt)){const t=clean(s);return t.length>=6&&t.length<=40?{t}:{err:'bad'}}
@@ -59,13 +59,21 @@ async function tune(track){const c=track.getCapabilities?track.getCapabilities()
  await Promise.all([one('focusMode'),one('exposureMode'),one('whiteBalanceMode')]);return c}
 
 // ---------- viewfinder ----------
-function build(el){el.classList.add('dsv');el.innerHTML='<video class="dsv-vid" playsinline muted autoplay disablepictureinpicture></video><div class="dsv-ov"><div class="dsv-line"></div><i class="dsv-c tl"></i><i class="dsv-c tr"></i><i class="dsv-c bl"></i><i class="dsv-c br"></i><span class="dsv-tip">The whole frame scans</span><div class="dsv-zoom" hidden></div></div>';
+function build(el){el.classList.add('dsv');el.innerHTML='<video class="dsv-vid" playsinline muted autoplay disablepictureinpicture></video><div class="dsv-ov"><div class="dsv-line"></div><i class="dsv-c tl"></i><i class="dsv-c tr"></i><i class="dsv-c bl"></i><i class="dsv-c br"></i><span class="dsv-tip">The whole frame scans</span><div class="dsv-zoom" hidden></div></div><i class="dsv-probe" aria-hidden="true"></i>';
  const v=el.querySelector('video');v.muted=true;v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');return v}
-// Size the frame: as tall as fits (up to 62% of the screen / 560px) without cropping the camera to a sliver.
-function fit(el,v,G){const W=el.clientWidth||320,vw=v.videoWidth||16,vh=v.videoHeight||9,cs=getComputedStyle(el);
- let mx=parseFloat(cs.getPropertyValue('--dsv-max'));if(!(mx>0))mx=62;const maxH=Math.min(innerHeight*mx/100,560),ar=Math.min(1.5,Math.max(.75,vh/vw)),H=Math.round(Math.max(180,Math.min(maxH,W*ar)));
- if(Math.abs((G.H||0)-H)>1){el.style.setProperty('height',H+'px','important');G.H=H}
- const sc=Math.max(W/vw,H/vh),sw=W/sc,sh=H/sc;G.W=W;G.sc=sc;G.sx=(vw-sw)/2;G.sy=(vh-sh)/2;G.sw=sw;G.sh=sh;G.vw=vw;G.vh=vh}
+// Size the frame: as tall as fits without cropping the camera to a sliver. The cap is a CSS length (--dsv-cap, measured
+// with a hidden probe) so each screen can say how much room the camera may use. In pop-up scanners (--dsv-fill:1) the
+// host box is sized by the layout instead (it shrinks first when the screen is short) and the engine reads the size it got.
+// Either way the decoder reads exactly the visible box (G), recomputed whenever the box or the screen changes size.
+function fit(el,v,G){const W=el.clientWidth||320,vw=v.videoWidth||16,vh=v.videoHeight||9,cs=getComputedStyle(el),pr=el.querySelector('.dsv-probe');
+ let cap=pr?pr.offsetHeight:0;if(!(cap>0)){let mx=parseFloat(cs.getPropertyValue('--dsv-max'));if(!(mx>0))mx=62;cap=Math.min(innerHeight*mx/100,560)}
+ const ar=Math.min(1.5,Math.max(.75,vh/vw)),pref=Math.round(Math.max(Math.min(120,cap),Math.min(cap,W*ar))),host=el.parentElement;
+ let H;
+ if(cs.getPropertyValue('--dsv-fill').trim()==='1'&&host){
+  if(Math.abs((G.P||0)-pref)>1){host.style.setProperty('--dsv-pref',pref+'px');G.P=pref}
+  if(G.H){el.style.removeProperty('height');G.H=0}H=el.clientHeight||pref}
+ else{H=pref;if(G.P){host&&host.style.removeProperty('--dsv-pref');G.P=0}if(Math.abs((G.H||0)-H)>1){el.style.setProperty('height',H+'px','important');G.H=H}}
+ const sc=Math.max(W/vw,H/vh),sw=W/sc,sh=H/sc;G.W=W;G.Hv=H;G.sc=sc;G.sx=(vw-sw)/2;G.sy=(vh-sh)/2;G.sw=sw;G.sh=sh;G.vw=vw;G.vh=vh}
 
 // Starts the camera in `el` (an element with an id). opts.onCode(trackingNumber,{fmt,raw}) and opts.onNoTrack(raw)
 async function start(el,opts){const o=opts||{},state={stopped:false,last1D:0,pend:null,lastNT:0,seen:new Map()};
@@ -90,7 +98,7 @@ async function start(el,opts){const o=opts||{},state={stopped:false,last1D:0,pen
   const ov=el.querySelector('.dsv-ov'),tip=el.querySelector('.dsv-tip'),zb=el.querySelector('.dsv-zoom');
   setTimeout(()=>tip&&tip.classList.add('gone'),3500);
   const refit=()=>fit(el,v,G);refit();v.addEventListener('loadedmetadata',refit);v.addEventListener('resize',refit);
-  const ro=window.ResizeObserver?new ResizeObserver(refit):null;ro&&ro.observe(el);const onR=()=>refit();addEventListener('orientationchange',onR);
+  const ro=window.ResizeObserver?new ResizeObserver(refit):null;ro&&ro.observe(el);const onR=()=>refit(),vv=window.visualViewport;addEventListener('orientationchange',onR);addEventListener('resize',onR);vv&&vv.addEventListener('resize',onR);
   // Zoom: helps small labels from a little farther away (sharper focus). Only on cameras that support it.
   if(caps.zoom&&caps.zoom.max>=1.4){ctl.hasZoom=true;const mn=caps.zoom.min||1,mx=caps.zoom.max,steps=[1,1.5,2].filter(z=>z>=mn&&z<=mx);
    const setZ=async z=>{z=Math.max(mn,Math.min(mx,z));try{await track.applyConstraints({advanced:[{zoom:z}]});ctl.zoomLevel=z;LS('daZoom',String(z))}catch(e){}
@@ -114,7 +122,7 @@ async function start(el,opts){const o=opts||{},state={stopped:false,last1D:0,pen
   let busy=false,frames=0;
   const loop=async()=>{if(state.stopped)return;
    if(!busy&&v.readyState>=2&&v.videoWidth&&!document.hidden){busy=true;try{
-    if(G.vw!==v.videoWidth||G.vh!==v.videoHeight)refit();
+    if(G.vw!==v.videoWidth||G.vh!==v.videoHeight||G.W!==el.clientWidth||G.Hv!==el.clientHeight)refit();
     const k=Math.min(1,LONG/Math.max(G.sw,G.sh)),dw=Math.max(1,Math.round(G.sw*k)),dh=Math.max(1,Math.round(G.sh*k));
     if(cv.width!==dw||cv.height!==dh){cv.width=dw;cv.height=dh}G.dw=dw;
     g.drawImage(v,G.sx,G.sy,G.sw,G.sh,0,0,dw,dh);
@@ -124,7 +132,7 @@ async function start(el,opts){const o=opts||{},state={stopped:false,last1D:0,pen
      const ok=now-ls<1200?!!trackOf(r.rawValue,r.format).t:emit(r.rawValue,r.format);try{r.boundingBox&&hit(r.boundingBox,ok,r.rawValue)}catch(x){}});if(state.seen.size>300)state.seen.clear()}catch(e){}busy=false}
    if(!state.stopped){if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(loop);else requestAnimationFrame(loop)}};
   loop();
-  ctl._stop=async()=>{ro&&ro.disconnect();removeEventListener('orientationchange',onR);stream.getTracks().forEach(t=>t.stop());v.srcObject=null;el.classList.remove('dsv');el.style.removeProperty('height');el.innerHTML=''};
+  ctl._stop=async()=>{ro&&ro.disconnect();removeEventListener('orientationchange',onR);removeEventListener('resize',onR);vv&&vv.removeEventListener('resize',onR);try{el.parentElement&&el.parentElement.style.removeProperty('--dsv-pref')}catch(e){}stream.getTracks().forEach(t=>t.stop());v.srcObject=null;el.classList.remove('dsv');el.style.removeProperty('height');el.innerHTML=''};
   return ctl}
  // Last resort: html5-qrcode reading the whole visible frame.
  stream.getTracks().forEach(t=>t.stop());
