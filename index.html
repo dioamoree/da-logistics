@@ -33,6 +33,7 @@ const app=initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDo
 const auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
 const OWNER='konnorcleveland@gmail.com';
 const NAMES={'konnorcleveland@gmail.com':'Konnor','bryandalogistics@gmail.com':'Bryan'};
+window.DA_TEAM=[OWNER,...Object.keys(NAMES)];
 const OLD_IDS={'u_QKwiEs28FabeOxndDkpsIA':OWNER}; // Konnor's id in the Claude version, mapped when importing
 const L=id=>document.getElementById(id),show=on=>{L('login').hidden=!on};
 // Firestore can't store a list inside a list (edit history keeps [field, before, after]); wrap inner lists on save and unwrap on read
@@ -43,7 +44,10 @@ let started=false;
 onAuthStateChanged(auth,async u=>{
  if(!u){show(true);if(started)location.reload();return}
  const em=(u.email||'').toLowerCase();
- try{await setDoc(doc(fs,'users/'+u.uid),{email:em,name:NAMES[em]||em},{merge:true})}catch(e){show(true);L('lErr').textContent='This account doesn\'t have access yet. Ask Konnor to add '+em+'.';L('lErr').hidden=false;await signOut(auth);return}
+ try{await setDoc(doc(fs,'users/'+u.uid),{email:em,name:NAMES[em]||em},{merge:true})}catch(e){
+  // Recruiters have their own side of the app
+  try{const r=await getDoc(doc(fs,'roles/'+em));if(r.exists()&&r.data().role==='recruiter'){location.replace('recruiter.html');return}}catch(x){}
+  show(true);L('lErr').textContent='This account doesn\'t have access yet. Ask Konnor to add '+em+'.';L('lErr').hidden=false;await signOut(auth);return}
  show(false);if(started)return;started=true;
  const db={collection:c=>({onSnapshot:(next,err)=>onSnapshot(collection(fs,c),q=>next({docs:q.docs.map(x=>({id:x.id,data:()=>dec(x.data())}))}),err)}),
   doc:p=>({set:v=>setDoc(doc(fs,p),enc(v)),delete:()=>deleteDoc(doc(fs,p))})};
@@ -593,6 +597,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
  <label class="full">Notes<input id="tNotes"></label>
  <button class="btn">Add team member</button>
 </form></details>
+<div id="recCard"></div>
 <h2 style="margin-top:28px">Hours</h2>
 <p class="note" id="hrNote"></p>
 <div class="sumline" id="hrSum"></div>
@@ -790,7 +795,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
 
 const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:0.5,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}]};
-const S={pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
+const S={roles:[],leads:[],recstats:[],pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
 let db=null,user=null,myId=null,editId=null,wk=monday(today()),range='7',dFilter='cur',hFilter='others',aRange='month',lbRange='30',bulk=[],sheetText='';
 const hrsOf=h=>{if(!h.start||!h.end)return +h.hours||0;const [a,b]=h.start.split(':').map(Number),[c,d]=h.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return Math.round(m/60*100)/100};
 const hrRate=(n,dt=today())=>{const r=R();return+rateAt((r.hrRates||{})[n],(r.hrRateChanges||{})[n],dt)||0};
@@ -989,6 +994,9 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
  if(S.owner){S.team.filter(x=>!/owner/i.test(x.role||'')&&!hrRate(x.name)).forEach(x=>A('Team',`<strong>${esc(x.name)}</strong>'s hourly rate isn't set. <a href="#money" data-jump="rForm">Set it</a>`));
   const wk=Date.now()-7*864e5,oth=S.history.filter(h=>h.by&&h.by!==myId&&h.at>=wk),mon=oth.filter(h=>MONEY.includes(h.col));
   if(oth.length)A('Activity',`${oth.length} ${oth.length===1?'change':'changes'} by Bryan or Hailey in the last 7 days${mon.length?`, <b class="late">${mon.length} to money items</b>`:''}. <a href="#money" data-jump="histList">Review</a>`,mon.length)}
+ // Recruiters
+ S.leads.filter(l=>l.stage==='recommended').forEach(l=>{const ap=S.applications.find(x=>x.id===l.id);if(!ap)return;A('Drivers',`<strong>${esc(l.recruiterName||recInfo(l.recruiter).name)}</strong> recommended <strong>${esc(ap.name||'an applicant')}</strong>. <a href="#apps">Review the application</a>`)});
+ if(S.owner)S.roles.filter(r=>r.role==='recruiter').forEach(r=>{const e=recEarn(r);if(e.owed>0)A('Money',`<strong>${esc(r.name)}</strong> is owed ${money(e.owed)} in recruiter pay. <a href="#team">Pay or review</a>`)});
  out.forEach(a=>a.key=alertKey(a));const shown=out.filter(a=>!dismissedNow(a.key));shown.cleared=out.length-shown.length;
  return shown.sort((a,b)=>(b.hot?1:0)-(a.hot?1:0))}
 // Clearing one alert hides it for a week. It comes back after that if it's still true. Numbers are left out of the key so a changing count doesn't bring it back early.
@@ -1087,7 +1095,7 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
  const ui=keepUI(el);
  el.innerHTML=`<a href="#${profFrom&&profFrom!=='profile'?profFrom:'drivers'}" class="back">← ${({home:'Home',apps:'Applications',log:'Operations',payroll:'Payroll',money:'Money',team:'Team'})[profFrom]||'Drivers'}</a>
  <div class="phero"><div class="pav" aria-hidden="true">${esc(n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</div><div style="min-width:0"><h2>${esc(n)}</h2><div class="phsub"><span class="pill ${esc(d.status)}">${esc(d.status)}</span>${d.start?`<span>Started ${esc(nice(d.start))}</span>`:''}${d.plate?`<span>Plate ${esc(d.plate)}</span>`:''}</div></div>
- <div class="pchips">${d.phone?`<a class="pc" href="tel:${esc(String(d.phone).replace(/[^0-9+]/g,''))}"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(d.phone)}</a><a class="pc" href="sms:${esc(String(d.phone).replace(/[^0-9+]/g,''))}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Text</a>`:'<span class="warnc">No phone</span>'}<span class="${have===4?'okc':'warnc'}">${have===4?'✓':'!'} Paperwork ${have} of 4</span></div></div>
+ <div class="pchips">${d.phone?`<a class="pc" href="tel:${esc(String(d.phone).replace(/[^0-9+]/g,''))}"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>${esc(d.phone)}</a><a class="pc" href="sms:${esc(String(d.phone).replace(/[^0-9+]/g,''))}"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Text</a>`:'<span class="warnc">No phone</span>'}<span class="${have===4?'okc':'warnc'}">${have===4?'✓':'!'} Paperwork ${have} of 4</span>${d.recruitedBy?`<span class="okc" title="Commission recruiter">Recruited by ${esc(recInfo(d.recruitedBy).name)}</span>`:''}</div></div>
  ${d.status==='Inactive'||d.status==='Blacklisted'?`<div class="attn" style="border-color:rgba(255,138,128,.5)"><b style="color:var(--bad)">${esc(d.status)}</b>${d.endDate?' since '+esc(nice(d.endDate)):''}. ${esc(d.reason||'No reason noted.')}</div>`:''}
  <div class="ptiles">${[['Total earned',money(earned),`${money(paidT)} paid`],['Packages',pk.toLocaleString(),`${days} ${days===1?'day':'days'} worked`],['Per day',days?Math.round(pk/days):0,'average on days worked'],['Fail rate',pk?(f/pk*100).toFixed(1)+'%':'—',`${f} failed · ${money(fines)} in fines`]].map(([l,v,sub])=>`<div class="pt" style="cursor:default"><span>${esc(l)}</span><b>${esc(String(v))}</b><small>${esc(sub)}</small></div>`).join('')}</div>
  <div class="pgrid">
@@ -1228,6 +1236,74 @@ document.addEventListener('click',async e=>{const f=e.target.closest('[data-fire
  if(f.dataset.rehire){await save('drivers/'+d.id,{...d,status:'Active',reason:'',endDate:''});toast(d.name+' is Active again. Make them a new driver page link if they need one.');return}
  if(f.dataset.fire){if(!(fireSure.id===d.id&&Date.now()<fireSure.until)){fireSure={id:d.id,until:Date.now()+5000};f.textContent='Tap again to confirm';setTimeout(()=>{const b=document.querySelector(`[data-fire="${d.id}"]`);if(b&&Date.now()>=fireSure.until)b.textContent='Let '+d.name.split(' ')[0]+' go'},5100);return}fireSure={};f.disabled=true;await fireDriver(d);return}
  if(f.dataset.deldrv){const typed=($('#delName').value||'').trim().toLowerCase().replace(/\s+/g,' ');if(typed!==d.name.trim().toLowerCase().replace(/\s+/g,' ')){toast('Type their full name exactly to confirm');$('#delName').focus();return}f.disabled=true;f.textContent='Deleting…';await deleteDriver(d)}});
+// ---------- Recruiters (commission recruiting partners) ----------
+// Pay plan: $75 when their driver reaches 500 packages, +$75 a week later if the driver is still active, +2¢ a package for 6 months from the driver's first day worked.
+const REC_DEF={m1:75,m1pk:500,m2:75,m2days:7,perPkg:0.02,months:6};
+const recPlan=r=>{const o={...REC_DEF};Object.keys(REC_DEF).forEach(k=>{if(r&&r[k]!=null&&r[k]!==''&&isFinite(+r[k]))o[k]=+r[k]});return o};
+// Bryan's app can't read the recruiter list, so names and codes fall back to the recruiter's results doc.
+const recInfo=em=>{const r=S.roles.find(x=>x.id===em);if(r)return r;const st=S.recstats.find(x=>x.id===em);if(st){try{const j=JSON.parse(st.json);return{id:em,email:em,name:j.name||em,code:j.code||''}}catch(e){}}const l=S.leads.find(x=>x.recruiter===em&&x.recruiterName);return{id:em,email:em,name:l?l.recruiterName:em,code:''}};
+const recByCode=c=>{if(!c)return null;const r=S.roles.find(x=>x.code===c);if(r)return r;for(const st of S.recstats){try{const j=JSON.parse(st.json);if(j.code===c)return{id:st.id,email:st.id,name:j.name,code:c}}catch(e){}}return null};
+const leadOf=appId=>S.leads.find(l=>l.id===appId);
+const addMonths=(dt,m)=>{const d=parse(dt);d.setMonth(d.getMonth()+(+m||0));return ymd(d)};
+const stillCurrentOn=(d,dt)=>(current(d)&&(d.status==='Active'||d.status==='Trial'))||(!!d.endDate&&d.endDate>=dt);
+function recHire(d,p){const t=today(),per={};S.deliveries.filter(x=>x.driver===d.name&&x.date<=t).forEach(x=>per[x.date]=(per[x.date]||0)+(+x.packages||0));
+ const days=Object.keys(per).sort(),first=days[0]||'';let cum=0,m1At='';for(const dt of days){cum+=per[dt];if(!m1At&&cum>=p.m1pk)m1At=dt}
+ const m2Due=m1At?addDays(m1At,p.m2days):'',m2At=m2Due&&m2Due<=t&&stillCurrentOn(d,m2Due)?m2Due:'';
+ const end=first?addMonths(first,p.months):'',win=days.filter(dt=>dt>=first&&dt<end),pk6=win.reduce((a,dt)=>a+per[dt],0);
+ const n=shortName(d.name),earn=[];if(m1At&&p.m1>0)earn.push({date:m1At,label:`${n} reached ${p.m1pk.toLocaleString()} packages`,amount:cents(p.m1),kind:'m1'});
+ if(m2At&&p.m2>0)earn.push({date:m2At,label:`${n} still active ${p.m2days} days later`,amount:cents(p.m2),kind:'m2'});
+ if(pk6&&p.perPkg>0)earn.push({date:win[win.length-1],label:`${n}: ${pk6.toLocaleString()} packages × ${+(p.perPkg*100).toFixed(2)}¢`,amount:cents(pk6*p.perPkg),kind:'pkg'});
+ return{hire:{n,stage:d.status,first,pk:cum,pk6,m1At,m2At,m2Due,until:end},earn}}
+function recEarn(r){const em=r.id,p=recPlan(r),hs=S.drivers.filter(d=>d.recruitedBy===em).map(d=>recHire(d,p));
+ const earnings=hs.flatMap(h=>h.earn).sort((a,b)=>b.date.localeCompare(a.date)),earned=cents(earnings.reduce((a,x)=>a+x.amount,0)),paid=cents((Array.isArray(r.paid)?r.paid:[]).reduce((a,x)=>a+(+x.amount||0),0));
+ return{name:r.name,code:r.code||'',plan:p,hires:hs.map(h=>h.hire),earnings,earned,paid,owed:cents(Math.max(0,earned-paid)),payments:(Array.isArray(r.paid)?r.paid:[]).map(x=>({at:x.at,amount:cents(+x.amount||0),note:x.note||''}))}}
+// Each recruiter's results doc: first names with last initial, progress and pay only. Written by Konnor's app when something changes.
+let recT,recBusy=false;
+function syncRecstats(){if(!S.owner)return;clearTimeout(recT);recT=setTimeout(async()=>{if(!S.loaded||!db||recBusy)return;recBusy=true;
+ try{for(const r of S.roles.filter(x=>x.role==='recruiter')){let base;try{base=JSON.stringify(recEarn(r))}catch(x){continue}const cur=S.recstats.find(x=>x.id===r.id);if(cur&&cur.base===base)continue;
+  const o=JSON.parse(base);o.updatedAt=Date.now();try{await db.doc('recstats/'+r.id).set({json:JSON.stringify(o),base,updatedAt:Date.now()})}catch(x){}}}finally{recBusy=false}},2000)}
+const recCode=()=>{const taken=new Set([...S.roles.map(r=>r.code),...S.drivers.map(d=>d.id)]);let c;do{c='r'+Math.random().toString(36).slice(2,8).padEnd(6,'0').slice(0,6)}while(taken.has(c));return c};
+const recLink=r=>new URL('apply.html?ref='+encodeURIComponent(r.code),location.href).href,recLogin=()=>new URL('recruiter.html',location.href).href;
+const recInvite=r=>`Hi ${String(r.name).split(' ')[0]}, you're added as a D.A. Logistics recruiter. Go to ${recLogin()} and tap "Create your password" with this email: ${r.email}. Your recruiting link: ${recLink(r)}`;
+function renderRecruiters(){const el=$('#recCard');if(!el)return;if(!S.owner){el.innerHTML='';return}
+ const keep=document.activeElement&&el.contains(document.activeElement)&&document.activeElement.matches('input');if(keep)return;
+ const opened=[...el.querySelectorAll('details[open]')].map(d=>(d.closest('[data-rec]')?.dataset.rec||'')+'|'+(d.querySelector('summary')?.textContent||''));
+ const L=S.roles.filter(r=>r.role==='recruiter').sort((a,b)=>(b.active?1:0)-(a.active?1:0)||String(a.name).localeCompare(b.name));
+ el.innerHTML=`<h2 style="margin-top:28px">Recruiters</h2><p class="note" style="margin:-4px 0 12px">Commission recruiting partners sign in at <a href="recruiter.html">recruiter.html</a>. They see applications and their own recruits only, never pay or money. Pay: $75 at 500 packages, +$75 a week later if the driver is still active, +2¢ a package for 6 months.</p>
+ <div class="cards">${L.map(r=>{const e=recEarn(r),em=r.id,work=S.leads.filter(l=>l.recruiter===em&&(l.stage==='contacted'||l.stage==='interview')).length,rec=S.leads.filter(l=>l.recruiter===em&&l.stage==='recommended').length,p=e.plan;
+  return`<div class="card" data-rec="${esc(em)}"${r.active?'':' style="opacity:.75"'}><div class="row" style="justify-content:space-between"><h3>${esc(r.name)}</h3><span class="pill ${r.active?'ok':'warn'}">${r.active?'Active':'Paused'}</span></div>
+  <p class="note" style="margin:4px 0">${esc(r.email)} · code <b>${esc(r.code||'')}</b></p>
+  <div class="hrbox"><div><span>Working</span><b>${work}</b></div><div><span>Recommended</span><b>${rec}</b></div><div><span>Hires</span><b>${e.hires.length}</b></div></div>
+  <div class="hrbox"><div><span>Earned</span><b>${money(e.earned)}</b></div><div><span>Paid</span><b>${money(e.paid)}</b></div><div><span>Owed</span><b style="color:${e.owed>0?'var(--gold)':'inherit'}">${money(e.owed)}</b></div></div>
+  ${e.hires.length?`<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Their drivers (${e.hires.length})</summary>${e.hires.map(h=>`<p class="note" style="margin:6px 0">${esc(h.n)} · ${esc(h.stage)} · ${h.pk.toLocaleString()} packages${h.m1At?' · 500 on '+esc(nice(h.m1At)):''}${h.m2At?' · week bonus '+esc(nice(h.m2At)):h.m2Due?' · week bonus due '+esc(nice(h.m2Due)):''}</p>`).join('')}</details>`:''}
+  <div class="row" style="margin-top:10px;gap:8px"><a class="btn sm" href="sms:?&body=${esc(encodeURIComponent(recInvite(r)))}">Text invite</a><button type="button" class="btn ghost sm" data-reccopy="${esc(em)}">Copy invite</button><button type="button" class="btn ghost sm" data-recact="${esc(em)}">${r.active?'Pause':'Turn back on'}</button></div>
+  <details style="margin-top:10px"><summary class="note" style="cursor:pointer;color:var(--gold)">Mark paid</summary><div class="row" style="margin-top:8px;align-items:end"><label style="flex:1 1 110px">Amount ($)<input type="number" step="0.01" min="0" data-recamt="${esc(em)}" value="${e.owed.toFixed(2)}" inputmode="decimal"></label><label style="flex:2 1 160px">Note<input data-recnote="${esc(em)}" placeholder="e.g. Zelle Dec 26"></label><button type="button" class="btn sm" data-recpay="${esc(em)}">Save payment</button></div>${e.payments.length?e.payments.slice().reverse().map(x=>`<p class="note" style="margin:4px 0">${esc(new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'}))}: ${money(x.amount)}${x.note?' · '+esc(x.note):''}</p>`).join(''):''}</details>
+  <details style="margin-top:6px"><summary class="note" style="cursor:pointer">Pay plan</summary><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px">
+  ${[['m1','First bonus ($)',p.m1],['m1pk','…at packages',p.m1pk],['m2','Second bonus ($)',p.m2],['m2days','…days later',p.m2days],['perPkg','Per package ($)',p.perPkg],['months','…for months',p.months]].map(([k,l,v])=>`<label>${l}<input type="number" step="any" min="0" data-recplan="${esc(em)}|${k}" value="${v}"></label>`).join('')}</div><button type="button" class="btn ghost sm" style="margin-top:8px" data-recsave="${esc(em)}">Save pay plan</button></details>
+  <details style="margin-top:6px"><summary class="note" style="cursor:pointer;color:var(--bad)">Remove recruiter</summary><p class="note" style="margin:6px 0">They lose access. Their drivers stay credited in your records.</p><button type="button" class="btn sm dangerbtn" data-recdel="${esc(em)}">Remove ${esc(String(r.name).split(' ')[0])}</button></details></div>`}).join('')||'<p class="muted">No recruiters yet.</p>'}</div>
+ <details class="add" id="recAdd"><summary class="btn ghost">+ Add a recruiter</summary><form class="grid" id="recForm"><label>Name<input id="recName" required maxlength="80"></label><label>Email they'll sign in with<input id="recEmail" type="email" required maxlength="120" autocomplete="off"></label><p class="full note" style="margin:0">Pay starts at the standard plan above. You can change it per recruiter after adding them.</p><button class="btn">Add recruiter</button></form></details>`
+ el.querySelectorAll('details').forEach(d=>{if(opened.includes((d.closest('[data-rec]')?.dataset.rec||'')+'|'+(d.querySelector('summary')?.textContent||'')))d.open=true})}
+document.addEventListener('submit',async e=>{if(e.target.id!=='recForm'||!S.owner)return;e.preventDefault();const name=$('#recName').value.trim().replace(/\s+/g,' '),em=$('#recEmail').value.trim().toLowerCase();
+ if(name.length<2||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Enter their name and a valid email');return}
+ if((window.DA_TEAM||[]).includes(em)||em===user.email){toast('That email is already on your team');return}if(S.roles.some(r=>r.id===em)){toast('They are already a recruiter');return}
+ const r={email:em,name,role:'recruiter',active:true,code:recCode(),...REC_DEF,paid:[],addedAt:Date.now()};
+ if(await save('roles/'+em,r)){toast(name+' added. Text them the invite so they can sign in.');$('#recForm').reset()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-reccopy],[data-recact],[data-recpay],[data-recsave],[data-recdel]');if(!b||!S.owner)return;
+ const em=b.dataset.reccopy||b.dataset.recact||b.dataset.recpay||b.dataset.recsave||b.dataset.recdel,r=S.roles.find(x=>x.id===em);if(!r)return;const {id,...v}=r;
+ if(b.dataset.reccopy){try{await navigator.clipboard.writeText(recInvite(r));toast('Invite copied')}catch(x){toast('Copy didn\'t work. Use Text invite instead.')}return}
+ if(b.dataset.recact){if(await save('roles/'+em,{...v,active:!r.active}))toast(r.name+(r.active?' is paused and can\'t sign in to the recruiter page':' is back on'));return}
+ if(b.dataset.recpay){const amt=cents(+document.querySelector(`[data-recamt="${CSS.escape(em)}"]`).value||0),note=(document.querySelector(`[data-recnote="${CSS.escape(em)}"]`).value||'').trim().slice(0,120);
+  if(!(amt>0)){toast('Enter an amount above $0');return}if(await save('roles/'+em,{...v,paid:[...(Array.isArray(r.paid)?r.paid:[]),{at:Date.now(),amount:amt,note}]}))toast(`Recorded ${money(amt)} paid to ${r.name}`);return}
+ if(b.dataset.recsave){const o={...v};document.querySelectorAll(`[data-recplan^="${CSS.escape(em)}|"]`).forEach(i=>{const k=i.dataset.recplan.split('|')[1],n=+i.value;if(isFinite(n)&&n>=0)o[k]=n});if(await save('roles/'+em,o))toast('Pay plan saved');return}
+ if(b.dataset.recdel){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to remove';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Remove '+String(r.name).split(' ')[0]}},4000);return}
+  b.disabled=true;if(await del('roles/'+em)){try{await db.doc('recstats/'+em).delete()}catch(x){}toast(r.name+' was removed as a recruiter')}}});
+// What a recruiter has done with an application, shown on the Applications page
+function leadBlock(r){const l=leadOf(r.id),src=recByCode(r.ref);let h='';
+ if(src)h+=`<span class="pill ok">Via ${esc(src.name)}'s link</span> `;
+ if(!l)h+=`<span class="pill">Unclaimed</span>`;
+ else{const nm=esc(l.recruiterName||recInfo(l.recruiter).name);h+=l.stage==='recommended'?`<span class="pill ok" style="border-color:var(--gold);color:var(--gold)">★ Recommended by ${nm}</span>`:l.stage==='notfit'?`<span class="pill warn">Not a fit (${nm})${l.reason?': '+esc(l.reason):''}</span>`:`<span class="pill">Working: ${nm} · ${l.stage==='interview'?'interview':'contacted'}</span>`;
+  if(l.notes)h+=`<details style="margin-top:6px"><summary class="note" style="cursor:pointer">Recruiter notes</summary><p class="note" style="white-space:pre-wrap;margin:6px 0 0">${esc(l.notes)}</p></details>`}
+ return`<div class="leadb" style="margin:0 0 8px">${h}</div>`}
 let prF='open';
 function payStatus(n,w){const t=today();if(S.paid[n+'|'+w])return'paid';if(addDays(w,7)>t)return'pending';return addDays(w,11)<t?'overdue':'due'}
 const SNAME={overdue:'Overdue',due:'Due',pending:'Pending',paid:'Paid',carried:'Carried'};
@@ -1306,7 +1382,8 @@ let boardT,boardBusy=false;
 function boardJson(){const t=today(),m=t.slice(0,7),from=m+'-01',ds=S.drivers.filter(d=>current(d)&&d.status!=='Applicant');
  const rows=ds.map(d=>{const L=S.deliveries.filter(x=>x.driver===d.name),M=L.filter(x=>x.date>=from&&x.date<=t),per={};L.forEach(x=>per[x.date]=(per[x.date]||0)+(+x.packages||0));
   return{id:d.id,n:shortName(d.name),pkM:M.reduce((a,x)=>a+(+x.packages||0),0),pkA:L.reduce((a,x)=>a+(+x.packages||0),0),dM:new Set(M.map(x=>x.date)).size,dA:Object.keys(per).length,best:Math.max(0,...Object.values(per)),incM:incOf(d.name,from,t),incA:incOf(d.name),b:(window.badgesOf?badgesOf(d.name):[]).length}}).filter(r=>r.pkA>0||r.incA>0);
- const names={};S.drivers.filter(current).forEach(d=>names[d.id]=shortName(d.name));
+ const names={};S.drivers.filter(current).forEach(d=>names[d.id]=shortName(d.name));S.roles.filter(r=>r.role==='recruiter'&&r.active&&r.code).forEach(r=>names[r.code]=shortName(r.name));
+ if(!S.owner){const cur=S.pub.find(p=>p.id==='board');try{const o=cur&&JSON.parse(cur.json).names||{};Object.keys(o).filter(k=>/^r[a-z0-9]{6}$/.test(k)).forEach(k=>names[k]=o[k])}catch(x){}}
  return{month:m,rows,names}}
 function syncBoard(){clearTimeout(boardT);boardT=setTimeout(async()=>{if(!S.loaded||!db||boardBusy)return;let json;try{json=JSON.stringify(boardJson())}catch(x){return}
  const cur=S.pub.find(p=>p.id==='board');if(cur&&cur.json===json)return;boardBusy=true;try{await db.doc('public/board').set({json,updatedAt:Date.now()})}catch(x){}boardBusy=false},2000)}
@@ -1508,8 +1585,8 @@ function appCard(a,key){const twin=sameName(a.name),fl=appFlags(a.app);
  ${twin?`<p class="note" style="color:var(--bad)">${esc(twin.name)} is already on the list (${esc(twin.status.toLowerCase())}). <a href="#driver/${encodeURIComponent(twin.id)}">Open their profile</a>.</p>`:fl.length?`<p class="note" style="color:var(--bad);margin:0 0 8px">Doesn't meet: ${esc(fl.join(', '))}. You can still add them.</p>`:''}
  <div class="row" style="gap:8px">${twin?'':`<button type="button" class="btn sm" ${key}>Add as applicant</button>`}${key.startsWith('data-inbox')?`<button type="button" class="btn ghost sm" data-drop="${esc(key.split('"')[1])}">Dismiss</button>`:''}</div></div>`}
 function renderInbox(){const rs=$('#refSet');if(rs&&!rs.contains(document.activeElement))rs.innerHTML=`Referral bonus: $<input type="number" min="0" max="500" step="5" id="refAmt" value="${S.refBonus}" style="width:72px;display:inline-block"> paid to the driver who referred someone, once that person is made Active.`;
- const el=$('#appInbox');if(!el)return;const L=S.applications.slice().sort((a,b)=>(a.at||0)-(b.at||0));
- el.innerHTML=L.length?L.map(r=>{const a=parseApp(r.text);if(!a)return`<div class="card" style="background:#121212;margin-bottom:10px"><strong>${esc(r.name||'Unreadable application')}</strong><p class="note">This application couldn't be read.</p><button type="button" class="btn ghost sm" data-drop="${esc(r.id)}">Dismiss</button></div>`;a.at=r.at;const rb=r.ref&&S.drivers.find(x=>x.id===r.ref);return appCard(a,`data-inbox="${esc(r.id)}"`).replace('</strong>','</strong>'+(rb?` <span class="pill ok">Referred by ${esc(rb.name)}</span>`:''))}).join(''):'<p class="note" style="margin:0 0 10px">No new applications.</p>'}
+ const el=$('#appInbox');if(!el)return;const isRec=r=>{const l=leadOf(r.id);return l&&l.stage==='recommended'?0:1},L=S.applications.slice().sort((a,b)=>isRec(a)-isRec(b)||(a.at||0)-(b.at||0));
+ el.innerHTML=L.length?L.map(r=>{const a=parseApp(r.text);if(!a)return`<div class="card" style="background:#121212;margin-bottom:10px"><strong>${esc(r.name||'Unreadable application')}</strong><p class="note">This application couldn't be read.</p><button type="button" class="btn ghost sm" data-drop="${esc(r.id)}">Dismiss</button></div>`;a.at=r.at;const rb=r.ref&&S.drivers.find(x=>x.id===r.ref);let h=appCard(a,`data-inbox="${esc(r.id)}"`).replace('</strong>','</strong>'+(rb?` <span class="pill ok">Referred by ${esc(rb.name)}</span>`:''));const k=h.lastIndexOf('<div class="row" style="gap:8px">');h=h.slice(0,k)+leadBlock(r)+h.slice(k);if(!isRec(r))h=h.replace('<div class="card" style="background:#121212;','<div class="card" style="border-color:var(--gold);background:#121212;');return h}).join(''):'<p class="note" style="margin:0 0 10px">No new applications.</p>'}
 function renderHiring(){renderInbox();const L=S.drivers.filter(d=>d.status==='Applicant'||d.status==='Trial').map(d=>({d,...trialStats(d)})).sort((a,b)=>(b.due-a.due)||((a.d.status==='Applicant'?0:1)-(b.d.status==='Applicant'?0:1))||(a.d.start||'').localeCompare(b.d.start||''));
  const due=L.filter(x=>x.due).length;
  $('#hiring').innerHTML=L.length?`<h2 style="margin-top:32px">Hiring</h2><p class="note">Applicant → Trial → Active. A trial starts on the driver's first day worked and is reviewed 7 days later.${due?` <b style="color:var(--gold)">${due} ${due===1?'review is':'reviews are'} due.</b>`:''}</p><div class="cards">${L.map(({d,pk,f,days,avg,inDays,ts:tStart,due})=>{const miss=missingDocs(d),ex=docDates(d).filter(x=>x.days<=30);
@@ -1568,7 +1645,7 @@ function renderDrivers(){renderPayday();renderBoard();renderHiring();$('#wkLbl')
 const BK_KEY='daBackupAt',bkAt=()=>{try{return+localStorage.getItem(BK_KEY)||0}catch(e){return 0}};
 function renderBackup(){const n=$('#bkNote');if(!n)return;const t=bkAt(),d=t?Math.floor((Date.now()-t)/864e5):null;
  n.innerHTML=t?`Last downloaded on this phone ${d===0?'today':d===1?'yesterday':d+' days ago'}.${d>=7?' <b class="late">Time for a new one.</b>':''}`:'Save a copy of every record to your phone. Do this once a week.'}
-function renderTeam(){renderBackup();
+function renderTeam(){renderBackup();renderRecruiters();
  $('#teamCards').innerHTML=S.team.map(t=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>${esc(t.name)}</h3><span class="pill ok">${esc(t.role||'Team')}</span></div><p style="margin:6px 0 2px">${t.phone?tel(t.phone):'<span class="muted">No phone yet</span>'}</p>${t.start?`<p class="muted" style="margin:0;font-size:14px">Started ${esc(nice(t.start))}</p>`:''}${t.notes?`<p class="note" style="margin:6px 0 0">${esc(t.notes)}</p>`:''}${/owner/i.test(t.role||'')?'':(()=>{const w=monday(today()),m=today().slice(0,7),hw=S.hours.filter(h=>h.person===t.name&&h.date>=w).reduce((a,h)=>a+hrsOf(h),0),hm=S.hours.filter(h=>h.person===t.name&&(h.date||'').slice(0,7)===m).reduce((a,h)=>a+hrsOf(h),0),rt=hrRate(t.name);return`<div class="hrbox"><div><span>This week</span><b>${hw.toLocaleString()} hrs</b>${rt?`<small>${money(hrPay(t.name,w))}</small>`:''}</div><div><span>This month</span><b>${hm.toLocaleString()} hrs</b>${rt?`<small>${money(hrPay(t.name,m+'-01',m+'-31'))}</small>`:''}</div><div><span>Rate</span><b>${rt?money(rt)+'/hr':'Not set'}</b></div></div>`})()}<div class="row" style="margin-top:8px">${/owner/i.test(t.role||'')?'':`<button class="btn sm" data-loghr="${esc(t.name)}">+ Log hours</button>`}<button class="btn ghost sm" data-delt="${esc(t.id)}">Remove</button></div></div>`).join('');
  const hourly=S.team.filter(t=>!/owner/i.test(t.role||''));
  const sel=$('#hrWho').value;$('#hrWho').innerHTML=hourly.map(t=>`<option>${esc(t.name)}</option>`).join('');if(sel)$('#hrWho').value=sel;
@@ -1819,10 +1896,12 @@ const appPreview=()=>{const a=parseApp($('#appText').value),el=$('#appPrev');if(
 $('#appText').addEventListener('input',appPreview);
 $('#appInbox').addEventListener('click',async e=>{const dr=e.target.closest('[data-drop]');
  if(dr){const r=S.applications.find(x=>x.id===dr.dataset.drop);if(!r)return;if(dr.dataset.sure!=='1'){dr.dataset.sure='1';dr.textContent='Tap again to dismiss';setTimeout(()=>{if(dr.isConnected){dr.dataset.sure='';dr.textContent='Dismiss'}},4000);return}
-  dr.disabled=true;try{await user.dropApp(r.id);toast('Dismissed '+(r.name||'application'),()=>db.doc('applications/'+r.id).set({text:r.text,name:r.name||'',at:new Date(r.at||Date.now())}).catch(()=>status('Could not bring it back.',true)))}catch(x){dr.disabled=false;status('That could not be dismissed. You may not have permission.',true)}return}
+  dr.disabled=true;try{await user.dropApp(r.id);if(leadOf(r.id))try{await db.doc('leads/'+r.id).delete()}catch(x){};toast('Dismissed '+(r.name||'application'),()=>db.doc('applications/'+r.id).set({text:r.text,name:r.name||'',at:new Date(r.at||Date.now())}).catch(()=>status('Could not bring it back.',true)))}catch(x){dr.disabled=false;status('That could not be dismissed. You may not have permission.',true)}return}
  const ib=e.target.closest('[data-inbox]');if(!ib)return;const r=S.applications.find(x=>x.id===ib.dataset.inbox),a=r&&parseApp(r.text);if(!a||sameName(a.name))return;ib.disabled=true;
  if(r.at)a.app.received=new Date(r.at).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'});const id=uid();
- if(await save('drivers/'+id,{id,name:a.name,phone:a.phone,email:a.email,licenseExp:a.licenseExp,start:'',status:'Applicant',contract:false,license:false,insurance:false,screen:'',app:a.app,...(r.ref&&S.drivers.some(x=>x.id===r.ref)?{referredBy:r.ref}:{})})){try{await user.dropApp(r.id)}catch(x){}toast('Added '+a.name+' as an applicant')}else ib.disabled=false});
+ // Recruiter credit only for new people: the recruiter working this application, or the one whose link they used
+ const dig=v=>String(v||'').replace(/\D/g,'').slice(-10),known=dig(a.phone).length>=7&&S.drivers.some(x=>dig(x.phone)===dig(a.phone)),ld=leadOf(r.id),src=recByCode(r.ref),recBy=known?'':ld&&ld.stage!=='notfit'?ld.recruiter:src?src.id:'';
+ if(await save('drivers/'+id,{id,name:a.name,phone:a.phone,email:a.email,licenseExp:a.licenseExp,start:'',status:'Applicant',contract:false,license:false,insurance:false,screen:'',app:a.app,...(r.ref&&S.drivers.some(x=>x.id===r.ref)?{referredBy:r.ref}:{}),...(recBy?{recruitedBy:recBy,recruitedAt:today()}:{})})){try{await user.dropApp(r.id)}catch(x){}if(ld)try{await db.doc('leads/'+r.id).delete()}catch(x){}toast('Added '+a.name+' as an applicant'+(recBy?' (credited to '+recInfo(recBy).name+')':''))}else ib.disabled=false});
 $('#appPrev').addEventListener('click',async e=>{if(e.target.id!=='appSave')return;const a=parseApp($('#appText').value);if(!a||sameName(a.name))return;e.target.disabled=true;const id=uid();
  if(await save('drivers/'+id,{id,name:a.name,phone:a.phone,email:a.email,licenseExp:a.licenseExp,start:'',status:'Applicant',contract:false,license:false,insurance:false,screen:'',app:a.app})){$('#appText').value='';appPreview();$('#appAdd').open=false;toast('Added '+a.name+' as an applicant')}else e.target.disabled=false});
 async function schSave(id,patch){const dt=schDate(),d=S.drivers.find(x=>x.id===id);if(!d)return;const k=dt+'_'+id,old=S.schedule.find(x=>x.id===k)||{};await save('schedule/'+k,{asked:null,reply:'',...old,id:k,date:dt,driverId:id,name:d.name,...patch})}
@@ -2010,17 +2089,20 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
  dismLoad();user.mine&&user.mine().then(m=>{if(m&&m.dismissed&&typeof m.dismissed==='object'){Object.entries(m.dismissed).forEach(([k,v])=>{if(!DISM[k]||DISM[k]<v)DISM[k]=v});if(S.loaded)alertsRefresh()}});
  $('#who').textContent=user.email;$('#outBtn').onclick=()=>user.signOut();
  const timer2=setTimeout(()=>{if(!S.loaded)status('Still connecting to your data. If this keeps up, reopen the app.',true)},10000);
- const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices','drvinfo','templates','reports','training','public'],seen=new Set();
+ const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices','drvinfo','templates','reports','training','public','leads','recstats'],seen=new Set();
  let portIds='';cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>{const v={id:d.id,...d.data()};for(const k in v)if(v[k]&&v[k].toMillis)v[k]=v[k].toMillis();return v});
   if(c==='paid'){S.paidDocs=docs;S.paid={};docs.forEach(d=>{if(d.paid)S.paid[d.driver+'|'+d.week]=true})}
   else if(c==='settings'){const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF};const iv=docs.find(d=>d.id==='invoice');S.invDays=iv&&+iv.days>=0?+iv.days:7;const rf=docs.find(d=>d.id==='referral');S.refBonus=rf&&+rf.amount>=0?+rf.amount:50}
   else if(c==='public')S.pub=docs;
+  else if(c==='recstats')S.recstats=docs;
   else if(c==='team')S.team=docs.sort((a,b)=>(a.order??99)-(b.order??99));
   else S[c]=docs;
   seen.add(c);window.spProg&&spProg(seen.size/cols.length);const first=seen.size===cols.length&&!S.loaded;if(first){S.loaded=1;clearTimeout(timer2);status('');importCheck()}
   // The app's own published copies (leaderboard summary, driver pages) don't change anything on screen, so they don't redraw it. That keeps a half-typed number from being reset.
-  if(!first&&(c==='public'||(c==='portal'&&portIds===docs.map(d=>d.id).sort().join())))return;if(c==='portal')portIds=docs.map(d=>d.id).sort().join();
-  render();syncSigned();syncReplies();syncInfo();syncTemplate();syncRefs();syncPortals();syncBoard();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
+  if(!first&&(c==='public'||c==='recstats'||(c==='portal'&&portIds===docs.map(d=>d.id).sort().join())))return;if(c==='portal')portIds=docs.map(d=>d.id).sort().join();
+  render();syncSigned();syncReplies();syncInfo();syncTemplate();syncRefs();syncPortals();syncBoard();syncRecstats();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
+ // Recruiter accounts: only Konnor can see and manage them, so only his app listens (and a refusal never blocks loading).
+ if(S.owner)db.collection('roles').onSnapshot(snap=>{S.roles=snap.docs.map(d=>({id:d.id,...d.data()}));if(S.loaded){render();syncRecstats();syncBoard()}},()=>{});
 })();
 /* ---------- Make it feel good: splash, page swipes, pull to refresh, count-ups, goal ring, badges, confetti ---------- */
 (function(){
