@@ -4,7 +4,26 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="color-scheme" content="dark">
-<style>html,body{background:#0b0b0b;color:#f5f1e6}</style>
+<style>html,body{background:#0b0b0b;color:#f5f1e6}
+/* Monthly leaderboard */
+.lboard{position:relative;overflow:hidden;border-color:rgba(212,175,55,.45);background:radial-gradient(120% 80% at 100% 0,rgba(243,215,122,.14),transparent 55%),var(--card)}
+.lbh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.lbk{display:block;font-size:11px;font-weight:800;letter-spacing:.16em;color:#e3c25a}.lbt{display:block;font:700 22px/1.1 'Space Grotesk',sans-serif}
+.lbprize{flex:none;text-align:center;padding:8px 12px;border-radius:14px;background:linear-gradient(160deg,#f3d77a,#b8901f);color:#0b0b0b;box-shadow:0 0 22px rgba(243,215,122,.35)}.lbprize span{display:block;font-size:10px;font-weight:800;letter-spacing:.14em}.lbprize b{display:block;font:700 22px/1 'Space Grotesk',sans-serif}
+.lbpod{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end;margin:4px 0 10px}
+.lbp{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;min-width:0;animation:lbup .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d)}
+.lbp b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbp small{font-size:11px;color:var(--soft)}.lbp em,.lbr em{font-style:normal;font-size:10px;font-weight:800;color:#0b0b0b;background:#7fe7ff;padding:1px 5px;border-radius:6px;margin-left:3px}
+.lbav{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#0b0b0b;background:linear-gradient(160deg,#f4f6f8,#a9b0b8)}
+.lbp.p1 .lbav{width:52px;height:52px;background:linear-gradient(160deg,#fff3c4,#d4af37);box-shadow:0 0 20px rgba(243,215,122,.5)}.lbp.p3 .lbav{background:linear-gradient(160deg,#f0c39a,#b06a35)}
+.lbstep{width:100%;margin-top:4px;border-radius:10px 10px 4px 4px;display:grid;place-items:center;font:700 20px 'Space Grotesk',sans-serif;color:#0b0b0b;height:44px;background:linear-gradient(180deg,#e5e8ec,#9aa1a9)}
+.lbp.p1 .lbstep{height:66px;background:linear-gradient(180deg,#f3d77a,#b8901f)}.lbp.p3 .lbstep{height:32px;background:linear-gradient(180deg,#e9b585,#a4612f)}
+.lbp.me .lbav{outline:2px solid #7fe7ff;outline-offset:2px}
+@keyframes lbup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lblist{border-top:1px solid var(--line)}.lbr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.lbr.me{background:rgba(127,231,255,.06)}.lbr small{display:block;font-size:12px;color:var(--soft)}
+.lbn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(255,255,255,.06);color:var(--soft)}
+.lbme{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(127,231,255,.07);border:1px solid rgba(127,231,255,.35)}.lbme span{font-size:12px;color:var(--soft)}.lbme b{font:700 22px 'Space Grotesk',sans-serif;color:#7fe7ff}.lbme small{font-size:12px;color:var(--soft);text-align:right}
+.lbtip{margin:10px 0 0;font-size:14px}.lblast{margin:10px 0 0;font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){.lbp{animation:none}}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 <title>D.A. Logistics · Recruiter</title>
@@ -175,6 +194,7 @@ body.viewas #outBtn{display:none}
  <div class="rhero" id="rhero"></div>
  <div class="tiles" id="tiles"></div>
  <div class="card today" id="today"></div>
+ <div class="card lboard" id="rboard"></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3>How you get paid</h3><span class="note">Per driver you place</span></div>
   <div class="row" style="align-items:flex-end;gap:12px;margin-top:10px"><span class="big" id="planBig"></span><span style="font-weight:700;line-height:1.3">per driver placed,<br>plus residual income</span></div>
   <div class="plan" id="plan"></div>
@@ -299,7 +319,7 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];clearInterval(s
 function start(){$('who').innerHTML=`${e(ROLE.name||ROLE.email)}`;showOnly('dash');showPage(location.hash.slice(1)||'home');renderStatic();
  unsub.push(onSnapshot(collection(fs,'applications'),q=>{APPS=q.docs.map(d=>parseApp({id:d.id,...d.data()}));render()},()=>{}));
  unsub.push(onSnapshot(collection(fs,'leads'),q=>{LEADS={};q.docs.forEach(d=>LEADS[d.id]=d.data());render()},()=>{}));
- loadStats();statsT=setInterval(loadStats,60000)}
+ loadStats();loadBoard();statsT=setInterval(()=>{loadStats();loadBoard()},60000)}
 async function loadStats(){try{const s=await getDoc(doc(fs,'recstats/'+ROLE.email));STATS=s.exists()&&s.data().json?JSON.parse(s.data().json):null}catch(x){STATS=null}render()}
 const first=n=>String(n||'').split(' ')[0];
 const link=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'apply.html?ref='+encodeURIComponent(ROLE.code||'');
@@ -319,6 +339,26 @@ const LEVELS=[{n:'Rookie',min:0,c:'#a8a29a'},{n:'Bronze',min:1,c:'#d08a4e'},{n:'
 const lvlOf=n=>{let i=0;LEVELS.forEach((l,k)=>{if(n>=l.min)i=k});return{i,cur:LEVELS[i],next:LEVELS[i+1]||null}};
 function heroStats(){const S=STATS||{},hires=S.hires||[],apps=APPS.filter(a=>a.ref===ROLE.code).length,pk=hires.reduce((a,h)=>a+(+h.pk||0),0);return{S,placed:hires.length,apps,pk,earned:+S.earned||0,owed:+S.owed||0}}
 function countTo(el,to,fmt){if(!el)return;const from=+el.dataset.v||0;el.dataset.v=to;if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===to){el.textContent=fmt(to);return}const t0=performance.now(),d=1100;const st=t=>{const k=Math.min(1,(t-t0)/d),v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=fmt(v);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+// ---------- Monthly leaderboard (public/recboard, published by Konnor's app) ----------
+let BOARD=null;
+async function loadBoard(){try{const s=await getDoc(doc(fs,'public/recboard'));BOARD=s.exists()&&s.data().json?JSON.parse(s.data().json):null}catch(x){BOARD=null}renderBoard()}
+const mName=m=>{try{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,15).toLocaleDateString('en-US',{month:'long'})}catch(x){return ''}};
+function renderBoard(){const el=$('rboard');if(!el||!ROLE)return;const B=BOARD;
+ const now=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Phoenix'})),end=new Date(now.getFullYear(),now.getMonth()+1,0),left=Math.max(0,Math.round((end-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5));
+ const prize=B&&B.prize?B.prize:100,rows=B&&Array.isArray(B.rows)?B.rows:[],me=rows.findIndex(r=>r.code&&r.code===ROLE.code),sc=r=>r&&(r.placed+r.rec+r.apps)>0;
+ const line=r=>`${r.placed} placed · ${r.rec} recommended · ${r.apps} applied`;
+ let tip='';if(me===0&&sc(rows[0]))tip=`🔥 You're in first place. Keep it up to win the ${money(prize).replace('.00','')}.`;
+ else if(me>0){const a=rows[me-1],m=rows[me];tip=a.placed>m.placed?`Place <b>${a.placed-m.placed+(a.rec>=m.rec?1:0)}</b> more driver${a.placed-m.placed+(a.rec>=m.rec?1:0)>1?'s':''} to pass ${e(a.n)}.`:a.rec>m.rec?`Get <b>${a.rec-m.rec+1}</b> more recommended to pass ${e(a.n)}, or place a driver.`:`Bring in <b>${a.apps-m.apps+1}</b> more applicant${a.apps-m.apps+1>1?'s':''} to pass ${e(a.n)}, or place a driver.`}
+ else if(me===0)tip='Bring in your first applicant to get on the board.';
+ const pod=rows.slice(0,3).map((r,i)=>({r,i})),order=pod.length===3?[pod[1],pod[0],pod[2]]:pod;
+ const w=B&&B.last&&B.last.winner;
+ el.innerHTML=`<div class="lbh"><div><span class="lbk">MONTHLY LEADERBOARD</span><b class="lbt">${e(mName(B?B.month:''))||'This month'}</b></div><div class="lbprize"><span>PRIZE</span><b>${money(prize).replace('.00','')}</b></div></div>
+ <p class="note" style="margin:6px 0 12px">The top recruiter this month wins <b style="color:var(--gold2)">${money(prize).replace('.00','')}</b>. <b>${left}</b> day${left===1?'':'s'} left. Ranked by drivers placed, then recommended, then applicants.</p>
+ ${rows.length?`<div class="lbpod">${order.map(({r,i})=>`<div class="lbp p${i+1}${i===me?' me':''}" style="--d:${i*120}ms"><span class="lbav">${e((r.n||'?').split(' ').map(x=>x[0]).join('').slice(0,2))}</span><b>${e(r.n)}${i===me?' <em>YOU</em>':''}</b><small>${r.placed} placed</small><div class="lbstep">${i+1}</div></div>`).join('')}</div>
+ ${rows.length>3?`<div class="lblist">${rows.slice(3).map((r,k)=>`<div class="lbr${k+3===me?' me':''}"><span class="lbn">${k+4}</span><div><b>${e(r.n)}${k+3===me?' <em>YOU</em>':''}</b><small>${line(r)}</small></div></div>`).join('')}</div>`:''}
+ ${me>=0?`<div class="lbme"><span>Your rank</span><b>#${me+1}</b><small>${line(rows[me])}</small></div>`:''}${tip?`<p class="lbtip">${tip}</p>`:''}`
+ :'<p class="note" style="margin:0">The leaderboard starts once Konnor\'s app publishes this month\'s numbers. Share your link to get on it.</p>'}
+ ${w?`<p class="lblast">🏆 ${e(mName(B.last.month))} winner: <b>${e(w.n)}</b>${w.code&&w.code===ROLE.code?' (that\'s you!)':''}</p>`:''}`}
 function renderHero(){const el=$('rhero');if(!el||!ROLE)return;const H=heroStats(),L=lvlOf(H.placed),pct=L.next?Math.min(1,(H.placed-L.cur.min)/(L.next.min-L.cur.min)):1,R=52,C=2*Math.PI*R;
  if(!el.dataset.built){el.dataset.built=1;el.innerHTML=`<div class="hglow"></div><div class="htop"><span class="hk">RECRUITER · D.A. LOGISTICS</span><span class="hbadge" id="hBadge"></span></div>
   <div class="hmain"><div><span class="hl">Earned all time</span><b class="hbig" id="hEarn">$0</b><span class="howed" id="hOwed"></span></div>
