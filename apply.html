@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drive with D.A. Logistics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{color-scheme:dark;--bg:#0b0b0b;--ink:#f5f1e6;--soft:#a8a29a;--line:#2b2b2b;--card:#151515;--gold:#d4af37;--gold2:#e3c25a;--bad:#ff8a80}
 *{box-sizing:border-box;min-width:0}
@@ -111,13 +111,39 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 #done[hidden],#okBox[hidden],#failBox[hidden]{display:none}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;white-space:pre-wrap;font-size:15px}
 #done h2{font-size:30px}
+.yay{text-align:center;padding:8px 0 4px;animation:yin .6s cubic-bezier(.2,.8,.2,1) both}
+.ychk{width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 30%,#f3d77a,#b8901f);box-shadow:0 0 0 8px rgba(212,175,55,.12),0 0 40px rgba(212,175,55,.45);animation:pop .7s cubic-bezier(.2,1.6,.4,1) .1s both}
+.ychk svg{width:40px;height:40px;fill:none;stroke:#0b0b0b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;animation:draw .5s ease .55s forwards}
+.yay p{color:var(--soft);margin:8px 0 0}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}@keyframes draw{to{stroke-dashoffset:0}}@keyframes yin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tline{list-style:none;counter-reset:s;margin:22px 0 0;padding:0 0 0 4px}
+.tline li{position:relative;counter-increment:s;padding:0 0 18px 48px;opacity:0;animation:yin .5s ease both}
+.tline li:nth-child(1){animation-delay:.3s}.tline li:nth-child(2){animation-delay:.42s}.tline li:nth-child(3){animation-delay:.54s}.tline li:nth-child(4){animation-delay:.66s}
+.tline li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 15px 'Space Grotesk',sans-serif;color:#0b0b0b;background:linear-gradient(160deg,#f3d77a,#c9a227)}
+.tline li:not(:last-child)::after{content:'';position:absolute;left:15px;top:36px;bottom:4px;width:2px;background:linear-gradient(#c9a227,rgba(201,162,39,.15))}
+.tline b{display:block;font-size:17px}.tline span{display:block;color:var(--soft);font-size:15px}
+.ready{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:6px 0 12px}.ready ul{margin:6px 0 0;padding-left:20px}.ready li{margin:3px 0}
+.paysum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}.paysum div{border:1px solid rgba(212,175,55,.4);border-radius:16px;padding:12px 14px;background:linear-gradient(160deg,rgba(212,175,55,.12),rgba(212,175,55,.02))}.paysum b{display:block;font:700 24px/1.1 'Space Grotesk',sans-serif;color:#f3d77a}.paysum span{font-size:13px;color:var(--soft)}
+.btn{transition:transform .12s,background .2s}.btn:active{transform:scale(.97)}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:50}
 .num{font:700 22px 'Space Grotesk',sans-serif;color:var(--gold)}
 </style>
 <section id="done" hidden aria-live="polite">
  <div id="okBox">
-  <h2>Application sent ✓</h2>
-  <p>Thank you! We got your application and will reach out by text or phone.</p>
-  <a class="btn ghost" id="ping" href="#">Text us that you applied (optional)</a>
+  <div class="yay"><div class="ychk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+   <h2>You're in<span id="okName"></span>!</h2><p>Application sent ✓ It's with Konnor now. Here's what happens next.</p></div>
+  <ol class="tline">
+   <li><b>We review it</b><span>Within 24 hours, usually the same day.</span></li>
+   <li><b>Quick call or text</b><span>Konnor or our HR team reaches out from 520-370-2162 with a few questions.</span></li>
+   <li><b>Your driver page</b><span>We text you a private link. Send photos of your license and insurance and sign your contract there.</span></li>
+   <li><b>Your first route</b><span>Finish the short training, then pick up your first packages.</span></li>
+  </ol>
+  <div class="ready"><b>Have these ready</b><ul><li>Your driver's license</li><li>Proof of car insurance in your name</li><li>Your license plate and car details</li><li>A smartphone with data</li></ul></div>
+  <div class="paysum"><div><b>$0.80</b><span>per delivered package</span></div><div><b>Fridays</b><span>paid weekly, for the week before</span></div></div>
+  <a class="btn" id="learn" href="preview.html">Start learning now (5 min)</a>
+  <a class="btn ghost" id="ping" href="#">Text Konnor</a>
+  <a class="btn ghost" id="vcard" href="#" download="DA-Logistics.vcf">Save our number</a>
+  <p class="fine">Save our number so you know it's us when we text.</p>
  </div>
  <div id="failBox" hidden>
   <h2>Almost done</h2>
@@ -166,10 +192,16 @@ $('app').addEventListener('submit',e=>{e.preventDefault();
   'Experience: '+($('exp').value.trim().replace(/\s+/g,' ')||'None given'),
   'Heard about us: '+($('heard').value.trim()||'Not given')].join('\n');
  $('sum').textContent=text;$('send').href='sms:'+TO+'?&body='+encodeURIComponent(text);
- $('ping').href='sms:'+TO+'?&body='+encodeURIComponent('Hi, this is '+$('name').value.trim()+'. I just applied to drive with D.A. Logistics.');
+ const nm=$('name').value.trim(),fn=nm.split(' ')[0];
+ $('ping').href='sms:'+TO+'?&body='+encodeURIComponent('Hi, I just applied, my name is '+nm+'.');
+ $('okName').textContent=fn?', '+fn:'';
+ $('vcard').href='data:text/vcard;charset=utf-8,'+encodeURIComponent('BEGIN:VCARD\nVERSION:3.0\nFN:D.A. Logistics (Konnor)\nORG:D.A. Logistics\nTEL;TYPE=CELL:+15203702162\nNOTE:Delivery driver jobs in Phoenix\nEND:VCARD\n');
  const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
- const show=ok=>{b.disabled=false;b.textContent='Send application';$('okBox').hidden=!ok;$('failBox').hidden=ok;$('app').hidden=true;$('done').hidden=false;scrollTo(0,0)};
+ const show=ok=>{b.disabled=false;b.textContent='Send application';$('okBox').hidden=!ok;$('failBox').hidden=ok;$('app').hidden=true;$('done').hidden=false;scrollTo(0,0);if(ok)cheer()};
  (window.saveApplication?window.saveApplication(text,$('name').value.trim()):Promise.reject()).then(()=>show(true),()=>show(false))});
+function cheer(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas');c.className='conf';document.body.appendChild(c);const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;
+ const P=[...Array(110)].map(()=>({x:innerWidth/2,y:innerHeight*.22,vx:(Math.random()-.5)*12,vy:-Math.random()*11-4,r:Math.random()*6+3,c:['#f3d77a','#d4af37','#fff3c4','#8fe3a8'][Math.random()*4|0],a:Math.random()*6}));let f=0;
+ (function t(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.33;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<130)requestAnimationFrame(t);else c.remove()})()}
 $('edit').addEventListener('click',()=>{$('done').hidden=true;$('app').hidden=false});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text);$('copy').textContent='Copied'}catch(e){$('copy').textContent='Press and hold the answers below to copy'}});
 }

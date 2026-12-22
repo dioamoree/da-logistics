@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="color-scheme" content="dark">
+<style>html,body{background:#0b0b0b;color:#f5f1e6}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Delivery report · D.A. Logistics</title>
+<link rel="icon" href="favicon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#f5f1e6;--soft:#a8a29a;--line:#2b2618;--card:rgba(20,18,14,.92);--gold:#d4af37;--gold2:#f3d77a;--ok:#8fe3a8;--bad:#ff8a80;--warn:#f3d77a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 60% at 100% 0,rgba(212,175,55,.14),transparent 60%),radial-gradient(90% 50% at 0 100%,rgba(184,144,31,.1),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 40px}
+.top{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.14em;color:#e3c25a}.top img{width:32px;height:32px;border-radius:8px}
+.hero{margin:18px 0 16px;padding:20px 18px;border-radius:22px;border:1px solid rgba(212,175,55,.45);background:linear-gradient(160deg,#1d170b,#0b0a07 65%);box-shadow:0 20px 50px rgba(0,0,0,.45);animation:in .5s cubic-bezier(.2,.8,.2,1) both}
+.hero .k{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--soft)}.hero h1{font-size:34px;margin:6px 0 4px;background:linear-gradient(90deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--soft);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 14px}@media(min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);animation:in .5s cubic-bezier(.2,.8,.2,1) both}.tile:nth-child(2){animation-delay:.05s}.tile:nth-child(3){animation-delay:.1s}.tile:nth-child(4){animation-delay:.15s}
+.tile span{display:block;font-size:12px;color:var(--soft)}.tile b{display:block;font:700 28px/1.15 'Space Grotesk',sans-serif;color:var(--gold2);margin-top:4px}.tile small{display:block;font-size:12px;color:var(--soft);margin-top:2px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.card{padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card);margin:0 0 14px}.card h3{font-size:18px;margin:0 0 4px}.note{font-size:13px;color:var(--soft);margin:0}
+.chart{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;align-items:end;height:150px;margin:14px 0 6px;border-bottom:1px solid var(--line)}
+.chart div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.chart i{display:block;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,#f3d77a,#b8901f);min-height:2px;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+.chart i.f{background:var(--bad);opacity:.85;border-radius:0}.chart i.z{background:#2a261d}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--soft)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--soft);margin-top:8px}.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:linear-gradient(180deg,#f3d77a,#b8901f)}.legend span.f::before{background:var(--bad)}
+.nd{border-top:1px solid var(--line)}.ndr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ndr b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:.02em;word-break:break-all}.ndr small{display:block;font-size:12px;color:var(--soft)}
+.pill{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}.pill.open{color:var(--warn);border-color:rgba(243,215,122,.45)}.pill.done{color:var(--ok);border-color:rgba(143,227,168,.45)}
+.more{margin-top:10px;background:none;border:1px solid rgba(212,175,55,.45);color:var(--gold2);border-radius:99px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer;transition:transform .15s}.more:active{transform:scale(.97)}
+.foot{text-align:center;font-size:13px;color:var(--soft);margin-top:22px}.foot a{color:var(--gold2)}
+.msg{text-align:center;margin-top:24vh}.msg h1{font-size:26px;margin-bottom:8px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top"><img src="icon-192.png?v=4" alt="">D.A. LOGISTICS · DELIVERY REPORT</div>
+ <main id="app"><p class="msg note">Loading your report…</p></main>
+ <p class="foot">Questions about a delivery? <a href="sms:5203702162">Text Konnor Cleveland · 520-370-2162</a><br>This page is private to your business. Please don't share the link.</p>
+</div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fs=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
+const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const key=new URLSearchParams(location.search).get('c')||'';
+const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
+const addDays=(s,n)=>{const[y,m,d]=s.split('-').map(Number),x=new Date(y,m-1,d+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const REASON={address:'Address wrong or doesn\'t exist',access:'Gate, code or building access',closed:'Business closed',signature:'Needs a signature, nobody home',nosafe:'No safe place to leave it',refused:'Customer refused',damaged:'Damaged package',unsafe:'Dog or unsafe to deliver',other:'Other'};
+const STATUS={open:['Being handled','open'],returned:['Returned to warehouse','done'],redelivered:['Delivered later','done'],resolved:['Resolved','done']};
+const fail=(h,t)=>{$('app').innerHTML=`<div class="msg"><h1>${e(h)}</h1><p class="note">${e(t)}</p></div>`};
+let ALL=false;
+function render(R,name){const mon=new Date(R.month+'-15T12:00:00').toLocaleDateString('en-US',{month:'long'}),rate=(o)=>o.pk?Math.max(0,100-o.f/o.pk*100):null,r=rate(R.mo),pr=rate(R.pmo);
+ const ch=R.pmo.pk?Math.round((R.mo.pk-R.pmo.pk)/R.pmo.pk*100):null,openN=R.nd.filter(x=>x.s==='open').length;
+ const D={};R.days.forEach(([d,pk,f])=>D[d]={pk,f});const L=[...Array(30)].map((_,i)=>{const d=addDays(R.asOf,i-29);return{d,...(D[d]||{pk:0,f:0})}}),mx=Math.max(1,...L.map(x=>x.pk+x.f));
+ const nd=ALL?R.nd:R.nd.slice(0,10);
+ $('app').innerHTML=`<section class="hero"><span class="k">PREPARED FOR</span><h1>${e(name)}</h1><p>Delivered by D.A. Logistics · Phoenix, AZ · Updated ${e(nice(R.asOf))}</p></section>
+ <div class="tiles"><div class="tile"><span>Delivered in ${e(mon)}</span><b>${R.mo.pk.toLocaleString()}</b><small>${ch===null?'packages':`<span class="${ch>=0?'up':'down'}">${ch>=0?'▲':'▼'} ${Math.abs(ch)}%</span> vs last month`}</small></div>
+ <div class="tile"><span>Success rate</span><b>${r===null?'—':r.toFixed(1)+'%'}</b><small>${R.mo.f} failed this month${pr!==null&&r!==null?' · '+pr.toFixed(1)+'% last month':''}</small></div>
+ <div class="tile"><span>On-time days</span><b>${R.workDays?R.onDays+' of '+R.workDays:'—'}</b><small>last 90 days</small></div>
+ <div class="tile"><span>Not delivered</span><b>${R.nd.length}</b><small>${openN?openN+' being handled':'all handled'} · 90 days</small></div></div>
+ <div class="card"><h3>Last 30 days</h3><p class="note">Packages delivered each day${L.some(x=>x.f)?', with failed packages in red':''}.</p>
+ <div class="chart" role="img" aria-label="Packages delivered each day for the last 30 days">${L.map((x,i)=>`<div title="${e(nice(x.d))}: ${x.pk} delivered${x.f?', '+x.f+' failed':''}">${x.f?`<i class="f" style="height:${Math.max(2,x.f/mx*140)}px;animation-delay:${i*12}ms"></i>`:''}<i class="${x.pk?'':'z'}" style="height:${x.pk?Math.max(3,x.pk/mx*140):2}px;animation-delay:${i*12}ms"></i></div>`).join('')}</div>
+ <div class="axis"><span>${e(nice(L[0].d))}</span><span>${e(nice(L[29].d))}</span></div><div class="legend"><span>Delivered</span>${L.some(x=>x.f)?'<span class="f">Failed</span>':''}</div></div>
+ <div class="card"><h3>Packages not delivered</h3><p class="note">Every package our drivers couldn't deliver in the last 90 days, why, and what happened next.</p>
+ ${R.nd.length?`<div class="nd">${nd.map(x=>{const s=STATUS[x.s]||STATUS.open;return`<div class="ndr"><div><b>${e(x.t)}</b><small>${e(nice(x.d))} · ${e(REASON[x.r]||'Other')}</small></div><span class="pill ${s[1]}">${s[0]}</span></div>`}).join('')}</div>${R.nd.length>10?`<button type="button" class="more" id="more">${ALL?'Show fewer':'Show all '+R.nd.length}</button>`:''}`:'<p class="note" style="margin-top:10px;color:var(--ok)">None. Every package was delivered. ✓</p>'}</div>
+ <div class="card"><h3>Totals · last 90 days</h3><p class="note">${R.tot.pk.toLocaleString()} packages delivered over ${R.workDays} delivery days${R.tot.f?' · '+R.tot.f+' failed':''}.</p></div>`;
+ const m=$('more');if(m)m.onclick=()=>{ALL=!ALL;render(R,name)}}
+(async()=>{if(!/^[A-Za-z0-9]{20,40}$/.test(key))return fail('This link isn\'t complete','Ask D.A. Logistics to send your report link again.');
+ let s;try{s=await getDoc(doc(fs,'clients/'+key))}catch(x){return fail('We couldn\'t open your report','Check your connection and open the link again.')}
+ if(!s.exists())return fail('This link isn\'t active','Ask D.A. Logistics for a new report link.');
+ const v=s.data();if(!v.on||!v.json)return fail('This report link was turned off','Text Konnor at 520-370-2162 for a new one.');
+ let R;try{R=JSON.parse(v.json)}catch(x){return fail('Your report couldn\'t be read','Text Konnor at 520-370-2162.')}
+ document.title=(v.name||R.account)+' · Delivery report';render(R,v.name||R.account)})();
+</script>
+</body>
+</html>

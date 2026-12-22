@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="color-scheme" content="dark">
+<style>html,body{background:#0b0b0b;color:#f5f1e6}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Driver training preview · D.A. Logistics</title>
+<link rel="icon" href="favicon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet"></noscript>
+<style>
+:root{color-scheme:dark;--bg:#0b0b0b;--ink:#f5f1e6;--soft:#a8a29a;--line:#2b2b2b;--card:#151515;--gold:#d4af37;--gold2:#e3c25a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;margin:0}
+a{color:var(--gold)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{background:linear-gradient(160deg,#e0bd4c,#b8931f);color:#0b0b0b;padding:34px 20px 28px}
+.in{max-width:640px;margin:0 auto}
+.brand{font:700 15px 'Space Grotesk',sans-serif;letter-spacing:.02em}
+.hero h1{font-size:clamp(32px,8.5vw,46px);margin:12px 0 8px}
+.hero p{margin:0;font-size:17px}
+main{padding:22px 16px 64px}
+.note{background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:12px 14px;font-size:15px;margin:0 0 16px}
+.prog{display:flex;align-items:center;gap:10px;margin:0 0 14px;color:var(--soft);font-size:14px}.prog .bar{flex:1;height:6px;border-radius:6px;background:#2a2a2a;overflow:hidden}.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b8901f,#f3d77a);transition:width .4s}
+details.ls{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 10px;overflow:hidden;transition:border-color .2s}
+details.ls[open]{border-color:rgba(212,175,55,.5)}
+details.ls summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
+details.ls summary::-webkit-details-marker{display:none}
+.n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 15px 'Space Grotesk',sans-serif;color:#0b0b0b;background:linear-gradient(160deg,#f3d77a,#c9a227)}
+.ls.seen .n{background:#2b2618;color:#f3d77a;border:1px solid rgba(212,175,55,.5)}
+.t{flex:1}.t b{display:block;font-size:17px}.t small{color:var(--soft);font-size:13px}
+.chev{color:var(--gold);transition:transform .2s}details[open] .chev{transform:rotate(90deg)}
+.body{padding:0 16px 16px;border-top:1px solid var(--line)}
+.body h3{font-size:16px;margin:14px 0 4px;color:var(--gold)}.body ul{padding-left:20px;margin:4px 0}.body li{margin:3px 0;line-height:1.5}.body p{margin:10px 0}
+.lock{margin:14px 0 0;padding:10px 12px;border-radius:12px;border:1px dashed rgba(212,175,55,.45);color:var(--soft);font-size:14px}
+.cta{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:14px;background:var(--gold);color:#0b0b0b;font:700 18px Inter,sans-serif;text-decoration:none;margin-top:18px;transition:transform .12s}
+.cta:active{transform:scale(.97)}.cta.ghost{background:transparent;color:var(--gold);border:1.5px solid #4a4a4a;margin-top:10px}
+.fine{font-size:13px;color:var(--soft);text-align:center;margin:14px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+<div class="brand">D.A. LOGISTICS · PHOENIX, AZ</div>
+<h1>Driver training preview</h1>
+<p>Get a head start. Read how we work before your first route.</p>
+</div></header>
+<main><div class="in">
+<p class="note">This is a read-only preview. <b>Quizzes unlock on your driver page once you're hired.</b> Each quiz is one try, so reading now helps.</p>
+<div class="prog"><span id="progT">0 of 0 read</span><div class="bar"><i id="progB"></i></div></div>
+<div id="list"></div>
+<a class="cta" href="apply.html" id="applyCta">Haven't applied yet? Apply in 3 minutes</a>
+<a class="cta ghost" href="sms:5203702162">Questions? Text Konnor 520-370-2162</a>
+<p class="fine">D.A. Logistics · Independent contractor delivery drivers · Phoenix, AZ</p>
+</div></main>
+<script src="onboarding.js?v=20261221e"></script>
+<script>
+(function(){
+ var OB=window.DA_ONBOARD||{lessons:[]},L=OB.lessons||[],H=OB.handbook,KEY='da:preview',seen={};
+ try{seen=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+ var esc=function(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+ var items=L.map(function(l,i){return{id:l.id,n:i+1,title:l.title,sub:l.mins+' min read',html:l.body}});
+ if(H)items.push({id:'hb',n:items.length+1,title:'The driver handbook',sub:'The key rules, in plain words',html:H.html});
+ document.getElementById('list').innerHTML=items.map(function(x){return'<details class="ls'+(seen[x.id]?' seen':'')+'" data-id="'+esc(x.id)+'"><summary><span class="n">'+(seen[x.id]?'✓':x.n)+'</span><span class="t"><b>'+esc(x.title)+'</b><small>'+esc(x.sub)+'</small></span><span class="chev" aria-hidden="true">›</span></summary><div class="body">'+x.html+'<p class="lock">🔒 The quiz for this lesson unlocks on your driver page once you\'re hired.</p></div></details>'}).join('');
+ // Read-only: strip any form controls that could look like a quiz
+ document.querySelectorAll('#list input,#list form,#list button').forEach(function(n){n.remove()});
+ var prog=function(){var n=items.filter(function(x){return seen[x.id]}).length;document.getElementById('progT').textContent=n+' of '+items.length+' read';document.getElementById('progB').style.width=(items.length?n/items.length*100:0)+'%'};prog();
+ document.getElementById('list').addEventListener('toggle',function(e){var d=e.target;if(!d.open)return;var id=d.dataset.id;if(!seen[id]){seen[id]=1;try{localStorage.setItem(KEY,JSON.stringify(seen))}catch(x){}d.classList.add('seen');d.querySelector('.n').textContent='✓';prog()}},true);
+ var ref=new URLSearchParams(location.search).get('ref');if(ref&&/^[A-Za-z0-9]{1,20}$/.test(ref))document.getElementById('applyCta').href='apply.html?ref='+encodeURIComponent(ref);
+})();
+</script>
+<script src="back.js?v=2"></script>
+</body>
+</html>
