@@ -213,6 +213,8 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];clearInterval(s
  if(!u){$('who').textContent='';showOnly('loginBox');return}
  showOnly('loading');const em=(u.email||'').toLowerCase();let r=null;
  try{const s=await getDoc(doc(fs,'roles/'+em));if(s.exists())r=s.data()}catch(x){}
+ // Konnor or Bryan opening this page: keep them signed in (the main app shares this sign-in) and point them back.
+ if(['konnorcleveland@gmail.com','bryandalogistics@gmail.com'].includes(em)&&(!r||r.role!=='recruiter')){showOnly('loginBox');$('lgEmail').value=em;lgErr('');const b=$('loginBox');if(b&&!$('teamNote')){b.insertAdjacentHTML('afterbegin','<div id="teamNote" style="padding:14px;border:1px solid rgba(212,175,55,.5);border-radius:14px;margin-bottom:16px"><b>You\'re signed in as '+(em.startsWith('konnor')?'Konnor':'Bryan')+'.</b><br>This page is for recruiters. <a href="./" style="color:#e3c25a">Go back to the main app →</a><br><span style="font-size:14px;opacity:.8">To see what a recruiter sees, add a recruiter on the Team page.</span></div>')}return}
  if(!r||r.role!=='recruiter'||r.active!==true){await signOut(auth);showOnly('loginBox');setMode(false);$('lgEmail').value=em;
   lgErr(r&&r.role==='recruiter'?'Your recruiter access is paused. Text Konnor at 520-253-8149.':"Konnor hasn't added this email as a recruiter yet. Text 520-253-8149.");return}
  ROLE={m1:75,m1pk:500,m2:75,m2days:7,perPkg:.02,months:6,...r,email:em};start()});
