@@ -11,7 +11,7 @@
     '.dapk{position:fixed;inset:0;z-index:99999;background:#0b0b0b;color:#f5f1e6;display:flex;flex-direction:column;' +
     'font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:contain;touch-action:pan-y;' +
     'padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0);box-sizing:border-box;' +
-    'width:100vw;height:100vh;height:100dvh;overflow:hidden;-webkit-text-size-adjust:100%}' +
+    'width:auto;height:auto;max-width:none;overflow:hidden;-webkit-text-size-adjust:100%;zoom:1}' +
     '.dapk *{box-sizing:border-box}' +
     '.dapk-hd{flex:0 0 auto;padding:12px 14px 10px;border-bottom:1px solid rgba(212,175,55,.35);background:#0b0b0b}' +
     '.dapk-top{display:flex;align-items:flex-start;gap:10px}' +
@@ -23,17 +23,17 @@
     '.dapk-exit:focus-visible,.dapk-row:focus-visible{outline:3px solid #f3d77a;outline-offset:2px}' +
     '.dapk-next{margin-top:10px;font-size:22px;font-weight:800;color:#f5f1e6}' +
     '.dapk-next b{color:#d4af37;font-variant-numeric:tabular-nums}' +
-    '.dapk-runs{margin-top:4px;font-size:13px;color:#a8a29a;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}' +
+    '.dapk-runs{margin-top:4px;font-size:13px;color:#a8a29a;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.dapk-runs.open{display:block}' +
     '.dapk-prog{margin-top:8px;display:flex;align-items:center;gap:10px;font-size:14px;color:#f5f1e6}' +
     '.dapk-bar{flex:1 1 auto;height:8px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}' +
     '.dapk-bar i{display:block;height:100%;background:#d4af37;width:0}' +
     '.dapk-list{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;' +
     'margin:0;padding:0 0 calc(24px + env(safe-area-inset-bottom,0));list-style:none}' +
-    '.dapk-row{display:grid;grid-template-columns:7ch minmax(0,1fr) auto;align-items:center;column-gap:14px;min-height:64px;' +
+    '.dapk-row{display:grid;grid-template-columns:var(--nw,5.2ch) minmax(0,1fr) auto;align-items:center;column-gap:14px;min-height:64px;' +
     'padding:6px 14px;border-bottom:1px solid rgba(255,255,255,.07);cursor:pointer;user-select:none;-webkit-user-select:none;' +
     'touch-action:manipulation;-webkit-tap-highlight-color:transparent}' +
     '.dapk-row:active{background:rgba(212,175,55,.08)}' +
-    '.dapk-num{font-size:30px;font-weight:800;color:#d4af37;text-align:right;font-variant-numeric:tabular-nums;' +
+    '.dapk-num{font-size:28px;font-weight:800;color:#d4af37;text-align:right;font-variant-numeric:tabular-nums;' +
     'font-feature-settings:"tnum" 1;white-space:nowrap;overflow:hidden;line-height:1}' +
     '.dapk-num.none{color:#a8a29a;font-size:20px}' +
     '.dapk-trk{font-size:14px;color:#a8a29a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' +
@@ -91,7 +91,7 @@
     else if (got < total) nextTxt = 'Next to grab: <b>' + esc((list.filter(function (i) { return !isDone(i); })[0] || {}).t || '') + '</b>';
     else nextTxt = total ? 'All grabbed ✓' : 'No packages';
     st.el.querySelector('.dapk-title').textContent = st.title || 'Packages';
-    var sub = st.el.querySelector('.dapk-sub'); sub.textContent = st.subtitle || ''; sub.hidden = !st.subtitle;
+    var sub = st.el.querySelector('.dapk-sub'); var subT = /^#\d/.test(st.subtitle || '') ? '' : (st.subtitle || ''); sub.textContent = subT; sub.hidden = !subT;
     st.el.querySelector('.dapk-next').innerHTML = nextTxt;
     var noNum = list.filter(function (i) { return n(i) == null; }).length;
     st.el.querySelector('.dapk-runs').textContent = rs.map(function (r) { return rng(r) + ' (' + (r.b - r.a + 1) + ')'; }).join(' · ') +
@@ -99,6 +99,8 @@
     st.el.querySelector('.dapk-pt').textContent = got + ' of ' + total + ' grabbed';
     st.el.querySelector('.dapk-bar i').style.width = (total ? Math.round(got * 100 / total) : 0) + '%';
 
+    var maxL = list.reduce(function (m, it) { var v = n(it); return Math.max(m, v == null ? 1 : String(v).length + 1); }, 2);
+    st.el.style.setProperty('--nw', Math.ceil(maxL * 0.62 * 28 + 6) + 'px');
     var ul = st.el.querySelector('.dapk-list'), top = ul.scrollTop, focusT = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-t');
     var h = [], prev = null, inNoNum = false;
     list.forEach(function (it) {
@@ -169,9 +171,10 @@
     el.addEventListener('click', function (e) {
       e.stopPropagation();
       if (e.target.closest('.dapk-exit')) { close(); return; }
+      var rr = e.target.closest('.dapk-runs'); if (rr) { rr.classList.toggle('open'); return; }
       var r = e.target.closest('.dapk-row'); if (r) toggle(r.getAttribute('data-t'));
     });
-    document.body.appendChild(el);
+    document.documentElement.appendChild(el);
     document.documentElement.classList.add('dapk-lock');
     document.documentElement.style.overflow = 'hidden'; document.body.style.overflow = 'hidden';
     render();
