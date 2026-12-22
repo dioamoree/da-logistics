@@ -407,6 +407,26 @@ service cloud.firestore {
         && d().updatedAt == request.time);
     }
     // Each recruiter's results, written by the team's app: first names of their hires, progress and earnings.
+    // Recruiter exam (recruiter.html): pass 80% of the current version to unlock recruiting tools. A retry needs 10 minutes
+    // since the last try. The team can read everyone's result and delete one to reset it.
+    match /recquiz/{em} {
+      allow get: if team() || (signedIn() && em == email());
+      allow list, delete: if team();
+      allow create: if recruiter() && em == email() && recquizOK() && d().attempts == 1;
+      allow update: if recruiter() && em == email() && recquizOK()
+        && d().attempts == resource.data.attempts + 1
+        && request.time > resource.data.at + duration.value(10, 'm');
+    }
+    function recquizOK() {
+      return d().keys().hasOnly(['email','version','score','total','passed','attempts','at'])
+        && d().keys().hasAll(['email','version','score','total','passed','attempts','at'])
+        && d().email == email() && d().version is string && d().version.size() <= 40
+        && d().score is int && d().total is int && d().attempts is int
+        && d().score >= 0 && d().total >= 1 && d().total <= 50 && d().score <= d().total
+        && d().attempts >= 1 && d().attempts <= 50
+        && d().passed is bool && d().passed == (d().score * 100 >= d().total * 80)
+        && d().at == request.time;
+    }
     match /recstats/{em} {
       allow get: if team() || (recruiter() && em == email());
       allow list, write: if team();

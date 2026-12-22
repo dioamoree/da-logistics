@@ -7,6 +7,8 @@
 // Monthly prize for the top recruiter, in dollars (Konnor set $100, Dec 2026).
 // If a "recPrize" rate is ever added to settings, that wins.
 const PRIZE=100;
+// The prize starts with January 2027 (Konnor, Dec 22). Months before this have no prize and no winner.
+const PRIZE_START='2027-01';
 const D=()=>window.DA;
 let syncT=null,busy=false,lastJson='';
 
@@ -27,8 +29,8 @@ function rank(month,onlyActive){const S=D().S,t=D().today();if(!S||!S.loaded)ret
   return{n:short(r.name||em.split('@')[0]),code,placed,rec,apps}})
   .sort((a,b)=>b.placed-a.placed||b.rec-a.rec||b.apps-a.apps||a.n.localeCompare(b.n))}
 const scored=r=>r&&(r.placed+r.rec+r.apps)>0;
-function board(){const m=D().today().slice(0,7),pm=prevMonth(m),rows=rank(m,true),last=rank(pm,false),w=scored(last[0])?last[0]:null;
- return{month:m,prize:prize(),rows,last:{month:pm,winner:w}}}
+function board(){const m=D().today().slice(0,7),pm=prevMonth(m),rows=rank(m,true),last=pm>=PRIZE_START?rank(pm,false):[],w=scored(last[0])?last[0]:null;
+ return{month:m,prize:prize(),start:PRIZE_START+'-01',pre:m<PRIZE_START,rows,last:{month:pm,winner:w}}}
 
 function sync(){clearTimeout(syncT);syncT=setTimeout(async()=>{try{const S=D().S;if(!S||!S.loaded||busy||!window.fbReady)return;
  const json=JSON.stringify(board());const cur=(S.pub||[]).find(p=>p.id==='recboard');if((cur&&cur.json===json)||json===lastJson)return;
@@ -48,7 +50,7 @@ function render(view){try{sync();if(view!=='team')return;const host=document.get
  let el=document.getElementById('rbCard');if(!el){el=document.createElement('div');el.id='rbCard';el.className='card';el.style.margin='28px 0 0';host.parentNode.insertBefore(el,host)}
  const B=board(),E=D().esc,money=D().money,w=B.last.winner,dleft=(()=>{const t=D().parse(D().today()),e=new Date(t.getFullYear(),t.getMonth()+1,0);return Math.round((e-t)/864e5)})();
  el.innerHTML=`<div class="rbh"><h3>Recruiter leaderboard</h3><span class="rbprize">${money(B.prize).replace('.00','')} PRIZE</span></div>
- <p class="note" style="margin:4px 0 8px">${E(monthName(B.month))} · ${dleft} day${dleft===1?'':'s'} left · ranked by drivers placed, then recommended, then applicants.</p>
+ ${B.pre?`<p class="note" style="margin:4px 0 8px">🏆 The ${money(B.prize).replace('.00','')} monthly prize starts Jan 1. ${E(monthName(B.month))} is a warm-up: no prize to pay. Ranked by drivers placed, then recommended, then applicants.</p>`:`<p class="note" style="margin:4px 0 8px">${E(monthName(B.month))} · ${dleft} day${dleft===1?'':'s'} left · ranked by drivers placed, then recommended, then applicants.</p>`}
  ${B.rows.length?B.rows.map((r,i)=>`<div class="rbrow"><span class="rbn ${i<3&&scored(r)?'g'+(i+1):''}">${i+1}</span><div class="rbw"><b>${E(r.n)}</b><small>${line(r)}</small></div></div>`).join(''):'<p class="muted" style="margin:0">No active recruiters yet.</p>'}
  ${w?`<div class="rbpay">🏆 <b>${E(w.n)}</b> won ${E(monthName(B.last.month))}. Pay them ${money(B.prize).replace('.00','')}.</div>`:''}`}catch(e){console.error('recboard',e)}}
 function alertsFn(){try{const S=D().S;if(!S||!S.loaded)return[];const day=+D().today().slice(8,10);if(day>5)return[];const B=board(),w=B.last.winner;
@@ -56,5 +58,5 @@ function alertsFn(){try{const S=D().S;if(!S||!S.loaded)return[];const day=+D().t
 (window.DA_RENDER=window.DA_RENDER||[]).push(render);(window.DA_ALERTS=window.DA_ALERTS||[]).push(alertsFn);
 function boot(){try{if(window.DA&&D().S&&D().S.loaded){render(D().view);D().alertsRefresh()}}catch(e){}}
 if(document.readyState==='complete')boot();else addEventListener('load',boot);
-window.DA_RECBOARD={board,rank,PRIZE};
+window.DA_RECBOARD={board,rank,PRIZE,PRIZE_START};
 })();

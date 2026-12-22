@@ -79,7 +79,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="eod.js?v=20261222a" defer></script>
 <script src="clients.js?v=20261222a" defer></script>
 <script src="apps.js?v=20261222a" defer></script>
-<script src="recboard.js?v=20261222a" defer></script>
+<script src="recboard.js?v=20261222b" defer></script>
 <script src="hr.js?v=20261222a" defer></script>
 <script src="ceo.js?v=20261222a" defer></script>
 <script src="ux.js?v=20261222c" defer></script>
@@ -1006,7 +1006,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
 
 const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:0.5,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}]};
-const S={intake:[],scans:[],undeliv:[],undelivAll:[],roles:[],leads:[],recstats:[],pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
+const S={intake:[],scans:[],undeliv:[],undelivAll:[],roles:[],leads:[],recstats:[],recquiz:[],pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
 let db=null,user=null,myId=null,editId=null,wk=monday(today()),range='7',dFilter='cur',hFilter='others',aRange='month',lbRange='30',bulk=[],sheetText='';
 const hrsOf=h=>{if(!h.start||!h.end)return +h.hours||0;const [a,b]=h.start.split(':').map(Number),[c,d]=h.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return Math.round(m/60*100)/100};
 const hrRate=(n,dt=today())=>{const r=R();return+rateAt((r.hrRates||{})[n],(r.hrRateChanges||{})[n],dt)||0};
@@ -1677,6 +1677,12 @@ function syncRecstats(){clearTimeout(recT);recT=setTimeout(async()=>{if(!S.loade
 const recCode=()=>{const taken=new Set([...S.roles.map(r=>r.code),...S.drivers.map(d=>d.id)]);let c;do{c='r'+Math.random().toString(36).slice(2,8).padEnd(6,'0').slice(0,6)}while(taken.has(c));return c};
 const recLink=r=>new URL('apply.html?ref='+encodeURIComponent(r.code),location.href).href,recLogin=()=>new URL('recruiter.html',location.href).href;
 const recInvite=r=>`Hi ${String(r.name).split(' ')[0]}, you're added as a D.A. Logistics recruiter. Go to ${recLogin()} and tap "Create your password" with this email: ${r.email}. Your recruiting link: ${recLink(r)}`;
+// Recruiter exam status on each card. Keep REC_EXAM_VER the same as EXAM_VERSION in recruiter.html.
+const REC_EXAM_VER='2026-12-22';
+function recExamLine(em){const q=(S.recquiz||[]).find(x=>x.id===em),dt=t=>{const n=typeof t==='number'?t:t&&t.seconds?t.seconds*1000:+t;return n?new Date(n).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'}):''};
+ const ok=q&&q.passed===true&&q.version===REC_EXAM_VER,tries=q?(+q.attempts||0):0;
+ const txt=ok?`Exam: Passed ${q.score}/${q.total}${q.at?' · '+dt(q.at):''}`:q?(q.version!==REC_EXAM_VER?`Exam: needs the new version (${tries} tr${tries===1?'y':'ies'})`:`Not passed (${tries} tr${tries===1?'y':'ies'})`):'Not started';
+ return`<div class="row recexam" style="justify-content:space-between;align-items:center;gap:8px;margin:6px 0"><span class="pill ${ok?'ok':q?'warn':''}" data-recexamst="${esc(em)}">${ok?'🎓 ':'🔒 '}${esc(txt)}</span>${q?`<button type="button" class="btn ghost sm" data-recexam="${esc(em)}">Reset exam</button>`:''}</div>`}
 function renderRecruiters(){const el=$('#recCard');if(!el)return;
  const keep=document.activeElement&&el.contains(document.activeElement)&&document.activeElement.matches('input');if(keep)return;
  const opened=[...el.querySelectorAll('details[open]')].map(d=>(d.closest('[data-rec]')?.dataset.rec||'')+'|'+(d.querySelector('summary')?.textContent||''));
@@ -1684,7 +1690,7 @@ function renderRecruiters(){const el=$('#recCard');if(!el)return;
  el.innerHTML=`<h2 style="margin-top:28px">Recruiters</h2><p class="note" style="margin:-4px 0 12px">Commission recruiting partners sign in at <a href="recruiter.html">recruiter.html</a>. They see applications and their own recruits only, never pay or money. Pay: $75 at 500 packages, +$75 a week later if the driver is still active, +2¢ a package for 6 months.</p>
  <div class="cards">${L.map(r=>{const e=recEarn(r),em=r.id,work=S.leads.filter(l=>l.recruiter===em&&(l.stage==='contacted'||l.stage==='interview')).length,rec=S.leads.filter(l=>l.recruiter===em&&l.stage==='recommended').length,p=e.plan;
   return`<div class="card" data-rec="${esc(em)}"${r.active?'':' style="opacity:.75"'}><div class="row" style="justify-content:space-between"><h3>${esc(r.name)}</h3><span class="pill ${r.active?'ok':'warn'}">${r.active?'Active':'Paused'}</span></div>
-  <p class="note" style="margin:4px 0">${esc(r.email)} · code <b>${esc(r.code||'')}</b></p>
+  <p class="note" style="margin:4px 0">${esc(r.email)} · code <b>${esc(r.code||'')}</b></p>${recExamLine(em)}
   <div class="hrbox"><div><span>Working</span><b>${work}</b></div><div><span>Recommended</span><b>${rec}</b></div><div><span>Hires</span><b>${e.hires.length}</b></div></div>
   <div class="hrbox"><div><span>Earned</span><b>${money(e.earned)}</b></div><div><span>Paid</span><b>${money(e.paid)}</b></div><div><span>Owed</span><b style="color:${e.owed>0?'var(--gold)':'inherit'}">${money(e.owed)}</b></div></div>
   ${e.hires.length?`<details style="margin-top:8px"><summary class="note" style="cursor:pointer">Their drivers (${e.hires.length})</summary>${e.hires.map(h=>`<p class="note" style="margin:6px 0">${esc(h.n)} · ${esc(h.stage)} · ${h.pk.toLocaleString()} packages${h.m1At?' · 500 on '+esc(nice(h.m1At)):''}${h.m2At?' · week bonus '+esc(nice(h.m2At)):h.m2Due?' · week bonus due '+esc(nice(h.m2Due)):''}</p>`).join('')}</details>`:''}
@@ -1700,8 +1706,10 @@ document.addEventListener('submit',async e=>{if(e.target.id!=='recForm')return;e
  if((window.DA_TEAM||[]).includes(em)||em===user.email){toast('That email is already on your team');return}if(S.roles.some(r=>r.id===em)){toast('They are already a recruiter');return}
  const r={email:em,name,role:'recruiter',active:true,code:recCode(),...REC_DEF,paid:[],addedAt:Date.now()};
  if(await save('roles/'+em,r)){toast(name+' added. Text them the invite so they can sign in.');$('#recForm').reset()}});
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-reccopy],[data-recact],[data-recpay],[data-recsave],[data-recdel]');if(!b)return;
- const em=b.dataset.reccopy||b.dataset.recact||b.dataset.recpay||b.dataset.recsave||b.dataset.recdel,r=S.roles.find(x=>x.id===em);if(!r)return;const {id,...v}=r;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-reccopy],[data-recact],[data-recpay],[data-recsave],[data-recdel],[data-recexam]');if(!b)return;
+ const em=b.dataset.reccopy||b.dataset.recact||b.dataset.recpay||b.dataset.recsave||b.dataset.recdel||b.dataset.recexam,r=S.roles.find(x=>x.id===em);if(!r)return;const {id,...v}=r;
+ if(b.dataset.recexam){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Tap again to reset';setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='Reset exam'}},4000);return}
+  b.disabled=true;if(await del('recquiz/'+em))toast(String(r.name).split(' ')[0]+' must take the exam again before recruiting');else b.disabled=false;return}
  if(b.dataset.reccopy){try{await navigator.clipboard.writeText(recInvite(r));toast('Invite copied')}catch(x){toast('Copy didn\'t work. Use Text invite instead.')}return}
  if(b.dataset.recact){if(await save('roles/'+em,{...v,active:!r.active}))toast(r.name+(r.active?' is paused and can\'t sign in to the recruiter page':' is back on'));return}
  if(b.dataset.recpay){const amt=cents(+document.querySelector(`[data-recamt="${CSS.escape(em)}"]`).value||0),note=(document.querySelector(`[data-recnote="${CSS.escape(em)}"]`).value||'').trim().slice(0,120);
@@ -2596,6 +2604,8 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
   if(first)render();else renderSoon();syncSigned();syncReplies();syncInfo();syncTemplate();syncRefs();syncPortals();syncBoard();syncRecstats();if(first){segAll();cascadeView()}},err=>{clearTimeout(timer2);status('Your data could not be loaded. Your account may not have access yet.',true)}));
  // Recruiter accounts: only Konnor can see and manage them, so only his app listens (and a refusal never blocks loading).
  db.collection('roles').onSnapshot(snap=>{S.roles=snap.docs.map(d=>({id:d.id,...d.data()}));if(S.loaded){render();syncRecstats();syncBoard()}},()=>{});
+ // Recruiter exam results (recruiter.html). A refusal (rules not published yet) just leaves them out.
+ db.collection('recquiz').onSnapshot(snap=>{S.recquiz=snap.docs.map(d=>{const v={id:d.id,...d.data()};if(v.at&&v.at.toMillis)v.at=v.at.toMillis();return v});if(S.loaded)renderRecruiters()},()=>{});
 })();
 /* ---------- Make it feel good: splash, page swipes, pull to refresh, count-ups, goal ring, badges, confetti ---------- */
 (function(){

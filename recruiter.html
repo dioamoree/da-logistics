@@ -36,7 +36,7 @@
 .lblist{border-top:1px solid var(--line)}.lbr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.lbr.me{background:rgba(127,231,255,.06)}.lbr small{display:block;font-size:12px;color:var(--soft)}
 .lbn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:rgba(255,255,255,.06);color:var(--soft)}
 .lbme{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(127,231,255,.07);border:1px solid rgba(127,231,255,.35)}.lbme span{font-size:12px;color:var(--soft)}.lbme b{font:700 22px 'Space Grotesk',sans-serif;color:#7fe7ff}.lbme small{font-size:12px;color:var(--soft);text-align:right}
-.lbtip{margin:10px 0 0;font-size:14px}.lblast{margin:10px 0 0;font-size:13px;color:var(--soft)}
+.lbtip{margin:10px 0 0;font-size:14px}.lbpre{margin:10px 0 12px;font-weight:700;color:var(--gold2,#f3d77a);font-size:15px;line-height:1.4}.lbcd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.lbcd div{text-align:center;padding:10px 4px;border-radius:14px;border:1px solid rgba(212,175,55,.4);background:rgba(212,175,55,.07)}.lbcd b{display:block;font:700 26px/1.1 'Space Grotesk',sans-serif;color:#fff3c4}.lbcd span{font-size:12px;color:var(--soft)}.lblast{margin:10px 0 0;font-size:13px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){.lbp{animation:none}}
 .paperban{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:rgba(243,215,122,.55);background:linear-gradient(160deg,rgba(243,215,122,.12),rgba(20,18,14,.92) 60%)}.paperban .pbIcon{font-size:26px}
 .agdoc{max-height:46vh;overflow:auto;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0f0e0b;font-size:14px;line-height:1.55;margin:4px 0 8px}.agdoc h2{font-size:15px;margin:14px 0 4px;color:var(--gold2)}.agdoc table{width:100%;border-collapse:collapse;font-size:13px}.agdoc td,.agdoc th{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.agdoc ul,.agdoc ol{padding-left:18px}
@@ -203,7 +203,19 @@ body.viewas #outBtn{display:none}
 .rxsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rxsum div{padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}.rxsum b{display:block;font:700 18px/1.1 'Space Grotesk',sans-serif;color:var(--gold2)}.rxsum span{font-size:12px;color:var(--soft)}
 .rxls{border-top:1px solid var(--line);padding:10px 0}.rxls summary{cursor:pointer;list-style:none}.rxls summary::-webkit-details-marker{display:none}.rxls summary b::after{content:' ▾';color:var(--gold)}.rxls[open] summary b::after{content:' ▴'}
 .rxbody{animation:rxin .25s ease both}.rxbody ul{padding-left:20px;margin:8px 0}.rxbody li{margin:4px 0;line-height:1.5}.rxbody p{margin:8px 0;line-height:1.5}
-.rxq{border:0;padding:0;margin:12px 0 0}.rxq legend{font-weight:700;margin-bottom:6px}
+.rxq{border:0;padding:0;margin:14px 0 0}.rxq legend,.rxq .exl{font-weight:700;margin:0 0 6px}
+.exo{appearance:none;-webkit-appearance:none;display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:12px;margin:6px 0 0;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02);color:inherit;font:500 15px/1.35 Inter,sans-serif;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(212,175,55,.2);position:relative;z-index:1;min-height:48px}
+.exo i{width:20px;height:20px;border-radius:50%;border:2px solid #5a5240;flex:none;display:grid;place-items:center}.exo i::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--gold);transform:scale(0);transition:transform .15s}
+.exo[aria-checked=true]{border-color:rgba(212,175,55,.75);background:rgba(212,175,55,.1)}.exo[aria-checked=true] i{border-color:var(--gold)}.exo[aria-checked=true] i::before{transform:scale(1)}
+.exban{position:relative;overflow:hidden;margin:14px 0 0;padding:18px;border-radius:20px;border:1px solid rgba(243,215,122,.6);background:radial-gradient(120% 90% at 100% 0,rgba(243,215,122,.22),transparent 55%),linear-gradient(160deg,#17130a,#050505 70%);box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,243,196,.15)}
+.exban .exk{font:800 11px/1 Inter,sans-serif;letter-spacing:.14em;color:var(--gold2,#f3d77a)}.exban h3{margin:8px 0 6px;font-size:20px;line-height:1.25;background:linear-gradient(90deg,#fff3c4,#d4af37);-webkit-background-clip:text;background-clip:text;color:transparent}.exban p{margin:0 0 12px;color:#d9d2bf;font-size:14px}
+.exban.ok{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px}.exban.ok p,.exban.ok .note{margin:0}.excert{font:800 13px/1 Inter,sans-serif;color:#1a1405;background:linear-gradient(135deg,#fff3c4,#d4af37 60%,#b8902a);border-radius:99px;padding:8px 12px}
+.exban .btn,.exgo{min-height:48px}
+.exres{margin:12px 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,138,128,.5);background:rgba(255,138,128,.06)}.exres.ok{border-color:rgba(143,227,168,.6);background:rgba(143,227,168,.07)}
+.exrev{margin:10px 0 0;padding-left:20px}.exrev li{margin:0 0 10px}.exrev span{display:block;font-size:13.5px;margin-top:2px}.exrev .bad{color:var(--bad)}.exrev .ok{color:var(--ok)}
+.exprac{color:#7fe7ff}.exwait{margin:10px 0 0}
+.lk{opacity:.55;filter:grayscale(.5);cursor:not-allowed}.lk::before{content:"🔒 "}.lkblur pre{filter:blur(4px);user-select:none;-webkit-user-select:none}
+.exqrlk{display:flex;gap:12px;align-items:center;padding:18px;border:1px dashed rgba(212,175,55,.5);border-radius:16px;margin-top:8px;font-size:26px}.exqrlk span{font-size:14px;color:#d9d2bf}
 .rxq label{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:6px 0 0;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:500}
 .rxq input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;border:2px solid #5a5240;margin:0;flex:none;display:grid;place-items:center}.rxq input::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--gold);transform:scale(0);transition:transform .15s}.rxq input:checked::before{transform:scale(1)}
 .rxq label:has(input:checked){border-color:rgba(212,175,55,.7);background:rgba(212,175,55,.08)}.rxq label.right{border-color:var(--ok);background:rgba(143,227,168,.08)}.rxq label.wrong{border-color:var(--bad);background:rgba(255,138,128,.08)}
@@ -251,6 +263,7 @@ body.viewas #outBtn{display:none}
 <section id="dash" hidden>
  <div class="pane on" data-pane="home">
  <div class="hello"><h1 id="hiName"></h1><p class="note" id="hiSub" style="margin:0"></p></div>
+ <div class="exban" id="examBan" hidden></div>
  <div class="rhero" id="rhero"></div>
  <div class="tiles" id="tiles"></div>
  <div class="card paperban" id="paperBan" hidden></div>
@@ -387,10 +400,10 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];clearInterval(s
  ROLE={m1:75,m1pk:500,m2:75,m2days:7,perPkg:.02,months:6,...r,email:em};start()});
 
 // ---------- Dashboard ----------
-function start(){$('who').innerHTML=`${e(ROLE.name||ROLE.email)}`;showOnly('dash');showPage(location.hash.slice(1)||'home');renderStatic();
+function start(){QZ=null;QZ_LOADED=false;EXS={open:false,picks:[],practice:null,err:''};$('who').innerHTML=`${e(ROLE.name||ROLE.email)}`;showOnly('dash');showPage(location.hash.slice(1)||'home');renderStatic();
  unsub.push(onSnapshot(collection(fs,'applications'),q=>{APPS=q.docs.map(d=>parseApp({id:d.id,...d.data()}));render()},()=>{}));
  unsub.push(onSnapshot(collection(fs,'leads'),q=>{LEADS={};q.docs.forEach(d=>LEADS[d.id]=d.data());render()},()=>{}));
- loadStats();loadBoard();loadPaper();statsT=setInterval(()=>{loadStats();loadBoard()},60000)}
+ loadStats();loadBoard();loadPaper();loadExam();statsT=setInterval(()=>{loadStats();loadBoard();loadExam()},60000)}
 async function loadStats(){try{const s=await getDoc(doc(fs,'recstats/'+ROLE.email));STATS=s.exists()&&s.data().json?JSON.parse(s.data().json):null}catch(x){STATS=null}render()}
 const first=n=>String(n||'').split(' ')[0];
 const link=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'apply.html?ref='+encodeURIComponent(ROLE.code||'');
@@ -398,7 +411,7 @@ function renderStatic(){const R=ROLE;
  $('hiName').textContent='Hi, '+(first(R.name)||'recruiter')+'!';
  $('planBig').textContent=money((+R.m1||0)+(+R.m2||0)).replace('.00','');
  $('plan').innerHTML=`<div><b>${money(R.m1).replace('.00','')}</b><small>when your driver completes ${(+R.m1pk||500).toLocaleString()} packages</small></div><div><b>+ ${money(R.m2).replace('.00','')}</b><small>${(+R.m2days||7)===7?'one week':(+R.m2days)+' days'} later, if your driver is still active</small></div><div><b>+ ${cents(R.perPkg)}</b><small>on every package your drivers deliver, for ${+R.months||6} months</small></div>`;
- const u=link();$('myLink').textContent=u.replace(/^https?:\/\//,'');$('flyLink').textContent=u.replace(/^https?:\/\//,'');
+ const u=link();$('myLink').textContent=LOCKED()?'🔒 Your link unlocks when you pass the recruiter exam':u.replace(/^https?:\/\//,'');$('ads').classList.toggle('lkblur',LOCKED());$('flyLink').textContent=u.replace(/^https?:\/\//,'');
  $('txtFriend').href='sms:?&body='+encodeURIComponent('Looking for delivery work in Phoenix? D.A. Logistics pays $0.80 per package, every Friday. Apply here: '+u);
  const ads=[['Facebook / Marketplace post',`🚚 Delivery drivers wanted in Phoenix!\n\nD.A. Logistics is hiring independent delivery drivers.\n• $0.80 per delivered package\n• Paid every Friday\n• Full-time drivers get packages first\n• 18+ with a license, insurance and a reliable vehicle\n\nApply in 3 minutes: ${u}`],
   ['Text message',`Hey! D.A. Logistics is hiring delivery drivers in Phoenix. $0.80 a package, paid every Friday. You need a license, insurance and a reliable car. Apply here (3 min): ${u}`],
@@ -490,7 +503,15 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-agree]')
  if(a==='print'){printAgree();return}});
 async function loadBoard(){try{const s=await getDoc(doc(fs,'public/recboard'));BOARD=s.exists()&&s.data().json?JSON.parse(s.data().json):null}catch(x){BOARD=null}renderBoard()}
 const mName=m=>{try{const[y,mo]=String(m||'').split('-').map(Number);if(!y||!mo)return '';return new Date(y,mo-1,15).toLocaleDateString('en-US',{month:'long'})}catch(x){return ''}};
+// The $100 monthly prize starts Jan 1, 2027 (Phoenix time). Before that, December results don't count toward a prize.
+const PRIZE_START='2027-01-01',PRIZE_START_MS=Date.parse(PRIZE_START+'T07:00:00Z');
+const phxToday=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Phoenix'});
 function renderBoard(){const el=$('rboard');if(!el||!ROLE)return;const B=BOARD;
+ if(phxToday()<PRIZE_START){const prize=B&&B.prize?B.prize:100,ms2=Math.max(0,PRIZE_START_MS-Date.now()),dd=Math.floor(ms2/864e5),hh=Math.floor(ms2%864e5/36e5),mm=Math.floor(ms2%36e5/6e4);
+  el.innerHTML=`<div class="lbh"><div><span class="lbk">MONTHLY LEADERBOARD</span><b class="lbt">Starts Jan 1</b></div><div class="lbprize"><span>PRIZE</span><b>${money(prize).replace('.00','')}</b></div></div>
+  <p class="lbpre" id="lbPre">🏆 ${money(prize).replace('.00','')} monthly prize starts Jan 1 — every recruit you bring in from Jan 1 counts.</p>
+  <div class="lbcd" role="timer" aria-label="Time until the prize starts"><div><b>${dd}</b><span>day${dd===1?'':'s'}</span></div><div><b>${hh}</b><span>hr${hh===1?'':'s'}</span></div><div><b>${mm}</b><span>min</span></div></div>
+  <p class="note" style="margin:10px 0 0">December is a warm-up month: no prize and no December winner. January's board starts at zero for everyone.</p>`;return}
  const now=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Phoenix'})),end=new Date(now.getFullYear(),now.getMonth()+1,0),left=Math.max(0,Math.round((end-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5));
  const prize=B&&B.prize?B.prize:100,rows=B&&Array.isArray(B.rows)?B.rows:[],me=rows.findIndex(r=>r.code&&r.code===ROLE.code),sc=r=>r&&(r.placed+r.rec+r.apps)>0;
  const line=r=>`${r.placed} placed · ${r.rec} recommended · ${r.apps} applied`;
@@ -498,7 +519,7 @@ function renderBoard(){const el=$('rboard');if(!el||!ROLE)return;const B=BOARD;
  else if(me>0){const a=rows[me-1],m=rows[me];tip=a.placed>m.placed?`Place <b>${a.placed-m.placed+(a.rec>=m.rec?1:0)}</b> more driver${a.placed-m.placed+(a.rec>=m.rec?1:0)>1?'s':''} to pass ${e(a.n)}.`:a.rec>m.rec?`Get <b>${a.rec-m.rec+1}</b> more recommended to pass ${e(a.n)}, or place a driver.`:`Bring in <b>${a.apps-m.apps+1}</b> more applicant${a.apps-m.apps+1>1?'s':''} to pass ${e(a.n)}, or place a driver.`}
  else if(me===0)tip='Bring in your first applicant to get on the board.';
  const pod=rows.slice(0,3).map((r,i)=>({r,i})),order=pod.length===3?[pod[1],pod[0],pod[2]]:pod;
- const w=B&&B.last&&B.last.winner;
+ const w=B&&B.last&&B.last.winner&&String(B.last.month||'')>=PRIZE_START.slice(0,7)?B.last.winner:null;
  el.innerHTML=`<div class="lbh"><div><span class="lbk">MONTHLY LEADERBOARD</span><b class="lbt">${e(mName(B?B.month:''))||'This month'}</b></div><div class="lbprize"><span>PRIZE</span><b>${money(prize).replace('.00','')}</b></div></div>
  <p class="note" style="margin:6px 0 12px">The top recruiter this month wins <b style="color:var(--gold2)">${money(prize).replace('.00','')}</b>. <b>${left}</b> day${left===1?'':'s'} left. Ranked by drivers placed, then recommended, then applicants.</p>
  ${rows.length?`<div class="lbpod">${order.map(({r,i})=>`<div class="lbp p${i+1}${i===me?' me':''}" style="--d:${i*120}ms"><span class="lbav">${e((r.n||'?').split(' ').map(x=>x[0]).join('').slice(0,2))}</span><b>${e(r.n)}${i===me?' <em>YOU</em>':''}</b><small>${r.placed} placed</small><div class="lbstep">${i+1}</div></div>`).join('')}</div>
@@ -588,7 +609,7 @@ function qrCanvas(text,size){const m=qrMatrix(text);if(!m)return null;const n=m.
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,px,px);x.fillStyle='#0b0b0b';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(m[r][k])x.fillRect((k+quiet)*cell,(r+quiet)*cell,cell,cell);return c}
 function qrSvg(text){const m=qrMatrix(text);if(!m)return'';const n=m.length,q=4,W=n+q*2;let p='';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(m[r][k])p+=`M${k+q} ${r+q}h1v1h-1z`;
  return`<svg viewBox="0 0 ${W} ${W}" shape-rendering="crispEdges" role="img" aria-label="QR code for your apply link"><rect width="${W}" height="${W}" fill="#fff"/><path d="${p}" fill="#0b0b0b"/></svg>`}
-function renderQR(){const el=$('qrCard');if(!el||!ROLE)return;const u=link();if(el.dataset.u===u)return;el.dataset.u=u;
+function renderQR(){const el=$('qrCard');if(!el||!ROLE)return;const u=link();if(LOCKED()){if(el.dataset.u==='lk')return;el.dataset.u='lk';el.innerHTML=`<h3>Your QR code</h3><div class="exqrlk">🔒<span>Your QR code unlocks when you pass the recruiter exam.</span></div>`;const f=$('flyQR');if(f)f.innerHTML='';return}if(el.dataset.u===u)return;el.dataset.u=u;
  el.innerHTML=`<h3>Your QR code</h3><p class="note" style="margin:4px 0 10px">People scan it with their camera and land on your apply page. It's on your printable flyer too.</p>
  <div class="rxqr" id="qrBox">${qrSvg(u)}</div><div class="row" style="margin-top:12px"><button type="button" class="btn sm" data-qr="save">Download PNG</button><button type="button" class="btn sm ghost" data-qr="share">Share</button></div>`;
  const f=$('flyQR');if(f)f.innerHTML=qrSvg(u)}
@@ -615,26 +636,91 @@ function renderStmt(S){const el=$('stmtCard');if(!el)return;const ms=stmtMonths(
  <div class="rxsum"><div><b>${money(d.earned)}</b><span>earned</span></div><div><b>${money(d.paid)}</b><span>paid</span></div><div><b>${d.placed.length}</b><span>placed</span></div></div>
  <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-a="stmt">View &amp; print / save PDF</button></div>`;
  const s=$('stmtSel');if(s)s.onchange=()=>{stmtMonth=s.value;renderStmt(STATS||{})}}
-// Recruiter training: 4 short lessons + one 5-question quiz, one try
+// Recruiter training lessons (the exam below uses them)
 const TRAIN=[['Who makes a great driver',`<ul><li>18 or older, with a valid driver's license and car insurance in their own name.</li><li>A reliable car and a smartphone with data. Breakdowns mean missed routes.</li><li>Shows up on time and answers texts. How fast they reply to you is a good sign of how they'll work.</li><li>Wants steady work: full-time drivers (5–6 days a week) get packages first.</li><li>Okay with pay per package: $0.80 per delivered package, paid every Friday for the week before.</li></ul>`],
  ['Red flags',`<ul><li>No license, an expired license or no insurance in their name. They can't start.</li><li>Wants hourly pay or cash only. Our drivers are paid per package as independent contractors.</li><li>Can't give a clear answer about which days they can work.</li><li>Story keeps changing, misses your call twice, or gets rude.</li><li>Asks to use someone else's car or account.</li></ul><p>When you see a red flag, mark them <b>Not a fit</b> with a short reason. That's useful too.</p>`],
  ['Pre-screen script walkthrough',`<p>Use the script in your Pipeline. Ask every question, in order, and type the answers in the lead's notes. Konnor reads them before the final call.</p><ul><li>Start friendly: who you are and that you're calling about their driver application.</li><li>Ask the yes/no basics first (18+, license, insurance, car, phone). Stop early if one is a no.</li><li>Then days, start date and experience.</li><li>Explain pay clearly: $0.80 per delivered package, paid Fridays. No surprises later.</li></ul>`],
  ['Following up & closing',`<ul><li>Call or text new applicants the same day. The first hour matters most.</li><li>No answer? Tap <b>Remind me</b> and try again tomorrow at a different time.</li><li>After a good pre-screen, tap <b>Recommend to Konnor</b> with clear notes.</li><li>Stay in touch until their first route. You're paid when they hit ${(+((typeof ROLE!=='undefined'&&ROLE&&ROLE.m1pk)||500)).toLocaleString()} packages, so help them stick around.</li></ul>`]];
+// Recruiter exam: lessons + a 10-question exam. Pass with 80% (8 of 10) to unlock the recruiting tools.
+// Saved in recquiz/<email> {email,version,score,total,passed,attempts,at}. Bump EXAM_VERSION when the questions change: everyone retakes.
+// Answers are buttons kept in EXS (not radio inputs), so a background refresh never wipes a half-done exam (iPhone doesn't focus radios on tap).
+TRAIN.push(['Rules, pay and privacy',`<ul><li>Only new candidates count. If we already had them on file from any source, they aren't your placement.</li><li>Konnor and the company make every hiring decision. Never promise anyone a job.</li><li>Use only the pay and requirements in our current job ads. No made-up numbers.</li><li>Keep applicant and driver info private. Never post or share it.</li><li>Your first ${money((typeof ROLE!=='undefined'&&ROLE&&ROLE.m1)||75).replace('.00','')} comes when your driver completes ${(+((typeof ROLE!=='undefined'&&ROLE&&ROLE.m1pk)||500)).toLocaleString()} delivered packages.</li></ul>`]);
+const EXAM_VERSION='2026-12-22',EXAM_WAIT=10*60e3;
 const QUIZ=[{q:'Which of these is required before someone can drive for us?',o:['A license and car insurance in their own name','A commercial driver\'s license','Two years of delivery experience'],a:0},
- {q:'How are drivers paid?',o:['$0.80 per delivered package, paid every Friday','A flat hourly wage, paid monthly','Cash at the end of each route'],a:0},
- {q:'Who gets packages first?',o:['Full-time drivers who work 5–6 days a week','Whoever signed up first','The fastest drivers only'],a:0},
+ {q:'How are drivers paid?',o:['A flat hourly wage, paid monthly','$0.80 per delivered package, paid every Friday','Cash at the end of each route'],a:1},
+ {q:'Who gets packages first?',o:['Whoever signed up first','The fastest drivers only','Full-time drivers who work 5–6 days a week'],a:2},
  {q:'An applicant wants hourly pay and has no insurance. What should you do?',o:['Mark them Not a fit with a short reason','Recommend them anyway','Tell them to borrow a friend\'s car'],a:0},
- {q:'A new applicant doesn\'t answer your call. What\'s the best next step?',o:['Text them and tap Remind me to try again','Mark them Not a fit right away','Wait for them to call you'],a:0}];
-const trKey=()=>'rxquiz:'+(ROLE&&ROLE.email||''),trGet=()=>{try{return JSON.parse(localStorage.getItem(trKey())||'null')}catch(x){return null}};
-function renderTrain(){const el=$('trainCard');if(!el||!ROLE)return;if(el.contains(document.activeElement)&&document.activeElement.type==='radio')return;const R=trGet();
- el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Recruiter training</h3>${R?`<span class="pill ${R.score===QUIZ.length?'y':''}">${R.score}/${QUIZ.length} ✓</span>`:'<span class="note">5 min</span>'}</div>
- <p class="note" style="margin:4px 0 10px">Four short lessons and one quiz. You get one try at the quiz, so read first.</p>
- ${TRAIN.map(([t,b],i)=>`<details class="rxls"><summary><b>${i+1}. ${e(t)}</b></summary><div class="rxbody">${b}</div></details>`).join('')}
- <div class="rxquiz" id="rxQuiz"><h3 style="margin-top:14px">Quiz</h3>${QUIZ.map((x,i)=>`<fieldset class="rxq"><legend>${i+1}. ${e(x.q)}</legend>${x.o.map((o,j)=>{const pick=R&&R.picks?R.picks[i]:null,cls=R?(j===x.a?'right':pick===j?'wrong':''):'';return`<label class="${cls}"><input type="radio" name="rxq${i}" value="${j}" ${pick===j?'checked':''} ${R||VIEWAS?'disabled':''}><span>${e(o)}</span></label>`}).join('')}</fieldset>`).join('')}
- ${R?`<p class="note ${R.score===QUIZ.length?'ok':''}" role="status">${R.score===QUIZ.length?'Perfect score. You\'re ready to recruit.':`You got ${R.score} of ${QUIZ.length}. The right answers are highlighted.`} Taken ${e(nice(R.at))}.</p>`:VIEWAS?'<p class="note">Not taken yet.</p>':`<button type="button" class="btn sm" data-a="quiz">Check my answers</button><p class="note bad" id="rxQErr" hidden></p>`}</div>`}
-function submitQuiz(){if(VIEWAS||trGet())return;const picks=QUIZ.map((x,i)=>{const c=document.querySelector(`input[name="rxq${i}"]:checked`);return c?+c.value:null});
- if(picks.includes(null)){const m=$('rxQErr');m.hidden=false;m.textContent='Answer every question first. You only get one try.';return}
- const score=picks.filter((p,i)=>p===QUIZ[i].a).length;try{localStorage.setItem(trKey(),JSON.stringify({score,picks,at:new Date().toISOString().slice(0,10)}))}catch(x){}renderTrain();render();toastMsg(score===QUIZ.length?'Perfect score!':`You got ${score} of ${QUIZ.length}.`)}
+ {q:'A new applicant doesn\'t answer your call. What\'s the best next step?',o:['Mark them Not a fit right away','Text them and tap Remind me to try again','Wait for them to call you'],a:1},
+ {q:'When do you earn your first placement fee for a driver?',o:['As soon as they apply','When they sign their contract','When they complete 500 delivered packages'],a:2},
+ {q:'Who makes the final hiring decision?',o:['Konnor and the company','You, the recruiter','The applicant'],a:0},
+ {q:'Your friend applied to D.A. Logistics on their own last month. Are they your placement?',o:['Yes, if you text them today','No. Only candidates we had no record of count','Yes, if they say your name'],a:1},
+ {q:'What can you tell candidates about pay?',o:['Whatever gets them to apply','That they\'ll make $1,000 a week for sure','Only the pay and requirements in our current job ads'],a:2},
+ {q:'Can you share an applicant\'s phone number outside D.A. Logistics?',o:['No. Keep candidate and driver info private','Yes, with recruiters at other companies','Yes, in a public post'],a:0}];
+const examNeed=n=>Math.ceil(n*.8),examPass=(s,n)=>s*100>=n*80;
+let QZ=null,QZ_LOADED=false,EXS={open:false,picks:[],practice:null,err:''},QZT=0;
+const qzLocalK=()=>'rxexamLocal:'+(ROLE&&ROLE.email||''),qzPickK=()=>'rxexamPicks:'+(ROLE&&ROLE.email||'')+':'+EXAM_VERSION;
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(x){return null}},lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(x){}};
+const examOK=()=>!!(QZ&&QZ.passed===true&&QZ.version===EXAM_VERSION);
+const LOCKED=()=>!!ROLE&&!examOK();
+const examCur=()=>QZ&&QZ.version===EXAM_VERSION?QZ:null;
+const examWait=()=>{if(!QZ||VIEWAS||examOK())return 0;const t=ms(QZ.at);return t?Math.max(0,t+EXAM_WAIT-Date.now()):0};
+async function loadExam(){if(!ROLE)return;const was=examOK();
+ try{const s=await getDoc(doc(fs,'recquiz/'+ROLE.email));QZ=s.exists()?s.data():null;if(!VIEWAS)lsSet(qzLocalK(),null)}
+ catch(x){QZ=VIEWAS?null:lsGet(qzLocalK())}// rules not published yet: fall back to this phone's copy
+ QZ_LOADED=true;if(was!==examOK()){renderStatic()}render()}
+// Lock: what stays off until the exam is passed (tapping it says why)
+const LOCKSEL='[data-a="share"],[data-a="copy"],[data-a="print"],[data-a="brag"],#txtFriend,[data-copyad],[data-qr],[data-claim],[data-stage],[data-fit],[data-fitok],[data-src],[data-rem],[data-remset],[data-remclear],[data-b4fu="text"],[data-b4fu="snooze"],.lead a[href^="sms:"],.lead a[href^="tel:"],.lead a[href^="mailto:"]';
+function applyLock(){if(!ROLE)return;const L=LOCKED();document.body.classList.toggle('exlock',L);
+ document.querySelectorAll('[data-lk]').forEach(x=>{if(!L||!x.matches(LOCKSEL)){x.classList.remove('lk');x.removeAttribute('data-lk');if(x.dataset.lkAd!=='keep')x.removeAttribute('aria-disabled')}});
+ if(L)document.querySelectorAll(LOCKSEL).forEach(x=>{if(x.hasAttribute('data-lk'))return;x.dataset.lkAd=x.getAttribute('aria-disabled')?'keep':'';x.setAttribute('data-lk','');x.classList.add('lk');x.setAttribute('aria-disabled','true');x.title='Locked. Pass the recruiter exam to unlock.'});
+ document.querySelectorAll('.lead textarea[data-notes]').forEach(t=>{t.readOnly=L||VIEWAS});renderExamBan()}
+addEventListener('click',ev=>{if(!ROLE||!LOCKED())return;const t=ev.target.closest&&ev.target.closest(LOCKSEL);if(!t)return;ev.preventDefault();ev.stopImmediatePropagation();
+ toastMsg(VIEWAS?'🔒 Locked until '+(first(ROLE.name)||'they')+' pass'+(first(ROLE.name)?'es':'')+' the recruiter exam.':'🔒 Pass the exam to unlock.')},true);
+const minLeft=w=>Math.max(1,Math.ceil(w/60e3));
+function renderExamBan(){const el=$('examBan');if(!el||!ROLE)return;if(!QZ_LOADED){el.hidden=true;return}el.hidden=false;
+ const nm=first(ROLE.name)||'This recruiter';
+ if(examOK()){el.className='exban ok';el.innerHTML=`<span class="excert">🎓 Certified recruiter</span><span class="note">Exam passed ${QZ.score}/${QZ.total}${QZ.at?' · '+e(tsDate(QZ.at).replace(/, \d{4}$/,'')):''}</span>`;return}
+ const C=examCur(),w=examWait(),upd=QZ&&QZ.version!==EXAM_VERSION;
+ el.className='exban';el.innerHTML=`<div class="exk">🔒 RECRUITING LOCKED</div><h3>${VIEWAS?e(nm)+' hasn\'t passed the recruiter exam':'Finish your recruiter exam to unlock recruiting'}</h3>
+ <p>${upd?'The exam was updated. Take the new version to keep recruiting. ':''}${C?`Last try: <b>${C.score}/${C.total}</b>. You need ${examNeed(C.total)} of ${C.total}. `:`${QUIZ.length} questions · pass with ${examNeed(QUIZ.length)} right · about 5 minutes. `}Your link, QR code, flyers and pipeline unlock the moment you pass.</p>
+ ${VIEWAS?`<p class="note" style="margin:8px 0 0">Status: ${QZ?(upd?'Passed an old version':'Not passed')+' ('+QZ.attempts+' tr'+(QZ.attempts===1?'y':'ies')+')':'Not started'}</p><button type="button" class="btn sm" data-ex="go">Try the exam (practice, not saved)</button>`
+  :w?`<button type="button" class="btn sm" data-ex="go">Review your answers</button><p class="note" style="margin:8px 0 0">You can try again in ${minLeft(w)} min.</p>`:`<button type="button" class="btn sm exgo" data-ex="go">${C?'Retake exam':'Start exam'}</button>`}`}
+function renderTrain(){const el=$('trainCard');if(!el||!ROLE)return;
+ const open=[...el.querySelectorAll('details.rxls')].map(d=>d.open),C=examCur(),w=examWait(),ok=examOK(),n=QUIZ.length,P=EXS.practice;
+ const head=`<div class="row" style="justify-content:space-between;align-items:center"><h3 id="examH">Recruiter exam</h3>${ok?`<span class="pill y">🎓 Certified ${QZ.score}/${QZ.total}</span>`:C?`<span class="pill">${C.score}/${C.total} · not passed</span>`:'<span class="note">5 min</span>'}</div>
+ <p class="note" style="margin:4px 0 10px">${TRAIN.length} short lessons, then ${n} questions. Get ${examNeed(n)} right to unlock recruiting.${ok?'':' Read the lessons first.'}</p>
+ ${TRAIN.map(([t,b],i)=>`<details class="rxls"${open[i]?' open':''}><summary><b>${i+1}. ${e(t)}</b></summary><div class="rxbody">${b}</div></details>`).join('')}`;
+ const review=(picks,show)=>`<ol class="exrev">${QUIZ.map((x,i)=>picks[i]===x.a?'':`<li><b>${e(x.q)}</b><span class="bad">Your answer: ${picks[i]==null?'(none)':e(x.o[picks[i]])}</span><span class="ok">Right answer: ${e(x.o[x.a])}</span></li>`).join('')}</ol>`;
+ let body='';
+ if(EXS.open&&!(ok&&!VIEWAS)){body=`<div class="rxquiz" id="rxQuiz">${VIEWAS?'<p class="note exprac">Practice run. Answers aren\'t saved.</p>':''}${QUIZ.map((x,i)=>`<div class="rxq" role="radiogroup" aria-labelledby="exq${i}"><p class="exl" id="exq${i}">${i+1}. ${e(x.q)}</p>${x.o.map((o,j)=>`<button type="button" role="radio" class="exo" data-exq="${i}|${j}" aria-checked="${EXS.picks[i]===j}"><i></i><span>${e(o)}</span></button>`).join('')}</div>`).join('')}
+  <p class="note bad" id="rxQErr" role="alert"${EXS.err?'':' hidden'}>${e(EXS.err)}</p><div class="row" style="margin-top:12px"><button type="button" class="btn" data-ex="submit">${VIEWAS?'Check answers':'Submit exam'}</button><button type="button" class="btn ghost sm" data-ex="cancel">Not now</button></div></div>`}
+ else if(P){const pp=examPass(P.score,n);body=`<div class="exres ${pp?'ok':''}" role="status"><b>Practice: ${P.score}/${n} · ${pp?'would pass':'would not pass'}</b>${pp?'':review(P.picks)}</div><button type="button" class="btn sm ghost" data-ex="go">Try again</button>`}
+ else if(ok){const pk=lsGet(qzPickK());body=`<div class="exres ok" role="status"><b>🎓 You passed: ${QZ.score}/${QZ.total}.</b> You're a certified recruiter. Every tool is unlocked.</div>${pk&&pk.picks&&QZ.score<QZ.total?`<details class="rxls"><summary><b>See what you missed</b></summary>${review(pk.picks)}</details>`:''}`}
+ else{const pk=lsGet(qzPickK());
+  if(C)body+=`<div class="exres" role="status"><b>You got ${C.score} of ${C.total}.</b> You need ${examNeed(C.total)} to pass.${!VIEWAS&&pk&&pk.picks?' Here\'s what to fix:'+review(pk.picks):''}</div>`;
+  else if(QZ&&QZ.version!==EXAM_VERSION)body+=`<p class="note">The exam was updated. Take the new version to keep recruiting.</p>`;
+  if(VIEWAS)body+=`<p class="note">${QZ?'Tries so far: '+QZ.attempts:'Not started yet.'}</p><button type="button" class="btn sm" data-ex="go">Try the exam (practice, not saved)</button>`;
+  else if(w)body+=`<p class="note exwait">You can retake the exam in <b>${minLeft(w)} min</b>. Read the lessons above while you wait.</p>`;
+  else body+=`<button type="button" class="btn exgo" data-ex="go">${C?'Retake exam':'Start exam'}</button>`}
+ el.innerHTML=head+body}
+function examGo(){if(examOK()&&!VIEWAS)return;EXS={open:!examWait()||VIEWAS,picks:QUIZ.map(()=>null),practice:null,err:''};
+ if(!EXS.open){showPage('tools',true);renderTrain();setTimeout(()=>{const h=$('trainCard');h&&h.scrollIntoView({block:'start',behavior:'smooth'})},50);return}
+ showPage('tools',true);renderTrain();setTimeout(()=>{const h=$('rxQuiz')||$('trainCard');h&&h.scrollIntoView({block:'start',behavior:'smooth'})},50)}
+async function examSubmit(btn){const n=QUIZ.length,picks=EXS.picks.slice(0,n);
+ if(picks.length<n||picks.some(p=>p==null)){const left=QUIZ.filter((x,i)=>picks[i]==null).length;EXS.err=`Answer every question first (${left} left).`;renderTrain();const q=QUIZ.findIndex((x,i)=>picks[i]==null),qe=$('exq'+q);qe&&qe.scrollIntoView({block:'center'});return}
+ const score=picks.filter((p,i)=>p===QUIZ[i].a).length,passed=examPass(score,n);
+ if(VIEWAS){EXS={open:false,picks:[],practice:{score,picks},err:''};renderTrain();toastMsg(`Practice: ${score}/${n}. Nothing was saved.`);return}
+ if(examWait()){EXS.open=false;renderTrain();return}
+ const v={email:ROLE.email,version:EXAM_VERSION,score,total:n,passed,attempts:Math.min(50,((QZ&&+QZ.attempts)||0)+1),at:serverTimestamp()};
+ if(btn){btn.disabled=true;btn.textContent='Grading…'}
+ let saved=true;try{await setDoc(doc(fs,'recquiz/'+ROLE.email),v)}catch(x){saved=false;if(x.code!=='permission-denied'){if(btn){btn.disabled=false;btn.textContent='Submit exam'}EXS.err='It didn\'t save. Check your connection and tap Submit again.';renderTrain();return}}
+ QZ={...v,at:Date.now()};if(!saved)lsSet(qzLocalK(),QZ);lsSet(qzPickK(),{picks});EXS={open:false,picks:[],practice:null,err:''};
+ renderStatic();render();showPage(passed?'home':'tools',true);
+ if(passed){confetti();toastMsg(`🎓 You passed ${score}/${n}! Recruiting is unlocked.`)}else{toastMsg(`${score}/${n}. You need ${examNeed(n)}. Try again in 10 minutes.`);setTimeout(()=>{const h=$('trainCard');h&&h.scrollIntoView({block:'start'})},50)}}
+document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.closest('[data-ex],[data-exq]');if(!t||!ROLE)return;ev.preventDefault();
+ if(t.dataset.exq){const [i,j]=t.dataset.exq.split('|').map(Number);EXS.picks[i]=j;EXS.err='';t.parentElement.querySelectorAll('.exo').forEach(b=>b.setAttribute('aria-checked',String(b===t)));const er=$('rxQErr');if(er)er.hidden=true;return}
+ const a=t.dataset.ex;if(a==='go')examGo();else if(a==='cancel'){EXS.open=false;renderTrain()}else if(a==='submit')examSubmit(t)});
+setInterval(()=>{if(!ROLE||examOK())return;const w=examWait();if(w||QZT){QZT=w;renderExamBan();if(!EXS.open)renderTrain()}},15000);
 function renderExtras(T,S){let F=[];try{F=renderFU(T)}catch(x){console.error(x)}try{renderSources(S)}catch(x){console.error(x)}try{renderStmt(S)}catch(x){console.error(x)}try{renderQR()}catch(x){console.error(x)}try{renderTrain()}catch(x){console.error(x)}return F}
 document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-src],[data-rem],[data-remset],[data-remclear],[data-remcancel],[data-fugo],[data-qr]');if(!t||!ROLE)return;ev.preventDefault();
  if(t.dataset.fugo){const id=t.dataset.fugo,l=LEADS[id];tab=l&&l.stage==='recommended'?'rec':'working';render();setTimeout(()=>{const c=document.querySelector(`.lead[data-id="${CSS.escape(id)}"]`);if(c){c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('rxflash');setTimeout(()=>c.classList.remove('rxflash'),1600)}},60);return}
@@ -647,8 +733,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-sr
  if(t.dataset.remset){const [id,k]=t.dataset.remset.split('|');let d=new Date();
   if(k==='2h')d=new Date(Date.now()+2*3600e3);else if(k==='t9'||k==='t15'){d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,k==='t9'?9:15,0)}else{const v=($('remAt')||{}).value;if(!v){toastMsg('Pick a date and time first.');return}d=new Date(v)}
   if(isNaN(d)){toastMsg('Pick a date and time first.');return}openRem=null;const notes=$('notes_'+id);if(await saveLead(id,{followUp:isoLocal(d),...(notes?{notes:notes.value}:{})}))toastMsg('Reminder set for '+fuNice(isoLocal(d))+'.');return}});
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a="stmt"],[data-a="quiz"]');if(!t||!ROLE)return;ev.preventDefault();
- if(t.dataset.a==='quiz'){submitQuiz();return}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a="stmt"]');if(!t||!ROLE)return;ev.preventDefault();
  $('stmt').innerHTML=stmtHtml(stmtData(STATS||{},stmtMonth));document.body.classList.add('pstmt');const done=()=>{document.body.classList.remove('pstmt');removeEventListener('afterprint',done)};addEventListener('afterprint',done);window.print();setTimeout(done,1500)},true);
 setInterval(()=>{if(ROLE&&document.visibilityState==='visible'&&followUps().length)render()},60000);
 function myLeads(st){return Object.values(LEADS).filter(l=>l.recruiter===ROLE.email&&(!st||st.includes(l.stage)))}
@@ -662,14 +747,14 @@ function render(){if(!ROLE)return;const keep=keepUI();
  const tabs=[['new','New'],['working','Working'],['rec','Recommended'],['notfit','Not a fit']];
  $('tabs').innerHTML=tabs.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${l}<span class="n">${T[k].length}</span></button>`).join('');
  const L=T[tab];$('leads').innerHTML=L.length?L.map(card).join(''):`<div class="card empty">${{new:'No new applications right now. Share your link to bring some in.',working:'Nothing in progress. Start working a lead from New.',rec:"No one recommended yet. When a candidate passes your pre-screen, tap Recommend to Konnor.",notfit:'No one marked as not a fit.'}[tab]}</div>`;
- const FU=renderExtras(T,S),fuOver=FU.filter(x=>x.over).length,TR=trGet();
+ const FU=renderExtras(T,S),fuOver=FU.filter(x=>x.over).length;
  $('dotPipe').hidden=!(T.new.length||FU.length);
  $('today').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Today</h3><span class="note">${esc2(new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</span></div>
  <div class="tdy"><button type="button" data-go="pipeline" class="${T.new.length?'hot':''}"><b>${T.new.length}</b><span>new ${T.new.length===1?'application':'applications'} waiting</span></button><button type="button" data-go="pipeline"><b>${T.working.length}</b><span>in progress</span></button><button type="button" data-go="earnings"><b>${money(S.owed)}</b><span>owed to you</span></button></div>
  ${FU.length?`<button type="button" class="rxtodayfu ${fuOver?'over':''}" data-go="pipeline">⏰ <b>${FU.length}</b> follow-up${FU.length>1?'s':''} due today${fuOver?` · <span class="rxred">${fuOver} overdue</span>`:''}</button>`:''}
- ${TR?`<p class="note" style="margin:8px 0 0">Recruiter training ✓ ${TR.score}/${QUIZ.length}</p>`:`<button type="button" class="rxtodayfu" data-go="tools">🎓 Take the 5-minute recruiter training</button>`}
+ ${examOK()?`<p class="note" style="margin:8px 0 0">🎓 Certified recruiter · exam ${QZ.score}/${QZ.total}</p>`:`<button type="button" class="rxtodayfu" data-ex="go">🔒 ${VIEWAS?'Recruiter exam not passed yet':'Pass the recruiter exam to unlock recruiting'}</button>`}
  <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-go="pipeline">Open pipeline</button><button type="button" class="btn sm ghost" data-go="earnings">See earnings</button></div>`;
- renderDrivers(S);try{renderHero()}catch(x){console.error(x)}restoreUI(keep);B4R&&B4R.refresh()}
+ renderDrivers(S);try{renderHero()}catch(x){console.error(x)}restoreUI(keep);B4R&&B4R.refresh();applyLock()}
 function card(a){const l=LEADS[a.id],mine=l&&l.recruiter===ROLE.email,fromMe=a.ref===ROLE.code,miss=[!a.age&&'not 18+',!a.lic&&'no license',!a.ins&&'no insurance',!a.car&&'no vehicle'].filter(Boolean);
  const ph=phoneDigits(a.phone),sms=`sms:${ph}?&body=${encodeURIComponent(`Hi ${first(a.name)}, this is ${first(ROLE.name)||'your recruiter'} with D.A. Logistics about your driver application. Do you have a few minutes to talk today?`)}`;
  const stage=l?{contacted:'Contacted',interview:'Interview',recommended:'Recommended to Konnor',notfit:'Not a fit'}[l.stage]:'';
@@ -702,12 +787,12 @@ function keepUI(){const a=document.activeElement;return a&&a.id&&$('dash').conta
 function restoreUI(k){if(!k)return;const el=$(k.id);if(!el)return;el.value=k.v;el.focus();try{el.setSelectionRange(k.s,k.e2)}catch(x){}}
 
 // ---------- Saving a lead ----------
-async function saveLead(id,patch){if(VIEWAS)return false;const old=LEADS[id]||{};const v={appId:id,recruiter:ROLE.email,recruiterName:(ROLE.name||ROLE.email).slice(0,80),stage:old.stage||'contacted',notes:old.notes||'',reason:old.reason||'',...(old.source?{source:old.source}:{}),...(old.followUp?{followUp:old.followUp}:{}),...patch,updatedAt:serverTimestamp()};
+async function saveLead(id,patch){if(VIEWAS)return false;if(LOCKED()){toastMsg('🔒 Pass the exam to unlock.');return false}const old=LEADS[id]||{};const v={appId:id,recruiter:ROLE.email,recruiterName:(ROLE.name||ROLE.email).slice(0,80),stage:old.stage||'contacted',notes:old.notes||'',reason:old.reason||'',...(old.source?{source:old.source}:{}),...(old.followUp?{followUp:old.followUp}:{}),...patch,updatedAt:serverTimestamp()};
  if('source' in v)v.source=String(v.source||'').slice(0,30);if('followUp' in v)v.followUp=String(v.followUp||'').slice(0,20);
  v.notes=String(v.notes).slice(0,2000);v.reason=String(v.reason).slice(0,200);
  try{await setDoc(doc(fs,'leads/'+id),v);return true}catch(x){toastMsg(x.code==='permission-denied'?'Another recruiter is already working this lead.':"That didn't save. Check your connection.");return false}}
 let toastT;function toastMsg(t){const m=$('toast');m.textContent=t;m.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{m.hidden=true},4000)}
-let B4R=null;import('./b4rec.js?v=1').then(m=>{B4R=m.mountRecFollow({state:()=>({APPS,LEADS,ROLE,VIEWAS}),home:document.querySelector('.pane[data-pane="home"]'),toast:toastMsg})}).catch(x=>console.error('b4rec',x));
+let B4R=null;import('./b4rec.js?v=1').then(m=>{B4R=m.mountRecFollow({state:()=>({APPS,LEADS,ROLE,VIEWAS}),home:document.querySelector('.pane[data-pane="home"]'),toast:toastMsg});applyLock()}).catch(x=>console.error('b4rec',x));
 const noteT={},svState={};const setSv=(n,t)=>{svState[n]=t;const s=$('sv_'+n);if(s)s.textContent=t};
 document.addEventListener('input',ev=>{const n=ev.target.dataset&&ev.target.dataset.notes;if(!n)return;setSv(n,'Typing…');clearTimeout(noteT[n]);noteT[n]=setTimeout(()=>saveNotes(n),1200)});
 document.addEventListener('focusout',ev=>{const n=ev.target.dataset&&ev.target.dataset.notes;if(n){clearTimeout(noteT[n]);saveNotes(n)}});
