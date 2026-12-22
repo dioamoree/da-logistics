@@ -211,11 +211,21 @@ const CSS=`
 .asgo{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;margin:4px 0 14px;border-radius:16px;background:linear-gradient(180deg,#e3c25a,#b8901f);color:#111!important;font:700 18px/1 'Space Grotesk',Inter,sans-serif;text-decoration:none;box-shadow:0 6px 22px rgba(212,175,55,.25)}
 .asgo small{font:600 14px Inter,sans-serif;opacity:.8}
 @media (prefers-reduced-motion:reduce){.as .asc{transition:none}}
+.as .asside,.as .asmain{display:contents}.as .asstl{display:none}
+/* Tablet / laptop: scanner on the left, drivers' list on the right */
+@media (min-width:900px){
+ .as{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:20px}
+ .as .asmain{display:block;flex:1 1 auto;min-width:0}
+ .as .asside{display:block;flex:0 0 min(34%,400px);position:sticky;top:calc(env(safe-area-inset-top) + 76px);max-height:calc(100vh - 96px);overflow:auto;border:1px solid rgba(212,175,55,.22);border-radius:18px;padding:12px;background:rgba(20,18,14,.6)}
+ .as .asstl{display:block;margin:0 2px 8px;font:700 12px/1.2 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#a8a29a}
+ .as .asside .aschips{position:static;margin:0;padding:0;border:0;background:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));overflow:visible}
+ .as .asside .asc{width:auto;min-width:0}
+}
 `;
 function css(){if(!document.getElementById('asCss')){const s=document.createElement('style');s.id='asCss';s.textContent=CSS;document.head.appendChild(s)}}
 function shell(box){css();
- box.innerHTML=`<div class="as" id="asRoot">
- <div class="aschips" id="asChips" role="group" aria-label="Drivers"></div>
+ box.innerHTML=`<div class="as" id="asRoot"><div class="asside"><p class="asstl">Drivers today</p>
+ <div class="aschips" id="asChips" role="group" aria-label="Drivers"></div></div><div class="asmain">
  <div class="asflash" id="asFlash" hidden aria-live="polite"></div>
  <div class="asrow" style="margin:0 0 10px"><button type="button" class="asbtn" data-ascl="open" style="flex:1">📋 Copy list for client</button></div><div id="asCopy"></div>
  <div class="asmodes" role="group" aria-label="How to assign"><button type="button" data-asmode="scan">Scan</button><button type="button" data-asmode="tap">Tap to assign</button><button type="button" data-asmode="split">Split in order</button><button type="button" data-asmode="ranges">By numbers</button></div>
@@ -231,7 +241,7 @@ function shell(box){css();
   <div class="aslist" id="asList"></div><div id="asAct"></div></div></div>
  <div data-aspane="split"><div class="ascard" id="asSplit"></div></div>
  <div data-aspane="ranges"><div class="ascard" id="asRanges"></div></div>
- <div id="asUndo"></div></div>`;
+ <div id="asUndo"></div></div></div>`;
  st.shell=true;st.sig=''}
 
 function chips(dt){const IN=intakeOf(dt),all=Object.values(IN).filter(v=>!v.np),un=all.filter(v=>!v.d).length;

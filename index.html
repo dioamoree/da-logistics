@@ -35,7 +35,22 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .sclist2{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:4px 0}.sclist2 span{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.sclist2 span.dup{border-color:var(--bad);color:var(--bad)}.sclist2 span.und{text-decoration:line-through;opacity:.7}
 .pktiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}@media(max-width:520px){.pktiles{grid-template-columns:repeat(6,1fr)}.pktiles>div{grid-column:span 2}.pktiles>div:nth-child(n+4){grid-column:span 3}}.pktiles div{padding:8px 4px;border-radius:10px;border:1px solid var(--line);text-align:center;background:rgba(255,255,255,.02)}.pktiles b{display:block;font:700 20px/1.1 'Space Grotesk',sans-serif;color:var(--gold)}.pktiles span{font-size:10.5px;color:var(--soft)}.pktiles .warn b{color:#f3d77a}.pktiles .bad b{color:var(--bad)}
 .pk{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:3px 7px;border-radius:7px;border:1px solid var(--line)}.whwhy{margin:0 0 10px}.whwhy>div{display:flex;flex-wrap:wrap;gap:6px}.chipq{border:1px solid rgba(255,138,128,.45);background:rgba(255,138,128,.07);color:#ffd2cc;border-radius:99px;padding:8px 12px;font:600 13px/1 inherit;cursor:pointer}.chipq.ghost{border-color:var(--line);color:var(--soft);background:transparent}button.pk{background:transparent;cursor:pointer}
-.sclist2.pkrows{flex-direction:column;flex-wrap:nowrap;gap:4px}.pkwrap{display:flex;gap:6px;align-items:stretch;width:100%}.pkwrap .pkrow{flex:1;min-width:0}.pked{flex:none;width:48px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--gold,#d4af37);font-size:18px;cursor:pointer}
+.sclist2.pkrows{flex-direction:column;flex-wrap:nowrap;gap:4px}.pkcols,.pkcol{display:contents}.whside{display:none}
+@media (min-width:900px){
+ .pkcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:start}
+ .pkcol{display:flex;flex-direction:column;min-width:0}.pkR #scanCard{order:-1}
+ .pkL .pksteps{grid-template-columns:1fr}.pkL .pkstep{flex-direction:row;align-items:center;text-align:left}
+}
+@media (min-width:900px) and (min-height:600px){
+ #whUI.scui{max-width:min(1240px,100%);padding-right:calc(min(40%,460px) + 30px)!important}
+ #whUI>.whside{display:block;position:absolute;right:14px;top:calc(10px + env(safe-area-inset-top));bottom:calc(10px + env(safe-area-inset-bottom));width:min(40%,460px);overflow:auto;border-left:1px solid rgba(212,175,55,.25);padding:4px 0 4px 16px;box-sizing:border-box}
+ .whst{margin:2px 0 10px;font:700 12px/1.2 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--soft,#a8a29a)}
+ .whsd{border:1px solid var(--line,#2b2618);border-radius:14px;margin:0 0 8px;background:rgba(255,255,255,.02)}.whsd.on{border-color:var(--gold,#d4af37);background:rgba(212,175,55,.08)}
+ .whsdh{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+ .whsdh b{font-size:16px}.whsdh span{font:700 22px/1 'Space Grotesk',sans-serif;color:var(--gold2,#f3d77a)}
+ .whsd p{margin:0;padding:0 12px 10px;font-size:13px;line-height:1.5;color:var(--soft,#a8a29a);word-break:break-word}
+}
+.pkwrap{display:flex;gap:6px;align-items:stretch;width:100%}.pkwrap .pkrow{flex:1;min-width:0}.pked{flex:none;width:48px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--gold,#d4af37);font-size:18px;cursor:pointer}
 .pkrow{display:grid!important;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;padding:4px 10px!important;border-radius:10px!important}.pkn{font:700 20px/1 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold2,#f3d77a);text-align:right;white-space:nowrap}.pkn.none{color:#555}.pkt{font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #whL .scrow{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px}#whL .scrow>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .pk.ok{border-color:rgba(143,227,168,.5);color:#8fe3a8}.pk.due{border-color:rgba(243,215,122,.45);color:#f3d77a}.pk.bad{border-color:rgba(255,138,128,.6);color:#ff8a80}.pk.np{border-color:rgba(255,255,255,.15);color:#a9a49a}.pklegend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
@@ -89,13 +104,13 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hiring.js?v=20261222a" defer></script>
 <script src="hrstats.js?v=2" defer></script>
 <script src="pkgs.js?v=20261222h" defer></script>
-<script src="assign.js?v=7" defer></script>
+<script src="assign.js?v=8" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=2" defer></script>
 <script src="flow.js?v=1" defer></script>
 <script src="voice.js?v=1" defer></script>
 <script src="syncbadge.js?v=1" defer></script>
-<script src="homecfg.js?v=1" defer></script>
+<script src="homecfg.js?v=2" defer></script>
 <script src="cmdk.js?v=1" defer></script>
 <script src="assistant.js?v=1" defer></script>
 <script src="b4.js?v=1" defer></script>
@@ -780,6 +795,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <a href="#home" class="back pgback">← Home</a>
 <div class="pkhead"><div><h2 style="margin:0">Packages</h2><p class="note" style="margin:4px 0 0">Every package from the warehouse to the driver, and what came back.</p></div>
 <div class="pkdate"><button type="button" class="btn ghost sm" data-pkday="-1" aria-label="Previous day">‹</button><input type="date" id="pkDate" aria-label="Day"><button type="button" class="btn ghost sm" data-pkday="1" aria-label="Next day">›</button><button type="button" class="btn ghost sm" data-pkday="0">Today</button></div></div>
+<div class="pkcols"><div class="pkcol pkL">
 <div class="pksteps">
 <button type="button" class="pkstep" data-whopen="in"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span><b>1 · Receive from warehouse</b><small>Scan every package when the warehouse delivery arrives.</small></span></button>
 <button type="button" class="pkstep" onclick="location.hash='#assign'"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.7-3.6 3.4-5.6 6.5-5.6S14.8 16.4 15.5 20M16 11l2 2 4-4"/></svg></span><span><b>2 · Assign to a driver</b><small>Pick a driver (or yourself), then scan each package you hand them.</small></span></button>
@@ -787,8 +803,10 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 </div>
 <div class="row" style="margin:0 0 12px"><button type="button" class="btn" onclick="window.DAASSIGN&&DAASSIGN.copyList('onhand')">📋 Copy list for client</button></div>
 <div class="card" id="pkupCard" style="margin-bottom:12px" hidden></div>
+</div><div class="pkcol pkR">
 <div class="card" id="scanCard" style="margin-bottom:12px"></div>
 <div class="card" id="undCard" style="margin-bottom:12px"></div>
+</div></div>
 </section>
 <section data-view="apps">
 <a href="#home" class="back pgback">← Home</a>
@@ -1454,7 +1472,17 @@ function whPaint(){const ui=$('#whUI');if(!ui)return;const dt=today(),IN=intakeO
  const why=$('#whWhy');why.hidden=!(WH.mode==='nd'&&WH.pend);if(WH.pend){const c=IN[WH.pend];why.innerHTML=`<p class="note" style="margin:0 0 6px"><b>${esc(WH.pend)}</b>${c&&c.d?' · '+esc(dName(c.d))+'\'s package':' · will be marked as yours'}. Why?</p><div>${Object.entries(UREASON).map(([k,l])=>`<button type="button" class="chipq" data-whwhy="${k}">${esc(l)}</button>`).join('')}<button type="button" class="chipq ghost" data-whwhy="">Cancel</button></div>`}
  $('#whSub').textContent=WH.mode==='in'?`${un} not assigned yet`:WH.mode==='nd'?'Scan each package you or a driver couldn\'t deliver':`${un} received packages not assigned yet`;
  $('#whL').innerHTML=WH.sess.slice(0,60).map((s,i)=>({s,i,t:s.t,in:IN[s.t]})).sort(byPkNum).map(({s,i})=>{const v=IN[s.t];return`<div class="scrow">${(n=>`<b class="pkn${n==null?' none':''}">${n==null?'—':'#'+n}</b>`)(pkNum({in:v}))}<span>${esc(s.t)} <small>${s.mode==='in'?'received':s.mode==='nd'?'not delivered':'→ '+esc(v&&v.d?dFirst(v.d):'')}</small></span><button type="button" data-whundo="${i}" aria-label="Undo ${esc(s.t)}">Undo</button></div>`}).join('')||`<p class="note" style="text-align:center;margin:14px 0">${WH.mode==='in'?'Scan every package from the warehouse.':'Pick a driver, then scan each package you hand them.'}</p>`;
- ui.querySelectorAll('[data-whmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.whmode===WH.mode)));const dr=$('#whDrvRow');dr.hidden=WH.mode!=='as';$('#whGrpRow').hidden=WH.mode!=='as';if(WH.mode!=='as'&&(WH.sweep||WH.grp.items.length)){WH.sweep=false;grpReset()}grpPaint();dr.classList.toggle('need',!WH.drv);$('#whHelp').textContent=WHM[WH.mode][1];ui.dataset.mode=WH.mode}
+ ui.querySelectorAll('[data-whmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.whmode===WH.mode)));const dr=$('#whDrvRow');dr.hidden=WH.mode!=='as';$('#whGrpRow').hidden=WH.mode!=='as';if(WH.mode!=='as'&&(WH.sweep||WH.grp.items.length)){WH.sweep=false;grpReset()}grpPaint();dr.classList.toggle('need',!WH.drv);$('#whHelp').textContent=WHM[WH.mode][1];ui.dataset.mode=WH.mode;whSide(IN)}
+addEventListener('resize',()=>{clearTimeout(whSide.t);whSide.t=setTimeout(()=>{if(WH.open)whPaint()},150)});
+// Tablet / laptop (≥900px): the right side lists today's packages by driver; tap a driver to hand packages to them.
+function whSide(IN){const el=$('#whSide');if(!el)return;if(!matchMedia('(min-width:900px) and (min-height:600px)').matches){if(el.innerHTML)el.innerHTML='';return}
+ const G={},all=Object.entries(IN).filter(([,v])=>!v.np);all.forEach(([t,v])=>{(G[v.d||'']=G[v.d||'']||[]).push({t,in:v})});
+ const ids=Object.keys(G).filter(Boolean).sort((a,b)=>(isBL(S.drivers.find(d=>d.id===a))?1:0)-(isBL(S.drivers.find(d=>d.id===b))?1:0)||G[b].length-G[a].length||dName(a).localeCompare(dName(b)));
+ if(WH.drv&&!G[WH.drv])ids.unshift(WH.drv);
+ if(WH.mode==='as'){const dt=today(),yes=new Set(S.schedule.filter(x=>x.date===dt&&x.reply==='yes').map(x=>x.driverId));whDrivers().filter(d=>yes.has(d.id)&&!ids.includes(d.id)).forEach(d=>ids.push(d.id))}
+ const row=(id,L,lbl)=>{L=(L||[]).slice().sort(byPkNum);const nums=L.map(x=>pkNum(x)).filter(n=>n!=null);return`<div class="whsd${id&&id===WH.drv&&WH.mode==='as'?' on':''}">${id&&WH.mode==='as'?`<button type="button" class="whsdh" data-whside="${esc(id)}" aria-pressed="${id===WH.drv}">`:'<div class="whsdh">'}<b>${esc(lbl)}</b><span>${L.length}</span>${id&&WH.mode==='as'?'</button>':'</div>'}${L.length?`<p>${nums.length?nums.slice(0,80).map(n=>'#'+n).join(' '):''}${L.length-nums.length?`${nums.length?' · ':''}${L.length-nums.length} without #`:''}</p>`:''}</div>`};
+ const h=`<p class="whst">Today by driver · ${all.length} received</p>${G['']?row('',G[''],'Not assigned yet'):''}${ids.map(id=>row(id,G[id],dName(id))).join('')||'<p class="note">Nothing assigned yet today.</p>'}`;
+ if(el._h!==h){el.innerHTML=h;el._h=h}}
 const WHM={in:['Receive','Scan every package that comes in from the warehouse. Nothing is assigned yet.','<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>'],as:['Assign','Pick who gets the packages, then scan each one you hand them. Scanning again moves it.','<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.7-3.6 3.4-5.6 6.5-5.6S14.8 16.4 15.5 20M16 11l2 2 4-4"/>'],nd:['Not delivered','Scan a package that came back, then tap why it wasn\'t delivered.','<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M8 10l8 6M16 10l-8 6"/>']};
 async function whOpen(mode){if(WH.open)return;try{if(!WH.drv)WH.drv=localStorage.getItem('wh:drv')||'';if(!mode)mode=localStorage.getItem('wh:mode')||''}catch(x){}if(WHM[mode])WH.mode=mode;WH.pend='';WH.open=true;pushLayer();WH.sess=[];const d=document.createElement('div');d.id='whUI';d.className='scui';d.setAttribute('role','dialog');d.setAttribute('aria-label','Scan packages');
  d.innerHTML=`<div class="schead"><div><span class="k" id="whK"></span><b id="whN">0</b><small id="whSub"></small></div><button type="button" class="btn sm" data-whclose>Done</button></div>
@@ -1466,7 +1494,7 @@ async function whOpen(mode){if(WH.open)return;try{if(!WH.drv)WH.drv=localStorage
  <div id="whGrp" class="whgrpbox" hidden></div>
  <div class="sccam"><div id="whCam"></div><p id="whCamMsg" class="note"></p><div id="whFlash" class="scflash"></div><button type="button" class="sctorch" id="whTorch" hidden aria-label="Flashlight" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v4l-3 5v11h-4V11L7 6z"/><path d="M12 14v2"/></svg></button></div>
  <div class="sctype"><input type="text" id="whT" placeholder="Or type a tracking number" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" enterkeyhint="done"><button type="button" class="btn sm" data-whadd>Add</button></div>
- <div class="sclist" id="whL"></div>`;document.body.appendChild(d);document.body.classList.add('scanning');
+ <div class="sclist" id="whL"></div><aside class="whside" id="whSide" aria-label="Today's packages by driver"></aside>`;document.body.appendChild(d);document.body.classList.add('scanning');
  $('#whDrv').onchange=e=>{WH.drv=e.target.value;try{localStorage.setItem('wh:drv',WH.drv)}catch(x){}whPaint()};$('#whT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();whTyped()}});whPaint();
  const msg=$('#whCamMsg');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='The camera isn\'t available here. Type the numbers below.';return}
  msg.textContent='Starting camera…';try{WH.cam=await window.DAScan.start($('#whCam'),{onCode:t=>whCode(t,false),onNoTrack:()=>{whBeep(false);whFlash('bad','No tracking number in that code. Try the barcode.')}});msg.textContent='';
@@ -1500,7 +1528,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-whsweep],[
 function whTyped(){const i=$('#whT');whCode(i.value,true);i.value='';i.focus()}
 async function whClose(){try{if(WH.cam)await WH.cam.stop()}catch(x){}WH.cam=null;WH.sweep=false;grpReset();const d=$('#whUI');if(d)d.remove();document.body.classList.remove('scanning');WH.open=false;dropLayer();renderScans()}
 async function markUnd(t,reason,who){const dt=today(),c=intakeOf(dt)[t],id='team_'+t,drv=who||(c&&c.d)||myOwn();return save('undeliv/'+id,{id,driverId:drv,date:dt,tracking:t,reason,note:'',status:'open',at:Date.now(),by:user.email})}
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-whopen],[data-whclose],[data-whmode],[data-whadd],[data-whundo],[data-whwhy]');if(!b)return;e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-whopen],[data-whclose],[data-whmode],[data-whadd],[data-whundo],[data-whwhy],[data-whside]');if(!b)return;e.preventDefault();
+ if(b.dataset.whside){WH.drv=b.dataset.whside;try{localStorage.setItem('wh:drv',WH.drv)}catch(x){}const sel=$('#whDrv');if(sel){if(![...sel.options].some(o=>o.value===WH.drv)){const o=document.createElement('option');o.value=WH.drv;o.textContent=dName(WH.drv);sel.appendChild(o)}sel.value=WH.drv}whPaint();return}
  if(b.dataset.whwhy!=null){const t=WH.pend;WH.pend='';if(t&&b.dataset.whwhy){if(await markUnd(t,b.dataset.whwhy)){whFlash('ok','✓ Marked not delivered: '+t);WH.sess.unshift({t,mode:'nd'})}}whPaint();return}
  if(b.dataset.whopen!=null)return whOpen(b.dataset.whopen||'');if(b.dataset.whclose!=null)return whClose();if(b.dataset.whadd!=null)return whTyped();
  if(b.dataset.whmode){WH.mode=b.dataset.whmode;WH.pend='';try{localStorage.setItem('wh:mode',WH.mode)}catch(x){}whPaint();return}

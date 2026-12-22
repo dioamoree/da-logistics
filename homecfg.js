@@ -9,7 +9,7 @@ const email=()=>{try{const u=A().user;return(u&&u.email||'').toLowerCase()}catch
 const KEY=()=>'home:cfg:'+(email()||'me');
 const st={cfg:null,remote:false,sheet:null};
 function load(){if(st.cfg&&st.key===KEY())return st.cfg;st.key=KEY();st.cfg=null;try{st.cfg=JSON.parse(localStorage.getItem(KEY())||'null')}catch(e){}if(!st.cfg||typeof st.cfg!=='object')st.cfg={order:[],hide:[],at:0};st.cfg.order=st.cfg.order||[];st.cfg.hide=st.cfg.hide||[];return st.cfg}
-async function pullRemote(){if(st.remote)return;st.remote=true;try{const u=A().user;if(!u||!u.mine)return;const m=await u.mine(),h=m&&m.home;if(h&&Array.isArray(h.order)&&(+h.at||0)>(+load().at||0)){st.cfg={order:h.order,hide:h.hide||[],at:+h.at||0};try{localStorage.setItem(KEY(),JSON.stringify(st.cfg))}catch(e){}apply()}}catch(e){}}
+async function pullRemote(){if(st.remote)return;try{const u=A().user;if(!u||!u.mine)return;st.remote=true;const m=await u.mine(),h=m&&m.home;if(h&&Array.isArray(h.order)&&(+h.at||0)>(+load().at||0)){st.cfg={order:h.order,hide:h.hide||[],at:+h.at||0};try{localStorage.setItem(KEY(),JSON.stringify(st.cfg))}catch(e){}apply()}}catch(e){}}
 async function save(cfg){cfg.at=Date.now();st.cfg=cfg;st.key=KEY();try{localStorage.setItem(KEY(),JSON.stringify(cfg))}catch(e){}apply();
  try{const u=A().user;const uid=u&&u.id?await u.id():'';if(uid&&A().merge)await A().merge('users/'+uid,{home:{order:cfg.order,hide:cfg.hide,at:cfg.at}})}catch(e){}}
 const keyOf=a=>(a.getAttribute('href')||'').replace(/^#/,'')+(a.dataset.jump?':'+a.dataset.jump:'');
