@@ -94,7 +94,6 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="planner.js?v=20261222b" defer></script>
 <script src="eod.js?v=20261222a" defer></script>
 <script src="clients.js?v=20261222a" defer></script>
-<script src="apps.js?v=20261222a" defer></script>
 <script src="recboard.js?v=20261222b" defer></script>
 <script src="hr.js?v=20261222b" defer></script>
 <script src="ceo.js?v=20261222a" defer></script>
@@ -102,7 +101,6 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="pulse.js?v=20261222a" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
 <script src="hiring.js?v=20261222a" defer></script>
-<script src="hrstats.js?v=2" defer></script>
 <script src="pkgs.js?v=20261222h" defer></script>
 <script src="assign.js?v=8" defer></script>
 <script src="picklist.js?v=2" defer></script>
@@ -112,7 +110,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="syncbadge.js?v=1" defer></script>
 <script src="homecfg.js?v=2" defer></script>
 <script src="cmdk.js?v=1" defer></script>
-<script src="assistant.js?v=1" defer></script>
+<script src="assistant.js?v=2" defer></script>
 <script src="b4.js?v=1" defer></script>
 <script src="ops.js?v=20261222b" defer></script>
 <script src="drvx-admin.js?v=3" defer></script>
@@ -1017,7 +1015,8 @@ dialog#stub::backdrop{background:rgba(0,0,0,.75)}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const OWNERS='Konnor & Bryan';
-const money=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MONF=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); // one formatter: toLocaleString with options builds a new one on every call
+const money=n=>(n<0?'−':'')+'$'+MONF.format(Math.abs(n));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -1028,7 +1027,8 @@ const phxNow=()=>{const min=Math.floor(Date.now()/6e4);if(phxMemo.min!==min){con
 const today=()=>phxNow().date;
 const monday=s=>{const d=parse(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return ymd(d)};
 const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
-const nice=s=>parse(s).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const NICEF=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'}),NICEM=new Map(); // nice() runs thousands of times per redraw: remember each date's label
+const nice=s=>{let v=NICEM.get(s);if(v===undefined){const d=parse(s);v=isNaN(d)?'Invalid Date':NICEF.format(d);if(NICEM.size>4000)NICEM.clear();NICEM.set(s,v)}return v};
 const niceDay=s=>s===today()?'Today':s===addDays(today(),-1)?'Yesterday':parse(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
@@ -2769,7 +2769,7 @@ function pullGo(){pi.classList.add('spin');pi.style.transform='translate(-50%,24
 (function(){
 const Q=s=>document.querySelector(s),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.body.classList.add('skel');
-const pv=window.afterPaint;window.afterPaint=function(){pv&&pv();document.body.classList.remove('skel');movePill()};
+const pv=window.afterPaint;window.afterPaint=function(){pv&&pv();document.body.classList.remove('skel');if(!movePill.r)movePill.r=requestAnimationFrame(()=>{movePill.r=0;movePill()})}; // one measure per frame, not per redraw
 // Sliding pill under the active bottom tab
 const nav=Q('#nav');let pill=null;
 function movePill(jump){if(!nav)return;if(!pill){pill=document.createElement('i');pill.id='navPill';pill.setAttribute('aria-hidden','true');nav.prepend(pill);jump=true}
@@ -2916,6 +2916,15 @@ const prev=window.afterPaint;window.afterPaint=function(){prev&&prev();try{if(vi
 @media(max-width:720px){main,body[data-v=profile] main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body[data-v=home] main,body[data-v=log] main{padding-bottom:calc(180px + env(safe-area-inset-bottom))}}
 body:has(#toast:not([hidden])) #backFab,body:has(#toast:not([hidden])) #fab,body:has(dialog[open]) #backFab,body:has(dialog[open]) #fab,body.scanning #backFab,body.scanning #fab{display:none!important}
 </style>
+<script>
+// Add-ons that only one page needs load the first time that page opens; background ones load once the app is idle.
+(function(){const PAGE={apps:['apps.js?v=20261222a']},IDLE=['hrstats.js?v=2'],done={};
+ function add(src){if(done[src])return;done[src]=1;const s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s)}
+ function onView(){const v=(location.hash.slice(1).split(/[/?]/)[0])||'home';(PAGE[v]||[]).forEach(add)}
+ addEventListener('hashchange',onView);onView();
+ addEventListener('load',()=>{const go=()=>IDLE.forEach(add);window.requestIdleCallback?requestIdleCallback(go,{timeout:4000}):setTimeout(go,1500)});
+ window.DA_LAZY={add,PAGE,IDLE}})();
+</script>
 <script src="offline.js?v=2"></script>
 </body>
 </html>

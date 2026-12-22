@@ -459,7 +459,7 @@ function team(){const D=A();if(!D||!D.S||!D.S.loaded)return false;return /^(konn
 function mount(){if(!window.DA)return;css();const ok=team();
  const h=document.querySelector('header .hicons');let hb=document.getElementById('dakBtn');
  if(h&&!hb){hb=document.createElement('button');hb.type='button';hb.id='dakBtn';hb.className='ibtn';hb.setAttribute('aria-label','Ask D.A.');hb.title='Ask D.A.';hb.innerHTML=ICON+'<span>Ask</span>';hb.dataset.v='1';hb.addEventListener('click',()=>open());const s=document.getElementById('srchBtn');h.insertBefore(hb,s||h.firstChild)}
- if(hb){hb.hidden=!ok;if(ok)fitHdr(hb)}
+ if(hb){hb.hidden=!ok;if(ok){const k=[innerWidth,document.documentElement.className,h&&h.children.length,document.body.className.includes('uxT')].join('|');if(hb._fit!==k||!hb.isConnected){fitHdr(hb);hb._fit=k}}}
  const hub=document.querySelector('section[data-view="hub"]');let c=document.getElementById('dakHub');
  if(hub&&!c){c=document.createElement('button');c.type='button';c.id='dakHub';c.className='dak-hub';c.innerHTML=ICON.replace('<svg','<svg class="dakic"')+'<span>Ask D.A.<small>“add 653 657 to Rudy” · “failed this week” · “10k each”</small></span><i aria-hidden="true">🎤</i>';
   c.addEventListener('click',e=>{open();if(e.target.closest('i'))setTimeout(mic,80)});const tb=document.getElementById('todayBar');tb&&tb.parentNode===hub?tb.after(c):hub.prepend(c)}
@@ -473,7 +473,7 @@ function fitHdr(hb){const h=document.querySelector('header .hicons'),br=document
  // No room among the icons: sit on the brand's line (top right), where phones have space.
  if(br){br.after(hb);hb.classList.add('top');const a=hb.getBoundingClientRect(),b=br.getBoundingClientRect();if(Math.abs((a.top+a.bottom)/2-(b.top+b.bottom)/2)<b.height/2&&a.right<=document.documentElement.clientWidth+1&&!tight())return}
  hb.classList.remove('top');h.insertBefore(hb,h.firstChild);hb.classList.add('cmp');if(tight())hb.style.display='none'}
-addEventListener('resize',()=>{const hb=document.getElementById('dakBtn');if(hb&&!hb.hidden)fitHdr(hb)});
+addEventListener('resize',()=>{const hb=document.getElementById('dakBtn');if(hb&&!hb.hidden){fitHdr(hb);hb._fit=''}});
 (window.DA_RENDER=window.DA_RENDER||[]).push(()=>{try{mount()}catch(e){}});
 let tries=0;const iv=setInterval(()=>{try{if(window.DA&&window.DA.S&&window.DA.S.loaded){mount();clearInterval(iv)}}catch(e){}if(++tries>120)clearInterval(iv)},500);
 
