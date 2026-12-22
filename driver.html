@@ -133,7 +133,7 @@ body.all .dtab{display:none}
 .pksum .pkic svg{width:24px;height:24px;fill:none;stroke:#0b0b0b;stroke-width:2.1;stroke-linecap:round}.pksum .pkt{flex:1;min-width:0}.pksum .pkt small{display:block;color:var(--soft);font-size:13px}.pksum .pkgo{color:var(--gold);font-weight:700;font-size:14px;flex:none}
 #tabScan:not([aria-current]){color:#f3d77a}#tabScan:not([aria-current]) svg{filter:drop-shadow(0 0 6px rgba(243,215,122,.5))}
 .dtab button[hidden]{display:none}
-.ceobar{display:flex;align-items:center;gap:6px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top));background:#0b0b0b;color:#e3c25a;font:700 14px/1 inherit;text-decoration:none;border-bottom:1px solid rgba(212,175,55,.35)}.ceobar[hidden]{display:none}
+.viewbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top));background:rgba(127,231,255,.08);border-bottom:1px solid rgba(127,231,255,.4);color:#f5f1e6;font-size:14px}.viewbar[hidden]{display:none}.ceobar{display:inline-flex;align-items:center;gap:4px;color:#7fe7ff;font-weight:700;text-decoration:none;white-space:nowrap;padding:6px 10px;border-radius:99px;border:1px solid rgba(127,231,255,.45)}.ceobar:active{transform:scale(.97)}
 /* Scanner */
 .scard .row2{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.scbig{text-align:right;flex:none}.scbig b{display:block;font:700 34px/1 'Space Grotesk',sans-serif;color:#f6e7b0}.scbig span{font-size:12px;color:var(--soft)}
 body.scanning{overflow:hidden}body.scanning .dtab{display:none}
@@ -163,7 +163,7 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-640x1136.png">
 </head>
 <body>
-<a class="ceobar" id="ceoBar" href="./" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to CEO dashboard</a>
+<div class="viewbar" id="viewBar" hidden><span>👀 You're viewing <b id="viewName">this driver</b>'s page exactly as they see it.</span><a class="ceobar" id="ceoBar" href="./"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back to CEO dashboard</a></div>
 <header class="hero"><div class="in">
 <div class="brand">D.A. LOGISTICS · PHOENIX, AZ</div>
 <h1 id="hi">Your driver page</h1>
@@ -228,7 +228,7 @@ const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/
 const fs=initializeFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}),{localCache:persistentLocalCache()});
 const key=new URLSearchParams(location.search).get('k')||'';
 // Konnor/Bryan opening this page from the main app (Open driver page adds &from=app) get a way back. Drivers never see it.
-{const q=new URLSearchParams(location.search);if(q.get('from')==='app'){const b=$('ceoBar'),d=q.get('d')||'';b.href='./'+(d?'#driver/'+encodeURIComponent(d):'');b.hidden=false;b.addEventListener('click',ev=>{ev.preventDefault();const go=()=>{location.href=b.href};let same=false;try{same=new URL(document.referrer).origin===location.origin&&!/driver\.html/.test(document.referrer)}catch(x){}if(window.opener&&!window.opener.closed){try{window.close()}catch(x){}setTimeout(go,350);return}if(same&&history.length>1){history.back();setTimeout(()=>{if(!document.hidden)go()},450);return}go()})}}
+{const q=new URLSearchParams(location.search);if(q.get('from')==='app'){const b=$('ceoBar'),d=q.get('d')||'';b.href='./'+(d?'#driver/'+encodeURIComponent(d):'');$('viewBar').hidden=false;document.body.classList.add('viewas');b.addEventListener('click',ev=>{ev.preventDefault();const go=()=>{location.href=b.href};let same=false;try{same=new URL(document.referrer).origin===location.origin&&!/driver\.html/.test(document.referrer)}catch(x){}if(window.opener&&!window.opener.closed){try{window.close()}catch(x){}setTimeout(go,350);return}if(same&&history.length>1){history.back();setTimeout(()=>{if(!document.hidden)go()},450);return}go()})}}
 const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
 const SN={paid:'Paid',due:'Due',pending:'This week',overdue:'Late',carried:'Carried over'};
@@ -356,7 +356,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-wo
  try{await setDoc(doc(fs,'replies/'+dt+'_'+P.driverId),{date:dt,driverId:P.driverId,portal:key,reply:v,at:serverTimestamp()});ans[dt]=v;renderWork()}
  catch(x){renderWork();$('wmsg').className='note bad';$('wmsg').textContent='It didn\'t send. Check your connection and try again, or text us.'}});
 function render(){const t=P.totals;
- $('hi').textContent='Hi, '+P.first+'!';
+ $('hi').textContent='Hi, '+P.first+'!';{const vn=$('viewName');if(vn)vn.textContent=P.name||P.first}
  $('sub').textContent='Updated '+new Date(P.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Phoenix'});
  $('tiles').innerHTML=`<div class="tile${t.owed>0?' hot':''}"><span>Coming to you</span><b>${money(t.owed)}</b><small>${t.nextPayday?'next payday '+e(nice(t.nextPayday)):'all paid up'}</small></div>
  <div class="tile"><span>Paid so far</span><b>${money(t.paid)}</b><small>${t.paidWeeks} ${t.paidWeeks===1?'week':'weeks'}</small></div>
