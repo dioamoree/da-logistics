@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#0b0b0b">
 <head>
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b0b0b">
@@ -66,7 +66,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 #whUI .schead b{font-size:56px}#whUI[data-mode=nd] .schead .k{color:#ff8a80}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png?v=4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png?v=4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <script>window.fbReady=new Promise(r=>window.fbResolve=r)</script>
 <script src="contract.js?v=20261222a"></script>
 <script src="onboarding.js?v=20261222a"></script>
@@ -135,6 +135,9 @@ L('lForm').addEventListener('submit',async e=>{e.preventDefault();L('lErr').hidd
 L('lForgot').addEventListener('click',async()=>{const em=L('lEmail').value.trim();if(!em){L('lErr').textContent='Type your email first.';L('lErr').hidden=false;return}
  try{await sendPasswordResetEmail(auth,em)}catch(x){}L('lErr').textContent='If that email has an account, a reset link is on its way.';L('lErr').hidden=false});
 </script>
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1206x2622.png">
 <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1290x2796.png">
 <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1179x2556.png">
 <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1284x2778.png">
@@ -166,8 +169,8 @@ L('lForgot').addEventListener('click',async()=>{const em=L('lEmail').value.trim(
 <style>
 /* ---- cooler ---- */
 body{background:radial-gradient(1200px 500px at 50% -260px,rgba(212,175,55,.13),transparent 70%) no-repeat,var(--bg)}
-#splash{position:fixed;inset:0;z-index:9999;background:#0b0b0b;overflow:hidden;cursor:pointer;transition:opacity .7s ease,transform .8s cubic-bezier(.6,0,.2,1),filter .7s}
-#splash.out{opacity:0;transform:scale(1.35);filter:blur(8px);pointer-events:none}
+#splash{position:fixed;inset:0;z-index:9999;background:#0b0b0b;overflow:hidden;cursor:pointer;transition:opacity .7s ease,transform .8s cubic-bezier(.6,0,.2,1)}
+#splash.out{opacity:0;transform:scale(1.35);pointer-events:none}
 #spDust,.spMap{position:absolute;inset:0;width:100%;height:100%}
 .spMap{animation:spCam 3.2s cubic-bezier(.3,0,.2,1) both}
 .spGrid path{stroke:rgba(212,175,55,.10);stroke-width:1;fill:none}.spGrid .maj{stroke:rgba(212,175,55,.2);stroke-width:2}
@@ -201,7 +204,10 @@ body{background:radial-gradient(1200px 500px at 50% -260px,rgba(212,175,55,.13),
 @keyframes spLogo{0%{opacity:0;transform:scale(1.9);filter:blur(10px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:scale(1)}}
 @keyframes spShine{to{transform:translateX(80%)}}
 @keyframes spLet{to{opacity:1;transform:none;filter:blur(0);letter-spacing:.14em}}
-@media (prefers-reduced-motion:reduce){#splash *,#splash *::before{animation-duration:.01s!important;animation-delay:0s!important}.spVan,.spTap{display:none}#splash.out{transform:none;filter:none}}
+/* Reduced motion (Android power saving / Remove animations): a still version of the intro that fades in and out gently */
+@media (prefers-reduced-motion:reduce){#splash *,#splash *::before{animation:none!important}#splash .spCore{animation:spFade .35s both!important}.spVan,.spTap,.spFlash,.spPin .ring,.spLogo span,#spDust{display:none}
+ .spGrid,.spCore::before,.spLogo,.spCore b span,.spCore em,.spProg,#spMsg{opacity:1;transform:none;filter:none}.spRoute{stroke-dashoffset:0}.spPin circle{transform:none}.spMap{opacity:.35}.spBar.t,.spBar.b{transform:none}
+ #splash{transition:opacity .45s ease}#splash.out{transform:none}}
 #cheer{position:fixed;left:50%;right:auto;width:max-content;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:9998;background:linear-gradient(145deg,#f0cf62,#c59f2a);color:#0b0b0b;font:700 17px 'Space Grotesk',sans-serif;padding:12px 20px;border-radius:999px;box-shadow:0 10px 30px rgba(212,175,55,.35);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
 #cheer.go{animation:chIn .5s cubic-bezier(.2,1.4,.4,1) both}@keyframes chIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}}
 #confetti{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9997}
@@ -2197,7 +2203,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-jump]');if
  const go=()=>{const el=document.getElementById(id);if(!el)return;if(el.tagName==='DETAILS')el.open=true;const tab=openTab(el);(tab||el.closest('.scroll')||el).scrollIntoView({behavior:tab?'auto':'smooth',block:'start'})};
  if(location.hash===a.getAttribute('href')){e.preventDefault();go()}else{pendingJump=go}});
 addEventListener('hashchange',()=>{if(pendingJump){const g=pendingJump;pendingJump=null;setTimeout(g,50)}});
-const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');addEventListener('resize',setHH);setHH();
+// Header height for sticky bars below it. Re-measured whenever the header changes size (it grows once the data and buttons load).
+const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');addEventListener('resize',setHH);setHH();try{new ResizeObserver(setHH).observe(document.querySelector('header'))}catch(e){}
 
 const status=(t,bad)=>{const e=$('#status');e.hidden=!t;e.textContent=t||'';e.style.color=bad?'var(--bad)':'';if(t&&bad)nope(e)};
 let tt;function toast(msg,undo){$('#toastMsg').textContent=msg;$('#toastOk').toggleAttribute('hidden',!/^(Saved|Updated|Paid|Approved|Added|Marked)/.test(msg));if(/^(Choose|Client rate|Nothing|No earlier|This week isn|That isn|Could not)/.test(msg))setTimeout(()=>nope($('#toast')),180);const u=$('#toastUndo');u.hidden=!undo;u.onclick=undo?async()=>{hideToast();await undo()}:null;$('#toast').getAnimations().forEach(a=>a.cancel());$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(hideToast,undo?7000:3000)}
@@ -2549,15 +2556,19 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
 (function(){
 const calmM=matchMedia('(prefers-reduced-motion:reduce)'),quiet=()=>calmM.matches;
 const Q=s=>document.querySelector(s);
-// Splash: once per session, fades when the data is ready (or after 3s at most).
+// Splash: on each app open, fades when the data is ready (or after 8s at most).
 const sp=Q('#splash');let spGone=false,spWant=false,spT0=performance.now(),dustRaf=0;
-// Cinematic intro: plays once per session. Holds until the full intro (about 2.9s) has played AND the data is in, at most 8s. Tap skips.
-const SP_MIN=2900,SP_MAX=8000;
-function reallyHide(){if(spGone||!sp)return;spGone=true;sp.classList.add('out');setTimeout(()=>{sp.remove();cancelAnimationFrame(dustRaf)},800)}
-function hideSplash(){if(spGone||!sp||spWant)return;spWant=true;const left=SP_MIN-(performance.now()-spT0);if(left<=0||quiet())done();else setTimeout(done,left)}
+// Cinematic intro. Holds until the full intro (about 2.9s) has played AND the data is in, at most 8s. Tap skips. Reduced motion: a still logo for about 1.3s.
+const SP_MIN=2900,SP_MIN_CALM=1300,SP_MAX=8000;
+function reallyHide(){if(spGone||!sp)return;spGone=true;sp.classList.add('out');setTimeout(()=>{sp.remove();cancelAnimationFrame(dustRaf)},quiet()?500:800)}
+function hideSplash(){if(spGone||!sp||spWant)return;spWant=true;const left=(quiet()?SP_MIN_CALM:SP_MIN)-(performance.now()-spT0);if(left<=0)done();else setTimeout(done,left)}
 function done(){const m=Q('#spMsg');if(m&&!spGone){m.textContent='Ready';sp.style.setProperty('--p','100%');const u=sp.querySelector('.spProg u');u&&(u.style.width='100%')}setTimeout(reallyHide,quiet()?0:220)}
 window.spProg=f=>{const u=sp&&sp.querySelector('.spProg u');if(u)u.style.width=Math.max(8,Math.round(f*92))+'%'};
-if(sp){try{if(sessionStorage.daSplash){sp.remove();spGone=true}else sessionStorage.daSplash=1}catch(e){}}
+// Plays on every real app open. Skipped when this page was left less than 15 minutes ago (reloads, Back, other D.A. pages,
+// a quick switch to another app). Android keeps sessionStorage when an installed app is reopened, so the session flag alone isn't enough.
+if(sp){try{const away=Date.now()-(+localStorage.daAway||0);
+ if(sessionStorage.daSplash&&away<9e5){sp.remove();spGone=true}else sessionStorage.daSplash=1}catch(e){}}
+{const stamp=()=>{try{localStorage.daAway=Date.now()}catch(e){}};addEventListener('pagehide',stamp);document.addEventListener('visibilitychange',()=>{if(document.hidden)stamp()})}
 if(sp&&!spGone){setTimeout(reallyHide,SP_MAX);sp.addEventListener('click',reallyHide);
  const msgs=['Firing up the vans…','Counting packages…','Lining up payday…','Checking the routes…'];let mi=0;
  const mt=setInterval(()=>{const m=Q('#spMsg');if(spGone||!m||m.textContent==='Ready'){clearInterval(mt);return}m.textContent=msgs[++mi%msgs.length]},700);
@@ -2808,6 +2819,6 @@ const prev=window.afterPaint;window.afterPaint=function(){prev&&prev();try{if(vi
 @media(max-width:720px){main,body[data-v=profile] main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}body[data-v=home] main,body[data-v=log] main{padding-bottom:calc(180px + env(safe-area-inset-bottom))}}
 body:has(#toast:not([hidden])) #backFab,body:has(#toast:not([hidden])) #fab,body:has(dialog[open]) #backFab,body:has(dialog[open]) #fab,body.scanning #backFab,body.scanning #fab{display:none!important}
 </style>
-<script src="offline.js?v=1"></script>
+<script src="offline.js?v=2"></script>
 </body>
 </html>

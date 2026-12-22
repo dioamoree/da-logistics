@@ -1,9 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#0b0b0b">
 <head><link rel="icon" href="favicon.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1080x2340.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="splash/launch-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="splash/launch-640x1136.png">
 <style>html,body{background:#0b0b0b;color:#f5f1e6}
 /* Monthly leaderboard */
 .lboard{position:relative;overflow:hidden;border-color:rgba(212,175,55,.45);background:radial-gradient(120% 80% at 100% 0,rgba(243,215,122,.14),transparent 55%),var(--card)}
@@ -361,7 +376,7 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];clearInterval(s
  const TEAMX=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'],asEm=(new URLSearchParams(location.search).get('as')||'').toLowerCase();
  if(TEAMX.includes(em)&&asEm){let ar=null;try{const s2=await getDoc(doc(fs,'roles/'+asEm));if(s2.exists())ar=s2.data()}catch(x){}
   if(ar&&ar.role==='recruiter'){VIEWAS=true;document.body.classList.add('viewas');ROLE={m1:75,m1pk:500,m2:75,m2days:7,perPkg:.02,months:6,...ar,email:asEm};start();
-   $('who').innerHTML=`<a href="./#team" style="color:#e3c25a">← Back to app</a>`;
+   $('who').innerHTML=`<a href="./#team" style="color:#e3c25a;white-space:nowrap">← Back to app</a>`;
    if(!$('viewBar'))$('dash').insertAdjacentHTML('afterbegin',`<div id="viewBar" class="viewbar"><span>👀 You're viewing <b>${e(first(ar.name)||asEm)}</b>'s dashboard exactly as they see it. View only.</span><a href="./#team">Back to app</a></div>`);return}}
  // Konnor or Bryan opening this page: keep them signed in (the main app shares this sign-in) and point them back.
  if(['konnorcleveland@gmail.com','bryandalogistics@gmail.com'].includes(em)&&(!r||r.role!=='recruiter')){showOnly('loginBox');$('lgEmail').value=em;lgErr('');const b=$('loginBox');if(b&&!$('teamNote')){b.insertAdjacentHTML('afterbegin','<div id="teamNote" style="padding:14px;border:1px solid rgba(212,175,55,.5);border-radius:14px;margin-bottom:16px"><b>You\'re signed in as '+(em.startsWith('konnor')?'Konnor':'Bryan')+'.</b><br>This page is for recruiters. <a href="./" style="color:#e3c25a">Go back to the main app →</a><br><span style="font-size:14px;opacity:.8" id="teamRecs">To see what a recruiter sees, add a recruiter on the Team page.</span></div>')}
@@ -474,7 +489,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-agree]')
  if(a==='view'){agreeOpen=!agreeOpen;renderPaper();return}
  if(a==='print'){printAgree();return}});
 async function loadBoard(){try{const s=await getDoc(doc(fs,'public/recboard'));BOARD=s.exists()&&s.data().json?JSON.parse(s.data().json):null}catch(x){BOARD=null}renderBoard()}
-const mName=m=>{try{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,15).toLocaleDateString('en-US',{month:'long'})}catch(x){return ''}};
+const mName=m=>{try{const[y,mo]=String(m||'').split('-').map(Number);if(!y||!mo)return '';return new Date(y,mo-1,15).toLocaleDateString('en-US',{month:'long'})}catch(x){return ''}};
 function renderBoard(){const el=$('rboard');if(!el||!ROLE)return;const B=BOARD;
  const now=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Phoenix'})),end=new Date(now.getFullYear(),now.getMonth()+1,0),left=Math.max(0,Math.round((end-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5));
  const prize=B&&B.prize?B.prize:100,rows=B&&Array.isArray(B.rows)?B.rows:[],me=rows.findIndex(r=>r.code&&r.code===ROLE.code),sc=r=>r&&(r.placed+r.rec+r.apps)>0;
@@ -717,6 +732,6 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
  if(t.dataset.fitok){const why=($('fitWhy').value||'').trim();if(!why){$('fitWhy').focus();$('fitWhy').placeholder='Add a short reason first';return}
   const id=t.dataset.fitok,notes=$('notes_'+id);if(await saveLead(id,{stage:'notfit',reason:why,...(notes?{notes:notes.value}:{})})){openFit=null;toastMsg('Marked not a fit.')}return}});
 </script>
-<script src="offline.js?v=1"></script>
+<script src="offline.js?v=2"></script>
 </body>
 </html>

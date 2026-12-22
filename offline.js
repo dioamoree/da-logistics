@@ -9,7 +9,7 @@
  window.DA_OFFLINE={show:show};
  var ok=('serviceWorker' in navigator)&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.__FB;
  if(!ok)return;
- var reloading=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloading)return;reloading=true;location.reload()});
+ var had=!!navigator.serviceWorker.controller,reloading=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(!had){had=true;return}if(reloading)return;reloading=true;location.reload()});
  function offer(w){if(document.querySelector('.danew'))return;var t=document.createElement('button');t.type='button';t.className='danew';t.textContent='New version ready — tap to refresh';t.onclick=function(){t.disabled=true;w.postMessage('skipWaiting')};document.body.appendChild(t)}
  addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(r){
   if(r.waiting&&navigator.serviceWorker.controller)offer(r.waiting);

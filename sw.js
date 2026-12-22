@@ -1,10 +1,12 @@
 // D.A. Logistics offline support.
-// HTML: network first (new deploys show up right away), cached copy when offline.
+// HTML: network first, skipping the browser's 10-minute HTTP cache (new deploys show up right away), cached copy when offline.
+// Bump VERSION on a deploy that changes this file's caching so old caches are cleared.
 // Scripts, styles, images, Firebase SDK, fonts: stale-while-revalidate (instant from cache, refreshed in the background).
 // Firestore / sign-in traffic is never cached (Firestore has its own offline storage).
-const VERSION='da-v1';
+const VERSION='da-v2';
 const SHELL=['./','index.html','driver.html','recruiter.html','apply.html','leaderboard.html','client.html','preview.html','partners.html','sign.html',
  'onboarding.js','contract.js','idscan.js','back.js','offline.js','insights.js','planner.js','eod.js','clients.js','apps.js','recboard.js',
+ 'hrdash.html','da-theme.css','da-motion.js','ceo.js','ops.js','pkgs.js','pulse.js','ux.js','hr.js','hiring.js','w9.js','w9form.js','scanengine.js','drvx.js','drvops.js','drvx-admin.js','applicant.js','vendor/qrcode.js',
  'vendor/html5-qrcode.min.js','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','favicon.png'];
 const BYPASS=/(firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseinstallations\.googleapis\.com|googleapis\.com\/(?!css))/;
 const SWR=/(gstatic\.com\/firebasejs|fonts\.googleapis\.com\/css|fonts\.gstatic\.com)/;
@@ -21,7 +23,7 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>Pro
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('message',e=>{if(e.data==='skipWaiting')self.skipWaiting()});
 async function networkFirst(req){const c=await caches.open(VERSION);
- try{const r=await fetch(req);if(r&&r.ok)c.put(stripKey(req),r.clone());return r}
+ try{let q=req;try{q=new Request(req,{cache:'no-cache'})}catch(e){}const r=await fetch(q);if(r&&r.ok)c.put(stripKey(req),r.clone());return r}
  catch(x){const hit=await c.match(stripKey(req),{ignoreSearch:true})||await c.match('index.html');if(hit)return hit;throw x}}
 async function swr(req){const c=await caches.open(VERSION),hit=await c.match(req);
  const net=fetch(req).then(r=>{if(r&&(r.ok||r.type==='opaque'))c.put(req,r.clone());return r}).catch(()=>null);
