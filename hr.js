@@ -13,7 +13,7 @@ const H={hiring:{},hrnotes:{},clock:{}};let watching=false,openCard='',schedFor=
 const esc=v=>D().esc(v);
 const digits=p=>String(p||'').replace(/[^0-9+]/g,'');
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'there';
-const placeKey='hr:place',defPlace=()=>{try{return localStorage.getItem(placeKey)||'D.A. Logistics, Phoenix — address TBD'}catch(e){return'D.A. Logistics, Phoenix — address TBD'}};
+const placeKey='hr:place',defPlace=()=>{try{return localStorage.getItem(placeKey)||''}catch(e){return''}};
 const css=`
 .hrcard{margin-bottom:12px}
 .hrcard h3{margin:0}
@@ -82,7 +82,7 @@ function cards(){const S=D().S,t=D().today(),out=[];
  return out}
 function interviews(){const t=D().today(),C=cards(),by=Object.fromEntries(C.map(c=>[c.id,c]));
  return Object.entries(H.hiring).filter(([id,h])=>h&&h.interview&&h.interview.at&&h.interview.at.slice(0,10)>=t&&by[id]).map(([id,h])=>({id,c:by[id],at:h.interview.at,place:h.interview.place||''})).sort((a,b)=>a.at.localeCompare(b.at))}
-function ivText(c,at,place){return`Hi ${first(c.name)}, this is D.A. Logistics. Your interview is ${ivNice(at)} at ${place}. Reply YES to confirm. — ${PHONE}`}
+function ivText(c,at,place){return`Hi ${first(c.name)}, this is D.A. Logistics. Your interview is ${ivNice(at)}${place?' at '+place:' by phone'}. Reply YES to confirm. — ${PHONE}`}
 const smsTo=(p,t)=>`sms:${digits(p)}?&body=${encodeURIComponent(t)}`;
 function renderBoard(){const sec=document.querySelector('section[data-view="apps"]');if(!sec)return;let el=document.getElementById('hrBoard');
  if(!el){el=document.createElement('div');el.id='hrBoard';el.className='card hrcard';const box=document.getElementById('appBox');box?box.parentNode.insertBefore(el,box):sec.appendChild(el)}
@@ -91,7 +91,7 @@ function renderBoard(){const sec=document.querySelector('section[data-view="apps
  const sc=el.querySelector('.hrboard'),sl=sc?sc.scrollLeft:0;
  const panel=c=>{const h=c.h||{},iv=h.interview;return`<div class="hrpanel" data-hrpanel="${esc(c.id)}"><div class="note" style="margin:0">Move ${esc(first(c.name))} to:</div>
   <div class="hrstages">${STAGES.map(([k,l])=>`<button type="button" class="hrst" data-hrstage="${esc(c.id)}|${k}" aria-pressed="${c.stage===k}"${c.kind==='drv'&&c.status==='Active'?' disabled':''}>${l}</button>`).join('')}</div>
-  ${iv&&iv.at?`<p class="note" style="margin:0 0 6px">Interview: <b class="hriv">${esc(ivNice(iv.at))}</b> · ${esc(iv.place||'')}</p>`:''}
+  ${iv&&iv.at?`<p class="note" style="margin:0 0 6px">Interview: <b class="hriv">${esc(ivNice(iv.at))}</b>${iv.place?' · '+esc(iv.place):''}</p>`:''}
   <div class="hrbtns">${c.phone?`<button type="button" class="btn sm" data-hrsched="${esc(c.id)}">${iv&&iv.at?'Reschedule':'Schedule interview'}</button><a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="tel:${esc(digits(c.phone))}">Call</a>`:'<span class="note">No phone number on file</span>'}${c.kind==='drv'?`<a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="#driver/${encodeURIComponent(c.id)}">Profile</a>`:''}</div>
   ${schedFor===c.id?`<div class="hrsched"><label>Date<input type="date" id="hrIvDate" value="${esc(iv&&iv.at?iv.at.slice(0,10):D().addDays(t,1))}"></label><label>Time<input type="time" id="hrIvTime" value="${esc(iv&&iv.at?iv.at.slice(11,16):'10:00')}"></label><label class="full">Place<input id="hrIvPlace" maxlength="120" value="${esc(iv&&iv.place||defPlace())}"></label><div class="hrbtns full"><button type="button" class="btn sm" data-hrivsave="${esc(c.id)}">Save and text ${esc(first(c.name))}</button><button type="button" class="btn ghost sm" data-hrivx>Cancel</button></div></div>`:''}</div>`};
  el.innerHTML=`<div class="hrhead"><h3>Hiring board</h3><span class="note">${C.length} in progress · tap a card to move it</span></div>
