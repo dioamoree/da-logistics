@@ -40,6 +40,20 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;margin:0}
 .msg{text-align:center;margin-top:24vh}.msg h1{font-size:26px;margin-bottom:8px}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn{appearance:none;border:0;border-radius:12px;padding:11px 16px;font:700 15px Inter,sans-serif;cursor:pointer;background:linear-gradient(160deg,#f3d77a,#c9a227);color:#0b0b0b;transition:transform .15s,filter .15s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn:active{transform:scale(.97)}.btn.ghost{background:transparent;color:var(--gold2);border:1px solid rgba(212,175,55,.5)}.btn:disabled{opacity:.6}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 12px}.back{background:none;border:1px solid rgba(212,175,55,.45);color:var(--gold2);border-radius:99px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.msel{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}.msel select,.form select,.form input,.form textarea{background:#111;color:var(--ink);border:1px solid #3a3a3a;border-radius:12px;padding:10px 12px;font:16px Inter,sans-serif;width:100%}.msel select{width:auto}
+.form label{display:block;margin:12px 0 0;font-weight:600;font-size:14px}.form label input,.form label select,.form label textarea{margin-top:6px}.opt{font-weight:400;color:var(--soft)}.cnt{display:block;text-align:right;font-size:12px;color:var(--soft);font-weight:400;margin-top:2px}.bad{color:var(--bad)}
+.thanks{text-align:center;padding:28px 18px}.thanks h2{margin:10px 0 6px}.tick{width:64px;height:64px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:32px;color:#0b0b0b;background:linear-gradient(160deg,#f3d77a,#c9a227);animation:in .5s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 0 30px rgba(243,215,122,.35)}
+.rep{border-radius:20px;overflow:hidden;border:1px solid rgba(212,175,55,.45);background:var(--card)}.rep section{padding:14px 18px;border-top:1px solid var(--line)}.rep h3{font-size:16px;margin:0 0 8px}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 18px;background:linear-gradient(160deg,#1d170b,#0b0a07 70%);border-bottom:2px solid #d4af37}.rhead img{width:52px;height:52px;border-radius:12px;flex:none}.rk{font-size:11px;font-weight:800;letter-spacing:.14em;color:#e3c25a}.rhead h1{font-size:28px;margin:6px 0 2px;color:#f6e7b0}.rhead p{margin:0;color:var(--soft);font-size:14px}
+.rtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 18px}.rtiles div{padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)}.rtiles span{display:block;font-size:11px;color:var(--soft)}.rtiles b{display:block;font:700 22px/1.2 'Space Grotesk',sans-serif;color:var(--gold2)}
+.rchart{height:130px;margin:6px 0}.rtab{width:100%;border-collapse:collapse;font-size:13px}.rtab th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);padding:6px 6px 6px 0;border-bottom:1px solid var(--line)}.rtab td{padding:8px 6px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-wrap:anywhere}
+.rnotes{margin:0;padding-left:18px}.rnotes li{margin:4px 0;font-size:14px}.rfoot{padding:12px 18px;font-size:12px;color:var(--soft);border-top:1px solid var(--line);text-align:center}
+@media(max-width:420px){.rtiles{grid-template-columns:repeat(2,1fr)}.rtab th:nth-child(2),.rtab td:nth-child(2){white-space:nowrap}}
+@media print{@page{margin:12mm}html,body{background:#fff!important;color:#111!important}body{background:#fff!important}.wrap{max-width:none;padding:0}.top,.foot,.noprint{display:none!important}
+ .rep{border:1px solid #ccc;background:#fff;color:#111}.rhead{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rep section{border-color:#ddd}.rtiles div{border-color:#ddd;background:#faf7ee;-webkit-print-color-adjust:exact;print-color-adjust:exact}.rtiles b{color:#8a6d12}.rtiles span,.rtab th,.rfoot,.axis,.note{color:#555!important}.rtab td{border-color:#ddd}.rep h3{color:#111}
+ .chart i{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important}.chart{border-color:#ccc}}
 </style>
 </head>
 <body>
@@ -50,7 +64,7 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;margin:0}
 </div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,doc,getDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,addDoc,collection,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const fs=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
 const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const key=new URLSearchParams(location.search).get('c')||'';
@@ -64,7 +78,7 @@ function render(R,name){const mon=new Date(R.month+'-15T12:00:00').toLocaleDateS
  const ch=R.pmo.pk?Math.round((R.mo.pk-R.pmo.pk)/R.pmo.pk*100):null,openN=R.nd.filter(x=>x.s==='open').length;
  const D={};R.days.forEach(([d,pk,f])=>D[d]={pk,f});const L=[...Array(30)].map((_,i)=>{const d=addDays(R.asOf,i-29);return{d,...(D[d]||{pk:0,f:0})}}),mx=Math.max(1,...L.map(x=>x.pk+x.f));
  const nd=ALL?R.nd:R.nd.slice(0,10);
- $('app').innerHTML=`<section class="hero"><span class="k">PREPARED FOR</span><h1>${e(name)}</h1><p>Delivered by D.A. Logistics · Phoenix, AZ · Updated ${e(nice(R.asOf))}</p></section>
+ $('app').innerHTML=`<section class="hero"><span class="k">PREPARED FOR</span><h1>${e(name)}</h1><p>Delivered by D.A. Logistics · Phoenix, AZ · Updated ${e(nice(R.asOf))}</p><div class="acts"><button type="button" class="btn" id="goRep">Monthly report</button><button type="button" class="btn ghost" id="goIss">Report a problem</button></div></section>
  <div class="tiles"><div class="tile"><span>Delivered in ${e(mon)}</span><b>${R.mo.pk.toLocaleString()}</b><small>${ch===null?'packages':`<span class="${ch>=0?'up':'down'}">${ch>=0?'▲':'▼'} ${Math.abs(ch)}%</span> vs last month`}</small></div>
  <div class="tile"><span>Success rate</span><b>${r===null?'—':r.toFixed(1)+'%'}</b><small>${R.mo.f} failed this month${pr!==null&&r!==null?' · '+pr.toFixed(1)+'% last month':''}</small></div>
  <div class="tile"><span>On-time days</span><b>${R.workDays?R.onDays+' of '+R.workDays:'—'}</b><small>last 90 days</small></div>
@@ -75,13 +89,58 @@ function render(R,name){const mon=new Date(R.month+'-15T12:00:00').toLocaleDateS
  <div class="card"><h3>Packages not delivered</h3><p class="note">Every package our drivers couldn't deliver in the last 90 days, why, and what happened next.</p>
  ${R.nd.length?`<div class="nd">${nd.map(x=>{const s=STATUS[x.s]||STATUS.open;return`<div class="ndr"><div><b>${e(x.t)}</b><small>${e(nice(x.d))} · ${e(REASON[x.r]||'Other')}</small></div><span class="pill ${s[1]}">${s[0]}</span></div>`}).join('')}</div>${R.nd.length>10?`<button type="button" class="more" id="more">${ALL?'Show fewer':'Show all '+R.nd.length}</button>`:''}`:'<p class="note" style="margin-top:10px;color:var(--ok)">None. Every package was delivered. ✓</p>'}</div>
  <div class="card"><h3>Totals · last 90 days</h3><p class="note">${R.tot.pk.toLocaleString()} packages delivered over ${R.workDays} delivery days${R.tot.f?' · '+R.tot.f+' failed':''}.</p></div>`;
- const m=$('more');if(m)m.onclick=()=>{ALL=!ALL;render(R,name)}}
+ const m=$('more');if(m)m.onclick=()=>{ALL=!ALL;render(R,name)}
+ $('goRep').onclick=()=>show('report',R.month);$('goIss').onclick=()=>show('issue')}
+// ---------- Monthly report (printable) ----------
+const monthName=m=>new Date(m+'-15T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+const monthsOf=R=>[...new Set([R.month,...R.days.map(x=>x[0].slice(0,7))])].sort().reverse();
+function renderReport(R,name,m){const D=R.days.filter(x=>x[0].slice(0,7)===m),pk=D.reduce((a,x)=>a+x[1],0),f=D.reduce((a,x)=>a+x[2],0),days=D.length,on=D.filter(x=>x[3]).length,rate=pk?Math.max(0,100-f/pk*100):null;
+ const nd=R.nd.filter(x=>x.d.slice(0,7)===m),open=nd.filter(x=>x.s==='open').length,best=D.slice().sort((a,b)=>b[1]-a[1])[0],avg=days?Math.round(pk/days):0;
+ const [y,mo]=m.split('-').map(Number),last=new Date(y,mo,0).getDate(),L=[...Array(last)].map((_,i)=>{const d=m+'-'+String(i+1).padStart(2,'0'),x=D.find(z=>z[0]===d);return{d,pk:x?x[1]:0,f:x?x[2]:0}}),mx=Math.max(1,...L.map(x=>x.pk+x.f));
+ const partial=m===R.month,notes=[pk?`D.A. Logistics delivered ${pk.toLocaleString()} packages for ${name} over ${days} delivery day${days===1?'':'s'}${partial?' so far this month':''}, about ${avg} a day.`:`No deliveries recorded for ${name} in ${monthName(m)}${partial?' yet':''}.`,
+  rate!==null?`${rate.toFixed(1)}% of packages were delivered successfully${f?` (${f} failed)`:''}.`:'',best&&best[1]?`Busiest day: ${nice(best[0])} with ${best[1].toLocaleString()} packages.`:'',
+  nd.length?`${nd.length} package${nd.length===1?' was':'s were'} not delivered; ${open?open+' still being handled':'all have been handled'}.`:pk?'Every package was delivered or accounted for.':''].filter(Boolean);
+ $('app').innerHTML=`<div class="bar noprint"><button type="button" class="back" id="repBack">← Overview</button><label class="msel">Month <select id="repM">${monthsOf(R).map(x=>`<option value="${x}" ${x===m?'selected':''}>${e(monthName(x))}</option>`).join('')}</select></label></div>
+ <article class="rep" id="rep"><header class="rhead"><div><span class="rk">D.A. LOGISTICS · MONTHLY DELIVERY REPORT</span><h1>${e(name)}</h1><p>${e(monthName(m))}${partial?' · through '+e(nice(R.asOf)):''}</p></div><img src="icon-192.png?v=4" alt="D.A. Logistics"></header>
+ <div class="rtiles"><div><span>Delivered</span><b>${pk.toLocaleString()}</b></div><div><span>Success rate</span><b>${rate===null?'—':rate.toFixed(1)+'%'}</b></div><div><span>Delivery days</span><b>${days}</b></div><div><span>On-time days</span><b>${days?on+' of '+days:'—'}</b></div><div><span>Failed</span><b>${f}</b></div><div><span>Not delivered</span><b>${nd.length}</b></div></div>
+ <section><h3>Packages delivered each day</h3><div class="chart rchart" role="img" aria-label="Packages delivered each day in ${e(monthName(m))}">${L.map(x=>`<div title="${e(nice(x.d))}: ${x.pk} delivered${x.f?', '+x.f+' failed':''}">${x.f?`<i class="f" style="height:${Math.max(2,x.f/mx*120)}px"></i>`:''}<i class="${x.pk?'':'z'}" style="height:${x.pk?Math.max(3,x.pk/mx*120):2}px"></i></div>`).join('')}</div><div class="axis"><span>${e(nice(L[0].d))}</span><span>${e(nice(L[L.length-1].d))}</span></div></section>
+ <section><h3>Packages not delivered</h3>${nd.length?`<table class="rtab"><thead><tr><th>Tracking number</th><th>Date</th><th>Reason</th><th>Status</th></tr></thead><tbody>${nd.map(x=>`<tr><td class="mono">${e(x.t)}</td><td>${e(nice(x.d))}</td><td>${e(REASON[x.r]||'Other')}</td><td>${e((STATUS[x.s]||STATUS.open)[0])}</td></tr>`).join('')}</tbody></table>`:'<p class="note">None this month. ✓</p>'}</section>
+ <section><h3>Notes</h3><ul class="rnotes">${notes.map(n=>`<li>${e(n)}</li>`).join('')}</ul></section>
+ <footer class="rfoot">Prepared by D.A. Logistics · Phoenix, AZ · Konnor Cleveland · 520-370-2162</footer></article>
+ <div class="acts noprint" style="margin-top:14px"><button type="button" class="btn" id="repPrint">Save as PDF / Print</button><button type="button" class="btn ghost" id="repShare">Share</button></div><p class="note noprint" id="repMsg" role="status" style="margin-top:8px"></p>`;
+ $('repBack').onclick=()=>show('home');$('repM').onchange=ev=>show('report',ev.target.value);$('repPrint').onclick=()=>window.print();
+ $('repShare').onclick=async()=>{const url=location.origin+location.pathname+'?c='+encodeURIComponent(key)+'&report='+m,title=name+' · '+monthName(m)+' delivery report';
+  if(navigator.share){try{await navigator.share({title,text:title+' from D.A. Logistics',url});return}catch(x){if(x&&x.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);$('repMsg').textContent='Link copied. Paste it anywhere.'}catch(x){$('repMsg').textContent=url}}}
+// ---------- Report a problem ----------
+const ITYPES=[['missing','Missing package'],['damaged','Damaged package'],['address','Wrong address'],['late','Late delivery'],['other','Something else']];
+let ISENT=false;
+function renderIssue(R,name){if(ISENT){$('app').innerHTML=`<div class="bar noprint"><button type="button" class="back" id="isBack">← Overview</button></div><section class="card thanks"><div class="tick" aria-hidden="true">✓</div><h2>Thanks, we got it</h2><p class="note">We'll reply within 24 hours. For anything urgent, text Konnor at <a href="sms:5203702162">520-370-2162</a>.</p><button type="button" class="btn ghost" id="isMore" style="margin-top:14px">Report another problem</button></section>`;$('isBack').onclick=()=>show('home');$('isMore').onclick=()=>{ISENT=false;show('issue')};return}
+ $('app').innerHTML=`<div class="bar noprint"><button type="button" class="back" id="isBack">← Overview</button></div>
+ <section class="card form"><h2>Report a problem</h2><p class="note">Tell us what happened and we'll look into it. This goes straight to the D.A. Logistics owners.</p>
+ <label>What's the problem?<select id="iType">${ITYPES.map(([k,l])=>`<option value="${k}">${e(l)}</option>`).join('')}</select></label>
+ <label>Tracking number <span class="opt">(optional)</span><input id="iTrk" maxlength="40" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="e.g. TBA123456789000"></label>
+ <label>What happened?<textarea id="iText" maxlength="500" rows="4" placeholder="Describe the problem, the address or customer if you can."></textarea><span class="cnt" id="iCnt">0 / 500</span></label>
+ <label>Your name <span class="opt">(optional)</span><input id="iName" maxlength="80" autocomplete="name"></label>
+ <label>Phone or email <span class="opt">(optional)</span><input id="iCon" maxlength="120" autocomplete="email" placeholder="So we can get back to you"></label>
+ <button type="button" class="btn" id="iSend" style="width:100%;margin-top:6px">Send</button><p class="note" id="iMsg" role="status" style="margin-top:8px"></p></section>`;
+ $('isBack').onclick=()=>show('home');const t=$('iText');t.oninput=()=>{$('iCnt').textContent=t.value.length+' / 500';if(t.value.trim().length>=5&&$('iMsg').className.includes('bad'))$('iMsg').textContent=''};
+ $('iSend').onclick=async()=>{const b=$('iSend'),msg=$('iMsg'),text=t.value.trim();msg.className='note bad';if(text.length<5){msg.textContent='Please describe the problem in a few words.';t.focus();return}
+  b.disabled=true;b.textContent='Sending…';msg.className='note';msg.textContent='';
+  try{await addDoc(collection(fs,'clientissues'),{token:key,account:String(R.account||name).slice(0,60),tracking:$('iTrk').value.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,40),type:$('iType').value,text:text.slice(0,500),name:$('iName').value.trim().slice(0,80),contact:$('iCon').value.trim().slice(0,120),status:'open',at:serverTimestamp()});ISENT=true;renderIssue(R,name);window.scrollTo(0,0)}
+  catch(x){b.disabled=false;b.textContent='Send';msg.className='note bad';msg.textContent='It didn\'t send. Check your connection and try again, or text 520-370-2162.'}}}
+let RR=null,NAME='';
+function show(v,arg){const q=new URLSearchParams(location.search);q.delete('report');q.delete('v');if(v==='report')q.set('report',arg);if(v==='issue')q.set('v','issue');
+ try{history.pushState({v,arg},'',location.pathname+'?'+q.toString())}catch(x){}route(v,arg);window.scrollTo(0,0)}
+function route(v,arg){if(!RR)return;if(v==='report')renderReport(RR,NAME,monthsOf(RR).includes(arg)?arg:RR.month);else if(v==='issue')renderIssue(RR,NAME);else render(RR,NAME)}
+addEventListener('popstate',()=>{const q=new URLSearchParams(location.search);route(q.get('report')?'report':q.get('v')==='issue'?'issue':'home',q.get('report'))});
 (async()=>{if(!/^[A-Za-z0-9]{20,40}$/.test(key))return fail('This link isn\'t complete','Ask D.A. Logistics to send your report link again.');
  let s;try{s=await getDoc(doc(fs,'clients/'+key))}catch(x){return fail('We couldn\'t open your report','Check your connection and open the link again.')}
  if(!s.exists())return fail('This link isn\'t active','Ask D.A. Logistics for a new report link.');
  const v=s.data();if(!v.on||!v.json)return fail('This report link was turned off','Text Konnor at 520-370-2162 for a new one.');
  let R;try{R=JSON.parse(v.json)}catch(x){return fail('Your report couldn\'t be read','Text Konnor at 520-370-2162.')}
- document.title=(v.name||R.account)+' · Delivery report';render(R,v.name||R.account)})();
+ document.title=(v.name||R.account)+' · Delivery report';RR=R;NAME=v.name||R.account;const q=new URLSearchParams(location.search);route(q.get('report')?'report':q.get('v')==='issue'?'issue':'home',q.get('report'))})();
 </script>
+<script src="offline.js?v=1"></script>
 </body>
 </html>
