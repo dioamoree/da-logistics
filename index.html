@@ -24,6 +24,8 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <script>window.fbReady=new Promise(r=>window.fbResolve=r)</script>
 <script src="contract.js?v=20261220c"></script>
 <script src="onboarding.js?v=20261220c"></script>
+<script src="insights.js?v=20261221a" defer></script>
+<script src="planner.js?v=20261221a" defer></script>
 <script type="module">
 // Firebase: sign-in and database. The rest of the app talks to `db` and `user` exactly as before.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -541,6 +543,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 </details>
 <datalist id="accts"></datalist>
 <div class="card" id="repCard" style="margin-bottom:12px;border-color:var(--gold)" hidden></div>
+<div class="card" id="planCard" style="margin-bottom:12px"></div>
 <div class="card" id="schCard" style="margin-bottom:12px"></div>
 <div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3>Driver board</h3><span class="note" id="logSum"></span></div><div class="achips" id="opsAccts"></div><div id="opsBoard"></div></div>
 <h3 style="font-size:20px;margin:24px 0 8px">Driver deliveries</h3>
@@ -645,10 +648,11 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 </section>
 
 <section data-view="money">
-<div class="jump" id="mJump"><a href="#money" data-jump="anCard">Analytics</a><a href="#money" data-jump="simCard">Growth</a><a href="#money" data-jump="payouts">Payouts</a><a href="#money" data-jump="acTable">Accounts</a><a href="#money" data-jump="invCard">Invoices</a><a href="#money" data-jump="trTable">Payback</a><a href="#money" data-jump="exTable">Expenses</a><a href="#money" data-jump="rForm">Rates</a><a href="#money" data-jump="taxCard">1099s</a><a href="#money" data-jump="histList" class="own">History</a></div>
+<div class="jump" id="mJump"><a href="#money" data-jump="anCard">Analytics</a><a href="#money" data-jump="insCard">Insights</a><a href="#money" data-jump="simCard">Growth</a><a href="#money" data-jump="payouts">Payouts</a><a href="#money" data-jump="acTable">Accounts</a><a href="#money" data-jump="invCard">Invoices</a><a href="#money" data-jump="trTable">Payback</a><a href="#money" data-jump="exTable">Expenses</a><a href="#money" data-jump="rForm">Rates</a><a href="#money" data-jump="taxCard">1099s</a><a href="#money" data-jump="histList" class="own">History</a></div>
 <div class="mtab on" data-tab="anCard"><div class="card chartcard" id="anCard"><div class="row" style="justify-content:space-between"><h3>Revenue, costs &amp; profit</h3><div class="seg sm" id="anSel"><button type="button" data-g="day">Days</button><button type="button" data-g="week" aria-pressed="true">Weeks</button><button type="button" data-g="month">Months</button></div></div>
 <div class="antot" id="anTot"></div><div id="anChart"></div><p class="cap" id="anCap"></p></div>
 </div>
+<div class="mtab" data-tab="insCard"><div id="insCard" style="margin-bottom:12px"></div></div>
 <div class="mtab" data-tab="simCard"><div class="card" id="simCard" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3>Growth simulator</h3><button type="button" class="btn ghost sm" id="simReset">Use my current pace</button></div>
 <p class="note" style="margin:2px 0 10px">Move the sliders to model a month. Nothing here changes your records.</p>
 <div class="simgrid"><div id="simIn"></div><div id="simOut"></div></div></div>
@@ -1025,6 +1029,7 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
  // Recruiters
  S.leads.filter(l=>l.stage==='recommended').forEach(l=>{const ap=S.applications.find(x=>x.id===l.id);if(!ap)return;A('Drivers',`<strong>${esc(l.recruiterName||recInfo(l.recruiter).name)}</strong> recommended <strong>${esc(ap.name||'an applicant')}</strong>. <a href="#apps">Review the application</a>`)});
  if(S.owner)S.roles.filter(r=>r.role==='recruiter').forEach(r=>{const e=recEarn(r);if(e.owed>0)A('Money',`<strong>${esc(r.name)}</strong> is owed ${money(e.owed)} in recruiter pay. <a href="#team">Pay or review</a>`)});
+ (window.DA_ALERTS||[]).forEach(f=>{try{(f()||[]).forEach(a=>A(a.cat||'Drivers',a.html,a.hot))}catch(e){console.error(e)}});
  out.forEach(a=>a.key=alertKey(a));const shown=out.filter(a=>!dismissedNow(a.key));shown.cleared=out.length-shown.length;
  return shown.sort((a,b)=>(b.hot?1:0)-(a.hot?1:0))}
 // Clearing one alert hides it for a week. It comes back after that if it's still true. Numbers are left out of the key so a changing count doesn't bring it back early.
@@ -1761,7 +1766,11 @@ function render(){if(!S.loaded)return;document.body.classList.toggle('ro',!S.own
 // Draws only the open screen. The others are drawn when someone opens them, so each change stays quick as records grow.
 let view='home';
 const PAINT={home:()=>renderHome(),log:()=>renderLog(),drivers:()=>renderDrivers(),payroll:()=>renderDrivers(),team:()=>renderTeam(),money:()=>{renderMoney();renderHistory()},profile:()=>renderProfile(),apps:()=>renderInbox()};
-const paint=()=>{if(S.loaded){PAINT[view]();window.afterPaint&&afterPaint()}};
+const paint=()=>{if(S.loaded){PAINT[view]();(window.DA_RENDER||[]).forEach(f=>{try{f(view)}catch(e){console.error(e)}});window.afterPaint&&afterPaint()}};
+// Bridge for the add-on files (insights.js, planner.js). Read-only views of app data plus the normal save/delete helpers.
+window.DA={get S(){return S},get view(){return view},get owner(){return S.owner},get user(){try{return user}catch(e){return window.user}},
+ save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
+ today,addDays,parse,nice,money,esc,ratesOn,periodStats,rowCalc,scoreOf,noShows,trialStats,working,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R()};
 
 let profId=null,payDone=null;
 let profFrom='',routed=false;
