@@ -56,8 +56,10 @@ function status(p){if(p.in&&p.in.np)return{k:'np',cls:'np',line:'Not picked up b
 function hm12(h){const [a,b]=String(h).split(':').map(Number);return (a%12||12)+(b?':'+String(b).padStart(2,'0'):'')+(a<12?' AM':' PM')}
 // All days with any package data, newest first.
 function days(){const s=new Set();S().intake.forEach(r=>r.id&&/^\d{4}-\d{2}-\d{2}$/.test(r.id)&&s.add(r.id));S().scans.forEach(x=>x.date&&s.add(x.date));S().undeliv.forEach(x=>x.date&&s.add(x.date));return [...s].sort().reverse()}
-function find(q){q=String(q||'').trim().toUpperCase().replace(/[^A-Z0-9-#]/g,'').replace(/^#/,'');if(!q)return[];const out=[],isNum=/^[0-9]{1,6}$/.test(q)&&q.length<=6;
- for(const dt of days()){const P=day(dt);Object.values(P).forEach(p=>{if(isNum?p.num===q:(q.length>=4&&p.t.includes(q)))out.push(p)});if(out.length>=8)break}
+const byNum=(a,b)=>{const x=a.num?+a.num:null,y=b.num?+b.num:null;return x!=null&&y!=null?(x-y)||String(a.t).localeCompare(String(b.t)):x!=null?-1:y!=null?1:String(a.t).localeCompare(String(b.t))};
+function find(q){q=String(q||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');if(!q)return[];const out=[],isNum=/^[0-9]{1,6}$/.test(q)&&q.length<=6;
+ // "#580" / "580" = handwritten number (today first, then most recent days); 4–6 digits also match the end of a tracking number
+ for(const dt of days()){const P=day(dt);Object.values(P).sort(byNum).forEach(p=>{if(isNum?(p.num===q||(q.length>=4&&p.t.endsWith(q))):(q.length>=4&&p.t.includes(q)))out.push(p)});if(out.length>=8)break}
  if(isNum&&!out.length){const c=st.claims.find(x=>x.num===q&&!x.t);if(c)out.push({t:'',dt:c.date||today(),by:[],num:q,claimOnly:c})}
  return out.slice(0,8)}
 function timeline(t){const ev=[];S().intake.forEach(r=>{const v=r.pk&&r.pk[t];if(!v)return;ev.push({at:v.at,dt:r.id,x:'Received from the warehouse'+(v.by?' by '+(/bryan/i.test(v.by)?'Bryan':/konnor/i.test(v.by)?'Konnor':v.by):'')});
@@ -175,10 +177,10 @@ function morning(dt){const P=Object.values(day(dt)),rec=P.filter(p=>p.in&&!p.in.
  const out=drv.filter(d=>{const L=liveOf(d,dt);return (L&&L.status!=='loaded')||S().scans.some(s=>s.date===dt&&s.driverId===d)}),notLoaded=asg.filter(p=>!p.by.includes(p.d)&&!OWN[p.d]&&!p.und),un=rec.filter(p=>!p.d&&!p.by.length&&!p.und);
  const pus=drv.map(d=>pickupOf(d,dt)).filter(Boolean).sort();return{rec:rec.length,asg:asg.length,loaded:loaded.length,drv:drv.length,out:out.length,notLoaded,un,first:pus[0]||''}}
 function rMorning(){const el=$('#pgMorning'),dt=pkDay(),M=morning(dt);if(!M.rec){el.hidden=true;return}el.hidden=false;const late=dt===today()&&(nowHM()>='10:00'||(M.first&&nowHM()>=M.first));
- const L=[...M.un.map(p=>({p,w:'Not given to a driver'})),...M.notLoaded.map(p=>({p,w:'@'+dFirst(p.d)+' hasn\'t scanned it'}))];
+ const L=[...M.un.slice().sort(byNum).map(p=>({p,w:'Not given to a driver'})),...M.notLoaded.slice().sort(byNum).map(p=>({p,w:'@'+dFirst(p.d)+' hasn\'t scanned it'}))];
  el.innerHTML=`<div class="pgrow"><h3>Morning count</h3><span class="note">${E(nice(dt))}${M.first?' · first pickup '+E(hm12(M.first)):''}</span></div>
  <div class="pgflow"><div><b>${M.rec}</b><span>received</span></div><i>→</i><div><b>${M.asg}</b><span>assigned</span></div><i>→</i><div><b>${M.loaded}</b><span>loaded</span></div><i>→</i><div><b>${M.out}/${M.drv}</b><span>drivers out</span></div></div>
- ${L.length?`<p class="${late?'pgbad':'note'}" style="margin:8px 0 4px">${L.length} package${L.length>1?'s':''} came in but ${L.length>1?"haven't":"hasn't"} gone out${late?' — check before drivers leave':''}.</p><div class="pgchips">${L.slice(0,30).map(x=>`<span class="pgchip" title="${E(x.w)}">${x.p.num?'#'+E(x.p.num)+' · ':''}${E(x.p.t.slice(-6))} <small>${E(x.w)}</small></span>`).join('')}</div>`:`<p class="pgok" style="margin:8px 0 0">✓ Everything received is with a driver.</p>`}`}
+ ${L.length?`<p class="${late?'pgbad':'note'}" style="margin:8px 0 4px">${L.length} package${L.length>1?'s':''} came in but ${L.length>1?"haven't":"hasn't"} gone out${late?' — check before drivers leave':''}.</p><div class="pgchips">${L.slice(0,30).map(x=>`<span class="pgchip pgcol" title="${E(x.w)}"><b class="pkn${x.p.num?'':' none'}">${x.p.num?'#'+E(x.p.num):'—'}</b><span class="pkt">${E(x.p.t.slice(-6))} <small>${E(x.w)}</small></span></span>`).join('')}</div>`:`<p class="pgok" style="margin:8px 0 0">✓ Everything received is with a driver.</p>`}`}
 
 // Pie chart
 function period(){const t=today();if(st.period==='week'){const d=new Date(t+'T12:00:00Z'),wd=(d.getUTCDay()+6)%7;return[addDays(t,-wd),t,'This week']}if(st.period==='month')return[t.slice(0,8)+'01',t,'This month'];return[t,t,'Today']}
@@ -266,7 +268,7 @@ const css=document.createElement('style');css.textContent=`
 .pgtl{list-style:none;margin:8px 0;padding:0 0 0 12px;border-left:2px solid rgba(212,175,55,.35)}.pgtl li{font-size:13px;margin:0 0 6px;overflow-wrap:anywhere}.pgtl li span{display:block;color:var(--soft,#a8a29a);font-size:12px}.pgtl li.bad{color:var(--bad,#ff8a80)}
 .pgcase input{width:100%;margin:4px 0 8px}.pgbtns{display:flex;flex-wrap:wrap;gap:6px}.chipq.pgc.bad,.chipq.bad{border-color:rgba(255,138,128,.5);color:#ffb4ab}.chipq.pgc.ok{border-color:rgba(143,227,168,.5);color:#8fe3a8}
 .pgflow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.pgflow div{display:flex;flex-direction:column;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid rgba(212,175,55,.25);background:rgba(212,175,55,.05);min-width:64px}.pgflow b{color:var(--gold,#d4af37);font-size:20px}.pgflow span{font-size:12px;opacity:.85}.pgflow i{opacity:.5;font-style:normal}
-.pgchips{display:flex;flex-wrap:wrap;gap:6px}.pgchip{font-size:13px;padding:4px 8px;border-radius:10px;border:1px solid rgba(255,138,128,.35)}.pgchip small{opacity:.75;margin-left:4px}
+.pgchips{display:flex;flex-wrap:wrap;gap:6px}.pgchips:has(.pgcol){flex-direction:column;flex-wrap:nowrap}.pgcol{display:grid;grid-template-columns:7ch minmax(0,1fr);align-items:center;gap:10px}.pgchip{font-size:13px;padding:4px 8px;border-radius:10px;border:1px solid rgba(255,138,128,.35)}.pgchip small{opacity:.75;margin-left:4px}
 .pgbad{color:var(--bad,#ff8a80);font-weight:600}.pgok{color:#8fe3a8}.pgbadn{color:var(--bad,#ff8a80)}.pgokn{color:#8fe3a8}
 .pgpie{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center}.pgpie svg{width:100%;height:auto;display:block}.pgpie path{stroke:#0b0b0b;stroke-width:1.5}.pgpt{fill:var(--ink,#f5f1e6);font:700 19px 'Space Grotesk',Inter,sans-serif}.pgps{fill:var(--soft,#a8a29a);font:500 12px Inter,sans-serif}
 @media(max-width:420px){.pgpie{grid-template-columns:1fr}.pgpie svg{max-width:220px;margin:0 auto}}

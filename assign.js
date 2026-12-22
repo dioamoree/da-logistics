@@ -1,6 +1,7 @@
 // Assign packages: a fast, one-handed mini dashboard for handing today's packages to drivers.
 // Same data as the warehouse scanner: intake/<date>.pk[tracking] = {at,by,d,as,aby,num}. Every action is one merge write.
-// Modes: Scan to driver (camera stays open), Tap to assign (multi-select, number ranges, move), By number ranges (pkgs.js ranges docs).
+// Modes: Scan to driver (camera stays open), Tap to assign (multi-select, number ranges, move), Split in order (consecutive number blocks
+// per driver so they grab boxes in order), By number ranges (pkgs.js ranges docs).
 // "Not picked up by us": a package or number we never took from the warehouse. Not our responsibility, so it's left out of
 // missing/gap alerts, cases and counts. Stored as pk[tracking].np=true, or for a number-only gap intake/<date>.nopick[num]={np,at,by}.
 (function(){'use strict';
@@ -10,9 +11,9 @@ const OWN={'own:konnor':'Konnor Cleveland','own:bryan':'Bryan Corredor'};
 const me=()=>{const u=A().user;return (u&&u.email)||''},myOwn=()=>/bryan/i.test(me())?'own:bryan':'own:konnor';
 const today=()=>A().today();
 const $=s=>document.querySelector(s);
-const st={started:false,sel:'',mode:'scan',src:'un',pick:new Set(),cam:null,camBusy:false,last:{t:'',at:0},undo:null,ask:null,ranges:[],shell:false,sig:'',more:false,dt:''};
+const st={started:false,sel:'',mode:'scan',src:'un',pick:new Set(),cam:null,camBusy:false,last:{t:'',at:0},undo:null,ask:null,ranges:[],split:{},q:'',pickOpen:false,shell:false,sig:'',more:false,dt:''};
 try{st.sel=localStorage.getItem('as:drv')||'';st.mode=localStorage.getItem('as:mode')||'scan'}catch(e){}
-if(!['scan','tap','ranges'].includes(st.mode))st.mode='scan';
+if(!['scan','tap','split','ranges'].includes(st.mode))st.mode='scan';
 
 function dName(id){if(!id)return'';if(OWN[id])return OWN[id];const d=S().drivers.find(x=>x.id===id);return d?d.name:'Unknown driver'}
 const dFirst=id=>dName(id).split(' ')[0]||'?';
@@ -83,6 +84,12 @@ async function removeFromDriver(ts,opt){ts=(Array.isArray(ts)?ts:[ts]).map(t=>St
  Object.keys(pk).forEach(t=>st.pick.delete(t));beep(true);flash('dup',one+' removed from '+(ds.length===1?dFirst(ds[0]):'their drivers')+' · back to Unassigned');render(true);return n}
 async function restoreNP(ts){const dt=today(),IN=intakeOf(dt),pk={},prev={};ts.forEach(t=>{if(IN[t]&&IN[t].np){prev[t]={...IN[t]};pk[t]={...IN[t],np:null,npAt:null,npBy:null}}});
  const n=Object.keys(pk).length;if(!n)return 0;if(!await write(dt,{pk}))return 0;setUndo(dt,prev,n===1?label(ts[0],IN[ts[0]]):n+' packages','put back');ts.forEach(t=>st.pick.delete(t));beep(true);flash('ok',`${n} back to unassigned`);render(true);return n}
+// Full-screen pick list (picklist.js): same list, same shared grabbed checks.
+function pickItems(dt){const IN=intakeOf(dt);return Object.entries(IN).filter(([t,v])=>st.src==='un'?isUn(v):st.src==='np'?v.np:(v.d===st.src&&!v.np)).sort((a,b)=>{const x=a[1].num,y=b[1].num;return (x&&y)?(+x-+y)||a[0].localeCompare(b[0]):x?-1:y?1:a[0].localeCompare(b[0])}).map(([t,v])=>({t,num:v.num||'',done:!!v.g}))}
+function openPick(){if(!window.DAPICK){bad('Full screen is still loading. Try again.');return}const dt=today(),drv=st.src!=='un'&&st.src!=='np';
+ const nums=pickItems(dt).map(x=>x.num).filter(Boolean);st.pickOpen=true;
+ DAPICK.open({title:drv?dName(st.src)+'\'s packages':st.src==='np'?'Not picked up by us':'Unassigned packages',subtitle:nums.length?runsC(nums):'',items:pickItems(dt),onToggle:(t,done)=>{setGrab([t],!!done,dt)}})}
+async function setGrab(ts,on,dt){dt=dt||today();const pk={};ts.forEach(t=>{pk[t]={g:on?{at:Date.now(),by:me()}:null}});if(!await write(dt,{pk}))return false;render(true);return true}
 async function undo(){const u=st.undo;if(!u)return false;if(Date.now()-u.at>10000){st.undo=null;render(true);return false}
  const patch={},K=['d','as','aby','np','npAt','npBy','rmBy','rmAt'];if(Object.keys(u.prev).length){patch.pk={};Object.entries(u.prev).forEach(([t,v])=>{if(!v){patch.pk[t]=null;return}const o={...v};K.forEach(k=>{if(!(k in o))o[k]=null});patch.pk[t]=o})}if(u.nprev&&Object.keys(u.nprev).length)patch.nopick=u.nprev;
  if(Object.keys(patch).length&&!await write(u.dt,patch))return false;if(u.sprev)for(const [id,v] of Object.entries(u.sprev)){try{await merge('scans/'+id,v)}catch(e){bad('Not saved. Check your connection.');return false}}st.undo=null;beep(true);flash('dup','Undone: '+u.msg);render(true);return true}
@@ -151,8 +158,12 @@ const CSS=`
 .as .asc.un{border-style:dashed}.as .asc.un .n{color:#f0a24a}.as .asc.add{min-width:64px;align-items:center;color:var(--g2)}
 .as .asbar{height:5px;border-radius:9px;background:#262626;overflow:hidden;margin-top:3px}.as .asbar i{display:block;height:100%;background:linear-gradient(90deg,#b8901f,var(--g2));transform-origin:left}
 .as .asbar.over i{background:linear-gradient(90deg,#d97a2b,#f0a24a)}
-.as .asmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px;padding:4px;border-radius:16px;background:#121212;border:1px solid #262626}
-.as .asmodes button{min-height:48px;border-radius:12px;border:0;background:transparent;color:#cfc8bb;font-weight:600;font-size:15px;cursor:pointer}
+.as .asmodes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 12px;padding:4px;border-radius:16px;background:#121212;border:1px solid #262626}
+.as .asmodes button{min-height:48px;border-radius:12px;border:0;background:transparent;color:#cfc8bb;font-weight:600;font-size:14px;line-height:1.15;padding:2px 4px;cursor:pointer}
+.as .asblk{margin:0 0 8px;padding:10px 12px;border-radius:12px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.07);font-size:16px}.as .asblk b{color:var(--g2)}
+.as .assp{display:flex;align-items:center;gap:8px;min-height:52px;padding:4px 10px;border-radius:12px;background:#181818;margin:0 0 6px}.as .assp>span{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.as .assp button{width:44px;height:44px;border-radius:12px;border:1px solid #333;background:#151515;color:#f1e9d6;font-size:20px;flex:0 0 auto}.as .assp input{width:64px;min-height:44px;text-align:center;font-size:17px;border-radius:10px;border:1px solid #333;background:#0f0f0f;color:#fff}
+.as .asblks{display:flex;flex-direction:column;gap:6px;margin:10px 0 12px}.as .asblks div{padding:10px 12px;border-radius:12px;background:#181818;font-size:16px}.as .asblks small{display:block;color:#a8a29a;font-size:13px;margin-top:2px}
 .as .asmodes button[aria-pressed="true"]{background:linear-gradient(180deg,#e3c25a,#b8901f);color:#111}
 .as .ascard{position:relative;border:1px solid #262626;background:#131313;border-radius:18px;padding:14px;margin:0 0 12px}
 .as .ascam{position:relative;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:46vh;width:100%}
@@ -179,9 +190,11 @@ const CSS=`
 .as .asask{border-color:rgba(240,162,74,.55);background:rgba(240,162,74,.08)}
 .as .asask p{margin:0 0 10px;font-size:17px}
 .as .aslist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.as .asi{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 12px;border-radius:14px;border:1px solid #262626;background:#161616;cursor:pointer}
+.as .asi{display:grid;grid-template-columns:24px 7ch minmax(0,1fr) auto auto;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border-radius:14px;border:1px solid #262626;background:#161616;cursor:pointer}
 .as .asi input{width:24px;height:24px;accent-color:#d4af37;flex:0 0 auto}
-.as .asi b{font:700 18px/1 'Space Grotesk',Inter,sans-serif;min-width:64px}.as .asi span{color:#a8a29a;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.as .asi b{font:700 21px/1 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--g2);text-align:right;white-space:nowrap}.as .asi b.nn{color:#555}.as .asi span{color:#a8a29a;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.as .asg{width:48px;height:48px;border-radius:12px;border:2px solid #5a5240;background:#111;color:transparent;font-size:24px;font-weight:800;line-height:1;flex:0 0 auto;grid-column:-2}.as .asg[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#111}
+.as .asi.grab>span{text-decoration:line-through;opacity:.45}.as .asi.grab b{opacity:.75}
 .as .asi.on{border-color:var(--g);background:rgba(212,175,55,.08)}
 .asnp{display:inline-block;padding:3px 10px;border-radius:999px;background:#2a2a2a;border:1px solid #4a4a4a;color:#cfcac2;font-size:13px;font-weight:600;white-space:nowrap}
 .as .assrc{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;scrollbar-width:none}.as .assrc button{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid #333;background:#151515;color:#cfc8bb;font-size:14px}
@@ -203,16 +216,18 @@ function shell(box){css();
  <div class="aschips" id="asChips" role="group" aria-label="Drivers"></div>
  <div class="asflash" id="asFlash" hidden aria-live="polite"></div>
  <div class="asrow" style="margin:0 0 10px"><button type="button" class="asbtn" data-ascl="open" style="flex:1">📋 Copy list for client</button></div><div id="asCopy"></div>
- <div class="asmodes" role="group" aria-label="How to assign"><button type="button" data-asmode="scan">Scan</button><button type="button" data-asmode="tap">Tap to assign</button><button type="button" data-asmode="ranges">By numbers</button></div>
+ <div class="asmodes" role="group" aria-label="How to assign"><button type="button" data-asmode="scan">Scan</button><button type="button" data-asmode="tap">Tap to assign</button><button type="button" data-asmode="split">Split in order</button><button type="button" data-asmode="ranges">By numbers</button></div>
  <div id="asAsk"></div>
  <div data-aspane="scan"><div class="ascard"><div class="ascam" id="asCam"></div><p class="asnote" id="asCamMsg" style="text-align:center"></p><button type="button" class="astorch" id="asTorch" hidden aria-label="Flashlight" aria-pressed="false">💡</button>
   <div class="asrow" style="margin-top:10px"><input class="asin" id="asType" placeholder="Or type a tracking number" autocomplete="off" autocapitalize="characters" style="flex:1"><button type="button" class="asbtn gold" data-astype>Add</button></div>
   <p class="asnote" id="asScanHelp"></p></div></div>
  <div data-aspane="tap"><div class="ascard"><div class="assrc" id="asSrc"></div>
+  <div class="asrow" style="margin:0 0 8px"><input type="search" class="asin" id="asQ" placeholder="Find #580 or tracking" autocomplete="off" aria-label="Find a package by number or tracking" style="flex:1"><button type="button" class="asbtn" data-asfull>⛶ Full screen</button></div>
   <div class="asrow"><input class="asin asnum" id="asFrom" inputmode="numeric" placeholder="450" aria-label="From number"><span>–</span><input class="asin asnum" id="asTo" inputmode="numeric" placeholder="499" aria-label="To number"><button type="button" class="asbtn" data-asrange>Select range</button></div>
   <div class="asrow" style="margin-top:8px"><button type="button" class="asbtn" data-asall>Select all</button><button type="button" class="asbtn" data-asnone>Clear</button></div>
   <p class="asnote" id="asPicked"></p>
   <div class="aslist" id="asList"></div><div id="asAct"></div></div></div>
+ <div data-aspane="split"><div class="ascard" id="asSplit"></div></div>
  <div data-aspane="ranges"><div class="ascard" id="asRanges"></div></div>
  <div id="asUndo"></div></div>`;
  st.shell=true;st.sig=''}
@@ -223,8 +238,39 @@ function chips(dt){const IN=intakeOf(dt),all=Object.values(IN).filter(v=>!v.np),
  const O=others(dt);
  return`<button type="button" class="asc un" data-assrc="un" aria-pressed="${st.mode==='tap'&&st.src==='un'}"><b>Unassigned</b><span class="n">${un}</span><small>${all.length} received</small></button>${L}${O.length?`<button type="button" class="asc add" data-asmore aria-expanded="${st.more}"><b>${st.more?'Less':'+ '+O.length}</b><small>${st.more?'':'more'}</small></button>`:''}${st.more?O.map(d=>`<button type="button" class="asc" data-asdrv="${E(d.id)}" aria-pressed="${st.sel===d.id}"><b>${E(d.name.split(' ')[0])}</b><span class="n">${all.filter(v=>v.d===d.id).length}</span><small>not on today's crew</small></button>`).join(''):''}`}
 
-function listFor(dt){const IN=intakeOf(dt);return Object.entries(IN).filter(([t,v])=>st.src==='un'?isUn(v):st.src==='np'?v.np:(v.d===st.src&&!v.np))
- .sort((a,b)=>{const x=a[1].num,y=b[1].num;return (x&&y)?(+x-+y):x?-1:y?1:a[0].localeCompare(b[0])})}
+// Search: "#580", "580", "# 580" match the handwritten number; 4–6 digits also match the end of a tracking number; letters match anywhere in it.
+function qMatch(q,t,v){q=String(q||'').toUpperCase().replace(/[\s#]/g,'');if(!q)return true;if(/^[0-9]{1,6}$/.test(q))return String(v.num||'')===q||(q.length>=4&&t.endsWith(q));return t.includes(q)}
+function listFor(dt){const IN=intakeOf(dt);return Object.entries(IN).filter(([t,v])=>(st.src==='un'?isUn(v):st.src==='np'?v.np:(v.d===st.src&&!v.np))&&qMatch(st.q,t,v))
+ .sort((a,b)=>{const x=a[1].num,y=b[1].num;return (x&&y)?(+x-+y)||a[0].localeCompare(b[0]):x?-1:y?1:a[0].localeCompare(b[0])})}
+// ---------- Split in order: consecutive blocks of handwritten numbers, lowest first, one block per driver.
+// Runs of consecutive numbers: [450,451,452,460] → "#450–#452 (3) · #460 (1)".
+function runsC(nums){const n=[...new Set(nums.map(Number).filter(x=>x>0))].sort((a,b)=>a-b),R=[];n.forEach(x=>{const r=R[R.length-1];if(r&&x===r[1]+1)r[1]=x;else R.push([x,x])});return R.map(([a,b])=>(a===b?'#'+a:'#'+a+'–#'+b)+' ('+(b-a+1)+')').join(' · ')}
+// Top of a driver's list: their numbers as runs, how many are grabbed, and the next box to grab (lowest number not checked off).
+// Grabbed is shared (Konnor and Bryan see the same checks): intake/<date>.pk[t].g={at,by}, unchecked = null.
+function blockLine(id,dt){const IN=intakeOf(dt),L=Object.entries(IN).filter(([t,v])=>v.d===id&&!v.np),nums=L.map(([,v])=>v.num).filter(Boolean);if(!L.length)return'';
+ const gN=L.filter(([,v])=>v.g).length,nx=L.filter(([t,v])=>v.num&&!v.g).map(([,v])=>+v.num).sort((a,b)=>a-b)[0];
+ return`<div class="asblk" data-asblk><b>${E(dFirst(id))}</b>: ${nums.length?E(runsC(nums)):'no numbers yet'} · ${L.length} total${L.length>nums.length?` <span class="asnote" style="display:inline">(${L.length-nums.length} without a number)</span>`:''}<br><span data-asgrabn>${gN} of ${L.length} grabbed</span>${nums.length?` · <span data-asnext>${nx?`Next to grab: <b>#${nx}</b>`:'✓ All numbered grabbed'}</span>`:''}</div>`}
+function splitDrivers(dt){return drivers(dt).filter(x=>!x.own)}
+function splitPlan(dt){const IN=intakeOf(dt),npSet=new Set([...Object.keys(npNums(dt)),...Object.values(IN).filter(v=>v.np&&v.num).map(v=>String(v.num))]);
+ const un=Object.entries(IN).filter(([t,v])=>isUn(v)&&v.num&&/^[0-9]{1,6}$/.test(String(v.num))).sort((a,b)=>(+a[1].num-+b[1].num)||a[0].localeCompare(b[0])),
+  none=Object.entries(IN).filter(([t,v])=>isUn(v)&&!(v.num&&/^[0-9]{1,6}$/.test(String(v.num)))).map(([t])=>t),D=splitDrivers(dt),N=un.length;
+ // default counts: usual load if every driver has one (scaled to what's here), else an even split
+ const U=D.map(x=>usual(x.id)),w=U.every(u=>u>0)?U:D.map(()=>1),W=w.reduce((a,x)=>a+x,0)||1,def=w.map(x=>Math.floor(N*x/W));let left=N-def.reduce((a,x)=>a+x,0);for(let i=0;left>0&&D.length;i=(i+1)%D.length,left--)def[i]++;
+ let i=0;const blocks=D.map((x,k)=>{const c=Math.max(0,st.split[x.id]!=null?st.split[x.id]:def[k]||0),L=un.slice(i,i+c);i+=L.length;
+  const nums=L.map(([,v])=>+v.num),a=nums[0],b=nums[nums.length-1],have=new Set(nums),miss=[];if(L.length&&b-a<3000)for(let n=a;n<=b;n++)if(!have.has(n)&&!npSet.has(String(n)))miss.push(n);
+  return{id:x.id,count:c,ts:L.map(([t])=>t),a,b,n:L.length,miss}});
+ return{blocks,none,left:un.slice(i).map(([t])=>t),N}}
+function splitHtml(dt){const P=splitPlan(dt),D=splitDrivers(dt);
+ if(!D.length)return`<h3 style="margin:0 0 6px">Split in order</h3><p class="asnote">No drivers on today's crew yet. Drivers who say yes for today show up here.</p>`;
+ if(!P.N)return`<h3 style="margin:0 0 6px">Split in order</h3><p class="asnote">No unassigned packages with a handwritten number right now.${P.none.length?` ${P.none.length} without a number: assign ${P.none.length===1?'it':'them'} with Scan or Tap.`:''}</p>`;
+ const tot=P.blocks.reduce((a,x)=>a+x.n,0);
+ return`<h3 style="margin:0 0 4px">Split in order</h3><p class="asnote" style="margin:0 0 10px">${P.N} unassigned numbered ${P.N===1?'package':'packages'}. Each driver gets the next block of numbers, lowest first, so they grab boxes in order. Change how many each gets with − and +.</p>
+ ${P.blocks.map(x=>`<div class="assp"><span>${E(dFirst(x.id))}</span><button type="button" data-assplit="${E(x.id)}|-1" aria-label="One less for ${E(dFirst(x.id))}">−</button><input type="number" inputmode="numeric" min="0" data-assplitn="${E(x.id)}" value="${x.count}" aria-label="How many for ${E(dFirst(x.id))}"><button type="button" data-assplit="${E(x.id)}|1" aria-label="One more for ${E(dFirst(x.id))}">+</button></div>`).join('')}
+ ${Object.keys(st.split).length?'<button type="button" class="asbtn" data-assplit="reset" style="width:100%;margin:2px 0 0">Even split again</button>':''}
+ <div class="asblks" id="asSplitPre">${P.blocks.filter(x=>x.n).map(x=>`<div><b>${E(dFirst(x.id))}</b> · ${x.a===x.b?'#'+x.a:'#'+x.a+'–#'+x.b} · ${x.n}${x.miss.length?`<small>${x.n} here, ${x.miss.length} missing: ${E(x.miss.slice(0,8).map(n=>'#'+n).join(', '))}${x.miss.length>8?'…':''}</small>`:''}</div>`).join('')}</div>
+ ${P.left.length?`<p class="asnote" style="margin:0 0 8px">${P.left.length} numbered ${P.left.length===1?'package is':'packages are'} left over. Add more with + to give ${P.left.length===1?'it':'them'} out.</p>`:''}
+ ${P.none.length?`<p class="asnote" style="margin:0 0 10px">${P.none.length} without a number (${E(P.none.slice(0,4).map(t=>'…'+t.slice(-6)).join(', '))}${P.none.length>4?'…':''}): assign with Scan or Tap.</p>`:''}
+ <button type="button" class="asbtn gold big" data-assplitgo ${tot?'':'disabled'}>${tot?`Assign ${tot} in blocks`:'Nothing to assign'}</button>`}
 function rangesHtml(dt){const {plan,none}=rangePlan(dt),R=rangesFor(dt),E2=Object.entries(plan),tot=E2.reduce((a,[,L])=>a+L.length,0);
  const set=Object.entries(R).map(([d,L])=>`${E(dFirst(d))} ${L.map(x=>'#'+x.a+'–#'+x.b).join(', ')}`).join(' · ');
  if(!Object.keys(R).length)return`<h3 style="margin:0 0 6px">Auto-assign by number</h3><p class="asnote">No number ranges set yet. Set them on the Packages page (Batch check), like Rudy #450–#499. Then every unassigned package with a handwritten number goes to the right driver in one tap.</p>`;
@@ -238,7 +284,7 @@ function actHtml(){if(!st.pick.size)return'';if(st.src!=='un'&&st.src!=='np')ret
 function render(force){if(!onView())return;const box=A().section('assign',{title:'Assign packages',kicker:'Packages',owner:'assign'});
  if(!st.shell||!box.querySelector('#asRoot'))shell(box);
  const dt=today();if(st.dt&&st.dt!==dt){st.pick.clear();st.undo=null}st.dt=dt;
- const IN=intakeOf(dt),sig=JSON.stringify([st.cl,(S().undeliv||[]).length,IN,st.sel,st.mode,st.src,[...st.pick],st.more,st.ranges,!!st.undo,st.ask&&st.ask.t,(S().schedule||[]).filter(x=>x.date===dt).map(x=>[x.driverId,x.reply,x.pickup])]);
+ const IN=intakeOf(dt),sig=JSON.stringify([st.cl,(S().undeliv||[]).length,IN,st.sel,st.mode,st.src,[...st.pick],st.more,st.ranges,st.split,st.q,!!st.undo,st.ask&&st.ask.t,(S().schedule||[]).filter(x=>x.date===dt).map(x=>[x.driverId,x.reply,x.pickup])]);
  if(!force&&sig===st.sig)return;st.sig=sig;
  $('#asChips').innerHTML=chips(dt);
  document.querySelectorAll('[data-asmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.asmode===st.mode)));
@@ -249,12 +295,14 @@ function render(force){if(!onView())return;const box=A().section('assign',{title
   srcs=[['un','Unassigned',all.filter(isUn).length],...drivers(dt).concat(others(dt).map(d=>({id:d.id}))).map(x=>[x.id,dFirst(x.id)+'\'s',all.filter(v=>v.d===x.id&&!v.np).length]).filter(x=>x[2]),...(npn?[['np','Not picked up by us',npn]]:[])];
   if(!srcs.some(x=>x[0]===st.src))st.src='un';
   $('#asSrc').innerHTML=srcs.map(([k,l,n])=>`<button type="button" data-assrc="${E(k)}" aria-pressed="${st.src===k}">${E(l)} · ${n}</button>`).join('');
-  const L=listFor(dt);[...st.pick].forEach(t=>{if(!L.some(([x])=>x===t))st.pick.delete(t)});
+  const L=listFor(dt);if(!st.q)[...st.pick].forEach(t=>{if(!L.some(([x])=>x===t))st.pick.delete(t)});
   const NP=st.src==='np'?Object.keys(npNums(dt)).sort((a,b)=>+a-+b).map(n=>`<div class="asi" style="cursor:default"><span style="width:24px"></span><b>#${E(n)}</b><span>number only</span><span class="asnp">Not picked up by us</span></div>`).join(''):'';
-  $('#asList').innerHTML=L.length||NP?L.map(([t,v])=>`<label class="asi${st.pick.has(t)?' on':''}" data-ast="${E(t)}"><input type="checkbox" data-aspick="${E(t)}" ${st.pick.has(t)?'checked':''}><b>${E(v.num?'#'+v.num:'—')}</b><span>${E(t)}</span>${v.np?'<span class="asnp">Not picked up by us</span>':''}${st.src!=='un'&&st.src!=='np'?`<button type="button" class="asrm" data-asrm="${E(t)}" aria-label="Remove ${E(t)} from ${E(dFirst(st.src))}">✕ Remove</button>`:''}</label>`).join('')+NP:`<p class="asnote" style="text-align:center;margin:14px 0">${st.src==='un'?'Every package received today is assigned.':'Nothing here.'}</p>`;
+  $('#asList').innerHTML=(st.src!=='un'&&st.src!=='np'?blockLine(st.src,dt):'')+(L.length||NP?L.map(([t,v])=>`<label class="asi${st.pick.has(t)?' on':''}${v.g&&st.src!=='un'&&st.src!=='np'?' grab':''}" data-ast="${E(t)}"><input type="checkbox" data-aspick="${E(t)}" ${st.pick.has(t)?'checked':''}><b class="${v.num?'':'nn'}">${E(v.num?'#'+v.num:'—')}</b><span>${E(t)}</span>${v.np?'<span class="asnp">Not picked up by us</span>':''}${st.src!=='un'&&st.src!=='np'?`<button type="button" class="asrm" data-asrm="${E(t)}" aria-label="Remove ${E(t)} from ${E(dFirst(st.src))}">✕</button><button type="button" class="asg" data-asgrab="${E(t)}" aria-pressed="${!!v.g}" aria-label="Grabbed ${E(v.num?'#'+v.num:t)}">✓</button>`:''}</label>`).join('')+NP:`<p class="asnote" style="text-align:center;margin:14px 0">${st.q?'No package matching '+E(st.q)+' in this list.':st.src==='un'?'Every package received today is assigned.':'Nothing here.'}</p>`);
   $('#asPicked').textContent=pickedTxt();$('#asAct').innerHTML=actHtml()}
  if(st.mode==='ranges')$('#asRanges').innerHTML=rangesHtml(dt);
+ if(st.mode==='split'){const sp=$('#asSplit'),a=document.activeElement,keep=a&&sp.contains(a)&&a.dataset.assplitn;sp.innerHTML=splitHtml(dt);if(keep){const n=sp.querySelector('[data-assplitn="'+window.CSS.escape(keep)+'"]');if(n){n.focus();try{n.select()}catch(x){}}}}
  {const cp=$('#asCopy');if(cp){const h=st.cl.open?copyHtml():'';if(cp.innerHTML!==h)cp.innerHTML=h}}
+ if(st.pickOpen){if(window.DAPICK&&DAPICK.isOpen())DAPICK.update(pickItems(dt));else st.pickOpen=false}
  const u=st.undo,live=u&&Date.now()-u.at<10000;$('#asUndo').innerHTML=live?`<div class="asundo" role="status"><span>${E(u.msg)} ${E(u.verb)}</span><button type="button" class="asbtn gold" data-asundo>Undo</button></div>`:'';
  if(live){clearTimeout(render.ut);render.ut=setTimeout(()=>{if(st.undo===u){st.undo=null;render(true)}},10000-(Date.now()-u.at)+50)}}
 
@@ -263,7 +311,7 @@ function packagesBtn(){const sec=document.querySelector('section[data-view="pack
  if(!a){a=document.createElement('a');a.className='asgo';a.href='#assign';const h=sec.querySelector('.pkhead');if(h)h.after(a);else sec.prepend(a)}
  const un=Object.values(intakeOf(today())).filter(isUn).length,h=`Assign packages <small>${un?un+' not assigned':'all assigned'}</small>`;if(a.innerHTML!==h)a.innerHTML=h}
 
-document.addEventListener('click',async e=>{const b=e.target.closest('#asRoot [data-asdrv],#asRoot [data-asmode],#asRoot [data-assrc],#asRoot [data-asmore],#asRoot [data-asall],#asRoot [data-asnone],#asRoot [data-asrange],#asRoot [data-asauto],#asRoot [data-asundo],#asRoot [data-asmove],#asRoot [data-askeep],#asRoot [data-astype],#asRoot [data-asnp],#asRoot [data-asrestore],#asRoot [data-asrm],#asRoot [data-ascl],#asRoot [data-asrmsel],#asRoot #asTorch');if(!b)return;e.preventDefault();
+document.addEventListener('click',async e=>{const b=e.target.closest('#asRoot [data-asdrv],#asRoot [data-asmode],#asRoot [data-assrc],#asRoot [data-asmore],#asRoot [data-asall],#asRoot [data-asnone],#asRoot [data-asrange],#asRoot [data-asauto],#asRoot [data-asundo],#asRoot [data-asmove],#asRoot [data-askeep],#asRoot [data-astype],#asRoot [data-asnp],#asRoot [data-asrestore],#asRoot [data-asrm],#asRoot [data-ascl],#asRoot [data-asrmsel],#asRoot [data-assplit],#asRoot [data-assplitgo],#asRoot [data-asgrab],#asRoot [data-asfull],#asRoot #asTorch');if(!b)return;e.preventDefault();
  const dt=today();
  if(b.id==='asTorch'){if(st.cam){const on=await st.cam.torch();b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}return}
  if(b.dataset.asdrv!==undefined){const id=b.dataset.asdrv;
@@ -286,12 +334,20 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#asRoot [d
  if(b.dataset.asauto!==undefined){const {plan}=rangePlan(dt),IN=intakeOf(dt),now=Date.now(),pk={},prev={};let n=0;
   Object.entries(plan).forEach(([d,L])=>L.forEach(t=>{prev[t]={...IN[t]};pk[t]={...IN[t],d,as:now,aby:me()};n++}));if(!n)return;
   if(!await write(dt,{pk}))return;setUndo(dt,prev,n+' packages','assigned');beep(true);flash('ok',`✓ ${n} assigned by number to ${Object.keys(plan).length} ${Object.keys(plan).length===1?'driver':'drivers'}`);render(true);return}
+ if(b.dataset.asfull!==undefined){openPick();return}
+ if(b.dataset.asgrab!==undefined){const t=b.dataset.asgrab,IN=intakeOf(dt);if(!IN[t])return;const on=!IN[t].g;await setGrab([t],on,dt);return}
+ if(b.dataset.assplit!==undefined){const v=b.dataset.assplit;if(v==='reset'){st.split={};render(true);return}const [id,d]=v.split('|'),bl=splitPlan(dt).blocks.find(x=>x.id===id);if(!bl)return;st.split[id]=Math.max(0,bl.count+(+d));render(true);return}
+ if(b.dataset.assplitgo!==undefined){const P=splitPlan(dt),IN=intakeOf(dt),now=Date.now(),pk={},prev={};let n=0;
+  P.blocks.forEach(x=>x.ts.forEach(t=>{prev[t]={...IN[t]};pk[t]={...IN[t],d:x.id,as:now,aby:me(),np:null};n++}));if(!n)return;
+  if(!await write(dt,{pk}))return;setUndo(dt,prev,n+' packages','split into blocks');st.split={};beep(true);const k=P.blocks.filter(x=>x.n).length;flash('ok',`✓ ${n} assigned in order to ${k} ${k===1?'driver':'drivers'}`);render(true);return}
  if(b.dataset.asundo!==undefined){await undo();return}
  if(b.dataset.asmove!==undefined){const a=st.ask;st.ask=null;if(a)await assignMany([a.t],a.to,'move');else render(true);return}
  if(b.dataset.askeep!==undefined){st.ask=null;flash('dup','Kept with its driver');render(true);return}
  if(b.dataset.astype!==undefined){const i=$('#asType'),v=i.value;i.value='';st.last={t:'',at:0};await code(v);return}});
 document.addEventListener('change',e=>{const c=e.target.closest('#asRoot [data-aspick]');if(!c)return;const t=c.dataset.aspick;if(c.checked)st.pick.add(t);else st.pick.delete(t);c.closest('.asi').classList.toggle('on',c.checked);
  const p=$('#asPicked');if(p)p.textContent=pickedTxt();const ac=$('#asAct');if(ac)ac.innerHTML=actHtml();st.sig=''});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='asQ'){st.q=e.target.value;render(true)}});
+document.addEventListener('change',e=>{const i=e.target&&e.target.closest&&e.target.closest('#asRoot [data-assplitn]');if(!i)return;const n=parseInt(String(i.value).replace(/\D/g,''),10);st.split[i.dataset.assplitn]=isNaN(n)?0:n;render(true)});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='asClDt'){st.cl.dt=e.target.value||'';render(true)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='asType'){e.preventDefault();const v=e.target.value;e.target.value='';st.last={t:'',at:0};code(v)}});
 {let sw=null;document.addEventListener('touchstart',e=>{const r=e.target.closest('#asRoot .asi[data-ast]');sw=r&&st.src!=='un'&&st.src!=='np'?{r,x:e.touches[0].clientX,y:e.touches[0].clientY}:null},{passive:true});
@@ -307,6 +363,6 @@ function start(){if(st.started||!window.DA||!A().section)return;st.started=true;
  watchRanges();
  (window.DA_RENDER=window.DA_RENDER||[]).push(v=>{watchRanges();if(v==='assign')render();else if(st.cam)stopCam();if(v==='packages')try{packagesBtn()}catch(e){}});
  if(onView())render(true);else if(A().view==='packages')try{packagesBtn()}catch(e){}}
-window.DAASSIGN={copyList,shareList,clientList,csvList,start,code,assignMany,undo,removeFromDriver,notPickedUp,restoreNP,isNP,npNums:dt=>npNums(dt||today()),render:()=>render(true),state:st,drivers:()=>drivers(today()),rangePlan:()=>rangePlan(today()),stopCam};
+window.DAASSIGN={setGrab,openPick,copyList,shareList,clientList,csvList,start,code,assignMany,undo,removeFromDriver,notPickedUp,restoreNP,isNP,npNums:dt=>npNums(dt||today()),render:()=>render(true),state:st,drivers:()=>drivers(today()),rangePlan:()=>rangePlan(today()),stopCam};
 (function boot(n){if(window.DA&&window.DA.section&&window.DA.S){start()}else if(n<200)setTimeout(()=>boot(n+1),100)})(0);
 })();

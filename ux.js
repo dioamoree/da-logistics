@@ -56,6 +56,10 @@ function remember(q){q=String(q||'').trim();if(q.length<2)return;const r=[q,...r
 function uxGroups(q){const S=D().S,ql=q.toLowerCase(),qt=q.toUpperCase().replace(/[^A-Z0-9-]/g,''),G=[];
  const hl=v=>{const t=String(v??''),i=t.toLowerCase().indexOf(ql);return i<0?E(t):E(t.slice(0,i))+'<mark>'+E(t.slice(i,i+q.length))+'</mark>'+E(t.slice(i+q.length))};
  const add=(title,items)=>{if(items.length)G.push(`<div class="sgrp uxgrp"><h4>${title} · ${items.length}</h4>${items.slice(0,6).join('')}${items.length>6?`<p class="note" style="margin:4px 8px">+${items.length-6} more</p>`:''}</div>`)};
+ // packages by handwritten number: "#580", "580", "# 580" (today first, then most recent)
+ {const qn=q.replace(/[\s#]/g,'');if(/^[0-9]{1,6}$/.test(qn)){const hits=[];(S.intake||[]).forEach(r=>Object.entries(r.pk||{}).forEach(([t,v])=>{if(v&&String(v.num||'')===qn)hits.push({t,date:r.id,v})}));
+  const st=t=>{try{return window.DAPKG&&DAPKG.status?DAPKG.status(t):''}catch(e){return''}};
+  add('Package #'+qn,hits.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(p=>`<a class="sit" href="#packages" data-uxpk="${E(p.t)}" data-uxday="${E(p.date)}"><span><b>#${E(qn)}</b> — ${E(p.v.np?'Not picked up by us':st(p.t)||'Received')}</span><small><span style="font-family:ui-monospace,Menlo,monospace">${E(p.t)}</span> · ${E(D().nice(p.date))}</small></a>`))}}
  // packages by tracking number
  if(qt.length>=4){const seen=new Map();
   (S.intake||[]).forEach(r=>Object.entries(r.pk||{}).forEach(([t,v])=>{if(v&&t.includes(qt)&&!seen.has(t))seen.set(t,{t,date:r.id,how:'Received'})}));
