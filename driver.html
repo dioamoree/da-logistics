@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="color-scheme" content="dark">
-<style>html,body{background:#0b0b0b;color:#f5f1e6}</style>
+<style>html,body{background:#0b0b0b;color:#f5f1e6}.mpgrab{margin:6px 0 0;font-size:14px;color:#f3d77a}.mprow.mpgrab1{border-color:rgba(212,175,55,.55)!important;background:rgba(212,175,55,.07)}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>My D.A. Logistics page</title>
@@ -527,7 +527,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanState=
 let MP={open:'',all:false,q:''};
 const QR=[['address','Bad address'],['access','Gate / access'],['signature','Nobody home'],['closed','Business closed'],['nosafe','No safe place'],['refused','Refused'],['damaged','Damaged'],['unsafe','Dog / unsafe'],['other','Other']];
 function myPkgs(){const A=new Set(P.pkgs||[]),Sx=new Set(scanned().map(x=>x.t)),R=new Map([...(P.undeliv||[]),...UNDsent].filter(x=>x.date===azDay(0)||A.has(x.tracking)||Sx.has(x.tracking)).map(x=>[x.tracking,x]));
- const N=P.pkn||{};return [...new Set([...A,...Sx,...[...R.values()].filter(x=>x.date===azDay(0)).map(x=>x.tracking)])].map(t=>({t,n:N[t]||'',a:A.has(t),s:Sx.has(t),u:R.get(t)}))
+ const N=P.pkn||{},G=new Set(P.pkg||[]);return [...new Set([...A,...Sx,...[...R.values()].filter(x=>x.date===azDay(0)).map(x=>x.tracking)])].map(t=>({t,n:N[t]||'',a:A.has(t),s:Sx.has(t),u:R.get(t),g:G.has(t)}))
   .sort((x,y)=>x.n&&y.n?(+x.n-+y.n)||x.t.localeCompare(y.t):x.n?-1:y.n?1:x.t.localeCompare(y.t))}
 // Your package numbers (written on the boxes by the team): how many are loaded and the next one to grab, lowest first.
 function loadInfo(){const N=P.pkn||{},Sx=new Set(scanned().map(x=>x.t)),A=(P.pkgs||[]),nums=A.filter(t=>N[t]).map(t=>+N[t]),left=A.filter(t=>N[t]&&!Sx.has(t)).map(t=>+N[t]).sort((a,b)=>a-b);
@@ -537,7 +537,7 @@ function renderMyPk(){const el=$('mypk');if(!el)return;if(!P.crew){el.innerHTML=
  el.innerHTML=`<div class="card"><div class="row2" style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><span class="stepk">STEP 2 · ON YOUR ROUTE</span><b>My packages today</b><p class="note" style="margin:2px 0 0">Tap <b>Not delivered</b> on any package you couldn't drop off, or scan it.</p><button type="button" class="btn sm" data-mpscan style="margin-top:8px">Scan a package I couldn't deliver</button></div><div class="scbig"><b>${L.length}</b><span>${bad?bad+' not delivered':'packages'}</span></div></div>
  ${(P.pkgs||[]).length?`<p class="note" style="margin:8px 0 0">${(P.pkgs||[]).length} assigned to you${missing?` · <span style="color:#f3d77a">${missing} not scanned yet</span>`:' · all scanned ✓'}${notMine?` · <span style="color:var(--bad)">${notMine} scanned that aren't assigned to you. Check with Konnor.</span>`:''}</p>`:''}
  ${L.length>15?`<input type="search" id="mpQ" placeholder="Search your packages" value="${e(MP.q)}" style="margin:10px 0 0">`:''}
- ${(()=>{const I=loadInfo();return I.has?`<p class="mpnext" data-mpnext>${I.next?`Next to load: <b>#${I.next}</b>`:'✓ All numbered packages loaded'} · ${I.loaded} of ${I.total} loaded</p>`:''})()}<div class="mplist${L.some(x=>x.n)?' mpnums':''}">${show.map(x=>{const st=x.u?(UST[x.u.status]||UST.open):null;return`<div class="mprow${x.s&&!x.u?' mpdone':''}">${L.some(y=>y.n)?`<b class="mpn${x.n?'':' none'}">${x.n?'#'+e(x.n):'—'}</b>`:''}<div class="mpt"><span>${e(x.t)}</span><small>${x.u?`<span style="color:var(--bad)">Not delivered · ${e(URN[x.u.reason]||'Other')}</span>`:[x.a?'assigned':'',x.s?'scanned ✓':'not scanned'].filter(Boolean).join(' · ')}</small></div>
+ ${(()=>{const I=loadInfo();return I.has?`<p class="mpnext" data-mpnext>${I.next?`Next to load: <b>#${I.next}</b>`:'✓ All numbered packages loaded'} · ${I.loaded} of ${I.total} loaded</p>`:''})()}${(()=>{const g=L.filter(x=>x.g&&x.a).length,a=(P.pkgs||[]).length;return g?`<p class="mpgrab">✓ <b>${g} of ${a}</b> pulled and ready for you at the warehouse</p>`:''})()}<div class="mplist${L.some(x=>x.n)?' mpnums':''}">${show.map(x=>{const st=x.u?(UST[x.u.status]||UST.open):null;return`<div class="mprow${x.s&&!x.u?' mpdone':''}${x.g&&!x.s?' mpgrab1':''}">${L.some(y=>y.n)?`<b class="mpn${x.n?'':' none'}">${x.n?'#'+e(x.n):'—'}</b>`:''}<div class="mpt"><span>${e(x.t)}</span><small>${x.u?`<span style="color:var(--bad)">Not delivered · ${e(URN[x.u.reason]||'Other')}</span>`:[x.g&&!x.s?'<span style="color:#f3d77a">✓ pulled for you</span>':'',x.a?'assigned':'',x.s?'scanned ✓':'not scanned'].filter(Boolean).join(' · ')}</small></div>
   ${x.u?`<span class="pill ${st[1]}" style="white-space:nowrap;flex:none">${st[0]}</span>`:MP.open===x.t?`<button type="button" class="btn sm ghost" data-mpx>Cancel</button>`:`<button type="button" class="btn sm ghost mpnd" data-mpnd="${e(x.t)}">Not delivered</button>`}
   ${MP.open===x.t&&!x.u?`<div class="mpwhy"><span class="note">Why? Tap one:</span><div>${QR.map(([k,l])=>`<button type="button" class="chipq" data-mpr="${k}" data-mpt="${e(x.t)}">${l}</button>`).join('')}</div></div>`:''}</div>`}).join('')}</div>
  ${!q&&F.length>15?`<button type="button" class="btn ghost sm" data-mpall style="margin-top:8px">${MP.all?'Show less':'Show all '+F.length}</button>`:''}</div>`;
