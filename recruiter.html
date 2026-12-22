@@ -23,6 +23,13 @@
 .lbme{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:8px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(127,231,255,.07);border:1px solid rgba(127,231,255,.35)}.lbme span{font-size:12px;color:var(--soft)}.lbme b{font:700 22px 'Space Grotesk',sans-serif;color:#7fe7ff}.lbme small{font-size:12px;color:var(--soft);text-align:right}
 .lbtip{margin:10px 0 0;font-size:14px}.lblast{margin:10px 0 0;font-size:13px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){.lbp{animation:none}}
+.paperban{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-color:rgba(243,215,122,.55);background:linear-gradient(160deg,rgba(243,215,122,.12),rgba(20,18,14,.92) 60%)}.paperban .pbIcon{font-size:26px}
+.agdoc{max-height:46vh;overflow:auto;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#0f0e0b;font-size:14px;line-height:1.55;margin:4px 0 8px}.agdoc h2{font-size:15px;margin:14px 0 4px;color:var(--gold2)}.agdoc table{width:100%;border-collapse:collapse;font-size:13px}.agdoc td,.agdoc th{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}.agdoc ul,.agdoc ol{padding-left:18px}
+.agsig{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.agsig img{display:block;max-width:260px;width:100%;background:#fff;border-radius:8px}.agsig span{font-size:13px;color:var(--soft)}
+.agpad{display:block;width:100%;height:150px;background:#fff;border-radius:12px;touch-action:none;cursor:crosshair}
+.agchk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:12px}.agchk input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:#d4af37}
+#agreeCard label,#w9Card label{display:block}
+#agreeCard input:not([type=checkbox]){width:100%;margin-top:6px;min-height:46px;border-radius:12px;border:1px solid #3a3a3a;background:#111;color:var(--ink);padding:0 12px;font-size:16px;box-sizing:border-box}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
@@ -193,6 +200,7 @@ body.viewas #outBtn{display:none}
  <div class="hello"><h1 id="hiName"></h1><p class="note" id="hiSub" style="margin:0"></p></div>
  <div class="rhero" id="rhero"></div>
  <div class="tiles" id="tiles"></div>
+ <div class="card paperban" id="paperBan" hidden></div>
  <div class="card today" id="today"></div>
  <div class="card lboard" id="rboard"></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h3>How you get paid</h3><span class="note">Per driver you place</span></div>
@@ -232,6 +240,8 @@ body.viewas #outBtn{display:none}
  <div class="pane" data-pane="tools">
  <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
  <h2>Your tools</h2>
+ <div id="paperwork"><div class="card" id="agreeCard"></div>
+ <div class="card" id="w9Card"></div></div>
  <div class="card" id="linkH"><h3>Your recruiting link</h3>
   <p class="note" style="margin:4px 0 10px">Anyone who applies with this link is tied to you and shows up in your pipeline.</p>
   <div class="reclink" id="myLink"></div>
@@ -257,6 +267,7 @@ body.viewas #outBtn{display:none}
  <ul><li>$0.80 per delivered package</li><li>Paid every Friday for the week before</li><li>Full-time drivers get packages first</li><li>18+ with a license, insurance and a reliable vehicle</li></ul>
  <div class="cta"><b>Apply in 3 minutes</b><span id="flyLink"></span></div></div>
 
+<script src="w9form.js?v=1"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -319,7 +330,7 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];clearInterval(s
 function start(){$('who').innerHTML=`${e(ROLE.name||ROLE.email)}`;showOnly('dash');showPage(location.hash.slice(1)||'home');renderStatic();
  unsub.push(onSnapshot(collection(fs,'applications'),q=>{APPS=q.docs.map(d=>parseApp({id:d.id,...d.data()}));render()},()=>{}));
  unsub.push(onSnapshot(collection(fs,'leads'),q=>{LEADS={};q.docs.forEach(d=>LEADS[d.id]=d.data());render()},()=>{}));
- loadStats();loadBoard();statsT=setInterval(()=>{loadStats();loadBoard()},60000)}
+ loadStats();loadBoard();loadPaper();statsT=setInterval(()=>{loadStats();loadBoard()},60000)}
 async function loadStats(){try{const s=await getDoc(doc(fs,'recstats/'+ROLE.email));STATS=s.exists()&&s.data().json?JSON.parse(s.data().json):null}catch(x){STATS=null}render()}
 const first=n=>String(n||'').split(' ')[0];
 const link=()=>location.origin+location.pathname.replace(/[^/]*$/,'')+'apply.html?ref='+encodeURIComponent(ROLE.code||'');
@@ -341,6 +352,82 @@ function heroStats(){const S=STATS||{},hires=S.hires||[],apps=APPS.filter(a=>a.r
 function countTo(el,to,fmt){if(!el)return;const from=+el.dataset.v||0;el.dataset.v=to;if(matchMedia('(prefers-reduced-motion:reduce)').matches||from===to){el.textContent=fmt(to);return}const t0=performance.now(),d=1100;const st=t=>{const k=Math.min(1,(t-t0)/d),v=from+(to-from)*(1-Math.pow(1-k,3));el.textContent=fmt(v);if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 // ---------- Monthly leaderboard (public/recboard, published by Konnor's app) ----------
 let BOARD=null;
+// ---------- Paperwork: recruiting partner agreement (recagree/<email>) and W-9 (w9/<email>, status in w9status/<email>) ----------
+const AGREE_VER='2026-12-21';
+const AGREE_TITLE='D.A. Logistics Recruiting Partner Agreement';
+// Terms from Konnor's Recruiting Partner Agreement doc. Changes here need a new AGREE_VER.
+const agreeBody=(name,addr)=>`<h2>1. Parties and relationship</h2>
+<p>This Recruiting Partner Agreement is made between <b>D.A. Logistics LLC</b>, Phoenix, Arizona (the "Company"), and <b>${e(name||'[Recruiter name]')}</b>${addr?', '+e(addr):''} (the "Recruiter").</p>
+<p>The Recruiter is an independent contractor paid only by commission, not an employee, partner or agent of the Company. The Recruiter sets their own hours and methods, pays their own expenses and taxes, and has no authority to hire, make promises or sign anything for the Company. The Company will issue an IRS Form 1099-NEC each year the Recruiter earns $600 or more, and the Recruiter will provide a Form W-9 before the first payment.</p>
+<h2>2. What the Recruiter does and who counts</h2>
+<p>The Recruiter finds and pre-screens candidates to work as independent contractor delivery drivers for the Company in the Phoenix area, using the Company's job ads, flyers and screening questions.</p>
+<p><b>Submitting a candidate.</b> The Recruiter sends each candidate's full name and phone number to the Company in writing (text, email, or the Recruiter's personal apply link) before the Company first hears from that candidate. The candidate must also name the Recruiter when they apply.</p>
+<p><b>A candidate counts as the Recruiter's placement only if all of these are true:</b></p>
+<ol><li>The Company had no record of the candidate, from any source, before the Recruiter's written submission.</li><li>The candidate was not referred by a current Company driver or another recruiter.</li><li>The candidate meets the Company's requirements: 18+, a valid driver's license, a reliable vehicle and a smartphone.</li><li>The Company hires the candidate, signs a contractor agreement with them, and the candidate completes deliveries.</li></ol>
+<p>If two sources submit the same candidate, the first written submission counts. The Company makes every hiring decision and may decline any candidate for any lawful reason. Company records of submissions and packages delivered decide all questions about who counts.</p>
+<h2>3. Placement fees and residuals</h2>
+<p>For each placement, the Company pays the Recruiter:</p>
+<table><tr><th>Payment</th><th>When it is earned</th><th>Amount</th></tr><tr><td>First placement fee</td><td>The driver completes 500 delivered packages</td><td>$75</td></tr><tr><td>Second placement fee</td><td>7 days after the first fee is earned, if the driver is still active</td><td>$75</td></tr><tr><td>Residual</td><td>Each package the driver delivers during their first 6 months, counted from their first delivery</td><td>$0.02 per package</td></tr></table>
+<ul><li><b>Active</b> means the driver has a signed contractor agreement in effect and has delivered at least one route in the prior 7 days.</li><li><b>Delivered packages</b> are counted from the Company's delivery records. Failed, returned or abandoned packages do not count.</li><li><b>No fee if a driver leaves early.</b> If the driver stops before 500 delivered packages, no placement fee is owed. If the driver is not active on day 7, the second fee is not owed.</li><li><b>Residuals stop</b> when the driver's 6 months end, when the driver stops working with the Company, or when this Agreement ends, whichever comes first.</li><li><b>No cap</b> on the number of placements.</li><li><b>Payment.</b> The Company pays all fees and residuals earned in a calendar month by the 15th of the next month, with a statement listing each driver, packages delivered and amounts.</li><li><b>Disputes.</b> The Recruiter must raise any question about a statement within 30 days. After that, the statement is final.</li><li><b>Clawback.</b> If a placement turns out not to qualify under Section 2, for example because of false information, the Company may deduct any fees paid for it from future payments.</li></ul>
+<h2>4. Rules, confidentiality and non-solicitation</h2>
+<p><b>Honest recruiting.</b> The Recruiter will describe the driver job accurately, using only the pay, bonus and requirements in the Company's current job ads. The Recruiter will not promise guaranteed income, routes, hours or bonuses, charge candidates any fee, or submit false or made-up candidates. The Recruiter will follow all hiring and anti-discrimination laws.</p>
+<p><b>Confidentiality.</b> The Recruiter will keep confidential all non-public Company information, including candidate and driver personal information, pay rates, client names, volumes and internal documents. They will use it only to recruit for the Company, and will return or delete it within 7 days after this Agreement ends.</p>
+<p><b>Non-solicitation.</b> During this Agreement and for <b>12 months</b> after it ends, the Recruiter will not recruit, place or encourage any Company driver, including drivers the Recruiter placed, to leave the Company or to work for another delivery business. The Recruiter will also not solicit the Company's shippers or clients for any delivery business.</p>
+<p><b>Other work.</b> The Recruiter may recruit for other companies that are not in the package delivery business, as long as it does not break this section.</p>
+<h2>5. Term, termination and general terms</h2>
+<p>This Agreement starts when signed and continues until either party ends it with <b>7 days'</b> written notice (text or email). The Company may end it immediately if the Recruiter breaks Section 4.</p>
+<ul><li><b>After it ends:</b> the Company still pays placement fees for drivers the Recruiter placed before the end, as they are earned. Residuals stop on the end date.</li><li><b>Governing law:</b> Arizona law, with disputes handled in Maricopa County courts.</li><li><b>Entire agreement:</b> this is the full agreement between the parties. Changes must be in writing and signed by both. Fee changes apply only to candidates submitted after the change.</li><li><b>Severability:</b> if any part is unenforceable, the rest stays in effect, and any limit found too broad is narrowed, not dropped.</li><li><b>Electronic signature:</b> both parties agree this Agreement may be signed electronically and that an electronic signature has the same effect as a handwritten one.</li></ul>
+<p><b>Company:</b> D.A. Logistics LLC · Konnor Cleveland, Chief Executive Officer · 520-370-2162</p>`;
+let AGR=null,W9ST=null,PAPER_LOADED=false,padInk=0,agreeOpen=false;
+async function loadPaper(){const em=ROLE.email;try{const a=await getDoc(doc(fs,'recagree/'+em));AGR=a.exists()?a.data():null}catch(x){AGR=null}
+ try{const w=await getDoc(doc(fs,'w9status/'+em));W9ST=w.exists()?w.data():null}catch(x){W9ST=null}PAPER_LOADED=true;renderPaper()}
+const tsDate=v=>{const t=v&&v.toMillis?v.toMillis():v&&v.seconds?v.seconds*1000:+v;return t?new Date(t).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Phoenix'}):''};
+function renderPaper(){if(!PAPER_LOADED||!ROLE)return;const ban=$('paperBan'),ac=$('agreeCard'),wc=$('w9Card');if(!ac)return;
+ const needA=!AGR,needW=!W9ST;
+ ban.hidden=!(needA||needW);ban.innerHTML=(needA||needW)?`<div class="pbIcon">✍️</div><div style="flex:1;min-width:0"><b>${VIEWAS?first(ROLE.name)+' still needs to':'Finish your paperwork'}</b><p class="note" style="margin:2px 0 0">${[needA&&'Sign the recruiting partner agreement',needW&&'Send your W-9 tax form'].filter(Boolean).join(' · ')}${VIEWAS?'':'. You get paid once both are done.'}</p></div>${VIEWAS?'':'<button type="button" class="btn sm" data-go="tools" data-paperjump>Do it now</button>'}`:'';
+ // Agreement
+ if(AGR){ac.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Recruiting partner agreement</h3><span class="pill y">Signed ✓ ${e(tsDate(AGR.signedAt))}</span></div>
+  <p class="note" style="margin:6px 0 10px">Signed by ${e(AGR.signedName)} · version ${e(AGR.version)}</p>
+  <div class="row"><button type="button" class="btn sm ghost" data-agree="view">${agreeOpen?'Hide':'Read'} agreement</button><button type="button" class="btn sm ghost" data-agree="print">Print / save PDF</button></div>
+  ${agreeOpen?`<div class="agdoc">${AGR.body||''}<div class="agsig"><img src="${e(AGR.signature)}" alt="Signature of ${e(AGR.signedName)}"><span>${e(AGR.signedName)} · ${e(tsDate(AGR.signedAt))}</span></div></div>`:''}`;}
+ else if(VIEWAS){ac.innerHTML=`<h3>Recruiting partner agreement</h3><p class="note" style="margin:6px 0 0">Not signed yet.</p>`}
+ else{ac.innerHTML=`<h3>Sign your recruiting partner agreement</h3><p class="note" style="margin:4px 0 10px">Read it, type your name, sign with your finger and tap Sign. It takes about 3 minutes.</p>
+  <div class="agdoc" id="agDoc">${agreeBody(ROLE.name,'')}</div>
+  <label>Your full legal name<input id="agName" maxlength="80" autocomplete="name" value="${e(ROLE.name||'')}"></label>
+  <label>Your home address<input id="agAddr" maxlength="200" autocomplete="street-address" placeholder="Street, city, state, ZIP"></label>
+  <label class="agchk"><input type="checkbox" id="agOk"><span>I've read this agreement and I agree to it, and I agree to sign electronically.</span></label>
+  <p class="note" style="margin:12px 0 4px">Sign here</p><canvas id="agPad" class="agpad" aria-label="Signature box. Draw your signature with your finger."></canvas>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn sm ghost" data-agree="clear">Clear</button><button type="button" class="btn sm" data-agree="sign">Sign agreement</button></div>
+  <p class="note bad" id="agErr" role="alert" hidden></p>`;setTimeout(padInit,0)}
+ // W-9
+ if(W9ST){wc.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Tax form (W-9)</h3><span class="pill y">Sent ✓</span></div><p class="note" style="margin:6px 0 0">Tax ID ending in <b>${e(String(W9ST.tinLast4||'').slice(-4))}</b> · sent ${e(tsDate(W9ST.at))}. ${VIEWAS?'':'Need to fix something? Text Konnor at 520-370-2162 and he\'ll reopen it.'}</p>`}
+ else if(VIEWAS){wc.innerHTML=`<h3>Tax form (W-9)</h3><p class="note" style="margin:6px 0 0">Not sent yet.</p>`}
+ else{wc.innerHTML=`<h3>Tax form (W-9)</h3><p class="note" style="margin:4px 0 0">We need this before your first payment, so your 1099 at the end of the year is right.</p><div id="w9Box"></div>`;
+  if(window.DAW9)window.DAW9.render($('w9Box'),{name:ROLE.name,onSave:saveW9});else $('w9Box').innerHTML='<p class="note bad">The form didn\'t load. Refresh the page.</p>'}}
+async function saveW9(d){if(VIEWAS)return false;const em=ROLE.email;
+ try{await setDoc(doc(fs,'w9/'+em),{kind:'recruiter',who:em,...d,signedAt:serverTimestamp()});
+  await setDoc(doc(fs,'w9status/'+em),{kind:'recruiter',who:em,submitted:true,tinLast4:d.tinLast4,at:serverTimestamp()});
+  W9ST={submitted:true,tinLast4:d.tinLast4,at:Date.now()};renderPaper();toastMsg('W-9 sent securely. Thank you!');return true}catch(x){return false}}
+let padCtx=null,padDown=false,padLast=null;
+function padInit(){const cv=$('agPad');if(!cv)return;const ctx=cv.getContext('2d');const fit=()=>{const r=cv.getBoundingClientRect(),k=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,r.width*k);cv.height=Math.max(1,r.height*k);ctx.setTransform(k,0,0,k,0,0);ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';padInk=0};fit();padCtx=ctx;
+ const pt=ev=>{const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
+ cv.addEventListener('pointerdown',ev=>{padDown=true;padLast=pt(ev);try{cv.setPointerCapture(ev.pointerId)}catch(x){}ev.preventDefault()});
+ cv.addEventListener('pointermove',ev=>{if(!padDown)return;const p=pt(ev);ctx.beginPath();ctx.moveTo(...padLast);ctx.lineTo(...p);ctx.stroke();padInk+=Math.hypot(p[0]-padLast[0],p[1]-padLast[1]);padLast=p;ev.preventDefault()});
+ const up=()=>{padDown=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up)}
+function padData(){const cv=$('agPad'),k=600/cv.width,o=document.createElement('canvas');o.width=600;o.height=Math.round(cv.height*k);const c=o.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,o.width,o.height);c.drawImage(cv,0,0,o.width,o.height);return o.toDataURL('image/png')}
+async function signAgree(btn){const er=$('agErr'),nm=$('agName').value.trim().replace(/\s+/g,' '),ad=$('agAddr').value.trim().replace(/\s+/g,' ');
+ const miss=[nm.length<3&&'your full name',ad.length<8&&'your home address',!$('agOk').checked&&'that you agree',padInk<60&&'your signature'].filter(Boolean);
+ if(miss.length){er.textContent='Please add '+miss.join(', ')+'.';er.hidden=false;return}er.hidden=true;btn.disabled=true;btn.textContent='Signing…';
+ const v={email:ROLE.email,name:ROLE.name||nm,version:AGREE_VER,title:AGREE_TITLE,body:agreeBody(nm,ad),address:ad,signedName:nm,signature:padData(),agree:true,ua:navigator.userAgent.slice(0,300),signedAt:serverTimestamp()};
+ try{await setDoc(doc(fs,'recagree/'+ROLE.email),v);AGR={...v,signedAt:Date.now()};agreeOpen=false;renderPaper();toastMsg('Agreement signed. Welcome aboard!')}
+ catch(x){btn.disabled=false;btn.textContent='Sign agreement';er.textContent='It didn\'t save. Check your connection and try again.';er.hidden=false}}
+function printAgree(){if(!AGR)return;const w=window.open('','_blank');if(!w){toastMsg('Allow pop-ups to print.');return}
+ w.document.write(`<!doctype html><title>${e(AGR.title)}</title><style>body{font:15px/1.55 Georgia,serif;max-width:720px;margin:30px auto;padding:0 18px;color:#111}h1{font-size:22px}h2{font-size:17px;margin-top:22px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:6px;text-align:left}.sig img{max-width:300px;border-bottom:1px solid #111}</style><h1>${e(AGR.title)}</h1><p>Version ${e(AGR.version)}</p>${AGR.body}<div class="sig"><p><b>Recruiter signature</b></p><img src="${e(AGR.signature)}" alt=""><p>${e(AGR.signedName)} · signed ${e(tsDate(AGR.signedAt))} · ${e(AGR.email)}</p></div><script>setTimeout(()=>print(),300)<\/script>`);w.document.close()}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-agree]');if(!b||!ROLE)return;ev.preventDefault();const a=b.dataset.agree;
+ if(a==='clear'){if(padCtx){const cv=$('agPad');padCtx.clearRect(0,0,cv.width,cv.height);padInk=0}return}
+ if(a==='sign'){if(VIEWAS)return;signAgree(b);return}
+ if(a==='view'){agreeOpen=!agreeOpen;renderPaper();return}
+ if(a==='print'){printAgree();return}});
 async function loadBoard(){try{const s=await getDoc(doc(fs,'public/recboard'));BOARD=s.exists()&&s.data().json?JSON.parse(s.data().json):null}catch(x){BOARD=null}renderBoard()}
 const mName=m=>{try{const[y,mo]=m.split('-').map(Number);return new Date(y,mo-1,15).toLocaleDateString('en-US',{month:'long'})}catch(x){return ''}};
 function renderBoard(){const el=$('rboard');if(!el||!ROLE)return;const B=BOARD;
