@@ -9,7 +9,7 @@ const STAGES=[['applied','Applied'],['called','Called'],['interview','Interview'
 const SN=Object.fromEntries(STAGES);
 const NTYPES=[['note','Note','n'],['verbal','Verbal warning','v'],['written','Written warning','w'],['final','Final warning','f']];
 const NT=Object.fromEntries(NTYPES.map(x=>[x[0],x]));
-const H={hiring:{},hrnotes:{},clock:{}};let watching=false,openCard='',schedFor='',noteSure='',tick=null;
+const H={hiring:{},hrnotes:{},clock:{}};let rejFor='',watching=false,openCard='',schedFor='',noteSure='',tick=null;
 const esc=v=>D().esc(v);
 const digits=p=>String(p||'').replace(/[^0-9+]/g,'');
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'there';
@@ -52,6 +52,10 @@ const css=`
 .hrclk .btn{min-width:110px;min-height:48px;font-size:16px}
 .hrclk .on{color:#8fe3a8}
 .hrdel{background:none;border:0;color:var(--soft);cursor:pointer;font-size:13px;padding:4px;margin-left:auto}.hrdel.sure{color:#ff8a80;font-weight:700}
+.hrrej{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.hrrej>summary{cursor:pointer;font-weight:700;color:var(--soft);min-height:44px;display:flex;align-items:center;gap:8px}
+.hrrej .hrrjr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}.hrrej .hrrjr small{display:block;color:var(--soft)}
+.hrrjf{margin-top:8px;padding:8px;border:1px solid rgba(255,138,128,.4);border-radius:10px;background:rgba(255,138,128,.05)}.hrrjf input{width:100%;box-sizing:border-box;margin:4px 0 8px}
+.hrrjb{color:#ff8a80!important;border-color:rgba(255,138,128,.5)!important}
 .hrrec{margin:6px 0 8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.05);font-size:13px}
 .hrrec summary{cursor:pointer;font-weight:700;color:var(--gold)}
 .hrrec p{margin:6px 0 0;white-space:pre-wrap;color:var(--ink)}
@@ -72,31 +76,36 @@ function ivNice(at){const m=String(at||'').match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):
 // ---------- hiring board ----------
 function phoneOfApp(r){const m=String(r.text||'').match(/^\s*phone:\s*(.+)$/im);return m?m[1].trim():''}
 function cards(){const S=D().S,t=D().today(),out=[];
- (S.applications||[]).forEach(r=>{const h=H.hiring[r.id]||{};out.push({id:r.id,kind:'app',name:r.name||'Applicant',phone:phoneOfApp(r),stage:h.stage||'applied',h,since:r.at?ymd(r.at):''})});
+ (S.applications||[]).forEach(r=>{const h=H.hiring[r.id]||{};out.push({id:r.id,kind:'app',name:r.name||'Applicant',phone:phoneOfApp(r),stage:h.stage==='rejected'?'rejected':SN[h.stage]?h.stage:'applied',h,since:r.at?ymd(r.at):''})});
  (S.drivers||[]).forEach(d=>{const h=H.hiring[d.id]||{};let st;
-  if(d.status==='Applicant')st=h.stage||'called';
+  if(d.status==='Applicant')st=h.stage==='rejected'?'rejected':h.stage||'called';
   else if(d.status==='Trial')st=h.stage&&h.stage!=='hired'?h.stage:'training';
   else if(d.status==='Active'){const recent=(d.start&&d.start>=D().addDays(t,-14))||(h.stage==='hired'&&h.updatedAt&&h.updatedAt>=Date.now()-14*864e5);if(!recent)return;st='hired'}
   else return;
-  out.push({id:d.id,kind:'drv',name:d.name,phone:d.phone||'',stage:SN[st]?st:'applied',h,status:d.status,since:d.start||''})});
+  out.push({id:d.id,kind:'drv',name:d.name,phone:d.phone||'',stage:st==='rejected'||SN[st]?st:'applied',h,status:d.status,since:d.start||''})});
  return out}
-function interviews(){const t=D().today(),C=cards(),by=Object.fromEntries(C.map(c=>[c.id,c]));
+const isRej=id=>!!(H.hiring[id]&&H.hiring[id].stage==='rejected');window.DA_HRREJ=isRej;
+function interviews(){const t=D().today(),C=cards().filter(c=>c.stage!=='rejected'),by=Object.fromEntries(C.map(c=>[c.id,c]));
  return Object.entries(H.hiring).filter(([id,h])=>h&&h.interview&&h.interview.at&&h.interview.at.slice(0,10)>=t&&by[id]).map(([id,h])=>({id,c:by[id],at:h.interview.at,place:h.interview.place||''})).sort((a,b)=>a.at.localeCompare(b.at))}
 function ivText(c,at,place){return`Hi ${first(c.name)}, this is D.A. Logistics. Your interview is ${ivNice(at)}${place?' at '+place:' by phone'}. Reply YES to confirm. — ${PHONE}`}
+const noThx=c=>`Hi ${first(c.name)}, this is D.A. Logistics. Thank you for applying and for your time. We've decided to move forward with other applicants right now, but we wish you the best!`;
 const smsTo=(p,t)=>`sms:${digits(p)}?&body=${encodeURIComponent(t)}`;
 function renderBoard(){const sec=document.querySelector('section[data-view="apps"]');if(!sec)return;let el=document.getElementById('hrBoard');
  if(!el){el=document.createElement('div');el.id='hrBoard';el.className='card hrcard';const box=document.getElementById('appBox');box?box.parentNode.insertBefore(el,box):sec.appendChild(el)}
  if(el.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
- const C=cards(),IV=interviews(),t=D().today(),by={};STAGES.forEach(([k])=>by[k]=[]);C.forEach(c=>by[c.stage].push(c));
+ const CA=cards(),C=CA.filter(c=>c.stage!=='rejected'),RJ=CA.filter(c=>c.stage==='rejected').sort((a,b)=>(b.h.rejectedAt||0)-(a.h.rejectedAt||0)),IV=interviews(),t=D().today(),by={};STAGES.forEach(([k])=>by[k]=[]);C.forEach(c=>by[c.stage].push(c));
+ const wasOpen=!!(el.querySelector('.hrrej')||{}).open;
  const sc=el.querySelector('.hrboard'),sl=sc?sc.scrollLeft:0;
  const panel=c=>{const h=c.h||{},iv=h.interview;return`<div class="hrpanel" data-hrpanel="${esc(c.id)}"><div class="note" style="margin:0">Move ${esc(first(c.name))} to:</div>
   <div class="hrstages">${STAGES.map(([k,l])=>`<button type="button" class="hrst" data-hrstage="${esc(c.id)}|${k}" aria-pressed="${c.stage===k}"${c.kind==='drv'&&c.status==='Active'?' disabled':''}>${l}</button>`).join('')}</div>
   ${iv&&iv.at?`<p class="note" style="margin:0 0 6px">Interview: <b class="hriv">${esc(ivNice(iv.at))}</b>${iv.place?' · '+esc(iv.place):''}</p>`:''}
-  <div class="hrbtns">${c.phone?`<button type="button" class="btn sm" data-hrsched="${esc(c.id)}">${iv&&iv.at?'Reschedule':'Schedule interview'}</button><a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="tel:${esc(digits(c.phone))}">Call</a>`:'<span class="note">No phone number on file</span>'}${c.kind==='drv'?`<a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="#driver/${encodeURIComponent(c.id)}">Profile</a>`:''}</div>
+  <div class="hrbtns">${c.phone?`<button type="button" class="btn sm" data-hrsched="${esc(c.id)}">${iv&&iv.at?'Reschedule':'Schedule interview'}</button><a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="tel:${esc(digits(c.phone))}">Call</a>`:'<span class="note">No phone number on file</span>'}${c.kind==='drv'?`<a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="#driver/${encodeURIComponent(c.id)}">Profile</a>`:''}${c.kind==='drv'&&c.status!=='Applicant'?'':`<button type="button" class="btn ghost sm hrrjb" data-hrrej="${esc(c.id)}" aria-expanded="${rejFor===c.id}">✕ Rejected</button>`}</div>
+  ${rejFor===c.id?`<div class="hrrjf"><label style="margin:0;font-size:12px">Reason (optional)<input id="hrRjR" maxlength="120" placeholder="e.g. no car, no-show, not a fit"></label><div class="hrbtns"><button type="button" class="btn sm" data-hrrejok="${esc(c.id)}">Mark rejected</button>${c.phone?`<button type="button" class="btn ghost sm" data-hrrejok="${esc(c.id)}" data-sms="1">Reject + text no-thanks</button>`:''}<button type="button" class="btn ghost sm" data-hrrejx>Cancel</button></div></div>`:''}
   ${schedFor===c.id?`<div class="hrsched"><label>Date<input type="date" id="hrIvDate" value="${esc(iv&&iv.at?iv.at.slice(0,10):D().addDays(t,1))}"></label><label>Time<input type="time" id="hrIvTime" value="${esc(iv&&iv.at?iv.at.slice(11,16):'10:00')}"></label><label class="full">Place<input id="hrIvPlace" maxlength="120" value="${esc(iv&&iv.place||defPlace())}"></label><div class="hrbtns full"><button type="button" class="btn sm" data-hrivsave="${esc(c.id)}">Save and text ${esc(first(c.name))}</button><button type="button" class="btn ghost sm" data-hrivx>Cancel</button></div></div>`:''}</div>`};
- el.innerHTML=`<div class="hrhead"><h3>Hiring board</h3><span class="note">${C.length} in progress · tap a card to move it</span></div>
+ const rjHTML=RJ.length?`<details class="hrrej"${wasOpen?' open':''}><summary>Rejected <span class="hrchip n">${RJ.length}</span></summary>${RJ.map(c=>`<div class="hrrjr"><span><b>${esc(c.name)}</b><small>Rejected${c.h.rejectedAt?' '+esc(D().nice(ymd(c.h.rejectedAt))):''}${c.h.reason?' · '+esc(c.h.reason):''}${c.h.noThanksAt?' · texted':''}</small></span><span class="hrbtns">${c.phone&&!c.h.noThanksAt?`<a class="btn ghost sm" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc(smsTo(c.phone,noThx(c)))}">Text no-thanks</a>`:''}<button type="button" class="btn ghost sm" data-hrunrej="${esc(c.id)}">Undo</button></span></div>`).join('')}</details>`:'';
+ el.innerHTML=`<div class="hrhead"><h3>Hiring board</h3><span class="note">${C.length} in progress · tap a card to move it${RJ.length?' · '+RJ.length+' rejected':''}</span></div>
  ${IV.length?`<div class="hrup" aria-label="Upcoming interviews">${IV.slice(0,6).map(x=>`<div class="${x.at.slice(0,10)===t?'today':''}"><span><b>${esc(x.c.name)}</b><br><small>${esc(ivNice(x.at))}${x.place?' · '+esc(x.place):''}</small></span>${x.at.slice(0,10)===t?'<span class="hrchip v">Today</span>':''}</div>`).join('')}</div>`:''}
- <div class="hrboard">${STAGES.map(([k,l])=>`<div class="hrcol" data-hrcol="${k}"><h4>${l}<b>${by[k].length}</b></h4>${by[k].map(c=>`<button type="button" class="hrc${openCard===c.id?' on':''}" data-hrcard="${esc(c.id)}" aria-expanded="${openCard===c.id}"><strong>${esc(c.name)}</strong><small>${c.kind==='app'?'Application':esc(c.status)}${c.since?' · '+esc(D().nice(c.since)):''}</small>${c.h&&c.h.interview&&c.h.interview.at&&c.h.interview.at.slice(0,10)>=t?`<small class="hriv">Interview ${esc(ivNice(c.h.interview.at))}</small>`:''}</button>${openCard===c.id?panel(c):''}`).join('')||'<p class="note" style="margin:0">Nobody here</p>'}</div>`).join('')}</div>`;
+ <div class="hrboard">${STAGES.map(([k,l])=>`<div class="hrcol" data-hrcol="${k}"><h4>${l}<b>${by[k].length}</b></h4>${by[k].map(c=>`<button type="button" class="hrc${openCard===c.id?' on':''}" data-hrcard="${esc(c.id)}" aria-expanded="${openCard===c.id}"><strong>${esc(c.name)}</strong><small>${c.kind==='app'?'Application':esc(c.status)}${c.since?' · '+esc(D().nice(c.since)):''}</small>${c.h&&c.h.interview&&c.h.interview.at&&c.h.interview.at.slice(0,10)>=t?`<small class="hriv">Interview ${esc(ivNice(c.h.interview.at))}</small>`:''}</button>${openCard===c.id?panel(c):''}`).join('')||'<p class="note" style="margin:0">Nobody here</p>'}</div>`).join('')}</div>${rjHTML}`;
  const nb=el.querySelector('.hrboard');if(nb)nb.scrollLeft=sl}
 // ---------- recruiter handoff notes on application cards ----------
 function renderHandoff(){const S=D().S;(S.applications||[]).forEach(r=>{const l=(S.leads||[]).find(x=>x.id===r.id);if(!l)return;
@@ -134,8 +143,18 @@ function render(view){try{const d=D();if(!d||!d.S||!d.S.loaded)return;addCss();s
  if(view==='apps'){renderBoard();renderHandoff()}
  if(view==='profile')renderNotes();
  if(view==='team')renderClock();else clearInterval(tick)}catch(e){console.error('hr',e)}}
-document.addEventListener('click',async e=>{try{const t=e.target.closest('[data-hrcard],[data-hrstage],[data-hrsched],[data-hrivsave],[data-hrivx],[data-hrnadd],[data-hrdel],[data-hrclock]');if(!t)return;const v=D().view;
- if(t.dataset.hrcard){openCard=openCard===t.dataset.hrcard?'':t.dataset.hrcard;schedFor='';renderBoard();return}
+document.addEventListener('click',async e=>{try{const t=e.target.closest('[data-hrrej],[data-hrrejok],[data-hrrejx],[data-hrunrej],[data-hrcard],[data-hrstage],[data-hrsched],[data-hrivsave],[data-hrivx],[data-hrnadd],[data-hrdel],[data-hrclock]');if(!t)return;const v=D().view;
+ if(t.dataset.hrcard){openCard=openCard===t.dataset.hrcard?'':t.dataset.hrcard;schedFor='';rejFor='';renderBoard();return}
+ if(t.dataset.hrrej){rejFor=rejFor===t.dataset.hrrej?'':t.dataset.hrrej;schedFor='';renderBoard();const i=document.getElementById('hrRjR');if(i)i.focus();return}
+ if(t.dataset.hrrejx!=null){rejFor='';renderBoard();return}
+ if(t.dataset.hrrejok){const id=t.dataset.hrrejok,c=cards().find(x=>x.id===id);if(!c)return;const old=H.hiring[id]||{},why=((document.getElementById('hrRjR')||{}).value||'').trim().slice(0,120),sms=!!t.dataset.sms&&c.phone;
+  const v={...old,id,stage:'rejected',rejectedFrom:c.stage==='rejected'?(old.rejectedFrom||'applied'):c.stage,rejectedAt:Date.now(),reason:why,updatedAt:Date.now(),by:who()};if(sms)v.noThanksAt=Date.now();
+  if(document.activeElement)document.activeElement.blur();
+  if(!await put('hiring',id,v))return;rejFor='';openCard='';renderBoard();D().alertsRefresh&&D().alertsRefresh();
+  D().toast(c.name+' moved to Rejected',async()=>{const o=H.hiring[id]||{},b=SN[o.rejectedFrom]?o.rejectedFrom:'applied',w={...o,stage:b,updatedAt:Date.now(),by:who()};delete w.rejectedAt;delete w.reason;delete w.rejectedFrom;if(await put('hiring',id,w))renderBoard();D().alertsRefresh&&D().alertsRefresh()});
+  if(sms){const a=document.createElement('a');a.href=smsTo(c.phone,noThx(c));a.style.display='none';document.body.appendChild(a);a.click();a.remove()}return}
+ if(t.dataset.hrunrej){const id=t.dataset.hrunrej,o=H.hiring[id]||{},b=SN[o.rejectedFrom]?o.rejectedFrom:'applied',w={...o,id,stage:b,updatedAt:Date.now(),by:who()};delete w.rejectedAt;delete w.reason;delete w.rejectedFrom;
+  if(await put('hiring',id,w))D().toast('Back in '+SN[b]);renderBoard();D().alertsRefresh&&D().alertsRefresh();return}
  if(t.dataset.hrstage){const [id,st]=t.dataset.hrstage.split('|'),old=H.hiring[id]||{};if(old.stage===st)return;
   if(await put('hiring',id,{...old,id,stage:st,updatedAt:Date.now(),by:who()}))D().toast('Moved to '+SN[st]);renderBoard();return}
  if(t.dataset.hrsched){schedFor=schedFor===t.dataset.hrsched?'':t.dataset.hrsched;renderBoard();const i=document.getElementById('hrIvDate');if(i)i.focus();return}

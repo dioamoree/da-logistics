@@ -59,6 +59,8 @@ a{color:var(--gold)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:13px;background:linear-gradient(160deg,#f3d77a,#d4af37 55%,#b8901f);color:#0b0b0b;font:700 15px/1.1 Inter,sans-serif;cursor:pointer;text-decoration:none;text-align:center;box-shadow:0 6px 18px rgba(212,175,55,.22),inset 0 1px 0 rgba(255,255,255,.4)}
 .btn.ghost{background:rgba(212,175,55,.06);color:var(--gold2);border:1px solid rgba(212,175,55,.42);box-shadow:none}
 .btn.sm{min-height:38px;padding:0 12px;font-size:13.5px;border-radius:11px}
+.rjgrp{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}.rjgrp>summary{cursor:pointer;font-weight:700;color:var(--soft);padding:10px 2px;min-height:44px;display:flex;align-items:center;gap:8px}.rjgrp>summary .n{font-size:12px;opacity:.8}.rjgrp .li{opacity:.85}
+.rjf{margin-top:8px;padding:10px;border:1px solid rgba(255,138,128,.35);border-radius:12px;background:rgba(255,138,128,.05)}.rjf input{width:100%;box-sizing:border-box}
 .btn.bad{background:linear-gradient(160deg,#5c1c15,#33100c);color:#ffd9d4;border:1px solid rgba(255,138,128,.55);box-shadow:none}
 .btn.block{display:flex;width:100%}
 .btn:disabled{opacity:.5;cursor:default}
@@ -321,12 +323,12 @@ const ago=t=>{if(!t)return'a while ago';const m=Math.round((Date.now()-t)/6e4);r
 const fm=v=>(v<0?'−':'')+'$'+Math.abs(+v||0).toLocaleString('en-US',{maximumFractionDigits:0});
 const fm2=v=>(v<0?'−':'')+'$'+Math.abs(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const sms=(p,b)=>`sms:${dig(p)}?&body=${encodeURIComponent(b)}`;
-const STAGES=[['applied','Applied'],['called','Called'],['interview','Interview'],['docs','Docs'],['training','Training'],['hired','Hired']],SN=Object.fromEntries(STAGES),SR=Object.fromEntries(STAGES.map((s,i)=>[s[0],i]));
+const STAGES=[['applied','Applied'],['called','Called'],['interview','Interview'],['docs','Docs'],['training','Training'],['hired','Hired']],SN=Object.fromEntries(STAGES),SR=Object.fromEntries(STAGES.map((s,i)=>[s[0],i]));SN.rejected='Rejected';SR.rejected=-1;
 const DOCS=[['license','License'],['platePhoto','Plate photo'],['insurance','Insurance'],['contract','Contract'],['w9','W-9']];
 const TEAMX=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'],KONNOR='5203702162',KEMAIL='konnorcleveland@gmail.com';
 const GONE=['Fired','Quit','Inactive','Former','Blacklisted'];
 const S={apps:[],drv:[],hire:{},notes:{},clock:{},hours:[],stats:null,tasks:[],cards:{},crew:{},anns:[],inc:[],incf:{},checks:[],exits:{},pulse:[]};
-let ME='',ROLE=null,VIEWAS=false,creating=false,unsub=[],PAGE='home',openId='',stF='',dF='',tick=null,READY={},drSort='avg',rcSort='hires',rcView='cards';
+let rejFor='',ME='',ROLE=null,VIEWAS=false,creating=false,unsub=[],PAGE='home',openId='',stF='',dF='',tick=null,READY={},drSort='avg',rcSort='hires',rcView='cards';
 const DRAFT={};
 const toast=t=>{if(window.DX&&DX.toast)DX.toast(t);else{let b=document.querySelector('.dx-toast');if(!b){b=document.createElement('div');b.className='dx-toast';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),2600)}};
 const dv=(k,d)=>DRAFT[k]!=null?DRAFT[k]:(d==null?'':d);
@@ -389,11 +391,11 @@ const portalLink=d=>d&&d.portal&&/^[A-Za-z0-9]{20,40}$/.test(d.portal)?new URL('
 const meFirst=()=>first(ROLE&&ROLE.name)||'HR';
 const goneRank=d=>d.status==='Blacklisted'?2:current(d)?0:1;
 // Everyone in hiring: applications (merged with their applicant driver record) + Applicant/Trial drivers.
-function cards(){const out=[],used=new Set();
+function cards(all){const out=[],used=new Set(),rj=(h,d)=>h.stage==='rejected'&&!(d&&['Trial','Active'].includes(d.status));
  S.apps.forEach(a=>{const d=S.drv.find(x=>x.appId===a.id);if(d)used.add(d.id);if(d&&!current(d))return;const hid=S.hire[a.id]||!d||!S.hire[d.id]?a.id:d.id,h=S.hire[hid]||{};
-  let stage=h.stage||'applied';if(d&&d.status==='Applicant'&&SR[stage]<3)stage='docs';if(d&&d.status==='Trial'&&SR[stage]<4)stage='training';if(d&&d.status==='Active')stage='hired';
+  let stage=h.stage||'applied';if(d&&d.status==='Applicant'&&SR[stage]<3)stage='docs';if(d&&d.status==='Trial'&&SR[stage]<4)stage='training';if(d&&d.status==='Active')stage='hired';if(rj(h,d))stage='rejected';
   out.push({id:hid,appId:a.id,kind:'app',a,d,name:a.name||(d&&d.name),phone:a.phone||(d&&d.phone)||'',email:a.email||(d&&d.email)||'',stage,h,at:a.at,since:a.at?ymd(a.at):'',info:[a.zip&&'ZIP '+a.zip,a.vehicle,a.days].filter(Boolean).join(' · ')})});
- S.drv.filter(d=>!used.has(d.id)&&['Applicant','Trial'].includes(d.status)).forEach(d=>{const h=S.hire[d.id]||{};out.push({id:d.id,appId:d.appId||'',kind:'drv',d,name:d.name,phone:d.phone||'',email:d.email||'',stage:h.stage||(d.status==='Trial'?'training':'docs'),h,at:ms(d.app&&d.app.received)||pd(d.start||'2026-01-01').getTime(),since:(d.app&&d.app.received)||d.start||'',info:d.status==='Trial'?'On trial':'Applicant'})});return out}
+ S.drv.filter(d=>!used.has(d.id)&&['Applicant','Trial'].includes(d.status)).forEach(d=>{const h=S.hire[d.id]||{};out.push({id:d.id,appId:d.appId||'',kind:'drv',d,name:d.name,phone:d.phone||'',email:d.email||'',stage:rj(h,d)?'rejected':h.stage||(d.status==='Trial'?'training':'docs'),h,at:ms(d.app&&d.app.received)||pd(d.start||'2026-01-01').getTime(),since:(d.app&&d.app.received)||d.start||'',info:d.status==='Trial'?'On trial':'Applicant'})});return all?out:out.filter(c=>c.stage!=='rejected')}
 const docN=d=>d?DOCS.filter(([k])=>!!d[k]).length:0;
 const isReady=c=>c.d&&c.d.status==='Applicant'&&docN(c.d)===DOCS.length;
 const clockId=()=>String(ROLE.clockName||ROLE.name||ME).replace(/[^A-Za-z0-9]+/g,'_');
@@ -431,7 +433,7 @@ function hirePanel(c){const k=c.id,iv=c.h.interview||{},kind=iv.kind||(iv.place?
   <div class="row">${callB(c.phone)}${textB(c.phone,T.first(c))}${mailB(c.email,'Your D.A. Logistics application')}</div>
   ${!c.phone&&!c.email?'<p class="note">No phone or email on the application.</p>':''}
   <h4>Stage</h4><div class="chips wr">${STAGES.map(([s,l])=>`<button type="button" class="chip" data-stage="${e(k)}|${s}" aria-pressed="${c.stage===s}">${l}</button>`).join('')}</div>
-  ${c.stage==='hired'?'<p class="note" style="margin:0">Konnor approves new drivers in the app. This just tracks your side.</p>':''}
+  ${c.stage==='hired'?'<p class="note" style="margin:0">Konnor approves new drivers in the app. This just tracks your side.</p>':`<div class="row wr" style="margin-top:8px"><button type="button" class="btn sm ghost rjb" data-rej="${e(k)}" aria-expanded="${rejFor===k}">✕ Rejected</button></div>${rejFor===k?rejForm(c):''}`}
   <h4>Interview</h4>
   <div class="g2 wr"><label>Day<input type="date" id="ivD" data-k="ivD:${e(k)}" value="${e(dv('ivD:'+k,(iv.at||'').slice(0,10)))}" min="${today()}"></label><label>Time<input type="time" id="ivT" data-k="ivT:${e(k)}" value="${e(dv('ivT:'+k,(iv.at||'').slice(11,16)))}" step="900"></label></div>
   <div class="g2 wr" style="margin-top:8px"><label>How<select id="ivK" data-k="ivK:${e(k)}">${[['phone','By phone'],['person','In person'],['video','Video call']].map(([v,l])=>`<option value="${v}"${dv('ivK:'+k,kind)===v?' selected':''}>${l}</option>`).join('')}</select></label><label>Where (optional)<input id="ivP" data-k="ivP:${e(k)}" maxlength="80" placeholder="Address or link" value="${e(dv('ivP:'+k,kind==='phone'?'':iv.place&&!/^(In person|Video call)$/.test(iv.place)?iv.place:''))}"></label></div>
@@ -445,6 +447,9 @@ function hirePanel(c){const k=c.id,iv=c.h.interview||{},kind=iv.kind||(iv.place?
   <div class="wr"><textarea id="hnText" data-k="hn:${e(k)}" maxlength="500" placeholder="Add a note about ${e(first(c.name)||'them')}">${e(dv('hn:'+k))}</textarea><div class="row" style="margin-top:6px"><button type="button" class="btn sm ghost" data-hnote="${e(k)}">Add note</button></div></div>
   ${(c.h.log||[]).length?`<h4>History</h4>${c.h.log.slice(-6).reverse().map(l=>`<p class="note" style="margin:2px 0">• ${e(l.t)} · ${e(nice(ymd(l.at)))}${l.by?' · '+e(l.by):''}</p>`).join('')}`:''}
  </div>`}
+const NOTHX=c=>`Hi ${first(c.name)}, it's ${meFirst()} with D.A. Logistics. Thank you for applying and for your time. We've decided to move forward with other applicants right now, but we wish you the best!`;
+function rejForm(c){const k=c.id;return`<div class="rjf"><label>Reason (optional)<input id="rjR" data-k="rj:${e(k)}" maxlength="120" placeholder="e.g. No-show twice, no car, not a fit" value="${e(dv('rj:'+k))}"></label>
+  <div class="row wr" style="margin-top:8px"><button type="button" class="btn sm bad" data-rejok="${e(k)}">Mark rejected</button>${c.phone?`<a class="btn sm ghost" data-rejok="${e(k)}" href="${e(sms(c.phone,NOTHX(c)))}">${SVG.text}Reject + text no-thanks</a>`:''}<button type="button" class="btn sm ghost" data-rejx="1">Cancel</button></div></div>`}
 const EXITR=[['quit','Quit'],['no-show','No-show'],['fired','Fired'],['blacklisted','Blacklisted'],['moved','Moved away'],['other','Other']];
 function exitHTML(d){const x=S.exits[d.id]||{},k=f=>'ex:'+d.id+':'+f,def=d.status==='Blacklisted'?'blacklisted':d.status==='Fired'?'fired':d.status==='Quit'?'quit':'other';
  return`<h4>Exit notes${x.at?' <span class="pill">saved</span>':''}</h4>${d.reason?`<p class="note" style="margin:0 0 6px">From Konnor's file: ${e(d.reason)}${d.endDate?' · ended '+e(nice(d.endDate)):''}</p>`:''}
@@ -510,10 +515,14 @@ function render(){if(!ROLE)return;const t=today(),nl=nowLocal(),C=cards(),wk=Dat
  setHTML('stFilter',[['','All'],...STAGES].map(([k,l])=>`<button type="button" class="chip" data-st="${k}" aria-pressed="${stF===k}">${l}<span class="n">${k?C.filter(c=>c.stage===k).length:C.length}</span></button>`).join(''));
  $('hcount').textContent=L?C.length+' '+(C.length===1?'person':'people'):'';
  setHTML('hList',!L?skel(4):HL.map(c=>`<div class="li tap" role="button" tabindex="0" data-open="${e(c.id)}" aria-expanded="${openId===c.id}"><span class="av">${e(ini(c.name))}</span><div class="grow"><b>${e(c.name)}</b><small>${c.kind==='app'?'Application':'Driver'}${c.since?' · '+e(nice(c.since)):''}${c.info?' · '+e(c.info):''}</small>${c.h.interview&&c.h.interview.at&&c.h.interview.at>=t?`<small style="color:var(--gold2)">📅 ${e(ivNice(c.h.interview.at))}</small>`:''}</div><span class="pill ${c.stage==='hired'?'ok':c.stage==='applied'?'bad':'gold'}">${e(SN[c.stage]||c.stage)}</span><span class="chev">›</span></div>${openId===c.id?hirePanel(c):''}`).join('')||(C.length?empty('🔎','Nobody matches','<br>Try another stage or clear the search.'):empty('📭','No applicants yet','<br>New applications from the apply page land here.')));
+ {const RJ=L?cards(true).filter(c=>c.stage==='rejected').sort((a,b)=>(b.h.rejectedAt||0)-(a.h.rejectedAt||0)):[],g=$('hRej');let box=g;if(!box){box=document.createElement('details');box.id='hRej';box.className='rjgrp';$('hList').after(box)}
+  box.hidden=!RJ.length||!!stF&&stF!=='rejected';if(stF==='rejected')box.open=true;
+  const inner=`<summary>Rejected <span class="n">${RJ.length}</span></summary>${RJ.map(c=>`<div class="li"><span class="av off">${e(ini(c.name))}</span><div class="grow"><b>${e(c.name)}</b><small>Rejected${c.h.rejectedAt?' '+e(nice(ymd(c.h.rejectedAt))):''}${c.h.reason?' · '+e(c.h.reason):''}${c.h.noThanksAt?' · texted':''}</small></div><div class="acts">${c.phone&&!c.h.noThanksAt?textB(c.phone,NOTHX(c),'No-thanks'):''}<button type="button" class="btn sm ghost" data-unrej="${e(c.id)}">Undo</button></div></div>`).join('')}`;
+  if(box.dataset.h!==inner){const op=box.open;box.innerHTML=inner;box.open=op;box.dataset.h=inner}}
  $('qN').textContent=uncalled.length||'';$('qN').hidden=!uncalled.length;
  setHTML('queue',!L?skel(2):uncalled.map(c=>{const w=c.since?dgap(c.since,t):0,tries=(c.h.tries||0);return`<div class="li"><div class="grow"><b>${e(c.name)}</b><small>${c.phone?e(c.phone):'No phone'} · ${w?'waiting '+w+' day'+(w===1?'':'s'):'applied today'}${tries?' · '+tries+' tr'+(tries===1?'y':'ies'):''}</small></div><span class="pill ${w>=2?'bad':'gold'}">${w>=2?'Late':'New'}</span></div><div class="row" style="margin:0 0 10px">${callB(c.phone)}${textB(c.phone,T.first(c))}<button type="button" class="btn sm wr" data-called="${e(c.id)}">Called ✓</button><button type="button" class="btn sm ghost wr" data-noans="${e(c.id)}">No answer</button></div>`}).join('')||empty('🎉','Everyone has been called','<br>Nice work.'));
  const mx=Math.max(1,...STAGES.map(([s])=>C.filter(c=>c.stage===s).length));
- setHTML('pipe',STAGES.map(([s,l])=>{const n=C.filter(c=>c.stage===s).length;return`<div class="hb"><span class="lb">${l}</span><span class="tr"><i style="width:${n/mx*100}%"></i></span><span class="ct">${n}</span></div>`}).join(''));
+ setHTML('pipe',STAGES.map(([s,l])=>{const n=C.filter(c=>c.stage===s).length;return`<div class="hb"><span class="lb">${l}</span><span class="tr"><i style="width:${n/mx*100}%"></i></span><span class="ct">${n}</span></div>`}).join('')+(()=>{const n=L?cards(true).filter(c=>c.stage==='rejected').length:0;return n?`<div class="hb rj"><span class="lb">Rejected</span><span class="tr"><i style="width:${Math.min(100,n/mx*100)}%;background:rgba(255,138,128,.55)"></i></span><span class="ct">${n}</span></div>`:''})());
  // ---------- drivers ----------
  const dq=($('dSearch').value||'').trim().toLowerCase(),ds=$('dSort').value;
  const DF=[['','All',drvAll],['missing','Missing paperwork',paper],['Applicant','Applicants',drvAll.filter(d=>d.status==='Applicant')],['Trial','Trial',drvAll.filter(d=>d.status==='Trial')],['Active','Active',drvAll.filter(d=>d.status==='Active')],['former','Former',former]];
@@ -678,7 +687,7 @@ function suggestions(St,PS){const out=[],o=St.ops||{},W=o.weeks||[],lw=W[W.lengt
  if(!out.length)out.push(['good','✅','Everything looks healthy. Keep calling new applicants fast.']);return out}
 function weeklyReport(St,PS,sg){const t=today(),C=cards(),wk=Date.now()-7*864e5,o=St&&St.ops||{},W=o.weeks||[],lw=W[W.length-2]||{},f=St&&St.funnel||{};
  const L=[`D.A. Logistics — HR weekly report (week of ${nice(mon(t))})`,'','HIRING',
-  `• New applicants (7 days): ${S.apps.filter(a=>a.at>wk).length}`,`• Not called yet: ${C.filter(c=>c.stage==='applied').length}`,`• Interviews coming: ${C.filter(c=>c.h.interview&&c.h.interview.at&&c.h.interview.at>=t).length}`,`• Ready for you to approve: ${C.filter(isReady).map(c=>c.name).join(', ')||'none'}`,
+  `• New applicants (7 days): ${S.apps.filter(a=>a.at>wk).length}`,`• Not called yet: ${C.filter(c=>c.stage==='applied').length}`,`• Rejected (7 days): ${cards(true).filter(c=>c.stage==='rejected'&&(c.h.rejectedAt||0)>wk).length}`,`• Interviews coming: ${C.filter(c=>c.h.interview&&c.h.interview.at&&c.h.interview.at>=t).length}`,`• Ready for you to approve: ${C.filter(isReady).map(c=>c.name).join(', ')||'none'}`,
   '','DRIVERS',`• On the team: ${S.drv.filter(current).length} · missing paperwork: ${S.drv.filter(d=>missing(d).length).length}`,`• Open incidents: ${S.inc.filter(x=>x.status==='open').length}`,
   St?`• Last week: ${lw.pk||0} packages, ${pc(lw.ndRate)} not delivered, ${pc(lw.showRate)} show-up, ${lw.drivers||0} drivers`:'',
   St?`• At risk: ${(St.drivers||[]).filter(d=>(d.flags||[]).length).map(d=>d.name).join(', ')||'nobody'}`:'',
@@ -713,7 +722,7 @@ function renderIns(){const St=S.stats,PS=pulseStats();
   ${peopleHTML(X)}
  </div><div class="col">
   ${moodHTML(PS)}
-  <div class="card" id="secHire"><h3>Hiring funnel</h3>${hbars(funnel,v=>String(v))}
+  <div class="card" id="secHire"><h3>Hiring funnel</h3>${hbars(funnel,v=>String(v))}${f.rejected?`<p class="note" style="margin:6px 0 0">${f.rejected} rejected (kept out of the funnel's next steps)</p>`:''}
    <div class="ik" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${f.timeToHire!=null?e(f.timeToHire)+' d':'–'}</b><span>Days from apply to start</span></div><div><b>${f.active30&&f.active30.base?pc(f.active30.rate):'–'}</b><span>Still driving after 30 days${f.active30&&f.active30.base?' ('+f.active30.kept+'/'+f.active30.base+')':''}</span></div><div><b>${f.active14&&f.active14.base?pc(f.active14.rate):'–'}</b><span>Still driving after 14 days</span></div><div><b>${e(f.last30||0)}</b><span>Applied in 30 days</span></div></div>
    ${X.response?`<h4>Response times</h4><p class="note" style="margin:0">Driver message → team reply: <b>${X.response.msgMedianMin!=null?e(X.response.msgMedianMin)+' min':'–'}</b> median (${e(X.response.msgN)}) · Applicant → first contact: <b>${X.response.appMedianH!=null?e(X.response.appMedianH)+' h':'–'}</b> median (${e(X.response.appN)})</p>`:''}
    ${(X.quality||[]).length?`<h4>Hire quality by source</h4><div class="tw"><table class="dt"><thead><tr><th>Source</th><th class="n">Hires</th><th class="n">Tenure</th><th class="n">Avg/day</th><th class="n">Not del.</th></tr></thead><tbody>${X.quality.map(q=>`<tr><td>${e(q.src)}</td><td class="n">${e(q.hires)}</td><td class="n">${e(q.tenure)} d</td><td class="n">${e(q.avg)}</td><td class="n">${pc(q.nd)}</td></tr>`).join('')}</tbody></table></div>`:''}
@@ -772,8 +781,16 @@ document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='rcSort'){r
 function openPerson(pg,id){openId=id;if(pg==='drivers')dF='';if(pg==='hiring')stF='';showPage(pg,true);render();
  requestAnimationFrame(()=>{const r=document.querySelector(`#${pg==='hiring'?'hList':'dList'} [data-open="${CSS.escape(id)}"]`);if(r)r.scrollIntoView({block:'start',behavior:'smooth'})})}
 document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.li.tap[role=button]')){ev.preventDefault();ev.target.click()}});
-const SEL='[data-st],[data-df],[data-open],[data-stage],[data-iv],[data-ivclear],[data-note],[data-hnote],[data-called],[data-noans],[data-noshow],[data-flag],[data-find],[data-go],[data-drsort],[data-rcview],[data-jump],[data-copyrep],[data-rate],[data-score],[data-task],[data-crew],[data-incf],[data-ann],[data-annx],[data-anned],[data-check],[data-exit],#tSize [data-t],#clkBtn';
+const SEL='[data-rej],[data-rejok],[data-rejx],[data-unrej],[data-st],[data-df],[data-open],[data-stage],[data-iv],[data-ivclear],[data-note],[data-hnote],[data-called],[data-noans],[data-noshow],[data-flag],[data-find],[data-go],[data-drsort],[data-rcview],[data-jump],[data-copyrep],[data-rate],[data-score],[data-task],[data-crew],[data-incf],[data-ann],[data-annx],[data-anned],[data-check],[data-exit],#tSize [data-t],#clkBtn';
 document.addEventListener('click',async ev=>{const t=ev.target.closest(SEL);if(!t)return;
+ if(t.dataset.rej){rejFor=rejFor===t.dataset.rej?'':t.dataset.rej;render();const i=$('rjR');if(i)i.focus();return}
+ if(t.dataset.rejx){rejFor='';render();return}
+ if(t.dataset.rejok){const id=t.dataset.rejok,o=S.hire[id]||{},c=cards(true).find(x=>x.id===id),why=String(dv('rj:'+id)||'').trim().slice(0,120);if(!c)return;
+  const v={...o,id,stage:'rejected',rejectedFrom:c.stage==='rejected'?(o.rejectedFrom||'applied'):c.stage,rejectedAt:Date.now(),reason:why,updatedAt:Date.now(),by:who(),log:logged(o,'Rejected'+(why?': '+why:''))};
+  if(t.tagName==='A')v.noThanksAt=Date.now();
+  if(await put('hiring/'+id,v)){delete DRAFT['rj:'+id];rejFor='';if(openId===id)openId='';toast(c.name+' moved to Rejected · Undo is in the Rejected list');render()}return}
+ if(t.dataset.unrej){const id=t.dataset.unrej,o=S.hire[id]||{},back=o.rejectedFrom&&SN[o.rejectedFrom]&&o.rejectedFrom!=='rejected'?o.rejectedFrom:'applied';const v={...o,id,stage:back,updatedAt:Date.now(),by:who(),log:logged(o,'Undo reject → '+SN[back])};delete v.rejectedAt;delete v.reason;delete v.rejectedFrom;
+  if(await put('hiring/'+id,v)){toast('Back in '+SN[back]);render()}return}
  if(t.dataset.st!=null){stF=t.dataset.st;render();return}
  if(t.dataset.df!=null){dF=t.dataset.df;if(PAGE!=='drivers')showPage('drivers',true);render();return}
  if(t.dataset.drsort){drSort=t.dataset.drsort;renderIns();return}

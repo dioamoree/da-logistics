@@ -74,14 +74,14 @@ function funnel(S,t){
  const apps=S.applications||[],H={};HIRE.forEach(h=>H[h.id]=h);
  const order=['applied','called','interview','docs','training','hired'],rank=s=>Math.max(0,order.indexOf(s||'applied'));
  const linked=id=>S.drivers.find(d=>d.appId===id);
- const people=apps.map(a=>{const d=linked(a.id),h=H[a.id]||(d&&H[d.id])||{};let r=rank(h.stage);if(d&&['Trial','Active'].includes(d.status))r=5;else if(d&&d.status==='Applicant')r=Math.max(r,3);
-  return{at:ms(a.at),r,iv:!!(h.interview&&h.interview.at),d}});
+ const people=apps.map(a=>{const d=linked(a.id),h=H[a.id]||(d&&H[d.id])||{},rj=h.stage==='rejected'&&!(d&&['Trial','Active'].includes(d.status));let r=rank(rj?h.rejectedFrom:h.stage);if(d&&['Trial','Active'].includes(d.status))r=5;else if(d&&d.status==='Applicant')r=Math.max(r,3);
+  return{at:ms(a.at),r,rj,iv:!!(h.interview&&h.interview.at),d}});
  const n=k=>people.filter(p=>p.r>=k||(k===2&&p.iv)).length;
  const hiredDrv=S.drivers.filter(d=>d.start&&d.status!=='Applicant');
  const still=days=>{const base=hiredDrv.filter(d=>d.start<=add(t,-days));return{base:base.length,kept:base.filter(d=>['Trial','Active'].includes(d.status)).length,rate:pct(base.filter(d=>['Trial','Active'].includes(d.status)).length,base.length)}};
  const tth=people.filter(p=>p.d&&p.d.start&&p.at).map(p=>gap(new Date(p.at).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}),p.d.start)).filter(x=>x>=0);
  const last30=people.filter(p=>p.at>=Date.now()-30*864e5).length;
- return{applicants:apps.length,last30,contacted:n(1),interviewed:n(2),docs:n(3),hired:Math.max(n(5),0),drivers:hiredDrv.length,
+ return{applicants:apps.length,rejected:people.filter(p=>p.rj).length,last30,contacted:n(1),interviewed:n(2),docs:n(3),hired:Math.max(n(5),0),drivers:hiredDrv.length,
   active14:still(14),active30:still(30),timeToHire:tth.length?r1(tth.reduce((a,b)=>a+b,0)/tth.length):null}}
 
 // Recruiters: everything HR needs to coach them (read-only on the HR side). Commission totals come from the app's recEarn().

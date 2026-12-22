@@ -63,7 +63,7 @@ export function mountDriverExtras(ctx){
 
  // ---------- Home: announcements, boost, document reminders ----------
  const top=mk(ctx.home,'dxTop','top');
- function rTop(){if(!top)return;const hid=ls.get('dxHid',[]),A=st.ann||{},items=(A.items||[]).filter(x=>x&&x.text&&!hid.includes(x.id)).slice(0,5);
+ function rTop(){if(!top)return;const hid=ls.get('dxHid',[]),A=st.ann||{},items=(A.items||[]).filter(x=>x&&x.text&&!hid.includes(x.id)&&!(x.expires&&x.expires<today())).slice(0,5);
   const b=A.boost&&+A.boost.amount>0&&(!A.boost.until||A.boost.until>=today())?A.boost:null;
   const ex=expiring(P);
   top.innerHTML=items.map(x=>`<div class="dxann" data-ann="${esc(x.id)}"><span>📣</span><p>${esc(x.text)}</p><button type="button" aria-label="Hide" data-dx="hide" data-id="${esc(x.id)}">×</button></div>`).join('')+

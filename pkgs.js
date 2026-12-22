@@ -80,7 +80,7 @@ async function setRange(dt,drv,a,b,every){const id=every?'default':dt,cur=st.ran
 
 // ---------- number pad (CEO warehouse scanner only)
 const padOn=()=>ls.get('pkg:num',true),autoOn=()=>ls.get('pkg:auto',false);
-function afterScan(t,ctx){ctx=ctx||{};const mode=ctx.mode||(($('#whUI')||{}).dataset||{}).mode||'in';if(!padOn()||!['in','as'].includes(mode))return;
+function afterScan(t,ctx){ctx=ctx||{};window.DAVOICE&&DAVOICE.scanned(t,ctx&&ctx.dt);const mode=ctx.mode||(($('#whUI')||{}).dataset||{}).mode||'in';if(!padOn()||!['in','as'].includes(mode))return;
  const dt=ctx.dt||today(),v=intakeOf(dt)[t];if(mode==='as'&&v&&numOK(v.num))return;if(st.pad&&st.pad.t===t)return;
  st.seen[dt+'|'+t]=1;if(st.pad)commitOrDrop();st.pad={t,dt,mode,v:'',sug:'',ocr:'busy'};padPaint();ocr(t)}
 function commitOrDrop(){const p=st.pad;if(p&&p.v.length>=3)saveNum(p,p.v,true);st.pad=null;padPaint()}

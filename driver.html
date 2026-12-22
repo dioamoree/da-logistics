@@ -704,7 +704,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  await scanLoad();
- $('app').hidden=false;tabsOn();render();if(!P.gone){mountDX();mountDO();mountB4()}})();
+ $('app').hidden=false;tabsOn();render();if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv()}})();
 let DO=null;
 async function mountDO(){try{const m=await import('./drvops.js?v=1');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DO)return DO.refresh(P);
@@ -713,8 +713,11 @@ let B4M=null;
 async function mountB4(){try{const m=await import('./b4drv.js?v=1');
  if(B4M)return B4M.refresh(P);
  B4M=m.mountB4({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),train:$('train'),readOnly:RO||document.body.classList.contains('viewas')});renderToday()}catch(x){console.error('b4',x)}}
+let PLM=null;
+async function mountPulseDrv(){if(P&&P.gone)return;try{const m=await import('./pulsedrv.js?v=1');if(PLM)return PLM.refresh(P);
+ PLM=m.mountPulse({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('pulse',x)}}
 let DXM=null;
-async function mountDX(){try{const m=await import('./drvx.js?v=1');
+async function mountDX(){try{const m=await import('./drvx.js?v=2');
  const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DXM)return DXM.refresh(P);
  DXM=m.mountDriverExtras({fs,P,key,fb:{doc,getDoc,setDoc,addDoc,collection,serverTimestamp},today:()=>azDay(0),

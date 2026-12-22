@@ -35,7 +35,8 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 .sclist2{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:4px 0}.sclist2 span{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.sclist2 span.dup{border-color:var(--bad);color:var(--bad)}.sclist2 span.und{text-decoration:line-through;opacity:.7}
 .pktiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}@media(max-width:520px){.pktiles{grid-template-columns:repeat(6,1fr)}.pktiles>div{grid-column:span 2}.pktiles>div:nth-child(n+4){grid-column:span 3}}.pktiles div{padding:8px 4px;border-radius:10px;border:1px solid var(--line);text-align:center;background:rgba(255,255,255,.02)}.pktiles b{display:block;font:700 20px/1.1 'Space Grotesk',sans-serif;color:var(--gold)}.pktiles span{font-size:10.5px;color:var(--soft)}.pktiles .warn b{color:#f3d77a}.pktiles .bad b{color:var(--bad)}
 .pk{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:3px 7px;border-radius:7px;border:1px solid var(--line)}.whwhy{margin:0 0 10px}.whwhy>div{display:flex;flex-wrap:wrap;gap:6px}.chipq{border:1px solid rgba(255,138,128,.45);background:rgba(255,138,128,.07);color:#ffd2cc;border-radius:99px;padding:8px 12px;font:600 13px/1 inherit;cursor:pointer}.chipq.ghost{border-color:var(--line);color:var(--soft);background:transparent}button.pk{background:transparent;cursor:pointer}
-.sclist2.pkrows{flex-direction:column;flex-wrap:nowrap;gap:4px}.pkrow{display:grid!important;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;padding:4px 10px!important;border-radius:10px!important}.pkn{font:700 20px/1 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold2,#f3d77a);text-align:right;white-space:nowrap}.pkn.none{color:#555}.pkt{font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sclist2.pkrows{flex-direction:column;flex-wrap:nowrap;gap:4px}.pkwrap{display:flex;gap:6px;align-items:stretch;width:100%}.pkwrap .pkrow{flex:1;min-width:0}.pked{flex:none;width:48px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--gold,#d4af37);font-size:18px;cursor:pointer}
+.pkrow{display:grid!important;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;padding:4px 10px!important;border-radius:10px!important}.pkn{font:700 20px/1 'Space Grotesk',Inter,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold2,#f3d77a);text-align:right;white-space:nowrap}.pkn.none{color:#555}.pkt{font-size:12px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 #whL .scrow{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px}#whL .scrow>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .pk.ok{border-color:rgba(143,227,168,.5);color:#8fe3a8}.pk.due{border-color:rgba(243,215,122,.45);color:#f3d77a}.pk.bad{border-color:rgba(255,138,128,.6);color:#ff8a80}.pk.np{border-color:rgba(255,255,255,.15);color:#a9a49a}.pklegend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
 .tl{list-style:none;margin:6px 0 4px;padding:0 0 0 10px;border-left:2px solid rgba(212,175,55,.35)}.tl li{font-size:13px;margin:4px 0}.tl li span{color:var(--soft);margin-right:6px;font-size:12px}
@@ -80,19 +81,27 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="clients.js?v=20261222a" defer></script>
 <script src="apps.js?v=20261222a" defer></script>
 <script src="recboard.js?v=20261222b" defer></script>
-<script src="hr.js?v=20261222a" defer></script>
+<script src="hr.js?v=20261222b" defer></script>
 <script src="ceo.js?v=20261222a" defer></script>
 <script src="ux.js?v=20261222c" defer></script>
 <script src="pulse.js?v=20261222a" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
 <script src="hiring.js?v=20261222a" defer></script>
-<script src="pkgs.js?v=20261222g" defer></script>
+<script src="hrstats.js?v=2" defer></script>
+<script src="pkgs.js?v=20261222h" defer></script>
 <script src="assign.js?v=7" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=2" defer></script>
+<script src="flow.js?v=1" defer></script>
+<script src="voice.js?v=1" defer></script>
+<script src="syncbadge.js?v=1" defer></script>
+<script src="homecfg.js?v=1" defer></script>
+<script src="cmdk.js?v=1" defer></script>
+<script src="assistant.js?v=1" defer></script>
 <script src="b4.js?v=1" defer></script>
 <script src="ops.js?v=20261222b" defer></script>
 <script src="drvx-admin.js?v=3" defer></script>
+<script src="hrlink.js?v=1" defer></script>
 <script src="da-motion.js?v=1" defer></script>
 <link rel="stylesheet" href="da-theme.css?v=1">
 <script type="module">
@@ -123,7 +132,7 @@ onAuthStateChanged(auth,async u=>{
  // Package scans pile up daily, so only the last 45 days are loaded.
  const since=c=>(c==='scans'||c==='intake')?query(collection(fs,c),where('date','>=',new Date(Date.now()-45*864e5).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}))):collection(fs,c);
  const db={collection:c=>({onSnapshot:(next,err)=>onSnapshot(since(c),q=>next({docs:q.docs.map(x=>({id:x.id,data:()=>dec(x.data())}))}),err)}),
-  doc:p=>({set:v=>setDoc(doc(fs,p),enc(v)),merge:v=>setDoc(doc(fs,p),enc(v),{merge:true}),delete:()=>deleteDoc(doc(fs,p))})};
+  doc:p=>{const T=x=>window.DASYNC?DASYNC.track(x):x;return{set:v=>T(setDoc(doc(fs,p),enc(v))),merge:v=>T(setDoc(doc(fs,p),enc(v),{merge:true})),delete:()=>T(deleteDoc(doc(fs,p)))}}};
  const user={isOwner:async()=>em===OWNER,id:async()=>u.uid,email:em,
   profiles:async ids=>{const all=await getDocs(collection(fs,'users')),o={};all.forEach(x=>{o[x.id]=x.data()});ids.forEach(i=>{if(OLD_IDS[i])o[i]={name:NAMES[OLD_IDS[i]]}});return o},
   signOut:()=>signOut(auth),
@@ -131,7 +140,7 @@ onAuthStateChanged(auth,async u=>{
   dropApp:id=>deleteDoc(doc(fs,'applications/'+id)),
   // Per-person settings (cleared alerts), kept on your own user record so they follow you between devices
   mine:async()=>{try{const x=await getDoc(doc(fs,'users/'+u.uid));return x.exists()?dec(x.data()):{}}catch(e){return{}}},
-  setMine:v=>setDoc(doc(fs,'users/'+u.uid),enc({email:em,name:NAMES[em]||em,...v})),
+  setMine:v=>setDoc(doc(fs,'users/'+u.uid),enc({email:em,name:NAMES[em]||em,...v}),{merge:true}),
   importAll:async(cols,me)=>{const ops=[];Object.entries(cols).forEach(([c,list])=>list.forEach(r=>{const v={...r.data};if(c==='history'&&OLD_IDS[v.by])v.by=me;ops.push([c+'/'+r.id,v])}));
    for(let i=0;i<ops.length;i+=400){const b=writeBatch(fs);ops.slice(i,i+400).forEach(([p,v])=>b.set(doc(fs,p),enc(v)));await b.commit()}return ops.length}};
  window.fbResolve({db,user});
@@ -1202,7 +1211,7 @@ function alerts0(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,h
  S.uploads.filter(u=>!u.status).forEach(u=>{const d=S.drivers.find(x=>x.id===u.driverId);if(d&&!isBL(d))A('Drivers',`<strong>${esc(d.name)}</strong> sent a photo of their ${esc((UPN[u.kind]||'document').toLowerCase())}. <a href="#driver/${encodeURIComponent(d.id)}">Review it</a>`,false)});
  if(repOpen().length)A('Operations',`<strong>${repOpen().length}</strong> driver ${repOpen().length===1?'report is':'reports are'} waiting for approval. <a href="#log">Review</a>`);
  if(S.owner)invList().filter(x=>x.st==='overdue').forEach(x=>A('Money',`<strong>${esc(x.account)}</strong> owes ${money(x.total)} for ${esc(nice(x.w))}–${esc(nice(x.end))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#money" data-jump="invCard">Open invoices</a>`,true));
- if(S.applications.length)A('Drivers',`${S.applications.length===1?'<strong>'+esc(S.applications[0].name||'Someone')+'</strong> sent an application':S.applications.length+' new applications'}. Add or dismiss ${S.applications.length===1?'it':'them'}. <a href="#apps">Open applications</a>`,false);
+ {const AP=liveApps();if(AP.length)A('Drivers',`${AP.length===1?'<strong>'+esc(AP[0].name||'Someone')+'</strong> sent an application':AP.length+' new applications'}. Add or dismiss ${AP.length===1?'it':'them'}. <a href="#apps">Open applications</a>`,false)}
  S.drivers.filter(d=>d.status==='Applicant'&&!/^a_/.test(d.id||'')&&readyOf(d)).forEach(d=>A('Drivers',`<strong>${esc(d.name)}</strong> finished sign-up: ID, plate and agreement are done. Ready to start a trial. <a href="#driver/${esc(d.id)}">Open</a>`));
  S.drivers.forEach(d=>{const c=contractOf(d);if(!isBL(d)&&c&&c.status==='signed'&&d.legalName&&!nameSame(c.signedName,d.legalName))A('Drivers',`<strong>${esc(d.name)}</strong> signed as "${esc(c.signedName)}" but their ID says "${esc(d.legalName)}". <a href="#driver/${esc(d.id)}">Check</a>`,true)});
  S.drivers.filter(d=>d.status==='Applicant').forEach(d=>A('Drivers',d.screen==='passed'?`<strong>${esc(d.name)}</strong> passed screening and is waiting for Konnor's approval. <a href="#drivers">Review</a>`:`New application from <strong>${esc(d.name)}</strong> to screen. <a href="#drivers">Review</a>`));
@@ -1244,7 +1253,8 @@ function confirmPay(list){return new Promise(res=>{const d=$('#cfm'),tot=list.re
  $('#cfmYes').textContent=list.length===1?'Yes, mark paid':'Yes, mark all paid';
  const done=v=>{d.close();$('#cfmYes').onclick=$('#cfmNo').onclick=d.oncancel=null;res(v)};$('#cfmYes').onclick=()=>done(true);$('#cfmNo').onclick=()=>done(false);d.oncancel=e=>{e.preventDefault();done(false)};d.showModal();$('#cfmNo').focus()})}
 let bellWas=null;
-function renderAlerts(al){{const n=S.applications.length,b=$('#appsN'),l=$('#appLinkN'),c=$('#appCount');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}$('#appsBtn')&&$('#appsBtn').setAttribute('aria-label',n?`Applications, ${n} new`:'Applications');if(l)l.textContent=n?`${n} new ${n===1?'application':'applications'} waiting`:'No new applications';if(c)c.textContent=n?`New applications (${n})`:'New applications';$('#appLink')&&$('#appLink').style.setProperty('border-color',n?'var(--goldl)':'')}const n=$('#bellN');if(bellWas!==null&&al.length>bellWas&&!calm.matches)$('#bell svg').animate?.({rotate:['0deg','14deg','-12deg','8deg','-4deg','0deg']},{duration:480,easing:'ease-in-out'});bellWas=al.length;n.hidden=!al.length;n.textContent=al.length;n.classList.toggle('hot',al.some(a=>a.hot));
+const liveApps=()=>S.applications.filter(a=>!(window.DA_HRREJ&&DA_HRREJ(a.id)));
+function renderAlerts(al){{const n=liveApps().length,b=$('#appsN'),l=$('#appLinkN'),c=$('#appCount');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}$('#appsBtn')&&$('#appsBtn').setAttribute('aria-label',n?`Applications, ${n} new`:'Applications');if(l)l.textContent=n?`${n} new ${n===1?'application':'applications'} waiting`:'No new applications';if(c)c.textContent=n?`New applications (${n})`:'New applications';$('#appLink')&&$('#appLink').style.setProperty('border-color',n?'var(--goldl)':'')}const n=$('#bellN');if(bellWas!==null&&al.length>bellWas&&!calm.matches)$('#bell svg').animate?.({rotate:['0deg','14deg','-12deg','8deg','-4deg','0deg']},{duration:480,easing:'ease-in-out'});bellWas=al.length;n.hidden=!al.length;n.textContent=al.length;n.classList.toggle('hot',al.some(a=>a.hot));
  const cats=['Payroll','Money','Operations','Packages','Drivers','Team','Activity'];$('#alertsList').innerHTML=al.length?cats.filter(c=>al.some(a=>a.cat===c)).map(c=>`<h4 class="acat">${c} <span>${al.filter(a=>a.cat===c).length}</span></h4><ul class="alist">${al.filter(a=>a.cat===c).map(a=>`<li class="${a.hot?'hot':''}"><div class="atext">${a.html}</div><button type="button" class="aclr" data-dismiss="${a.key}" aria-label="Clear this alert" title="Clear">×</button></li>`).join('')}</ul>`).join(''):'<p class="muted">Nothing needs attention right now.</p>';
  if(al.cleared)$('#alertsList').insertAdjacentHTML('beforeend',`<p class="note" style="margin:14px 0 0">${al.cleared} cleared ${al.cleared===1?'alert':'alerts'} hidden for now. <button type="button" class="linkbtn" data-undismiss>Show them again</button></p>`)}
 let homeP='month',chartM='profit';
@@ -1403,7 +1413,7 @@ function renderScans(){if(WH.open)try{whPaint()}catch(e){}const el=$('#scanCard'
  const un=P.filter(p=>p.st==='unassigned');
  let res='';if(q.length>=4){const hits=[...new Set([...S.intake.flatMap(r=>Object.keys(r.pk||{}).filter(t=>r.pk[t])),...S.scans.flatMap(s=>(s.items||[]).map(i=>i.t)),...S.undeliv.map(u=>u.tracking)])].filter(t=>t.includes(q)).slice(0,6);
   res=`<div class="scres">${hits.length?hits.map(t=>`<div><button type="button" class="undtrk" data-undcopy="${esc(t)}">${esc(t)}</button><ul class="tl">${pkgTimeline(t).map(e=>`<li><span>${esc(nice(e.dt))} ${esc(tmOf(e.at))}</span>${e.txt}</li>`).join('')}</ul></div>`).join(''):`<p class="note" style="margin:0">No package matching ${esc(q)} in the last 45 days.</p>`}</div>`}
- const nb=p=>{const n=pkNum(p);return`<b class="pkn${n==null?' none':''}">${n==null?'—':'#'+n}</b>`},chip=p=>window.DATRK?`<button type="button" class="pk pkrow ${PST[p.st][1]}" data-trkopen="${esc(p.t)}|${esc(dt)}" title="${esc(PST[p.st][0])}. Tap to edit" aria-label="${esc((pkNum(p)!=null?'#'+pkNum(p)+' ':'')+p.t)}, ${esc(PST[p.st][0])}. Edit">${nb(p)}<span class="pkt">${esc(p.t)}</span></button>`:p.und?`<span class="pk pkrow bad" title="${esc(PST.und[0])}">${nb(p)}<span class="pkt">${esc(p.t)}</span></span>`:`<button type="button" class="pk pkrow ${PST[p.st][1]}" data-pkpick="${esc(p.t)}" title="${esc(PST[p.st][0])}. Tap to mark not delivered">${nb(p)}<span class="pkt">${esc(p.t)}</span></button>`;
+ const nb=p=>{const n=pkNum(p);return`<b class="pkn${n==null?' none':''}">${n==null?'—':'#'+n}</b>`},chip=p=>window.DATRK&&scanOpenId==='_un'&&!p.und?`<span class="pkwrap"><button type="button" class="pk pkrow ${PST[p.st][1]}" data-pkpick="${esc(p.t)}" title="${esc(PST[p.st][0])}. Tap to mark not delivered">${nb(p)}<span class="pkt">${esc(p.t)}</span></button><button type="button" class="pked" data-trkopen="${esc(p.t)}|${esc(dt)}" aria-label="Edit ${esc(p.t)}">✎</button></span>`:window.DATRK?`<button type="button" class="pk pkrow ${PST[p.st][1]}" data-trkopen="${esc(p.t)}|${esc(dt)}" title="${esc(PST[p.st][0])}. Tap to edit" aria-label="${esc((pkNum(p)!=null?'#'+pkNum(p)+' ':'')+p.t)}, ${esc(PST[p.st][0])}. Edit">${nb(p)}<span class="pkt">${esc(p.t)}</span></button>`:p.und?`<span class="pk pkrow bad" title="${esc(PST.und[0])}">${nb(p)}<span class="pkt">${esc(p.t)}</span></span>`:`<button type="button" class="pk pkrow ${PST[p.st][1]}" data-pkpick="${esc(p.t)}" title="${esc(PST[p.st][0])}. Tap to mark not delivered">${nb(p)}<span class="pkt">${esc(p.t)}</span></button>`;
  const pick=pkPick&&P.find(p=>p.t===pkPick&&!p.und);
  const list=(L,key)=>scanOpenId===key?`<div class="sclist2 pkrows">${L.slice().sort(byPkNum).map(chip).join('')||'<span class="note">None</span>'}</div>${pick&&L.includes(pick)?`<div class="whwhy"><p class="note" style="margin:6px 0"><b>${esc(pick.t)}</b>: mark as not delivered? Why?</p><div>${Object.entries(UREASON).map(([k,l])=>`<button type="button" class="chipq" data-pkwhy="${k}">${esc(l)}</button>`).join('')}<button type="button" class="chipq ghost" data-pkwhy="">Cancel</button></div></div>`:''}<div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn ghost sm" data-scancsv="${esc(key)}">Copy list</button>${window.DATRK&&L.some(p=>p.in&&!p.in.np&&(key==='_un'?!p.d:p.d===key))?`<button type="button" class="btn ghost sm" data-pkfull="${esc(key)}" data-pkdt="${esc(dt)}">⛶ Full screen</button>`:''}</div>`:'';
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Package tracker</h3><span class="note">${esc(nice(dt))}</span></div>
@@ -2224,7 +2234,7 @@ window.DA={watch:(c,cb,er)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id
  save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),
  // Partial writes (merge) and raw set/delete for add-ons. Use merge for intake/<date> — set would replace the whole day.
  merge:(p,v)=>db.doc(p).merge(v),setDoc:(p,v)=>db.doc(p).set(v),delDoc:p=>db.doc(p).delete(),undPutBack:(...a)=>undPutBack(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
- today,addDays,parse,nice,money,esc,ratesOn,periodStats,rowCalc,scoreOf,noShows,trialStats,working,isBL,blLast,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R(),section:(id,o)=>daSection(id,o)};
+ today,addDays,parse,nice,money,esc,ratesOn,periodStats,ledger,paydayOf,rowCalc,scoreOf,noShows,trialStats,working,isBL,blLast,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R(),section:(id,o)=>daSection(id,o)};
 
 let profId=null,payDone=null;
 let profFrom='',pgFrom='home',routed=false;
@@ -2240,7 +2250,7 @@ function route(){const v=decodeURIComponent((location.hash||'#home').slice(1));l
  document.querySelectorAll('#teamBtn,#appsBtn,#pkBtn').forEach(a=>{if(a.getAttribute('href')==='#'+(ok==='profile'?'drivers':ok))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
 HUBIC.inbox='<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12.5h5"/>';HUBIC.hr='<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5M17.5 4.5l1.5 1.5 3-3"/>';
 daSection('inbox',{title:'Driver messages',note:'Messages from drivers\' pages. Reply here and they see it on their page.',tile:{label:'Messages',num:()=>{const u=window.DA_OPS&&DA_OPS.unreadMsgs?DA_OPS.unreadMsgs():0;return nf(u)},sub:()=>{const u=window.DA_OPS&&DA_OPS.unreadMsgs?DA_OPS.unreadMsgs():0;return u?'unread':'driver inbox'},hot:()=>!!(window.DA_OPS&&DA_OPS.unreadMsgs&&DA_OPS.unreadMsgs())}});
-daSection('hr',{title:'HR team',note:"Hailey's hiring board, hours and notes, and who has HR access.",tile:{label:'HR',num:()=>nf((S.roles||[]).filter(r=>r.role==='hr'&&r.active!==false).length),sub:()=>{const n=(S.roles||[]).filter(r=>r.role==='hr'&&r.active!==false).length;return n===1?'person on HR':'people on HR'}}});
+daSection('hr',{title:'HR team',note:"Hailey's hiring board, hours and notes, and who has HR access.",tile:{label:'HR',hot:()=>!!(window.DA_HRLINK&&DA_HRLINK.tile.hot()),num:()=>window.DA_HRLINK?nf(DA_HRLINK.tile.num()):nf((S.roles||[]).filter(r=>r.role==='hr'&&r.active!==false).length),sub:()=>{if(window.DA_HRLINK)return DA_HRLINK.tile.sub();const n=(S.roles||[]).filter(r=>r.role==='hr'&&r.active!==false).length;return n===1?'person on HR':'people on HR'}}});
 addEventListener('hashchange',route);route();routed=true;
 $('#alertsList').addEventListener('click',e=>{const x=e.target.closest('[data-dismiss]');if(x){DISM[x.dataset.dismiss]=Date.now();dismSave();const li=x.closest('li');li&&li.animate?li.animate([{opacity:1},{opacity:0,transform:'translateX(30px)'}],{duration:180}).onfinish=alertsRefresh:alertsRefresh();toast('Alert cleared for a week');return}
  if(e.target.closest('[data-undismiss]')){DISM={};dismSave();alertsRefresh()}});
