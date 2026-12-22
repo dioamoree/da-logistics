@@ -168,6 +168,44 @@ details.script summary{cursor:pointer;list-style:none}details.script summary::-w
 body.viewas #outBtn{display:none}
 @media (prefers-reduced-motion:reduce){#dash .pane{animation:none}.btn:active,.rtab button:active,.tdy button:active{transform:none}}
 @media print{.rtab{display:none}}
+
+/* Extras: sources, follow-ups, QR, statement, training */
+.rxsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}.rxsrc .note{margin-right:4px}
+.rxchip{border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--soft);border-radius:99px;padding:6px 11px;font:600 12.5px/1 inherit;cursor:pointer;transition:transform .12s,background .2s,border-color .2s,color .2s}
+.rxchip[aria-pressed="true"]{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.7);color:var(--gold2)}.rxchip:active{transform:scale(.95)}
+.rxfu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}.rxfup{border-color:rgba(212,175,55,.5)}.rxfup.over,.rxred{color:var(--bad)}.rxfup.over{border-color:var(--bad)}
+.rxrem{margin:10px 0 0;padding:12px;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(212,175,55,.05);animation:rxin .25s ease both}
+.rxstrip{border-color:rgba(212,175,55,.55);background:radial-gradient(120% 120% at 0 0,rgba(212,175,55,.12),transparent 60%),var(--card)}
+.rxfuit{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:8px 0 0;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:inherit;text-align:left;cursor:pointer;font:inherit;transition:transform .12s}
+.rxfuit:active{transform:scale(.98)}.rxfuit small{display:block;color:var(--soft);font-size:12.5px}.rxfuit.over{border-color:rgba(255,138,128,.6);background:rgba(255,138,128,.06)}.rxfuit.over b{color:#ffd2cc}.rxfuit .go{color:var(--gold);font-size:20px}
+.rxtodayfu{display:block;width:100%;margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.06);color:var(--ink);text-align:left;font:inherit;cursor:pointer}.rxtodayfu.over{border-color:rgba(255,138,128,.55)}
+.lead.rxflash{box-shadow:0 0 0 2px var(--gold),0 0 24px rgba(212,175,55,.4);transition:box-shadow .3s}
+.rxbar{display:grid;grid-template-columns:88px 1fr auto;gap:8px;align-items:center;margin:8px 0;font-size:13px}.rxbar .lb{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rxbar .tr{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}.rxbar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:rgba(212,175,55,.35);animation:rxgrow .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}.rxbar .tr i.rc{background:linear-gradient(90deg,#b8901f,#f3d77a)}
+.rxbar .ct{font-size:12px;color:var(--soft);white-space:nowrap}.rxbar .ct b{color:var(--gold2)}
+.rxleg{display:flex;gap:6px;align-items:center;margin:8px 0 0!important}.rxleg i{display:inline-block;width:12px;height:8px;border-radius:4px;background:rgba(212,175,55,.35);margin-left:6px}.rxleg i.rc{background:#d4af37}
+.rxqr{background:#fff;border-radius:18px;padding:10px;max-width:280px;margin:0 auto;box-shadow:0 0 0 4px rgba(212,175,55,.35),0 12px 30px rgba(0,0,0,.45)}.rxqr svg{display:block;width:100%;height:auto}
+.rxsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.rxsum div{padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}.rxsum b{display:block;font:700 18px/1.1 'Space Grotesk',sans-serif;color:var(--gold2)}.rxsum span{font-size:12px;color:var(--soft)}
+.rxls{border-top:1px solid var(--line);padding:10px 0}.rxls summary{cursor:pointer;list-style:none}.rxls summary::-webkit-details-marker{display:none}.rxls summary b::after{content:' ▾';color:var(--gold)}.rxls[open] summary b::after{content:' ▴'}
+.rxbody{animation:rxin .25s ease both}.rxbody ul{padding-left:20px;margin:8px 0}.rxbody li{margin:4px 0;line-height:1.5}.rxbody p{margin:8px 0;line-height:1.5}
+.rxq{border:0;padding:0;margin:12px 0 0}.rxq legend{font-weight:700;margin-bottom:6px}
+.rxq label{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:6px 0 0;border:1px solid var(--line);border-radius:12px;cursor:pointer;font-weight:500}
+.rxq input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:50%;border:2px solid #5a5240;margin:0;flex:none;display:grid;place-items:center}.rxq input::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--gold);transform:scale(0);transition:transform .15s}.rxq input:checked::before{transform:scale(1)}
+.rxq label:has(input:checked){border-color:rgba(212,175,55,.7);background:rgba(212,175,55,.08)}.rxq label.right{border-color:var(--ok);background:rgba(143,227,168,.08)}.rxq label.wrong{border-color:var(--bad);background:rgba(255,138,128,.08)}
+@keyframes rxin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes rxgrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#flyer .cta{display:flex;justify-content:space-between;align-items:center;gap:20px}#flyQR{flex:none;width:170px;background:#fff;border-radius:12px;padding:6px}#flyQR svg{display:block;width:100%;height:auto}
+#stmt{display:none}
+@media print{
+ body.pstmt #flyer{display:none!important}
+ body.pstmt #stmt,body.pstmt #stmt *{visibility:visible}
+ body.pstmt #stmt{display:block;position:absolute;inset:0;padding:36px;background:#fff;color:#111;font:14px/1.5 Inter,sans-serif}
+}
+#stmt .sh{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #d4af37;padding-bottom:14px;margin-bottom:16px}#stmt .sk{color:#a8841c;font:700 13px 'Space Grotesk',sans-serif;letter-spacing:.12em}#stmt h1{font-size:26px;margin:6px 0 0}
+#stmt .sm{text-align:right;display:flex;flex-direction:column}#stmt .sm b{font-size:18px}#stmt h3{margin:18px 0 6px;font-size:15px}
+#stmt .st{width:100%;border-collapse:collapse}#stmt .st td{padding:7px 4px;border-bottom:1px solid #e5e0d0}#stmt .st td:last-child{text-align:right;white-space:nowrap}#stmt .st tr.tot td{font-weight:700;border-top:2px solid #111}
+#stmt .sig{display:flex;gap:40px;margin:46px 0 12px}#stmt .sig div{flex:1;font-size:13px}#stmt .sig span{display:block;border-bottom:1px solid #111;height:30px;margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){.rxrem,.rxbody,.rxbar .tr i{animation:none}}
+
 </style>
 </head>
 <body>
@@ -224,6 +262,7 @@ body.viewas #outBtn{display:none}
    <li>Are you OK working as an independent contractor using your own vehicle, insurance and gas?</li>
    <li>Pay is $0.80 per delivered package, paid every Friday for the week before. Does that work for you?</li>
   </ol></details>
+ <div id="fuStrip"></div>
  <div class="tabs" role="group" aria-label="Pipeline" id="tabs"></div>
  <div id="leads"></div>
  </div>
@@ -236,6 +275,8 @@ body.viewas #outBtn{display:none}
  <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
  <h2 id="earnH">Earnings</h2>
  <div class="card" id="earnings"></div>
+ <div class="card" id="stmtCard"></div>
+ <div class="card" id="srcCard"></div>
  </div>
  <div class="pane" data-pane="tools">
  <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
@@ -247,8 +288,10 @@ body.viewas #outBtn{display:none}
   <div class="reclink" id="myLink"></div>
   <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-a="share">Share</button><button type="button" class="btn sm ghost" data-a="copy">Copy</button><a class="btn sm ghost" id="txtFriend" href="#">Text a friend</a></div>
   <p class="note" id="linkMsg" role="status" style="margin:8px 0 0;min-height:20px"></p></div>
+ <div class="card" id="qrCard"></div>
  <h2>Ready-made ads &amp; flyers</h2>
  <div class="card" id="ads"></div>
+ <div class="card" id="trainCard"></div>
  <p class="foot">Questions? <a href="sms:5203702162">Text Konnor Cleveland · 520-370-2162</a><br><button type="button" class="linkbtn" id="outBtn" style="margin-top:10px">Sign out</button></p>
  </div>
 </section>
@@ -265,8 +308,10 @@ body.viewas #outBtn{display:none}
 <div id="flyer" aria-hidden="true"><div class="fk">D.A. LOGISTICS · PHOENIX, AZ</div>
  <h1>Deliver packages.<br><span>Get paid every Friday.</span></h1>
  <ul><li>$0.80 per delivered package</li><li>Paid every Friday for the week before</li><li>Full-time drivers get packages first</li><li>18+ with a license, insurance and a reliable vehicle</li></ul>
- <div class="cta"><b>Apply in 3 minutes</b><span id="flyLink"></span></div></div>
+ <div class="cta"><div><b>Apply in 3 minutes</b><span id="flyLink"></span></div><div id="flyQR"></div></div></div>
+<div id="stmt" aria-hidden="true"></div>
 
+<script src="vendor/qrcode.js?v=1"></script>
 <script src="w9form.js?v=1"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -492,6 +537,105 @@ function showPage(p,push){if(!PAGES.includes(p))p='home';PAGE=p;document.querySe
  if(push){try{const u=location.pathname+location.search+(p==='home'?'':'#'+p);if(u!==location.pathname+location.search+location.hash)history.pushState({page:p},'',u)}catch(x){}window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
 addEventListener('popstate',()=>showPage(location.hash.slice(1)||'home'));
 document.addEventListener('click',ev=>{const b=ev.target.closest('#rtab [data-page],[data-go]');if(!b)return;ev.preventDefault();ev.stopPropagation();showPage(b.dataset.page||b.dataset.go,true)},true);
+// ---------- Extras: lead sources, follow-ups, QR flyer, monthly statement, recruiter training ----------
+const SRC=[['facebook','Facebook'],['instagram','Instagram'],['tiktok','TikTok'],['friend','Friend/family'],['flyer','Flyer/QR'],['jobsite','Craigslist/Indeed'],['other','Other']];
+const SRCN=Object.fromEntries(SRC);
+let openRem=null,stmtMonth='';
+const pad2=n=>String(n).padStart(2,'0');
+const isoLocal=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+const fuDate=s=>{const x=new Date(s);return isNaN(x)?null:x};
+const fuNice=s=>{const x=fuDate(s);if(!x)return'';const t=new Date(),tm=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1);const same=(a,b)=>a.toDateString()===b.toDateString();
+ return(same(x,t)?'Today':same(x,tm)?'Tomorrow':x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))+' '+x.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+// Follow-ups due now or earlier (overdue), and the rest of today
+function followUps(){const now=Date.now(),end=new Date();end.setHours(23,59,59,999);
+ return myLeads().filter(l=>l.followUp&&!['notfit'].includes(l.stage)).map(l=>({l,a:APPS.find(x=>x.id===l.appId),t:(fuDate(l.followUp)||new Date(0)).getTime()})).filter(x=>x.a&&x.t<=end.getTime()).map(x=>({...x,over:x.t<now})).sort((a,b)=>a.t-b.t)}
+function leadExtras(a,l,mine){if(!l||!mine)return l&&l.source?`<p class="meta">Source: ${e(SRCN[l.source]||l.source)}</p>`:'';
+ const fu=l.followUp,ov=fu&&fuDate(fu)&&fuDate(fu).getTime()<Date.now();
+ return`<div class="rxsrc" role="group" aria-label="Where did this lead come from?"><span class="note">Source</span>${SRC.map(([k,n])=>`<button type="button" class="rxchip" data-src="${e(a.id)}|${k}" aria-pressed="${l.source===k}">${e(n)}</button>`).join('')}</div>
+ <div class="rxfu">${fu?`<span class="pill rxfup ${ov?'over':''}">⏰ ${ov?'Overdue · ':''}Follow up ${e(fuNice(fu))}</span>`:''}<button type="button" class="btn sm ghost" data-rem="${e(a.id)}">${fu?'Change reminder':'Remind me'}</button>${fu?`<button type="button" class="btn sm ghost" data-remclear="${e(a.id)}">Done</button>`:''}</div>
+ ${openRem===a.id?`<div class="rxrem"><div class="row">${[['2h','In 2 hours'],['t9','Tomorrow 9am'],['t15','Tomorrow 3pm']].map(([k,n])=>`<button type="button" class="btn sm" data-remset="${e(a.id)}|${k}">${n}</button>`).join('')}</div>
+  <label style="margin-top:8px">Or pick a time<input type="datetime-local" id="remAt" value="${e(fu||'')}"></label><div class="row"><button type="button" class="btn sm" data-remset="${e(a.id)}|custom">Save reminder</button><button type="button" class="btn sm ghost" data-remcancel>Cancel</button></div></div>`:''}`}
+function renderFU(T){const F=followUps(),el=$('fuStrip');if(!el)return F;
+ el.innerHTML=F.length?`<div class="card rxstrip"><div class="row" style="justify-content:space-between;align-items:center"><h3>Follow up now</h3><span class="note">${F.filter(x=>x.over).length?`<b class="rxred">${F.filter(x=>x.over).length} overdue</b> · `:''}${F.length} today</span></div>
+  ${F.map(x=>`<button type="button" class="rxfuit ${x.over?'over':''}" data-fugo="${e(x.a.id)}"><span><b>${e(x.a.name)}</b><small>${e(fuNice(x.l.followUp))}${x.l.notes?' · '+e(String(x.l.notes).slice(0,60)):''}</small></span><span class="go">›</span></button>`).join('')}</div>`:'';return F}
+// Where leads come from: all leads worked, recommended, hired (hire names match by first name + last initial)
+function renderSources(S){const el=$('srcCard');if(!el)return;const L=myLeads(),hires=new Set((S.hires||[]).map(h=>h.n));
+ const sn=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1?w[0]+' '+w[w.length-1][0].toUpperCase()+'.':w[0]||''};
+ const rows=SRC.map(([k,n])=>{const ls=L.filter(l=>(l.source||'')===k);return{k,n,all:ls.length,rec:ls.filter(l=>l.stage==='recommended').length,hired:ls.filter(l=>{const a=APPS.find(x=>x.id===l.appId);return a&&hires.has(sn(a.name))}).length}});
+ const unk=L.filter(l=>!l.source).length,mx=Math.max(1,...rows.map(r=>r.all)),R=rows.filter(r=>r.all);
+ el.innerHTML=`<h3>Where your hires come from</h3><p class="note" style="margin:4px 0 10px">Tag each lead's source in your pipeline. Spend your time where hires come from.</p>
+ ${R.length?R.sort((a,b)=>b.hired-a.hired||b.rec-a.rec||b.all-a.all).map(r=>`<div class="rxbar"><span class="lb">${e(r.n)}</span><div class="tr"><i style="width:${(r.all/mx*100).toFixed(1)}%"></i><i class="rc" style="width:${(r.rec/mx*100).toFixed(1)}%"></i></div><span class="ct"><b>${r.hired}</b> hired · ${r.rec} rec · ${r.all}</span></div>`).join(''):'<p class="empty">No sources tagged yet.</p>'}
+ ${unk?`<p class="note" style="margin:8px 0 0">${unk} lead${unk>1?'s':''} without a source yet.</p>`:''}
+ <p class="note rxleg"><i></i>leads <i class="rc"></i>recommended</p>`}
+// QR code of the apply link (vendor/qrcode.js, MIT, generated on the phone)
+function qrMatrix(text){if(!window.qrcode)return null;const q=window.qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),m=[];for(let r=0;r<n;r++){const row=[];for(let c=0;c<n;c++)row.push(q.isDark(r,c));m.push(row)}return m}
+function qrCanvas(text,size){const m=qrMatrix(text);if(!m)return null;const n=m.length,quiet=4,cell=Math.max(2,Math.floor(size/(n+quiet*2))),px=cell*(n+quiet*2),c=document.createElement('canvas');c.width=c.height=px;
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,px,px);x.fillStyle='#0b0b0b';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(m[r][k])x.fillRect((k+quiet)*cell,(r+quiet)*cell,cell,cell);return c}
+function qrSvg(text){const m=qrMatrix(text);if(!m)return'';const n=m.length,q=4,W=n+q*2;let p='';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(m[r][k])p+=`M${k+q} ${r+q}h1v1h-1z`;
+ return`<svg viewBox="0 0 ${W} ${W}" shape-rendering="crispEdges" role="img" aria-label="QR code for your apply link"><rect width="${W}" height="${W}" fill="#fff"/><path d="${p}" fill="#0b0b0b"/></svg>`}
+function renderQR(){const el=$('qrCard');if(!el||!ROLE)return;const u=link();if(el.dataset.u===u)return;el.dataset.u=u;
+ el.innerHTML=`<h3>Your QR code</h3><p class="note" style="margin:4px 0 10px">People scan it with their camera and land on your apply page. It's on your printable flyer too.</p>
+ <div class="rxqr" id="qrBox">${qrSvg(u)}</div><div class="row" style="margin-top:12px"><button type="button" class="btn sm" data-qr="save">Download PNG</button><button type="button" class="btn sm ghost" data-qr="share">Share</button></div>`;
+ const f=$('flyQR');if(f)f.innerHTML=qrSvg(u)}
+async function qrAction(kind){const c=qrCanvas(link(),720);if(!c){toastMsg('QR code isn\'t ready yet.');return}const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],'my-apply-qr.png',{type:'image/png'});
+ if(kind==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:'Scan to apply to drive for D.A. Logistics: '+link()});return}catch(x){if(x.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-apply-qr.png';document.body.appendChild(a);a.click();a.remove();toastMsg('QR code saved.')}
+// Monthly earnings statement (printable)
+const monthName=m=>new Date(m+'-15T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+function stmtData(S,m){const R=ROLE,E=(S.earnings||[]).filter(x=>String(x.date).slice(0,7)===m),P=(S.payments||[]).filter(x=>{const d=x.at?new Date(x.at):null;return d&&!isNaN(d)&&isoLocal(d).slice(0,7)===m});
+ const by=k=>E.filter(x=>x.kind===k).reduce((a,x)=>a+(+x.amount||0),0),placed=(S.hires||[]).filter(h=>String(h.first||'').slice(0,7)===m);
+ const earned=E.reduce((a,x)=>a+(+x.amount||0),0),paid=P.reduce((a,x)=>a+(+x.amount||0),0);
+ return{m,E:E.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))),P,placed,m1:by('m1'),m2:by('m2'),pkg:by('pkg'),other:earned-by('m1')-by('m2')-by('pkg'),earned,paid,owedAll:+S.owed||0}}
+function stmtMonths(S){const set=new Set([new Date().toISOString().slice(0,7)]);(S.earnings||[]).forEach(x=>x.date&&set.add(String(x.date).slice(0,7)));(S.payments||[]).forEach(x=>{const d=x.at?new Date(x.at):null;if(d&&!isNaN(d))set.add(isoLocal(d).slice(0,7))});return[...set].sort().reverse()}
+function stmtHtml(d){const R=ROLE;return`<div class="sh"><div><div class="sk">D.A. LOGISTICS LLC · PHOENIX, AZ</div><h1>Recruiter earnings statement</h1></div><div class="sm"><b>${e(monthName(d.m))}</b><span>${e(R.name||R.email)}</span><span>Code ${e(R.code||'')}</span></div></div>
+ <table class="st"><tbody><tr><td>Drivers placed this month</td><td>${d.placed.length}${d.placed.length?' · '+d.placed.map(h=>e(h.n)).join(', '):''}</td></tr>
+ <tr><td>Milestone: driver reached ${(+R.m1pk||500).toLocaleString()} packages</td><td>${money(d.m1)}</td></tr><tr><td>Milestone: still active ${+R.m2days||7} days later</td><td>${money(d.m2)}</td></tr>
+ <tr><td>Residual: ${cents(R.perPkg)} per package</td><td>${money(d.pkg)}</td></tr>${Math.abs(d.other)>.004?`<tr><td>Other</td><td>${money(d.other)}</td></tr>`:''}
+ <tr class="tot"><td>Total earned in ${e(monthName(d.m))}</td><td>${money(d.earned)}</td></tr><tr><td>Paid to you in ${e(monthName(d.m))}</td><td>${money(d.paid)}</td></tr><tr class="tot"><td>Owed to you (all time, as of today)</td><td>${money(d.owedAll)}</td></tr></tbody></table>
+ ${d.E.length?`<h3>Details</h3><table class="st"><tbody>${d.E.map(x=>`<tr><td>${e(nice(x.date))} · ${e(x.label)}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table>`:'<p class="note">No earnings this month.</p>'}
+ ${d.P.length?`<h3>Payments</h3><table class="st"><tbody>${d.P.map(x=>`<tr><td>${e(nice(isoLocal(new Date(x.at)).slice(0,10)))}${x.note?' · '+e(x.note):''}</td><td>${money(x.amount)}</td></tr>`).join('')}</tbody></table>`:''}
+ <div class="sig"><div><span></span>D.A. Logistics LLC</div><div><span></span>Date</div></div><p class="note">Commission-only independent contractor. Questions? Text Konnor Cleveland at 520-370-2162.</p>`}
+function renderStmt(S){const el=$('stmtCard');if(!el)return;const ms=stmtMonths(S);if(!stmtMonth||!ms.includes(stmtMonth))stmtMonth=ms[0];const d=stmtData(S,stmtMonth);
+ el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Monthly statement</h3><select id="stmtSel" aria-label="Month" style="width:auto;min-height:40px;margin:0">${ms.map(m=>`<option value="${m}" ${m===stmtMonth?'selected':''}>${e(monthName(m))}</option>`).join('')}</select></div>
+ <div class="rxsum"><div><b>${money(d.earned)}</b><span>earned</span></div><div><b>${money(d.paid)}</b><span>paid</span></div><div><b>${d.placed.length}</b><span>placed</span></div></div>
+ <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-a="stmt">View &amp; print / save PDF</button></div>`;
+ const s=$('stmtSel');if(s)s.onchange=()=>{stmtMonth=s.value;renderStmt(STATS||{})}}
+// Recruiter training: 4 short lessons + one 5-question quiz, one try
+const TRAIN=[['Who makes a great driver',`<ul><li>18 or older, with a valid driver's license and car insurance in their own name.</li><li>A reliable car and a smartphone with data. Breakdowns mean missed routes.</li><li>Shows up on time and answers texts. How fast they reply to you is a good sign of how they'll work.</li><li>Wants steady work: full-time drivers (5–6 days a week) get packages first.</li><li>Okay with pay per package: $0.80 per delivered package, paid every Friday for the week before.</li></ul>`],
+ ['Red flags',`<ul><li>No license, an expired license or no insurance in their name. They can't start.</li><li>Wants hourly pay or cash only. Our drivers are paid per package as independent contractors.</li><li>Can't give a clear answer about which days they can work.</li><li>Story keeps changing, misses your call twice, or gets rude.</li><li>Asks to use someone else's car or account.</li></ul><p>When you see a red flag, mark them <b>Not a fit</b> with a short reason. That's useful too.</p>`],
+ ['Pre-screen script walkthrough',`<p>Use the script in your Pipeline. Ask every question, in order, and type the answers in the lead's notes. Konnor reads them before the final call.</p><ul><li>Start friendly: who you are and that you're calling about their driver application.</li><li>Ask the yes/no basics first (18+, license, insurance, car, phone). Stop early if one is a no.</li><li>Then days, start date and experience.</li><li>Explain pay clearly: $0.80 per delivered package, paid Fridays. No surprises later.</li></ul>`],
+ ['Following up & closing',`<ul><li>Call or text new applicants the same day. The first hour matters most.</li><li>No answer? Tap <b>Remind me</b> and try again tomorrow at a different time.</li><li>After a good pre-screen, tap <b>Recommend to Konnor</b> with clear notes.</li><li>Stay in touch until their first route. You're paid when they hit ${(+((typeof ROLE!=='undefined'&&ROLE&&ROLE.m1pk)||500)).toLocaleString()} packages, so help them stick around.</li></ul>`]];
+const QUIZ=[{q:'Which of these is required before someone can drive for us?',o:['A license and car insurance in their own name','A commercial driver\'s license','Two years of delivery experience'],a:0},
+ {q:'How are drivers paid?',o:['$0.80 per delivered package, paid every Friday','A flat hourly wage, paid monthly','Cash at the end of each route'],a:0},
+ {q:'Who gets packages first?',o:['Full-time drivers who work 5–6 days a week','Whoever signed up first','The fastest drivers only'],a:0},
+ {q:'An applicant wants hourly pay and has no insurance. What should you do?',o:['Mark them Not a fit with a short reason','Recommend them anyway','Tell them to borrow a friend\'s car'],a:0},
+ {q:'A new applicant doesn\'t answer your call. What\'s the best next step?',o:['Text them and tap Remind me to try again','Mark them Not a fit right away','Wait for them to call you'],a:0}];
+const trKey=()=>'rxquiz:'+(ROLE&&ROLE.email||''),trGet=()=>{try{return JSON.parse(localStorage.getItem(trKey())||'null')}catch(x){return null}};
+function renderTrain(){const el=$('trainCard');if(!el||!ROLE)return;if(el.contains(document.activeElement)&&document.activeElement.type==='radio')return;const R=trGet();
+ el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Recruiter training</h3>${R?`<span class="pill ${R.score===QUIZ.length?'y':''}">${R.score}/${QUIZ.length} ✓</span>`:'<span class="note">5 min</span>'}</div>
+ <p class="note" style="margin:4px 0 10px">Four short lessons and one quiz. You get one try at the quiz, so read first.</p>
+ ${TRAIN.map(([t,b],i)=>`<details class="rxls"><summary><b>${i+1}. ${e(t)}</b></summary><div class="rxbody">${b}</div></details>`).join('')}
+ <div class="rxquiz" id="rxQuiz"><h3 style="margin-top:14px">Quiz</h3>${QUIZ.map((x,i)=>`<fieldset class="rxq"><legend>${i+1}. ${e(x.q)}</legend>${x.o.map((o,j)=>{const pick=R&&R.picks?R.picks[i]:null,cls=R?(j===x.a?'right':pick===j?'wrong':''):'';return`<label class="${cls}"><input type="radio" name="rxq${i}" value="${j}" ${pick===j?'checked':''} ${R||VIEWAS?'disabled':''}><span>${e(o)}</span></label>`}).join('')}</fieldset>`).join('')}
+ ${R?`<p class="note ${R.score===QUIZ.length?'ok':''}" role="status">${R.score===QUIZ.length?'Perfect score. You\'re ready to recruit.':`You got ${R.score} of ${QUIZ.length}. The right answers are highlighted.`} Taken ${e(nice(R.at))}.</p>`:VIEWAS?'<p class="note">Not taken yet.</p>':`<button type="button" class="btn sm" data-a="quiz">Check my answers</button><p class="note bad" id="rxQErr" hidden></p>`}</div>`}
+function submitQuiz(){if(VIEWAS||trGet())return;const picks=QUIZ.map((x,i)=>{const c=document.querySelector(`input[name="rxq${i}"]:checked`);return c?+c.value:null});
+ if(picks.includes(null)){const m=$('rxQErr');m.hidden=false;m.textContent='Answer every question first. You only get one try.';return}
+ const score=picks.filter((p,i)=>p===QUIZ[i].a).length;try{localStorage.setItem(trKey(),JSON.stringify({score,picks,at:new Date().toISOString().slice(0,10)}))}catch(x){}renderTrain();render();toastMsg(score===QUIZ.length?'Perfect score!':`You got ${score} of ${QUIZ.length}.`)}
+function renderExtras(T,S){let F=[];try{F=renderFU(T)}catch(x){console.error(x)}try{renderSources(S)}catch(x){console.error(x)}try{renderStmt(S)}catch(x){console.error(x)}try{renderQR()}catch(x){console.error(x)}try{renderTrain()}catch(x){console.error(x)}return F}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-src],[data-rem],[data-remset],[data-remclear],[data-remcancel],[data-fugo],[data-qr]');if(!t||!ROLE)return;ev.preventDefault();
+ if(t.dataset.fugo){const id=t.dataset.fugo,l=LEADS[id];tab=l&&l.stage==='recommended'?'rec':'working';render();setTimeout(()=>{const c=document.querySelector(`.lead[data-id="${CSS.escape(id)}"]`);if(c){c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('rxflash');setTimeout(()=>c.classList.remove('rxflash'),1600)}},60);return}
+ if(t.dataset.qr){qrAction(t.dataset.qr);return}
+ if(VIEWAS){toastMsg('View only. '+(first(ROLE.name)||'The recruiter')+' makes these changes from their own sign-in.');return}
+ if(t.dataset.src){const [id,k]=t.dataset.src.split('|'),cur=LEADS[id]&&LEADS[id].source;const notes=$('notes_'+id);if(await saveLead(id,{source:cur===k?'':k,...(notes?{notes:notes.value}:{})}))toastMsg(cur===k?'Source cleared.':'Source saved: '+SRCN[k]);return}
+ if(t.dataset.rem){openRem=openRem===t.dataset.rem?null:t.dataset.rem;render();return}
+ if(t.dataset.remcancel!==undefined){openRem=null;render();return}
+ if(t.dataset.remclear){const id=t.dataset.remclear;if(await saveLead(id,{followUp:''}))toastMsg('Reminder cleared.');return}
+ if(t.dataset.remset){const [id,k]=t.dataset.remset.split('|');let d=new Date();
+  if(k==='2h')d=new Date(Date.now()+2*3600e3);else if(k==='t9'||k==='t15'){d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,k==='t9'?9:15,0)}else{const v=($('remAt')||{}).value;if(!v){toastMsg('Pick a date and time first.');return}d=new Date(v)}
+  if(isNaN(d)){toastMsg('Pick a date and time first.');return}openRem=null;const notes=$('notes_'+id);if(await saveLead(id,{followUp:isoLocal(d),...(notes?{notes:notes.value}:{})}))toastMsg('Reminder set for '+fuNice(isoLocal(d))+'.');return}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a="stmt"],[data-a="quiz"]');if(!t||!ROLE)return;ev.preventDefault();
+ if(t.dataset.a==='quiz'){submitQuiz();return}
+ $('stmt').innerHTML=stmtHtml(stmtData(STATS||{},stmtMonth));document.body.classList.add('pstmt');const done=()=>{document.body.classList.remove('pstmt');removeEventListener('afterprint',done)};addEventListener('afterprint',done);window.print();setTimeout(done,1500)},true);
+setInterval(()=>{if(ROLE&&document.visibilityState==='visible'&&followUps().length)render()},60000);
 function myLeads(st){return Object.values(LEADS).filter(l=>l.recruiter===ROLE.email&&(!st||st.includes(l.stage)))}
 function render(){if(!ROLE)return;const keep=keepUI();
  const fresh=APPS.filter(a=>!LEADS[a.id]).sort((a,b)=>(b.ref===ROLE.code)-(a.ref===ROLE.code)||b.at-a.at);
@@ -503,9 +647,12 @@ function render(){if(!ROLE)return;const keep=keepUI();
  const tabs=[['new','New'],['working','Working'],['rec','Recommended'],['notfit','Not a fit']];
  $('tabs').innerHTML=tabs.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${l}<span class="n">${T[k].length}</span></button>`).join('');
  const L=T[tab];$('leads').innerHTML=L.length?L.map(card).join(''):`<div class="card empty">${{new:'No new applications right now. Share your link to bring some in.',working:'Nothing in progress. Start working a lead from New.',rec:"No one recommended yet. When a candidate passes your pre-screen, tap Recommend to Konnor.",notfit:'No one marked as not a fit.'}[tab]}</div>`;
- $('dotPipe').hidden=!T.new.length;
+ const FU=renderExtras(T,S),fuOver=FU.filter(x=>x.over).length,TR=trGet();
+ $('dotPipe').hidden=!(T.new.length||FU.length);
  $('today').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Today</h3><span class="note">${esc2(new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</span></div>
  <div class="tdy"><button type="button" data-go="pipeline" class="${T.new.length?'hot':''}"><b>${T.new.length}</b><span>new ${T.new.length===1?'application':'applications'} waiting</span></button><button type="button" data-go="pipeline"><b>${T.working.length}</b><span>in progress</span></button><button type="button" data-go="earnings"><b>${money(S.owed)}</b><span>owed to you</span></button></div>
+ ${FU.length?`<button type="button" class="rxtodayfu ${fuOver?'over':''}" data-go="pipeline">⏰ <b>${FU.length}</b> follow-up${FU.length>1?'s':''} due today${fuOver?` · <span class="rxred">${fuOver} overdue</span>`:''}</button>`:''}
+ ${TR?`<p class="note" style="margin:8px 0 0">Recruiter training ✓ ${TR.score}/${QUIZ.length}</p>`:`<button type="button" class="rxtodayfu" data-go="tools">🎓 Take the 5-minute recruiter training</button>`}
  <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-go="pipeline">Open pipeline</button><button type="button" class="btn sm ghost" data-go="earnings">See earnings</button></div>`;
  renderDrivers(S);try{renderHero()}catch(x){console.error(x)}restoreUI(keep)}
 function card(a){const l=LEADS[a.id],mine=l&&l.recruiter===ROLE.email,fromMe=a.ref===ROLE.code,miss=[!a.age&&'not 18+',!a.lic&&'no license',!a.ins&&'no insurance',!a.car&&'no vehicle'].filter(Boolean);
@@ -523,6 +670,7 @@ function card(a){const l=LEADS[a.id],mine=l&&l.recruiter===ROLE.email,fromMe=a.r
  ${ph?`<div class="row" style="margin:10px 0"><a class="btn sm ghost" href="tel:${e(ph)}">Call ${e(a.phone)}</a><a class="btn sm ghost" href="${e(sms)}">Text</a>${a.email?`<a class="btn sm ghost" href="mailto:${e(a.email)}">Email</a>`:''}</div>`:''}
  ${mine?`<label style="margin:10px 0 2px">Your notes<textarea id="notes_${e(a.id)}" data-notes="${e(a.id)}" maxlength="2000" placeholder="Pre-screen answers, best time to call…">${e(l.notes||'')}</textarea></label><div class="saved" id="sv_${e(a.id)}">${e(svState[a.id]||'')}</div>`:''}
  ${l&&l.stage==='notfit'&&l.reason?`<p class="meta">Reason: ${e(l.reason)}</p>`:''}
+ ${leadExtras(a,l,mine)}
  <div class="row" style="margin-top:8px">${acts}</div>${fit}</article>`}
 function renderDrivers(S){const R=ROLE,hires=(S.hires||[]),pk1=+R.m1pk||500;
  $('drivers').innerHTML=hires.length?hires.map(h=>{const pct=Math.min(100,Math.round((+h.pk||0)/pk1*100)),left=Math.max(0,pk1-(+h.pk||0)),res=(+h.pk6||0)*(+R.perPkg||0);
@@ -539,7 +687,8 @@ function keepUI(){const a=document.activeElement;return a&&a.id&&$('dash').conta
 function restoreUI(k){if(!k)return;const el=$(k.id);if(!el)return;el.value=k.v;el.focus();try{el.setSelectionRange(k.s,k.e2)}catch(x){}}
 
 // ---------- Saving a lead ----------
-async function saveLead(id,patch){if(VIEWAS)return false;const old=LEADS[id]||{};const v={appId:id,recruiter:ROLE.email,recruiterName:(ROLE.name||ROLE.email).slice(0,80),stage:old.stage||'contacted',notes:old.notes||'',reason:old.reason||'',...patch,updatedAt:serverTimestamp()};
+async function saveLead(id,patch){if(VIEWAS)return false;const old=LEADS[id]||{};const v={appId:id,recruiter:ROLE.email,recruiterName:(ROLE.name||ROLE.email).slice(0,80),stage:old.stage||'contacted',notes:old.notes||'',reason:old.reason||'',...(old.source?{source:old.source}:{}),...(old.followUp?{followUp:old.followUp}:{}),...patch,updatedAt:serverTimestamp()};
+ if('source' in v)v.source=String(v.source||'').slice(0,30);if('followUp' in v)v.followUp=String(v.followUp||'').slice(0,20);
  v.notes=String(v.notes).slice(0,2000);v.reason=String(v.reason).slice(0,200);
  try{await setDoc(doc(fs,'leads/'+id),v);return true}catch(x){toastMsg(x.code==='permission-denied'?'Another recruiter is already working this lead.':"That didn't save. Check your connection.");return false}}
 let toastT;function toastMsg(t){const m=$('toast');m.textContent=t;m.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{m.hidden=true},4000)}
