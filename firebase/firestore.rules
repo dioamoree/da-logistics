@@ -122,6 +122,21 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId);
     }
 
+    // Packages received from the warehouse and who each one is assigned to (team only).
+    match /intake/{id} { allow read, write: if team(); }
+
+    // Package scans: one record per driver per day, written from the driver's own page. The record name includes their private link, so only they (and the team) can open it.
+    match /scans/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','date','items','count','at'])
+        && isDate(d().date) && id == d().portal + '_' + d().date && d().at == request.time
+        && d().items is list && d().items.size() <= 1500 && d().count is int && d().count == d().items.size()
+        && d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
+        && exists(/databases/$(database)/documents/portal/$(d().portal))
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId);
+    }
+
     // "Working tomorrow?" answers from a driver's own page. The app copies them into the crew list.
     match /replies/{id} {
       allow read, delete: if team();

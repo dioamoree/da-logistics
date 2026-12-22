@@ -80,5 +80,6 @@ async function load(){try{const s=await getDoc(doc(fs,'public/board'));if(s.exis
  catch(x){$('sub').textContent='The leaderboard couldn\'t load. Check your connection and refresh.'}}
 load();setInterval(load,120000);
 </script>
+<script src="back.js?v=1"></script>
 </body>
 </html>

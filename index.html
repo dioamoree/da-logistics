@@ -20,20 +20,30 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft)}.stack td:empty{display:none}}
 .undrow{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}.undrow:first-of-type{border-top:0}
 .undtrk{font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--gold);background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.3);border-radius:8px;padding:3px 8px;cursor:pointer;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.scdrv{border-top:1px solid var(--line)}.scdrv:first-of-type{border-top:0}.scdh{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit}.scdh>span{display:flex;flex-direction:column;min-width:0}.scdh b{font:700 22px/1 'Space Grotesk',sans-serif;color:var(--gold)}
+.sclist2{display:flex;flex-wrap:wrap;gap:6px;max-height:260px;overflow:auto;padding:4px 0}.sclist2 span{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:3px 7px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.sclist2 span.dup{border-color:var(--bad);color:var(--bad)}.sclist2 span.und{text-decoration:line-through;opacity:.7}
+.pktiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.pktiles div{padding:8px 4px;border-radius:10px;border:1px solid var(--line);text-align:center;background:rgba(255,255,255,.02)}.pktiles b{display:block;font:700 20px/1.1 'Space Grotesk',sans-serif;color:var(--gold)}.pktiles span{font-size:10.5px;color:var(--soft)}.pktiles .warn b{color:#f3d77a}.pktiles .bad b{color:var(--bad)}
+.pk{font-family:ui-monospace,Menlo,monospace;font-size:12px;padding:3px 7px;border-radius:7px;border:1px solid var(--line)}.pk.ok{border-color:rgba(143,227,168,.5);color:#8fe3a8}.pk.due{border-color:rgba(243,215,122,.45);color:#f3d77a}.pk.bad{border-color:rgba(255,138,128,.6);color:#ff8a80}.pklegend{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
+.tl{list-style:none;margin:6px 0 4px;padding:0 0 0 10px;border-left:2px solid rgba(212,175,55,.35)}.tl li{font-size:13px;margin:4px 0}.tl li span{color:var(--soft);margin-right:6px;font-size:12px}
+body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;background:#0b0a08;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto}.schead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 2px 10px}.schead .k{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#e3c25a}.schead b{display:block;font:700 44px/1 'Space Grotesk',sans-serif;color:#f6e7b0}.schead small{display:block;font-size:12px;color:var(--soft);min-height:15px}
+.sccam{position:relative;border-radius:18px;overflow:hidden;background:#000;border:1px solid rgba(212,175,55,.35);min-height:180px;max-height:38vh}#whCam video{width:100%!important;height:auto;display:block;object-fit:cover}#whCamMsg{position:absolute;inset:auto 0 0 0;text-align:center;padding:10px;margin:0}
+.scflash{position:absolute;left:10px;right:10px;top:10px;padding:10px 12px;border-radius:12px;font-weight:700;text-align:center;opacity:0;transition:opacity .15s;pointer-events:none;font-family:ui-monospace,Menlo,monospace;font-size:14px}.scflash.ok{opacity:1;background:rgba(143,227,168,.95);color:#04210f}.scflash.dup{opacity:1;background:rgba(243,215,122,.95);color:#1c1503}.scflash.bad{opacity:1;background:rgba(255,138,128,.95);color:#2a0905}
+.sctype{display:flex;gap:8px;margin:12px 0 8px}.sctype input{flex:1;margin:0}.sclist{flex:1;overflow:auto;border-top:1px solid var(--line)}.scrow{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:14px}.scrow small{font-family:inherit;color:var(--soft);font-size:11px;margin-left:6px}.scrow button{border:1px solid var(--line);background:transparent;color:var(--soft);border-radius:10px;min-height:32px;padding:0 10px;cursor:pointer}
+.scres{display:flex;flex-direction:column;gap:6px;margin:0 0 8px;padding:10px;border-radius:12px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.25)}
 .undact{display:flex;gap:6px;align-items:center}.undact select{margin:0;min-height:36px;padding:4px 8px;max-width:200px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png?v=4"><meta name="theme-color" content="#0b0b0b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <script>window.fbReady=new Promise(r=>window.fbResolve=r)</script>
-<script src="contract.js?v=20261221b"></script>
-<script src="onboarding.js?v=20261221b"></script>
-<script src="insights.js?v=20261221b" defer></script>
-<script src="planner.js?v=20261221b" defer></script>
+<script src="contract.js?v=20261221d"></script>
+<script src="onboarding.js?v=20261221d"></script>
+<script src="insights.js?v=20261221d" defer></script>
+<script src="planner.js?v=20261221d" defer></script>
 <script type="module">
 // Firebase: sign-in and database. The rest of the app talks to `db` and `user` exactly as before.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,collection,doc,onSnapshot,setDoc,getDoc,deleteDoc,getDocs,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,collection,doc,onSnapshot,setDoc,getDoc,deleteDoc,getDocs,writeBatch,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"});
 const auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true});
 const OWNER='konnorcleveland@gmail.com';
@@ -54,8 +64,10 @@ onAuthStateChanged(auth,async u=>{
   try{const r=await getDoc(doc(fs,'roles/'+em));if(r.exists()&&r.data().role==='recruiter'){location.replace('recruiter.html');return}}catch(x){}
   show(true);L('lErr').textContent='This account doesn\'t have access yet. Ask Konnor to add '+em+'.';L('lErr').hidden=false;await signOut(auth);return}
  show(false);if(started)return;started=true;
- const db={collection:c=>({onSnapshot:(next,err)=>onSnapshot(collection(fs,c),q=>next({docs:q.docs.map(x=>({id:x.id,data:()=>dec(x.data())}))}),err)}),
-  doc:p=>({set:v=>setDoc(doc(fs,p),enc(v)),delete:()=>deleteDoc(doc(fs,p))})};
+ // Package scans pile up daily, so only the last 45 days are loaded.
+ const since=c=>(c==='scans'||c==='intake')?query(collection(fs,c),where('date','>=',new Date(Date.now()-45*864e5).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}))):collection(fs,c);
+ const db={collection:c=>({onSnapshot:(next,err)=>onSnapshot(since(c),q=>next({docs:q.docs.map(x=>({id:x.id,data:()=>dec(x.data())}))}),err)}),
+  doc:p=>({set:v=>setDoc(doc(fs,p),enc(v)),merge:v=>setDoc(doc(fs,p),enc(v),{merge:true}),delete:()=>deleteDoc(doc(fs,p))})};
  const user={isOwner:async()=>em===OWNER,id:async()=>u.uid,email:em,
   profiles:async ids=>{const all=await getDocs(collection(fs,'users')),o={};all.forEach(x=>{o[x.id]=x.data()});ids.forEach(i=>{if(OLD_IDS[i])o[i]={name:NAMES[OLD_IDS[i]]}});return o},
   signOut:()=>signOut(auth),
@@ -466,8 +478,8 @@ details.wkd[open]>summary{margin-bottom:12px}
 @media(min-width:760px){.orow{grid-template-columns:minmax(0,1.3fr) minmax(0,1.4fr) 90px 32px;grid-template-areas:'n s p a'}}
 .back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px 0 8px;margin:0 0 10px -8px;border-radius:12px;text-decoration:none;font-weight:700;font-size:17px}
 #backFab{display:none;position:fixed;left:16px;bottom:24px;z-index:7;place-items:center;width:52px;height:52px;padding:0;border-radius:50%;border:1px solid rgba(212,175,55,.6);background:rgba(17,15,12,.92);color:var(--gold);box-shadow:0 8px 24px rgba(0,0,0,.6),0 0 0 4px rgba(212,175,55,.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}
-body[data-v=profile] #backFab{display:grid}
-body[data-v=profile] #backFab.show{opacity:1;transform:none;pointer-events:auto}
+body[data-v=profile] #backFab,body[data-v=apps] #backFab,body[data-v=team] #backFab{display:grid}
+body[data-v=profile] #backFab.show,body[data-v=apps] #backFab.show,body[data-v=team] #backFab.show{opacity:1;transform:none;pointer-events:auto}
 body[data-v=profile] main{padding-bottom:150px}
 @media(max-width:720px){#backFab{bottom:calc(84px + env(safe-area-inset-bottom))}}
 .phero{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;padding:20px;margin-bottom:14px;border-radius:22px;border:1px solid rgba(212,175,55,.32);background:radial-gradient(120% 140% at 0% 0%,rgba(212,175,55,.18),rgba(212,175,55,0) 55%),rgba(17,15,12,.86);box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
@@ -547,6 +559,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <datalist id="accts"></datalist>
 <div class="card" id="repCard" style="margin-bottom:12px;border-color:var(--gold)" hidden></div>
 <div class="card" id="planCard" style="margin-bottom:12px"></div>
+<div class="card" id="scanCard" style="margin-bottom:12px"></div>
 <div class="card" id="undCard" style="margin-bottom:12px"></div>
 <div class="card" id="schCard" style="margin-bottom:12px"></div>
 <div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><h3>Driver board</h3><span class="note" id="logSum"></span></div><div class="achips" id="opsAccts"></div><div id="opsBoard"></div></div>
@@ -608,6 +621,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 </section>
 
 <section data-view="apps">
+<a href="#home" class="back pgback">← Home</a>
 <h2>Applications</h2>
 <p class="note" style="margin:-4px 0 14px">Everyone who applies through your apply link lands here first. Add them as an applicant to start screening, or dismiss them.</p>
 <div class="card" id="appBox"><div class="row" style="justify-content:space-between"><h3 id="appCount">New applications</h3><button type="button" class="btn ghost sm" id="appCopy">Copy apply link</button></div><p class="note own" id="refSet" style="margin:6px 0"></p>
@@ -620,6 +634,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <button type="button" id="backFab" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
 
 <section data-view="team">
+<a href="#home" class="back pgback">← Home</a>
 <div class="card own" id="bkCard" style="margin-bottom:20px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px"><div><h3 style="margin:0">Backup</h3><p class="note" id="bkNote" style="margin:4px 0 0"></p></div><button type="button" class="btn sm" id="bkBtn">Download backup</button></div></div>
 <h2>Team</h2>
 <div class="cards" id="teamCards"></div>
@@ -831,7 +846,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
 
 const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:0.5,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}]};
-const S={undeliv:[],roles:[],leads:[],recstats:[],pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
+const S={intake:[],scans:[],undeliv:[],roles:[],leads:[],recstats:[],pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
 let db=null,user=null,myId=null,editId=null,wk=monday(today()),range='7',dFilter='cur',hFilter='others',aRange='month',lbRange='30',bulk=[],sheetText='';
 const hrsOf=h=>{if(!h.start||!h.end)return +h.hours||0;const [a,b]=h.start.split(':').map(Number),[c,d]=h.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return Math.round(m/60*100)/100};
 const hrRate=(n,dt=today())=>{const r=R();return+rateAt((r.hrRates||{})[n],(r.hrRateChanges||{})[n],dt)||0};
@@ -1033,6 +1048,7 @@ function alerts(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,ho
  // Recruiters
  S.leads.filter(l=>l.stage==='recommended').forEach(l=>{const ap=S.applications.find(x=>x.id===l.id);if(!ap)return;A('Drivers',`<strong>${esc(l.recruiterName||recInfo(l.recruiter).name)}</strong> recommended <strong>${esc(ap.name||'an applicant')}</strong>. <a href="#apps">Review the application</a>`)});
  if(S.owner)S.roles.filter(r=>r.role==='recruiter').forEach(r=>{const e=recEarn(r);if(e.owed>0)A('Money',`<strong>${esc(r.name)}</strong> is owed ${money(e.owed)} in recruiter pay. <a href="#team">Pay or review</a>`)});
+ {const pd=pkgDay(t).P,w=pd.filter(p=>p.st==='wrong').length,dp=Object.keys(scanDupes(t)).length;if(w||dp)A('Drivers',`<strong>${w+dp} package${w+dp>1?'s were':' was'} scanned by the wrong driver</strong> today. <a href="#log">Check the package tracker</a>`,true)}
  {const o=S.undeliv.filter(x=>(x.status||'open')==='open');if(o.length)A('Drivers',`<strong>${o.length} undeliverable package${o.length>1?'s':''}</strong> reported by drivers ${o.length>1?'are':'is'} still open. <a href="#log">Review</a>`,o.some(x=>x.date<addDays(today(),-2)))}
  (window.DA_ALERTS||[]).forEach(f=>{try{(f()||[]).forEach(a=>A(a.cat||'Drivers',a.html,a.hot))}catch(e){console.error(e)}});
  out.forEach(a=>a.key=alertKey(a));const shown=out.filter(a=>!dismissedNow(a.key));shown.cleared=out.length-shown.length;
@@ -1162,7 +1178,7 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
  </div>
  <h3 style="font-size:20px;margin:20px 0 8px">Delivery history</h3>
  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Earned</th><th>Note</th></tr></thead><tbody>${dels.map(x=>{const c=rowCalc(x);return`<tr><td>${esc(niceDay(x.date))}</td><td class="num"><strong>${+x.packages||0}</strong></td><td class="num">${+x.failed||0}</td><td>${esc(x.account||'—')}</td><td class="num">${money(c.pay+c.show)}</td><td>${esc(x.note||'')}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">No deliveries yet.</td></tr>'}</tbody></table></div>`;ui.restore()}
-function renderOps(){const day=$('#fDate').value||today(),st=periodStats(day,day),rows=S.deliveries.filter(d=>d.date===day).sort((a,b)=>(+b.packages||0)-(+a.packages||0));
+function renderOps(){try{renderScans()}catch(e){}const day=$('#fDate').value||today(),st=periodStats(day,day),rows=S.deliveries.filter(d=>d.date===day).sort((a,b)=>(+b.packages||0)-(+a.packages||0));
  $('#opsDay').textContent=niceDay(day)===nice(day)?parse(day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):niceDay(day)+', '+nice(day);
  $('#opsNext').setAttribute('aria-disabled',day>=today());
  const drv=new Set(rows.filter(d=>!isOwnRow(d)).map(d=>d.driver)).size,acc={};rows.forEach(d=>{const k=d.account||'No account';acc[k]=(acc[k]||0)+(+d.packages||0)});
@@ -1185,6 +1201,96 @@ function renderAccts(){const{all,out}=acctLists(),av=$('#fAcct').value.trim(),dr
  $('#accts').innerHTML=all.map(a=>`<option value="${esc(a)}">`).join('');
  const show=acctMore||list.length<8?[...list]:list.slice(0,6),left=list.length-show.length;if(all.includes(av)&&!show.includes(av))show.push(av);
  $('#acctChips').innerHTML=show.map(a=>`<button type="button" class="chip" data-acct="${esc(a)}" aria-pressed="${a===av}">${esc(a)}</button>`).join('')+(left?`<button type="button" class="chip" data-more style="border-style:dashed">+ ${left} more</button>`:'')}
+// Package tracker. Konnor and Bryan scan packages in from the warehouse (intake/<date>.pk[tracking] = {at,by,d}) and assign each to a driver by scanning.
+// Drivers scan their own packages too (scans/…). Undeliverable reports come from the driver page (undeliv/…).
+function intakeOf(dt){const r=S.intake.find(x=>x.id===dt);const o={};if(r&&r.pk)for(const [t,v] of Object.entries(r.pk))if(v)o[t]=v;return o}
+const dName=id=>{const d=S.drivers.find(x=>x.id===id);return d?d.name:'Unknown driver'},dFirst=id=>dName(id).split(' ')[0];
+function pkgDay(dt){const IN=intakeOf(dt),DS={},P={};S.scans.filter(x=>x.date===dt).forEach(s=>(s.items||[]).forEach(i=>{(DS[s.driverId]=DS[s.driverId]||new Set()).add(i.t);const p=P[i.t]=P[i.t]||{t:i.t,by:[]};p.by.push(s.driverId);p.sat=p.sat||i.at}));
+ Object.entries(IN).forEach(([t,v])=>{const p=P[t]=P[t]||{t,by:[]};p.in=v;p.d=v.d||''});
+ S.undeliv.forEach(u=>{if(P[u.tracking]&&(u.date===dt||P[u.tracking].in))P[u.tracking].und=u;else if(u.date===dt)P[u.tracking]={t:u.tracking,by:[u.driverId],und:u}});
+ Object.values(P).forEach(p=>{p.st=p.und?'und':p.d?(p.by.includes(p.d)?'with':(p.by.length?'wrong':'assigned')):p.by.length?(p.in?'self':'self'):'unassigned'});
+ return{IN,DS,P:Object.values(P)}}
+const PST={und:['Not delivered','bad'],with:['With driver','ok'],assigned:['Assigned, not scanned by driver','due'],wrong:['Scanned by a different driver','bad'],self:['Driver scanned, not assigned','due'],unassigned:['Not assigned yet','due']};
+let scanQ='',scanOpenId='';
+function scanDay(){return ($('#fDate')&&$('#fDate').value)||today()}
+function scanDupes(dt){const seen={},dup={};S.scans.filter(x=>x.date===dt).forEach(s=>(s.items||[]).forEach(i=>{if(seen[i.t]&&seen[i.t]!==s.driverId)dup[i.t]=[seen[i.t],s.driverId];else seen[i.t]=s.driverId}));return dup}
+const tmOf=v=>v?new Date(v).toLocaleTimeString('en-US',{timeZone:PHX,hour:'numeric',minute:'2-digit'}):'';
+function pkgTimeline(t){const ev=[];S.intake.forEach(r=>{const v=r.pk&&r.pk[t];if(v){ev.push({at:v.at,dt:r.id,txt:`Received from the warehouse by ${esc(/konnor/i.test(v.by||'')?'Konnor':/bryan/i.test(v.by||'')?'Bryan':(v.by||'the team'))}`});if(v.d)ev.push({at:v.as||v.at,dt:r.id,txt:`Assigned to <b>${esc(dName(v.d))}</b>`})}});
+ S.scans.forEach(s=>(s.items||[]).forEach(i=>{if(i.t===t)ev.push({at:i.at,dt:s.date,txt:`Scanned by <b>${esc(dName(s.driverId))}</b>${i.m?' (typed in)':''}`})}));
+ S.undeliv.filter(u=>u.tracking===t).forEach(u=>{ev.push({at:u.at||0,dt:u.date,txt:`<span style="color:var(--bad)">${esc(dName(u.driverId))} marked it not delivered</span>: ${esc(UREASON[u.reason]||'Other')}${u.note?' · “'+esc(u.note)+'”':''}`});if(u.status&&u.status!=='open')ev.push({at:u.statusAt||0,dt:u.date,txt:esc(USTAT[u.status])})});
+ return ev.sort((a,b)=>a.dt.localeCompare(b.dt)||(a.at||0)-(b.at||0))}
+function renderScans(){if(WH.open)try{whPaint()}catch(e){}const el=$('#scanCard');if(!el)return;if(el.contains(document.activeElement)&&document.activeElement.matches('input'))return;
+ const dt=scanDay(),{IN,DS,P}=pkgDay(dt),plan=S.schedule.find(x=>x.id==='plan_'+dt),q=scanQ.trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
+ const n=k=>P.filter(p=>p.st===k).length,rec=Object.keys(IN).length,asg=P.filter(p=>p.d).length;
+ const ids=[...new Set([...P.map(p=>p.d).filter(Boolean),...Object.keys(DS)])];
+ const rows=ids.map(id=>{const mine=P.filter(p=>p.d===id||(!p.d&&p.by.includes(id))||(p.d&&p.d!==id&&p.by.includes(id))),pl=plan&&plan.assign&&plan.assign[id];
+  return{id,mine,asg:P.filter(p=>p.d===id).length,sc:(DS[id]||new Set()).size,miss:P.filter(p=>p.d===id&&!p.by.includes(id)).length,extra:P.filter(p=>p.by.includes(id)&&p.d!==id).length,und:P.filter(p=>p.und&&(p.d===id||p.und.driverId===id)).length,pl}}).sort((a,b)=>b.asg+b.sc-(a.asg+a.sc));
+ const un=P.filter(p=>p.st==='unassigned');
+ let res='';if(q.length>=4){const hits=[...new Set([...S.intake.flatMap(r=>Object.keys(r.pk||{}).filter(t=>r.pk[t])),...S.scans.flatMap(s=>(s.items||[]).map(i=>i.t)),...S.undeliv.map(u=>u.tracking)])].filter(t=>t.includes(q)).slice(0,6);
+  res=`<div class="scres">${hits.length?hits.map(t=>`<div><button type="button" class="undtrk" data-undcopy="${esc(t)}">${esc(t)}</button><ul class="tl">${pkgTimeline(t).map(e=>`<li><span>${esc(nice(e.dt))} ${esc(tmOf(e.at))}</span>${e.txt}</li>`).join('')}</ul></div>`).join(''):`<p class="note" style="margin:0">No package matching ${esc(q)} in the last 45 days.</p>`}</div>`}
+ const chip=p=>`<span class="pk ${PST[p.st][1]}" title="${esc(PST[p.st][0])}">${esc(p.t)}</span>`;
+ const list=(L,key)=>scanOpenId===key?`<div class="sclist2">${L.map(chip).join('')||'<span class="note">None</span>'}</div><button type="button" class="btn ghost sm" data-scancsv="${esc(key)}" style="margin-top:8px">Copy list</button>`:'';
+ el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Package tracker</h3>${S.loaded?`<button type="button" class="btn sm" data-whopen>Scan packages</button>`:''}</div>
+ <p class="note" style="margin:2px 0 8px">${esc(nice(dt))}. Scan packages in from the warehouse, then scan them to a driver. Drivers scan theirs too.</p>
+ <div class="pktiles"><div><b>${rec}</b><span>received</span></div><div><b>${asg}</b><span>assigned</span></div><div><b>${n('with')}</b><span>with drivers</span></div><div class="${un.length?'warn':''}"><b>${un.length}</b><span>unassigned</span></div><div class="${n('und')?'bad':''}"><b>${n('und')}</b><span>not delivered</span></div></div>
+ <input type="search" id="scanQ" placeholder="Find a package: type the tracking number" value="${esc(scanQ)}" style="margin:10px 0 8px">${res}
+ ${n('wrong')?`<p class="note" style="color:var(--bad);margin:6px 0">${n('wrong')} package${n('wrong')>1?'s were':' was'} scanned by a driver it isn't assigned to.</p>`:''}
+ ${rows.map(r=>`<div class="scdrv"><button type="button" class="scdh" data-scanopen="${esc(r.id)}" aria-expanded="${scanOpenId===r.id}"><span><strong>${esc(dName(r.id))}</strong><span class="note">${r.asg} assigned · ${r.sc} scanned by them${r.pl?` · planned ${r.pl.pk}`:''}${r.miss?` · <span style="color:var(--warn,#f3d77a)">${r.miss} not scanned yet</span>`:''}${r.extra?` · <span style="color:var(--bad)">${r.extra} not theirs</span>`:''}${r.und?` · <span style="color:var(--bad)">${r.und} not delivered</span>`:''}</span></span><b>${r.asg||r.sc}</b></button>${list(r.mine,r.id)}</div>`).join('')}
+ ${un.length?`<div class="scdrv"><button type="button" class="scdh" data-scanopen="_un" aria-expanded="${scanOpenId==='_un'}"><span><strong>Not assigned yet</strong><span class="note">Received but not given to a driver</span></span><b style="color:var(--warn,#f3d77a)">${un.length}</b></button>${list(un,'_un')}</div>`:''}
+ ${!P.length?'<p class="muted" style="margin:6px 0 0">No packages for this day yet. Tap Scan packages when the warehouse delivery arrives.</p>':''}
+ ${P.length?`<p class="note pklegend"><span class="pk ok">With driver</span><span class="pk due">Waiting</span><span class="pk bad">Problem</span></p>`:''}`;
+ const qi=$('#scanQ');qi.oninput=()=>{scanQ=qi.value;const p=qi.selectionStart;qi.blur();renderScans();const n2=$('#scanQ');if(n2){n2.focus();n2.setSelectionRange(p,p)}}}
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-scanopen],[data-scancsv],#scanCard [data-undcopy]');if(!t||!t.closest('#scanCard'))return;e.preventDefault();
+ if(t.dataset.scanopen){scanOpenId=scanOpenId===t.dataset.scanopen?'':t.dataset.scanopen;renderScans();return}
+ if(t.dataset.undcopy){try{await navigator.clipboard.writeText(t.dataset.undcopy);toast('Copied '+t.dataset.undcopy)}catch(x){toast(t.dataset.undcopy)}return}
+ const dt=scanDay(),{P}=pkgDay(dt),k=t.dataset.scancsv,L=k==='_un'?P.filter(p=>p.st==='unassigned'):P.filter(p=>p.d===k||p.by.includes(k));
+ try{await navigator.clipboard.writeText(L.map(p=>p.t).join('\n'));toast('Copied '+L.length+' tracking numbers')}catch(x){toast('Copy didn\'t work on this device')}});
+// ---------- Warehouse scanner (team) ----------
+let WH={open:false,mode:'in',drv:'',sess:[],cam:null,last:{t:'',at:0}};
+const whTrk=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
+function whDrivers(){const dt=today(),yes=new Set(S.schedule.filter(x=>x.date===dt&&x.reply==='yes').map(x=>x.driverId));return S.drivers.filter(working).sort((a,b)=>(yes.has(b.id)-yes.has(a.id))||a.name.localeCompare(b.name))}
+function whBeep(ok){try{navigator.vibrate&&navigator.vibrate(ok?50:[40,60,40])}catch(x){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=whBeep.c||(whBeep.c=new A()),o=c.createOscillator(),g=c.createGain();o.frequency.value=ok?1320:330;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(ok?.09:.18))}catch(x){}}
+function whFlash(kind,txt){const f=$('#whFlash');if(!f)return;f.className='scflash '+kind;f.textContent=txt;clearTimeout(whFlash.t);whFlash.t=setTimeout(()=>{f.className='scflash'},1700)}
+async function whWrite(dt,t,v){try{await db.doc('intake/'+dt).merge({date:dt,pk:{[t]:v}});return true}catch(x){whFlash('bad','Not saved. Check your connection.');return false}}
+async function whCode(raw,typed){const t=whTrk(raw),now=Date.now();if(t.length<6||t.length>40){whBeep(false);whFlash('bad','That didn\'t look like a tracking number');return}
+ if(!typed&&t===WH.last.t&&now-WH.last.at<2500)return;WH.last={t,at:now};const dt=today(),cur=intakeOf(dt)[t];
+ if(WH.mode==='in'){if(cur){whBeep(false);whFlash('dup','Already received'+(cur.d?' · '+dFirst(cur.d):'')+': '+t);return}
+  const v={at:now,by:user.email,d:''};if(await whWrite(dt,t,v)){whBeep(true);whFlash('ok','✓ Received '+t);WH.sess.unshift({t,mode:'in',prev:null})}}
+ else{if(!WH.drv){whBeep(false);whFlash('bad','Pick a driver first');return}if(cur&&cur.d===WH.drv){whBeep(false);whFlash('dup','Already '+dFirst(WH.drv)+'\'s: '+t);return}
+  const v={...(cur||{at:now,by:user.email}),d:WH.drv,as:now,aby:user.email};if(await whWrite(dt,t,v)){whBeep(true);whFlash(cur&&cur.d?'dup':'ok',cur&&cur.d?'Moved from '+dFirst(cur.d)+' to '+dFirst(WH.drv)+': '+t:'✓ '+dFirst(WH.drv)+': '+t);WH.sess.unshift({t,mode:'as',prev:cur||null})}}
+ whPaint()}
+function whPaint(){const ui=$('#whUI');if(!ui)return;const dt=today(),IN=intakeOf(dt),all=Object.values(IN),un=all.filter(v=>!v.d).length,mine=WH.drv?all.filter(v=>v.d===WH.drv).length:0;
+ $('#whN').textContent=WH.mode==='in'?all.length:mine;$('#whK').textContent=WH.mode==='in'?'RECEIVED TODAY':(WH.drv?dName(WH.drv).toUpperCase():'PICK A DRIVER');
+ $('#whSub').textContent=WH.mode==='in'?`${un} not assigned yet`:`${un} received packages not assigned yet`;
+ $('#whL').innerHTML=WH.sess.slice(0,60).map((s,i)=>{const v=IN[s.t];return`<div class="scrow"><span>${esc(s.t)} <small>${s.mode==='in'?'received':'→ '+esc(v&&v.d?dFirst(v.d):'')}</small></span><button type="button" data-whundo="${i}" aria-label="Undo ${esc(s.t)}">Undo</button></div>`}).join('')||`<p class="note" style="text-align:center;margin:14px 0">${WH.mode==='in'?'Scan every package from the warehouse.':'Pick a driver, then scan each package you hand them.'}</p>`;
+ ui.querySelectorAll('[data-whmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.whmode===WH.mode)));$('#whDrvRow').hidden=WH.mode!=='as'}
+async function whOpen(){if(WH.open)return;WH.open=true;pushLayer();WH.sess=[];const d=document.createElement('div');d.id='whUI';d.className='scui';d.setAttribute('role','dialog');d.setAttribute('aria-label','Scan packages');
+ d.innerHTML=`<div class="schead"><div><span class="k" id="whK"></span><b id="whN">0</b><small id="whSub"></small></div><button type="button" class="btn sm" data-whclose>Done</button></div>
+ <div class="seg" style="margin:0 0 10px;display:flex"><button type="button" data-whmode="in" style="flex:1">1. Receive from warehouse</button><button type="button" data-whmode="as" style="flex:1">2. Assign to driver</button></div>
+ <div id="whDrvRow" class="sctype" style="margin:0 0 10px" hidden><select id="whDrv" style="flex:1;margin:0"><option value="">Choose the driver…</option>${whDrivers().map(x=>`<option value="${esc(x.id)}" ${x.id===WH.drv?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+ <div class="sccam"><div id="whCam"></div><p id="whCamMsg" class="note"></p><div id="whFlash" class="scflash"></div></div>
+ <div class="sctype"><input type="text" id="whT" placeholder="Or type a tracking number" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" enterkeyhint="done"><button type="button" class="btn sm" data-whadd>Add</button></div>
+ <div class="sclist" id="whL"></div>`;document.body.appendChild(d);document.body.classList.add('scanning');
+ $('#whDrv').onchange=e=>{WH.drv=e.target.value;whPaint()};$('#whT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();whTyped()}});whPaint();
+ const msg=$('#whCamMsg');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='The camera isn\'t available here. Type the numbers below.';return}
+ msg.textContent='Starting camera…';try{if(!window.Html5Qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/html5-qrcode.min.js?v=1';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const F=window.Html5QrcodeSupportedFormats;WH.cam=new window.Html5Qrcode('whCam',{formatsToSupport:[F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.EAN_13,F.UPC_A,F.CODABAR],useBarCodeDetectorIfSupported:true,verbose:false});
+  await WH.cam.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w-20,340),height:Math.min(140,h-20)}),aspectRatio:1.333},t=>whCode(t,false),()=>{});msg.textContent=''}
+ catch(x){msg.textContent=/Permission|NotAllowed/i.test(String(x&&(x.name||x.message||x)))?'Camera is blocked. Allow camera access for this site, or type the numbers below.':'The camera didn\'t start. Type the numbers below.';WH.cam=null}}
+function whTyped(){const i=$('#whT');whCode(i.value,true);i.value='';i.focus()}
+async function whClose(){try{if(WH.cam){await WH.cam.stop();WH.cam.clear()}}catch(x){}WH.cam=null;const d=$('#whUI');if(d)d.remove();document.body.classList.remove('scanning');WH.open=false;dropLayer();renderScans()}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-whopen],[data-whclose],[data-whmode],[data-whadd],[data-whundo]');if(!b)return;e.preventDefault();
+ if(b.dataset.whopen!=null)return whOpen();if(b.dataset.whclose!=null)return whClose();if(b.dataset.whadd!=null)return whTyped();
+ if(b.dataset.whmode){WH.mode=b.dataset.whmode;whPaint();return}
+ const s=WH.sess[+b.dataset.whundo];if(!s)return;const dt=today();if(await whWrite(dt,s.t,s.mode==='in'?null:s.prev)){WH.sess.splice(+b.dataset.whundo,1);whFlash('dup','Undone: '+s.t);whPaint()}});
+window.DA_WH={code:whCode};
+// Phone back button closes whatever is on top (a dialog or the warehouse scanner) instead of leaving the page.
+let popSkip=false;
+const layerOpen=()=>!!document.querySelector('dialog[open]')||WH.open;
+function pushLayer(){try{if(!(history.state&&history.state.layer))history.pushState({layer:1},'',location.href)}catch(e){}}
+function dropLayer(){setTimeout(()=>{if(!layerOpen()&&history.state&&history.state.layer){popSkip=true;history.back()}},0)}
+{const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){const r=sm.apply(this,arguments);pushLayer();if(!this.__lay){this.__lay=1;this.addEventListener('close',dropLayer)}return r}}
+addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();if(layerOpen())pushLayer();return}if(WH.open){whClose(true);return}});
 // Packages a driver couldn't deliver, sent from their page as undeliv/<portal>_<tracking>. The team sorts out each one.
 const UREASON={address:'Address wrong or doesn\'t exist',access:'Gate, code or building access',closed:'Business closed',signature:'Needs a signature, nobody home',nosafe:'No safe place to leave it',refused:'Customer refused',damaged:'Damaged package',unsafe:'Dog or unsafe',other:'Other'};
 const USTAT={open:'Open',returned:'Returned to warehouse',redelivered:'Delivered later',resolved:'Resolved'};
@@ -1242,7 +1348,7 @@ function renderSched(){const el=$('#schCard');if(!el)return;const dt=schDate(),L
  ${next?`<a class="btn" style="text-decoration:none;display:flex;justify-content:center;align-items:center;margin-bottom:10px" href="${esc(smsHref(next.d,dt))}" data-schask="${esc(next.d.id)}">Text next driver: ${esc(next.d.name.split(' ')[0])}</a>`:R.length&&!todo.length&&!wait.length?'':''}${R.length?`<button type="button" class="btn ghost sm" data-bcopen style="margin-bottom:10px">Text the crew…</button>`:''}
  ${R.map(({d,r})=>`<div class="schrow"><div><strong>${dlink(d.name)}</strong><div class="note">${r.reply==='yes'?'<span style="color:var(--gold)">Working</span>'+(r.via==='page'?' · answered on their page':''):r.reply==='no'?'Off'+(r.via==='page'?' · answered on their page':''):r.asked?'Asked '+esc(tm(r.asked))+', waiting':d.phone?'Not asked yet':'<span style="color:var(--bad)">No phone number</span>'}</div></div>
   <div class="schact">${d.phone?`<a class="btn ghost sm" href="${esc(smsHref(d,dt))}" data-schask="${esc(d.id)}" aria-label="Text ${esc(d.name)}">Text</a>`:''}<button type="button" class="btn sm ${r.reply==='yes'?'':'ghost'}" data-schrep="${esc(d.id)}|yes" aria-pressed="${r.reply==='yes'}">Yes</button><button type="button" class="btn sm ${r.reply==='no'?'':'ghost'}" data-schrep="${esc(d.id)}|no" aria-pressed="${r.reply==='no'}">No</button></div></div>`).join('')||'<p class="muted">No active or trial drivers.</p>'}`}
-function renderLog(){renderReports();renderUnd();renderSched();renderOps();const opts=[OWNERS,...S.drivers.filter(working).map(d=>d.name)];if(!document.activeElement?.closest('#bRows'))renderBulk();
+function renderLog(){renderReports();renderScans();renderUnd();renderSched();renderOps();const opts=[OWNERS,...S.drivers.filter(working).map(d=>d.name)];if(!document.activeElement?.closest('#bRows'))renderBulk();
  let cur=$('#fDriver').value;if(!cur||(!opts.includes(cur)&&!editId))cur=opts[1]||OWNERS;
  const all=opts.includes(cur)?opts:[...opts,cur];
  $('#fDriver').innerHTML=all.map(o=>`<option>${esc(o)}</option>`).join('');$('#fDriver').value=cur;
@@ -1435,7 +1541,7 @@ function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
  return{first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
-  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||''})),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl)}}
+  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||''})),pkgs:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id).map(([t])=>t).slice(0,800),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl)}}
 // Extra driver-page data: this week's goal math, routes from the route plan, and their rank this month (rank only, no other names).
 function portalExtra(d,dl){const t=today(),w=monday(t),r=ratesOn(t),m=t.slice(0,7);
  const plan=[t,addDays(t,1)].map(dt=>{const p=S.schedule.find(x=>x.id==='plan_'+dt),a=p&&p.assign&&p.assign[d.id];return a&&!a.noShow&&a.account?{date:dt,account:String(a.account),pk:+a.pk||0}:null}).filter(Boolean);
@@ -1811,10 +1917,13 @@ window.DA={get S(){return S},get view(){return view},get owner(){return S.owner}
  today,addDays,parse,nice,money,esc,ratesOn,periodStats,rowCalc,scoreOf,noShows,trialStats,working,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R()};
 
 let profId=null,payDone=null;
-let profFrom='',routed=false;
+let profFrom='',pgFrom='home',routed=false;
+const VNAME={home:'Home',apps:'Applications',log:'Operations',drivers:'Drivers',payroll:'Payroll',money:'Money',team:'Team',profile:'Driver'};
+const pgBackHref=()=>pgFrom==='profile'&&profId?'driver/'+encodeURIComponent(profId):pgFrom;
 function route(){const v=decodeURIComponent((location.hash||'#home').slice(1));let ok=['home','log','drivers','payroll','team','money','apps'].includes(v)?v:'home';
  if(v.startsWith('driver/')){profId=v.slice(7);ok='profile';if(view!=='profile')profFrom=routed?view:'drivers'}
- if(ok!==view)payDone=null;const was=view;view=ok;document.body.dataset.v=ok;
+ if(ok!==view)payDone=null;const was=view;if((ok==='apps'||ok==='team')&&was!==ok)pgFrom=routed&&was&&was!==ok?was:'home';view=ok;document.body.dataset.v=ok;
+ document.querySelectorAll('.pgback').forEach(a=>{a.setAttribute('href','#'+pgBackHref());a.textContent='← '+(pgFrom==='profile'?((S.drivers.find(x=>x.id===profId)||{}).name||'Driver'):VNAME[pgFrom]||'Home')});
  document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===ok));
  paint();window.pageTurn&&pageTurn(ok,was);
  document.querySelectorAll('#nav a,#teamBtn,#appsBtn').forEach(a=>{if(a.getAttribute('href')==='#'+(ok==='profile'?'drivers':ok))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
@@ -1822,8 +1931,8 @@ addEventListener('hashchange',route);route();routed=true;
 $('#alertsList').addEventListener('click',e=>{const x=e.target.closest('[data-dismiss]');if(x){DISM[x.dataset.dismiss]=Date.now();dismSave();const li=x.closest('li');li&&li.animate?li.animate([{opacity:1},{opacity:0,transform:'translateX(30px)'}],{duration:180}).onfinish=alertsRefresh:alertsRefresh();toast('Alert cleared for a week');return}
  if(e.target.closest('[data-undismiss]')){DISM={};dismSave();alertsRefresh()}});
 // Back from a driver's profile: to the screen you came from (Drivers, Applications, Home…), or Drivers if you opened the link directly.
-addEventListener('scroll',()=>{const b=$('#backFab');if(b)b.classList.toggle('show',view==='profile'&&scrollY>160)},{passive:true});
-$('#backFab').addEventListener('click',()=>{location.hash=profFrom&&profFrom!=='profile'?profFrom:'drivers'});
+addEventListener('scroll',()=>{const b=$('#backFab');if(b)b.classList.toggle('show',['profile','apps','team'].includes(view)&&scrollY>160)},{passive:true});
+$('#backFab').addEventListener('click',()=>{location.hash=view==='profile'?(profFrom&&profFrom!=='profile'?profFrom:'drivers'):pgBackHref()});
 let pendingJump=null;
 // On phones the Money screen shows one tab at a time. On wider screens every part shows and the tabs scroll to it.
 const phone=matchMedia('(max-width:720px)');
@@ -2164,7 +2273,7 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
  dismLoad();user.mine&&user.mine().then(m=>{if(m&&m.dismissed&&typeof m.dismissed==='object'){Object.entries(m.dismissed).forEach(([k,v])=>{if(!DISM[k]||DISM[k]<v)DISM[k]=v});if(S.loaded)alertsRefresh()}});
  $('#who').textContent=user.email;$('#outBtn').onclick=()=>user.signOut();
  const timer2=setTimeout(()=>{if(!S.loaded)status('Still connecting to your data. If this keeps up, reopen the app.',true)},10000);
- const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices','drvinfo','templates','reports','training','public','leads','recstats','undeliv'],seen=new Set();
+ const cols=['schedule','deliveries','drivers','team','extras','paid','transfers','expenses','settings','hours','history','applications','contracts','portal','uploads','replies','invoices','drvinfo','templates','reports','training','public','leads','recstats','undeliv','scans','intake'],seen=new Set();
  let portIds='';cols.forEach(c=>db.collection(c).onSnapshot(snap=>{const docs=snap.docs.map(d=>{const v={id:d.id,...d.data()};for(const k in v)if(v[k]&&v[k].toMillis)v[k]=v[k].toMillis();return v});
   if(c==='paid'){S.paidDocs=docs;S.paid={};docs.forEach(d=>{if(d.paid)S.paid[d.driver+'|'+d.week]=true})}
   else if(c==='settings'){const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF};const iv=docs.find(d=>d.id==='invoice');S.invDays=iv&&+iv.days>=0?+iv.days:7;const rf=docs.find(d=>d.id==='referral');S.refBonus=rf&&+rf.amount>=0?+rf.amount:50}

@@ -112,6 +112,30 @@ body.all .dtab{display:none}
 .calc .out{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.calc .out div{padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
 .calc .out b{display:block;font:700 24px/1.1 'Space Grotesk',sans-serif;color:#f6e7b0}.calc .out span{font-size:12px;color:var(--soft)}
 @media (prefers-reduced-motion:reduce){.pane,.wbars i{animation:none}}
+.mplist{margin-top:10px;border-top:1px solid var(--line)}.mprow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mpt{min-width:0}.mpt span{display:block;font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:700;letter-spacing:.02em;word-break:break-all}.mpt small{display:block;font-size:12px;color:var(--soft)}
+.mpnd{border-color:rgba(255,138,128,.5)!important;color:#ff8a80!important}
+.mpwhy{flex-basis:100%}.mpwhy>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chipq{border:1px solid rgba(255,138,128,.45);background:rgba(255,138,128,.07);color:#ffd2cc;border-radius:99px;padding:8px 12px;font:600 13px/1 inherit;cursor:pointer}.chipq:disabled{opacity:.6}
+.undd summary{cursor:pointer;list-style:none}.undd summary::-webkit-details-marker{display:none}.undd summary b::after{content:' ▾';color:var(--gold)}
+
+
+.pback{display:inline-flex;align-items:center;gap:4px;margin:0 0 12px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.35);color:var(--gold);text-decoration:none;font-weight:600;font-size:14px;background:rgba(212,175,55,.06)}body.all .pback{display:none}
+.lsback{position:sticky;top:8px;z-index:3;display:inline-flex;align-items:center;gap:4px;margin:4px 0 10px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.45);background:rgba(17,15,12,.92);color:var(--gold);font:600 14px/1 inherit;cursor:pointer;backdrop-filter:blur(8px)}
+/* Scanner */
+.scard .row2{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.scbig{text-align:right;flex:none}.scbig b{display:block;font:700 34px/1 'Space Grotesk',sans-serif;color:#f6e7b0}.scbig span{font-size:12px;color:var(--soft)}
+body.scanning{overflow:hidden}body.scanning .dtab{display:none}
+.scui{position:fixed;inset:0;z-index:50;background:#0b0a08;display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(10px + env(safe-area-inset-bottom))}
+.schead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 2px 10px}.schead .k{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#e3c25a}.schead b{display:block;font:700 44px/1 'Space Grotesk',sans-serif;color:#f6e7b0}.schead small{display:block;font-size:12px;color:var(--soft);min-height:15px}
+.sccam{position:relative;border-radius:18px;overflow:hidden;background:#000;border:1px solid rgba(212,175,55,.35);min-height:200px;max-height:42vh}
+#scCam{width:100%}#scCam video{width:100%!important;height:auto;display:block;object-fit:cover}
+#scCamMsg{position:absolute;inset:auto 0 0 0;text-align:center;padding:10px;margin:0}
+.scflash{position:absolute;left:10px;right:10px;top:10px;padding:10px 12px;border-radius:12px;font-weight:700;text-align:center;opacity:0;transform:translateY(-6px);transition:opacity .15s,transform .15s;pointer-events:none;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.scflash.ok{opacity:1;transform:none;background:rgba(143,227,168,.95);color:#04210f}.scflash.dup{opacity:1;transform:none;background:rgba(243,215,122,.95);color:#1c1503}.scflash.warn{opacity:1;transform:none;background:rgba(243,215,122,.95);color:#1c1503}.scflash.bad{opacity:1;transform:none;background:rgba(255,138,128,.95);color:#2a0905}
+.sctype{display:flex;gap:8px;margin:12px 0 8px}.sctype input{flex:1;margin:0}
+.sclist{flex:1;overflow:auto;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.scrow{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:14px}.scrow small{font-family:inherit;color:var(--soft);font-size:11px;margin-left:6px}
+.scrow button{border:1px solid var(--line);background:transparent;color:var(--soft);border-radius:10px;min-width:38px;height:34px;font-size:16px;cursor:pointer}.scrow button.sure{color:#ff8a80;border-color:#ff8a80;font-size:13px;padding:0 8px}
 </style>
 </head>
 <body>
@@ -127,6 +151,8 @@ body.all .dtab{display:none}
  <section id="week"></section>
  <section id="route"></section>
  <section id="start"></section>
+ <section id="scan"></section>
+ <section id="mypk"></section>
  <section id="work"></section>
  <section id="report"></section>
  <section id="und"></section>
@@ -134,15 +160,19 @@ body.all .dtab{display:none}
  <section id="badges"></section>
  </div>
  <div class="pane" data-pane="pay">
+ <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
  <div class="tiles" id="tiles"></div>
  <section id="calc"></section>
  <h2>Weekly pay</h2>
  <p class="note" style="margin:-4px 0 10px">Tap a week to see your pay stub. Paid every Friday for the week before. See something wrong? Text us within 14 days.</p>
  <div id="weeks"></div>
  </div>
- <div class="pane" data-pane="learn"><section id="train"></section></div>
- <div class="pane" data-pane="refer"><section id="refer"></section></div>
+ <div class="pane" data-pane="learn">
+ <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a><section id="train"></section></div>
+ <div class="pane" data-pane="refer">
+ <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a><section id="refer"></section></div>
  <div class="pane" data-pane="help">
+ <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
  <section id="help"></section>
  <h2>Your documents</h2>
  <div id="docs"></div>
@@ -157,9 +187,9 @@ body.all .dtab{display:none}
  <button type="button" data-tab="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.5"/></svg><span>Help</span></button>
 </nav>
 </div></main>
-<script src="contract.js?v=20261221b"></script>
-<script src="onboarding.js?v=20261221b"></script>
-<script src="idscan.js?v=20261221b"></script>
+<script src="contract.js?v=20261221d"></script>
+<script src="onboarding.js?v=20261221d"></script>
+<script src="idscan.js?v=20261221d"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getFirestore,doc,getDoc,setDoc,collection,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -243,7 +273,8 @@ function renderReport(){const el=$('report');if(!P.crew){el.innerHTML='';return}
  <label>Note (optional)<input type="text" id="rNote" maxlength="200" value="${r?e(r.note||''):''}"></label>
  <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0" id="rPhL">${REP._img?'Scanner photo ✓ · Retake':'Photo of scanner summary'}<input type="file" accept="image/*" capture="environment" id="rPh" hidden></label><button type="button" class="btn sm" data-r="send">Send</button></div>
  <p class="note" id="rM" style="margin:8px 0 0"></p>`;
- el.innerHTML=`<div class="card"><b>Report your day</b><label style="margin-top:6px">Day<select id="rDay" style="width:100%;min-height:46px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px">${days.map(x=>`<option value="${x}" ${x===dt?'selected':''}>${nm(x)}</option>`).join('')}</select></label>${st}${form}</div>`;
+ const sn=dt===azDay(0)?scanned().length:0,un=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===dt).length;
+ el.innerHTML=`<div class="card"><b>Report your day</b>${sn&&!st?`<p class="note" style="margin:4px 0 0">You scanned <b>${sn}</b> packages today${un?` and reported <b>${un}</b> you couldn't deliver`:''}.</p>`:''}<label style="margin-top:6px">Day<select id="rDay" style="width:100%;min-height:46px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px">${days.map(x=>`<option value="${x}" ${x===dt?'selected':''}>${nm(x)}</option>`).join('')}</select></label>${st}${form}</div>`;
  $('rDay').onchange=()=>{repEdit=false;REP._img='';renderReport()};const ph=$('rPh');if(ph)ph.onchange=async()=>{const f=ph.files[0];if(!f)return;$('rPhL').firstChild.textContent='Getting photo ready…';try{REP._img=await shrink(f)}catch(x){REP._img='';$('rM').className='note bad';$('rM').textContent=x.message==='too big'?'That photo is too large. Try a closer photo.':'That photo didn\'t work. Try again.'}keepForm(()=>renderReport())}}
 function keepForm(fn){const v={};['rPk','rF','rAcct','rNote'].forEach(k=>{if($(k))v[k]=$(k).value});const c={};['rOn','rFull'].forEach(k=>{if($(k))c[k]=$(k).checked});fn();Object.entries(v).forEach(([k,x])=>{if($(k))$(k).value=x});Object.entries(c).forEach(([k,x])=>{if($(k))$(k).checked=x})}
 // Refer a driver
@@ -298,7 +329,7 @@ function render(){const t=P.totals;
  <div class="tile"><span>Paid so far</span><b>${money(t.paid)}</b><small>${t.paidWeeks} ${t.paidWeeks===1?'week':'weeks'}</small></div>
  <div class="tile"><span>Packages</span><b>${(t.pk||0).toLocaleString()}</b><small>${t.days} ${t.days===1?'day':'days'} worked</small></div>
  <div class="tile"><span>Failed</span><b>${(t.f||0).toLocaleString()}</b><small>${t.pk?((t.f/t.pk)*100).toFixed(1)+'% of packages':'—'}</small></div>`;
- renderBadges();renderStart();renderTrain();renderWork();renderReport();renderRefer();renderWeek();renderRoute();renderCalc();renderUnd();tabDots();
+ renderBadges();renderStart();renderTrain();renderWork();renderReport();renderRefer();renderWeek();renderRoute();renderCalc();renderUnd();renderScanCard();renderMyPk();tabDots();
  const c=P.contract;$('todo').innerHTML=false&&c?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
  renderHelp();
  $('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
@@ -349,15 +380,16 @@ function renderTrain(){const el=$('train');if(!OB.lessons.length){el.innerHTML='
  const hbRow=`<div class="tr" data-t="hb" role="button" tabindex="0"><span class="ic">${ART.book}</span><div><b>Sign the driver handbook</b><span class="note">${hb?'Signed '+e(nice(TR.hbDate)):'The key rules, in plain words · 3 min'}</span></div><span class="st ${hb?'ok':'soft'}">${hb?'Signed ✓':trOpen==='hb'?'▲':'Read ›'}</span></div>${trOpen==='hb'?hbHtml():''}`;
  el.innerHTML=`<div class="card"${all?'':' style="border-color:var(--gold)"'}><b style="font-size:18px">Driver training · ${n} of ${N} lessons</b><p class="note" style="margin:4px 0 0">Short lessons on how we work. Each ends with a few questions. <b>You get one try at each quiz</b>, so read the lesson first. Finish them all and sign the handbook before your first route.</p><div class="pbar"><i style="width:${Math.round((n+(hb?1:0))/(N+1)*100)}%"></i></div>${rows}${hbRow}</div>`}
 function lessonHtml(l){const m=trMsg[l.id]||{},a=TR.attempts[l.id],done=!!a,pick=done?a.picks:(m.pick||[]),pass=trDone(l.id),got=done?trScore(l,a.picks):0;
- return`<div class="lesson">${l.body}<form data-quiz="${e(l.id)}">${done?'':`<p class="note" style="margin:14px 0 0"><b>One try only.</b> Once you check your answers, this quiz locks.${TR.resets[l.id]?' Konnor allowed you to retake it.':''}</p>`}${l.quiz.map((q,qi)=>{const ok=pick[qi]===q.a;
+ return`<div class="lesson"><button type="button" class="lsback" data-trclose><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>All lessons</button>${l.body}<form data-quiz="${e(l.id)}">${done?'':`<p class="note" style="margin:14px 0 0"><b>One try only.</b> Once you check your answers, this quiz locks.${TR.resets[l.id]?' Konnor allowed you to retake it.':''}</p>`}${l.quiz.map((q,qi)=>{const ok=pick[qi]===q.a;
   return`<div class="qz"><p class="q">${qi+1}. ${e(q.q)}</p>${q.o.map((o,oi)=>`<label class="${done&&pick[qi]===oi?(ok?'right':'wrong'):''}"><input type="radio" name="q${qi}" value="${oi}" ${pick[qi]===oi?'checked':''} ${done?'disabled':''}><span>${e(o)}</span></label>`).join('')}${done&&pass?`<p class="why ok">Right. ${e(q.why)}</p>`:done&&!ok?'<p class="why bad">Not right.</p>':''}</div>`}).join('')}
  ${done?(pass?`<p class="note ok" role="status">Passed ✓ ${got} of ${l.quiz.length} right.</p>`:`<div class="card" style="margin-top:12px;border-color:var(--bad)" role="status"><b>${got} of ${l.quiz.length} right. This quiz is locked.</b><p class="note" style="margin:4px 0 8px">Konnor gets a notice and can let you retake it. Read the lesson again while you wait.</p><a class="btn sm ghost" href="sms:5203702162?&body=${encodeURIComponent('Hi, this is '+P.first+'. Can I retake the "'+l.title+'" quiz?')}">Text Konnor to ask</a></div>`)
- :`<div class="btnrow"><button class="btn sm" ${trBusy?'disabled':''}>Check my answers</button></div>${m.note?`<p class="note ${m.ok?'ok':'bad'}" role="status">${e(m.note)}</p>`:''}`}</form></div>`}
-function hbHtml(){const h=OB.handbook;return`<div class="lesson hb">${h.html}<form data-hb style="margin-top:12px">
+ :`<div class="btnrow"><button class="btn sm" ${trBusy?'disabled':''}>Check my answers</button></div>${m.note?`<p class="note ${m.ok?'ok':'bad'}" role="status">${e(m.note)}</p>`:''}`}</form><button type="button" class="btn ghost sm" data-trclose style="margin-top:12px">Close lesson</button></div>`}
+function hbHtml(){const h=OB.handbook;return`<div class="lesson hb"><button type="button" class="lsback" data-trclose><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>All lessons</button>${h.html}<form data-hb style="margin-top:12px">
  <label>Type your full name to sign<input type="text" id="hbName" value="${e(TR.hbName||(INFO&&INFO.legalName)||P.name||'')}" autocomplete="name" maxlength="80"></label>
  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="hbAgree" style="margin-top:4px;accent-color:#d4af37" ${hbOk()?'checked':''}><span>I've read the driver handbook and I agree to follow it.</span></label>
- <div class="btnrow"><button class="btn sm" ${trBusy?'disabled':''}>${hbOk()?'Signed ✓ · sign again':'Sign the handbook'}</button></div><p class="note" id="hbMsg" role="status"></p></form></div>`}
-document.addEventListener('click',ev=>{const t=ev.target.closest('[data-t]');if(!t)return;ev.preventDefault();const id=t.dataset.t;trOpen=id==='all'?'all':trOpen===id?'':id;renderTrain();
+ <div class="btnrow"><button class="btn sm" ${trBusy?'disabled':''}>${hbOk()?'Signed ✓ · sign again':'Sign the handbook'}</button></div><p class="note" id="hbMsg" role="status"></p></form><button type="button" class="btn ghost sm" data-trclose style="margin-top:12px">Close handbook</button></div>`}
+document.addEventListener('click',ev=>{if(!ev.target.closest('[data-trclose]'))return;ev.preventDefault();ev.stopPropagation();trOpen='';dropLayer('lesson');renderTrain();const c=$('train');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})},true);
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-t]');if(!t)return;ev.preventDefault();const id=t.dataset.t,was=trOpen;trOpen=id==='all'?'all':trOpen===id?'':id;if(trOpen&&!was)pushLayer('lesson');else if(!trOpen)dropLayer('lesson');renderTrain();
  if(trOpen&&trOpen!=='all'){const x=document.querySelector(`[data-t="${trOpen}"]`);x&&x.scrollIntoView({behavior:'smooth',block:'start'})}});
 document.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&ev.target.matches&&ev.target.matches('.tr')){ev.preventDefault();ev.target.click()}});
 document.addEventListener('submit',async ev=>{const f=ev.target;
@@ -384,11 +416,84 @@ async function upload(k,input){const f=input.files[0],m=$('m_'+k);if(!f)return;m
  catch(x){m.className='note bad';m.textContent=x.message==='too big'?'That photo is too large. Try a closer, simpler photo.':'It didn\'t send. Check your connection and try again.'}
  input.value=''}
 
+// ---------- Package scanning: each driver scans their packages at load-out → scans/<portal>_<date> ----------
+let PICK=null,SCAN={date:'',items:[]},scanSave=null,scanState='',scanner=null,scanOpen=false,lastHit={t:'',at:0};
+const scanKey=()=>'scanq:'+key;
+function scanLocal(){try{const v=JSON.parse(localStorage.getItem(scanKey())||'null');if(v&&v.date===azDay(0)&&Array.isArray(v.items))return v}catch(x){}return null}
+function scanStore(){try{localStorage.setItem(scanKey(),JSON.stringify(SCAN))}catch(x){}}
+async function scanLoad(){const dt=azDay(0);SCAN={date:dt,items:[]};try{const r=await getDoc(doc(fs,'scans/'+key+'_'+dt));if(r.exists()&&Array.isArray(r.data().items))SCAN.items=r.data().items.filter(x=>x&&x.t)}catch(x){}
+ const loc=scanLocal();if(loc){const have=new Set(SCAN.items.map(x=>x.t));let add=false;loc.items.forEach(x=>{if(!have.has(x.t)&&!(loc.removed||[]).includes(x.t)){SCAN.items.push(x);add=true}});if(add||loc.dirty)scanQueue()}}
+function scanQueue(){scanStore();clearTimeout(scanSave);scanState='saving';scanStatus();scanSave=setTimeout(scanPush,1200)}
+async function scanPush(){const dt=SCAN.date;try{await setDoc(doc(fs,'scans/'+key+'_'+dt),{driverId:P.driverId,portal:key,date:dt,items:SCAN.items.slice(0,1500),count:Math.min(1500,SCAN.items.length),at:serverTimestamp()});scanState='saved';try{localStorage.setItem(scanKey(),JSON.stringify({...SCAN,dirty:false}))}catch(x){}}
+ catch(x){scanState='offline';try{localStorage.setItem(scanKey(),JSON.stringify({...SCAN,dirty:true}))}catch(y){};clearTimeout(scanSave);scanSave=setTimeout(scanPush,8000)}scanStatus()}
+function scanStatus(){const el=$('scSt');if(el)el.textContent=scanState==='saving'?'Saving…':scanState==='saved'?'Saved ✓':scanState==='offline'?'No signal: saved on this phone, will send when you\'re back online':'';}
+const scanned=()=>SCAN.date===azDay(0)?SCAN.items:[];
+function beep(ok){try{navigator.vibrate&&navigator.vibrate(ok?60:[40,60,40])}catch(x){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=beep.c||(beep.c=new A()),o=c.createOscillator(),g=c.createGain();o.frequency.value=ok?1320:330;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(ok?.09:.18))}catch(x){}}
+// Adds one tracking number. Returns 'ok', 'dup' or 'bad'.
+function scanAdd(raw,how){const t=trk(raw);if(t.length<6||t.length>40)return 'bad';if(SCAN.date!==azDay(0))SCAN={date:azDay(0),items:[]};
+ if(SCAN.items.some(x=>x.t===t))return 'dup';if(SCAN.items.length>=1500)return 'bad';SCAN.items.unshift({t,at:Date.now(),...(how==='typed'?{m:1}:{})});scanQueue();return 'ok'}
+function scanFlash(kind,t){const f=$('scFlash');if(!f)return;f.className='scflash '+kind;f.textContent=kind==='warn'?'⚠ Not assigned to you: '+t:kind==='ok'?'✓ '+t:kind==='dup'?'Already scanned: '+t:'That didn\'t look like a tracking number';clearTimeout(scanFlash.t);scanFlash.t=setTimeout(()=>{f.className='scflash'},1600)}
+function onCode(txt){if(PICK){const t=trk(txt);if(t.length<6)return;const f=PICK;PICK=null;beep(true);scanCloseUI().then(()=>f(t));return}const t=trk(txt),now=Date.now();if(t===lastHit.t&&now-lastHit.at<2500)return;lastHit={t,at:now};const r=scanAdd(txt,'cam');beep(r==='ok');scanFlash(r==='ok'&&(P.pkgs||[]).length&&!(P.pkgs||[]).includes(t)?'warn':r,t);scanList()}
+function scanList(){const n=scanned().length,c=$('scN');if(c)c.textContent=n;const l=$('scL');if(l)l.innerHTML=scanned().slice(0,60).map(x=>`<div class="scrow"><span>${e(x.t)}${x.m?' <small>typed</small>':''}</span><button type="button" data-scrm="${e(x.t)}" aria-label="Remove ${e(x.t)}">×</button></div>`).join('')||'<p class="note" style="text-align:center;margin:14px 0">Point the camera at a package barcode.</p>';renderScanCard()}
+function renderScanCard(){const el=$('scan');if(!el)return;if(!P.crew){el.innerHTML='';return}const L=scanned(),n=L.length,plan=(P.plan||[]).find(x=>x.date===azDay(0));
+ el.innerHTML=`<div class="card scard"><div class="row2"><div><b>Scan your packages</b><p class="note" style="margin:2px 0 0">Scan every package when you load up, so we know which packages are with you.</p></div><div class="scbig"><b>${n}</b><span>${(P.pkgs||[]).length?'of '+(P.pkgs||[]).length+' assigned':'today'+(plan?' / '+plan.pk:'')}</span></div></div>
+ <button type="button" class="btn" data-scopen style="width:100%;margin-top:12px;display:flex;justify-content:center;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>${n?'Keep scanning':'Start scanning'}</button>
+ ${n?`<p class="note" style="margin:8px 0 0">Last: ${e(L[0].t)} · <a href="#" data-scopen style="color:var(--gold)">See all ${n}</a></p>`:''}</div>`}
+async function scanStart(){const box=$('scCam');if(!box)return;const msg=$('scCamMsg');
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='This phone can\'t open the camera here. Type the numbers below.';return}
+ msg.textContent='Starting camera…';
+ try{if(!window.Html5Qrcode)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/html5-qrcode.min.js?v=1';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const F=window.Html5QrcodeSupportedFormats;scanner=new window.Html5Qrcode('scCam',{formatsToSupport:[F.CODE_128,F.CODE_39,F.CODE_93,F.ITF,F.EAN_13,F.UPC_A,F.CODABAR],useBarCodeDetectorIfSupported:true,verbose:false});
+  await scanner.start({facingMode:'environment'},{fps:12,qrbox:(w,h)=>({width:Math.min(w-20,340),height:Math.min(140,h-20)}),aspectRatio:1.333},onCode,()=>{});msg.textContent=''}
+ catch(x){msg.textContent=/Permission|NotAllowed/i.test(String(x&&(x.name||x.message||x)))?'Camera is blocked. Allow camera access for this page in your phone settings, or type the numbers below.':'The camera didn\'t start. Type the numbers below, or close and try again.';scanner=null}}
+async function scanStop(){try{if(scanner){await scanner.stop();scanner.clear()}}catch(x){}scanner=null}
+function pickOpen(cb){PICK=cb;scanOpenUI()}
+function scanOpenUI(){if(scanOpen)return;scanOpen=true;const d=document.createElement('div');d.id='scUI';d.className='scui'+(PICK?' pick':'');d.setAttribute('role','dialog');d.setAttribute('aria-label','Scan packages');
+ if(PICK){pushLayer('scan');d.innerHTML=`<div class="schead"><div><span class="k">SCAN THE PACKAGE</span><b style="font-size:24px">Point at the barcode</b><small>The tracking number fills in by itself.</small></div><button type="button" class="btn sm ghost" data-scclose>Cancel</button></div><div class="sccam"><div id="scCam"></div><p id="scCamMsg" class="note"></p><div id="scFlash" class="scflash"></div></div>`;document.body.appendChild(d);document.body.classList.add('scanning');scanStart();return}
+ pushLayer('scan');d.innerHTML=`<div class="schead"><div><span class="k">PACKAGES SCANNED TODAY</span><b id="scN">0</b><small id="scSt"></small></div><button type="button" class="btn sm" data-scclose>Done</button></div>
+ <div class="sccam"><div id="scCam"></div><p id="scCamMsg" class="note"></p><div id="scFlash" class="scflash"></div></div>
+ <div class="sctype"><input type="text" id="scT" placeholder="Or type a tracking number" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" enterkeyhint="done"><button type="button" class="btn sm" data-scadd>Add</button></div>
+ <div class="sclist" id="scL"></div>`;document.body.appendChild(d);document.body.classList.add('scanning');scanList();scanStatus();scanStart();
+ $('scT').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();addTyped()}})}
+function addTyped(){const i=$('scT'),r=scanAdd(i.value,'typed'),t=trk(i.value);beep(r==='ok');scanFlash(r,t);if(r==='ok')i.value='';scanList();i.focus()}
+async function scanCloseUI(fromPop){PICK=null;if(fromPop!==true)dropLayer('scan');await scanStop();const d=$('scUI');if(d)d.remove();document.body.classList.remove('scanning');scanOpen=false;clearTimeout(scanSave);if(scanState==='saving')scanPush();renderScanCard();renderMyPk();renderUnd();renderReport()}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-scopen],[data-scclose],[data-scadd],[data-scrm]');if(!b)return;ev.preventDefault();
+ if(b.dataset.scopen!=null)return scanOpenUI();if(b.dataset.scclose!=null)return scanCloseUI(false);if(b.dataset.scadd!=null)return addTyped();
+ if(b.dataset.scrm){const t=b.dataset.scrm;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Remove?';b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.sure='';b.textContent='×';b.classList.remove('sure')}},2500);return}
+  SCAN.items=SCAN.items.filter(x=>x.t!==t);try{const v=JSON.parse(localStorage.getItem(scanKey())||'{}');v.removed=[...(v.removed||[]),t];localStorage.setItem(scanKey(),JSON.stringify({...SCAN,removed:v.removed}))}catch(x){}scanQueue();scanList()}});
+window.DA_SCAN={code:onCode,count:()=>scanned().length};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanState==='saving'){clearTimeout(scanSave);scanPush()}});
+// ---------- My packages today: assigned by Konnor/Bryan + scanned by me. One tap to say a package wasn't delivered. ----------
+let MP={open:'',all:false,q:''};
+const QR=[['address','Bad address'],['access','Gate / access'],['signature','Nobody home'],['closed','Business closed'],['nosafe','No safe place'],['refused','Refused'],['damaged','Damaged'],['unsafe','Dog / unsafe'],['other','Other']];
+function myPkgs(){const A=new Set(P.pkgs||[]),Sx=new Set(scanned().map(x=>x.t)),R=new Map([...(P.undeliv||[]),...UNDsent].filter(x=>x.date===azDay(0)||A.has(x.tracking)||Sx.has(x.tracking)).map(x=>[x.tracking,x]));
+ return [...new Set([...A,...Sx,...[...R.values()].filter(x=>x.date===azDay(0)).map(x=>x.tracking)])].map(t=>({t,a:A.has(t),s:Sx.has(t),u:R.get(t)}))}
+function renderMyPk(){const el=$('mypk');if(!el)return;if(!P.crew){el.innerHTML='';return}const L=myPkgs();if(!L.length){el.innerHTML='';return}
+ const q=trk(MP.q),F=q?L.filter(x=>x.t.includes(q)):L,show=MP.all||q?F:F.slice(0,15),bad=L.filter(x=>x.u).length,notMine=(P.pkgs||[]).length?L.filter(x=>x.s&&!x.a).length:0,missing=L.filter(x=>x.a&&!x.s).length;
+ el.innerHTML=`<div class="card"><div class="row2" style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b>My packages today</b><p class="note" style="margin:2px 0 0">Tap <b>Not delivered</b> on any package you couldn't drop off, or scan it.</p><button type="button" class="btn sm" data-mpscan style="margin-top:8px">Scan a package I couldn't deliver</button></div><div class="scbig"><b>${L.length}</b><span>${bad?bad+' not delivered':'packages'}</span></div></div>
+ ${(P.pkgs||[]).length?`<p class="note" style="margin:8px 0 0">${(P.pkgs||[]).length} assigned to you${missing?` · <span style="color:#f3d77a">${missing} not scanned yet</span>`:' · all scanned ✓'}${notMine?` · <span style="color:var(--bad)">${notMine} scanned that aren't assigned to you. Check with Konnor.</span>`:''}</p>`:''}
+ ${L.length>15?`<input type="search" id="mpQ" placeholder="Search your packages" value="${e(MP.q)}" style="margin:10px 0 0">`:''}
+ <div class="mplist">${show.map(x=>{const st=x.u?(UST[x.u.status]||UST.open):null;return`<div class="mprow"><div class="mpt"><span>${e(x.t)}</span><small>${x.u?`<span style="color:var(--bad)">Not delivered · ${e(URN[x.u.reason]||'Other')}</span>`:[x.a?'assigned':'',x.s?'scanned ✓':'not scanned'].filter(Boolean).join(' · ')}</small></div>
+  ${x.u?`<span class="pill ${st[1]}" style="white-space:nowrap;flex:none">${st[0]}</span>`:MP.open===x.t?`<button type="button" class="btn sm ghost" data-mpx>Cancel</button>`:`<button type="button" class="btn sm ghost mpnd" data-mpnd="${e(x.t)}">Not delivered</button>`}
+  ${MP.open===x.t&&!x.u?`<div class="mpwhy"><span class="note">Why? Tap one:</span><div>${QR.map(([k,l])=>`<button type="button" class="chipq" data-mpr="${k}" data-mpt="${e(x.t)}">${l}</button>`).join('')}</div></div>`:''}</div>`}).join('')}</div>
+ ${!q&&F.length>15?`<button type="button" class="btn ghost sm" data-mpall style="margin-top:8px">${MP.all?'Show less':'Show all '+F.length}</button>`:''}</div>`;
+ const qi=$('mpQ');if(qi)qi.oninput=()=>{MP.q=qi.value;const p=qi.selectionStart;renderMyPk();const n=$('mpQ');if(n){n.focus();n.setSelectionRange(p,p)}}}
+async function quickUnd(t,r,btn){if([...UNDsent,...(P.undeliv||[])].some(x=>x.tracking===t))return;btn.disabled=true;btn.textContent='Sending…';const dt=azDay(0);
+ try{await setDoc(doc(fs,'undeliv/'+key+'_'+t),{driverId:P.driverId,portal:key,date:dt,tracking:t,reason:r,note:'',status:'open',at:serverTimestamp()});UNDsent.unshift({tracking:t,date:dt,reason:r,status:'open'});MP.open='';renderMyPk();renderUnd();renderReport()}
+ catch(x){btn.disabled=false;btn.textContent='Try again';}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-mpnd],[data-mpx],[data-mpr],[data-mpall],[data-mpscan]');if(!b)return;ev.preventDefault();
+ if(b.dataset.mpscan!=null){pickOpen(t=>{const L=myPkgs(),x=L.find(y=>y.t===t);if(x){if(x.u)return;MP.open=t;MP.q='';MP.all=true;renderMyPk();const r=document.querySelector(`[data-mpt="${CSS.escape(t)}"]`);if(r)r.scrollIntoView({block:'center',behavior:'smooth'})}else{const det=document.querySelector('#und details');if(det)det.open=true;const i=$('uT');if(i){i.value=t;const m=$('uM');m.className='note';m.textContent=t+' isn\'t on your list. Pick a reason and tap Report it.';i.scrollIntoView({block:'center',behavior:'smooth'})}}});return}
+ if(b.dataset.mpnd){MP.open=b.dataset.mpnd;renderMyPk();return}if(b.dataset.mpx!=null){MP.open='';renderMyPk();return}if(b.dataset.mpall!=null){MP.all=!MP.all;renderMyPk();return}
+ quickUnd(b.dataset.mpt,b.dataset.mpr,b)});
 // ---------- Tabs ----------
 const TABS=['home','pay','learn','refer','help'];let TAB='home';
 function showTab(t,push){if(!TABS.includes(t))t='home';TAB=t;document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.pane===t));
  document.querySelectorAll('#dtab [data-tab]').forEach(b=>{if(b.dataset.tab===t)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
- if(push){try{history.replaceState(null,'',location.pathname+location.search+(t==='home'?'':'#'+t))}catch(x){}window.scrollTo({top:0,behavior:'smooth'})}}
+ if(push){try{const u=location.pathname+location.search+(t==='home'?'':'#'+t);if(u!==location.pathname+location.search+location.hash)history.pushState({tab:t},'',u)}catch(x){}window.scrollTo({top:0,behavior:'smooth'})}}
+// Phone back button: closes the scanner or an open lesson first, then goes back through the tabs.
+let popSkip=false;
+addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}if(scanOpen){scanCloseUI(true);return}if(trOpen){trOpen='';renderTrain();return}showTab(location.hash.slice(1)||'home')});
+const pushLayer=k=>{try{history.pushState({layer:k},'',location.href)}catch(x){}},dropLayer=k=>{if(history.state&&history.state.layer===k){popSkip=true;history.back()}};
 document.addEventListener('click',ev=>{const b=ev.target.closest('#dtab [data-tab],[data-go]');if(!b)return;ev.preventDefault();showTab(b.dataset.tab||b.dataset.go,true)});
 function tabsOn(){let all=false;try{all=sessionStorage.dtabAll==='1'}catch(x){}document.body.classList.toggle('all',all);$('dtab').hidden=all;showTab(location.hash.slice(1)||'home')}
 function tabDots(){const d=$('dotLearn');if(d)d.hidden=!(OB.lessons.length&&(trN()<OB.lessons.length||!hbOk()))}
@@ -432,21 +537,24 @@ const trk=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
 function renderUnd(){const el=$('und');if(!el)return;if(!P.crew){el.innerHTML='';return}
  const have=new Set((P.undeliv||[]).map(x=>x.tracking)),L=[...UNDsent.filter(x=>!have.has(x.tracking)),...(P.undeliv||[])].sort((a,b)=>b.date.localeCompare(a.date));
  const canScan='BarcodeDetector' in window;
- el.innerHTML=`<div class="card"><b>Couldn't deliver a package?</b><p class="note" style="margin:4px 0 8px">Add the tracking number and why. Konnor, Bryan and HR see it right away. Bring the package back to the warehouse unless we tell you otherwise.</p>
- <label>Tracking number<div style="display:flex;gap:8px"><input type="text" id="uT" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" placeholder="e.g. TBA123456789000" style="flex:1">${canScan?'<label class="btn sm ghost" style="display:inline-flex;align-items:center;cursor:pointer;margin:0;white-space:nowrap">Scan<input type="file" accept="image/*" capture="environment" id="uScan" hidden></label>':''}</div></label>
+ const hasList=myPkgs().length>0,keep={open:!!document.querySelector('#und details[open]'),t:$('uT')?$('uT').value:'',r:$('uR')?$('uR').value:'',n:$('uN')?$('uN').value:''};
+ el.innerHTML=`<div class="card"><details ${hasList&&!keep.open?'':'open'} class="undd"><summary><b>${hasList?'Package not on your list?':'Couldn\'t deliver a package?'}</b></summary><p class="note" style="margin:4px 0 8px">Add the tracking number and why. Konnor, Bryan and HR see it right away. Bring the package back to the warehouse unless we tell you otherwise.</p>
+ <label>Tracking number<div style="display:flex;gap:8px"><input type="text" id="uT" list="uTL" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" placeholder="${scanned().length?'Start typing or pick a scanned package':'e.g. TBA123456789000'}" style="flex:1"><datalist id="uTL">${scanned().slice(0,400).map(x=>`<option value="${e(x.t)}">`).join('')}</datalist><button type="button" class="btn sm" data-uscan style="white-space:nowrap;margin:0">Scan</button></div></label>
  <label>Why<select id="uR" style="width:100%;min-height:50px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px"><option value="">Choose a reason</option>${UR.map(([k,l])=>`<option value="${k}">${e(l)}</option>`).join('')}</select></label>
  <label>Details (optional)<input type="text" id="uN" maxlength="200" placeholder="e.g. Gate code didn't work, called customer"></label>
  <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0" id="uPhL">${UNDimg?'Photo ✓ · Retake':'Add a photo'}<input type="file" accept="image/*" capture="environment" id="uPh" hidden></label><button type="button" class="btn sm" data-und="send">Report it</button></div>
  <p class="note" id="uM" style="margin:8px 0 0"></p>
- ${L.length?`<div class="reclist">${L.slice(0,12).map(x=>`<div class="recrow"><div><b style="font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:.02em">${e(x.tracking)}</b><small>${e(nice(x.date))} · ${e(URN[x.reason]||'Other')}</small></div><span class="pill ${(UST[x.status]||UST.open)[1]}" style="white-space:nowrap;flex:none">${(UST[x.status]||UST.open)[0]}</span></div>`).join('')}</div>`:''}</div>`;
+ </details>${L.length&&!hasList?`<div class="reclist">${L.slice(0,12).map(x=>`<div class="recrow"><div><b style="font-family:ui-monospace,Menlo,monospace;font-size:14px;letter-spacing:.02em">${e(x.tracking)}</b><small>${e(nice(x.date))} · ${e(URN[x.reason]||'Other')}</small></div><span class="pill ${(UST[x.status]||UST.open)[1]}" style="white-space:nowrap;flex:none">${(UST[x.status]||UST.open)[0]}</span></div>`).join('')}</div>`:''}</div>`;
+ if(keep.t)$('uT').value=keep.t;if(keep.r)$('uR').value=keep.r;if(keep.n)$('uN').value=keep.n;
  const ph=$('uPh');ph.onchange=async()=>{const f=ph.files[0];if(!f)return;try{UNDimg=await shrink(f);$('uPhL').firstChild.textContent='Photo ✓ · Retake'}catch(x){UNDimg='';$('uM').className='note bad';$('uM').textContent='That photo didn\'t work. Try again.'}ph.value=''};
  const sc=$('uScan');if(sc)sc.onchange=async()=>{const f=sc.files[0];if(!f)return;$('uM').className='note';$('uM').textContent='Reading the barcode…';
   try{const bm=await createImageBitmap(f),r=await new BarcodeDetector().detect(bm),c=r.map(x=>trk(x.rawValue)).filter(x=>x.length>=6).sort((a,b)=>b.length-a.length)[0];if(c){$('uT').value=c;$('uM').textContent='Got it. Check the number, then pick a reason.'}else $('uM').textContent='Couldn\'t read a barcode. Type the number instead.'}catch(x){$('uM').textContent='Couldn\'t read a barcode. Type the number instead.'}sc.value=''}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-uscan]');if(!b)return;ev.preventDefault();pickOpen(t=>{const i=$('uT');if(i){i.value=t;const m=$('uM');m.className='note ok';m.textContent='Scanned '+t+'. Now pick a reason.';const r=$('uR');if(r)r.focus()}})});
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-und="send"]');if(!b)return;const m=$('uM'),t=trk($('uT').value),r=$('uR').value,n=$('uN').value.trim().slice(0,200);m.className='note bad';
  if(t.length<4){m.textContent='Type the tracking number (at least 4 letters or numbers).';return}if(!r){m.textContent='Pick a reason.';return}
  if([...UNDsent,...(P.undeliv||[])].some(x=>x.tracking===t)){m.textContent='You already reported that package.';return}
  b.disabled=true;m.className='note';m.textContent='Sending…';const dt=azDay(0),v={driverId:P.driverId,portal:key,date:dt,tracking:t,reason:r,note:n,status:'open',at:serverTimestamp()};if(UNDimg)v.img=UNDimg;
- try{await setDoc(doc(fs,'undeliv/'+key+'_'+t),v);UNDsent.unshift({tracking:t,date:dt,reason:r,status:'open'});UNDimg='';renderUnd();$('uM').className='note ok';$('uM').textContent='Reported ✓ '+t+'. Thanks!'}
+ try{await setDoc(doc(fs,'undeliv/'+key+'_'+t),v);UNDsent.unshift({tracking:t,date:dt,reason:r,status:'open'});UNDimg='';['uT','uR','uN'].forEach(k=>{if($(k))$(k).value=''});renderUnd();$('uM').className='note ok';$('uM').textContent='Reported ✓ '+t+'. Thanks!'}
  catch(x){b.disabled=false;m.className='note bad';m.textContent=/permission/i.test(String(x&&x.message))?'That package was already reported.':'It didn\'t send. Check your connection and try again, or text us.'}});
 (async()=>{if(!/^[A-Za-z0-9]{20,40}$/.test(key))return fail('Ask D.A. Logistics to text you a new link.');
  let s;try{s=await getDoc(doc(fs,'portal/'+key))}catch(x){return fail('We couldn\'t open your page. Check your connection and open the link again.')}
@@ -458,6 +566,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  if(!CID&&P.contract&&P.contract.status==='signed')CST='signed';
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
+ await scanLoad();
  $('app').hidden=false;tabsOn();render()})();
 </script>
 </body>
