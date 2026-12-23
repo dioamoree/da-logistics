@@ -147,6 +147,23 @@ service cloud.firestore {
 
     // Client portals: read-only summary per client account, opened by a private link.
     match /clients/{id} { allow get: if true; allow list, write: if team(); }
+    // Mentor link (mentor.html?k=<token>, Sensen, no sign-in). Anyone holding the token can read that one doc; nobody can list.
+    // The team app (mentorpub.js) writes a read-only snapshot: no money, phones, emails, addresses, notes, W-9 or applicants.
+    function mentorOK(id) {
+      return id.matches('^[A-Za-z0-9]{32,40}(_d[0-9]{4}-[0-9]{2}-[0-9]{2})?$')
+        && d().keys().hasOnly(['v','kind','date','updatedAt','json','off'])
+        && d().updatedAt is number
+        && (!('json' in d()) || (d().json is string && d().json.size() < 900000))
+        && (!('date' in d()) || isDate(d().date))
+        && (!('kind' in d()) || d().kind in ['main','day'])
+        && (!('off' in d()) || d().off == true);
+    }
+    match /mentor/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() && mentorOK(id);
+    }
+    match /mentorcfg/{id} { allow read, write: if team(); }
 
     // HR: hiring board stages, notes & warnings, clock-in sessions (team only)
     match /hiring/{id}  { allow read, write: if team() || hr(); }

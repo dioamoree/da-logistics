@@ -258,7 +258,7 @@ function alerts(){const out=[];try{const t=today(),old=st.claims.filter(c=>CLAIM
 function start(){if(st.started||!window.DA||!A().watch)return;st.started=true;const W=(c,k)=>{try{A().watch(c,L=>{st[k]=L;st.ver++;if(A().view==='packages')render();try{A().alertsRefresh()}catch(e){}})}catch(e){}};W('claims','claims');W('ranges','ranges');W('live','live');observe()}
 (window.DA_RENDER=window.DA_RENDER||[]).push(v=>{start();render()});
 (window.DA_ALERTS=window.DA_ALERTS||[]).push(alerts);
-window.DAPKG={start,afterScan:(t,ctx)=>{window.DAPKG.hooked=true;afterScan(t,ctx)},find,status:t=>{for(const dt of days()){const p=day(dt)[t];if(p)return status(p).line}return'Never scanned in'},lookup:q=>{if(window.DAASSIGN&&DAASSIGN.isNP(q))return [String(q).replace(/^#/,'').trim()+' — Not picked up by us'];return find(q).map(p=>(p.num?p.num+' — ':'')+status(p).line)},batches,pieData,morning,rangeOwner,ocrHook:null,get pad(){return st.pad},render,setClaim};
+window.DAPKG={start,day,statusOf:status,timeline,days,afterScan:(t,ctx)=>{window.DAPKG.hooked=true;afterScan(t,ctx)},find,status:t=>{for(const dt of days()){const p=day(dt)[t];if(p)return status(p).line}return'Never scanned in'},lookup:q=>{if(window.DAASSIGN&&DAASSIGN.isNP(q))return [String(q).replace(/^#/,'').trim()+' — Not picked up by us'];return find(q).map(p=>(p.num?p.num+' — ':'')+status(p).line)},batches,pieData,morning,rangeOwner,ocrHook:null,get pad(){return st.pad},render,setClaim};
 
 const css=document.createElement('style');css.textContent=`
 .pgcard h3{margin:0}.pgrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}
