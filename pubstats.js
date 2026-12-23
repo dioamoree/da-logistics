@@ -21,7 +21,7 @@ const gap=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
 const int=v=>Math.max(0,Math.round(+v||0));
 const phxToday=()=>{try{return D().today()}catch(e){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Phoenix'})}};
-const GONE=['Inactive','Blacklisted','Applicant','Rejected','Fired','Quit','Former'];
+const GONE=['Inactive','Blacklisted','Applicant','Rejected','Fired','Quit','Former'],GONE_L=GONE.map(x=>x.toLowerCase());
 const isOwnName=n=>/&/.test(String(n||''))||/^(konnor|bryan)\b/i.test(String(n||''));
 
 // Packages seen today (warehouse intake, driver scans, not-delivered reports) → out for delivery / delivered by tracking.
@@ -44,12 +44,14 @@ function compute(){const d=D();if(!d||!d.S)return null;const S=d.S,t=phxToday();
  const tr=tracked(S,t),logged=daily[t]||0;
  const today=Math.max(logged,tr.del);
  // Drivers working today: anyone with a delivery log, a scan, or packages handed to them today. Owners not counted.
- const drv=(S.drivers||[]).filter(x=>x&&x.id&&!/^a_/.test(x.id)),byName={};drv.forEach(x=>byName[String(x.name||'').trim().toLowerCase()]=x.id);
+ // Hired drivers who came in through the apply page keep their a_<appId> id, so only the status decides who is on the team.
+ const drv=(S.drivers||[]).filter(x=>x&&x.id),byName={};drv.forEach(x=>byName[String(x.name||'').trim().toLowerCase()]=x.id);
  const ids=new Set(drv.map(x=>x.id)),act=new Set();
  (S.deliveries||[]).filter(x=>x.date===t&&!isOwnName(x.driver)).forEach(x=>{const id=byName[String(x.driver||'').trim().toLowerCase()];if(id)act.add(id)});
  (S.scans||[]).filter(s=>s.date===t&&ids.has(s.driverId)).forEach(s=>act.add(s.driverId));
  const ir=(S.intake||[]).find(x=>x.id===t);if(ir&&ir.pk)Object.values(ir.pk).forEach(v=>{if(v&&!v.np&&ids.has(v.d))act.add(v.d)});
- const team=drv.filter(x=>!GONE.includes(x.status)).length;
+ const gone=x=>GONE_L.includes(String(x.status||'').trim().toLowerCase())||(typeof d.isBL==='function'&&(()=>{try{return !!d.isBL(x)}catch(e){return false}})());
+ const team=drv.filter(x=>!gone(x)).length;
  const first=Object.keys(daily).sort()[0],launch=first&&first<LAUNCH?first:LAUNCH;
  const series=[];for(let i=DAYS-1;i>=0;i--)series.push(int(daily[add(t,-i)]));
  series[DAYS-1]=Math.max(series[DAYS-1],today);
