@@ -128,7 +128,10 @@ function compute(){const da=D();if(!da||!da.S||!ready())return null;const t=da.t
 
 async function put(p,v){const d=D();return d.setDoc(p,v)}
 async function drop(p){const d=D();try{await d.delDoc(p);return true}catch(e){return false}}
-async function publish(force){const d=D();if(busy||!d||!d.S||!d.S.loaded||!isTeam()||!CFG||!CFG.token||CFG.on===false)return false;
+async function publish(force){const d=D();
+ // A tap on "Update now" while a background update is still waiting/saving waits for it instead of failing.
+ if(force&&(busy||waiting))for(let i=0;i<40&&(busy||waiting);i++)await new Promise(r=>setTimeout(r,250));
+ if(busy||!d||!d.S||!d.S.loaded||!isTeam()||!CFG||!CFG.token||CFG.on===false)return false;
  if(!ready()){msg='needs-pkgs';return false}
  // wait for the side collections (late, live, disputes…) so the first publish after the app opens is complete
  if(XR.size<Object.keys(X).length){if(waiting)return false;waiting=true;try{for(let i=0;i<30&&XR.size<Object.keys(X).length;i++)await new Promise(r=>setTimeout(r,300))}finally{waiting=false}if(busy)return false}
