@@ -1854,6 +1854,8 @@ let boardT,boardBusy=false;
 function boardJson(){const t=today(),m=t.slice(0,7),from=m+'-01',ds=S.drivers.filter(d=>current(d)&&d.status!=='Applicant');
  const rows=ds.map(d=>{const L=S.deliveries.filter(x=>x.driver===d.name),M=L.filter(x=>x.date>=from&&x.date<=t),per={};L.forEach(x=>per[x.date]=(per[x.date]||0)+(+x.packages||0));
   return{id:d.id,n:shortName(d.name),pkM:M.reduce((a,x)=>a+(+x.packages||0),0),pkA:L.reduce((a,x)=>a+(+x.packages||0),0),dM:new Set(M.map(x=>x.date)).size,dA:Object.keys(per).length,best:Math.max(0,...Object.values(per)),incM:incOf(d.name,from,t),incA:incOf(d.name),b:(window.badgesOf?badgesOf(d.name):[]).length}}).filter(r=>r.pkA>0||r.incA>0);
+ {const L=S.deliveries.filter(x=>x.driver===OWNERS),M=L.filter(x=>x.date>=from&&x.date<=t),per={};L.forEach(x=>per[x.date]=(per[x.date]||0)+(+x.packages||0));const pkA=L.reduce((a,x)=>a+(+x.packages||0),0);
+  if(pkA>0)rows.push({id:'owners',n:'Konnor & Bryan (CEOs)',ceo:1,pkM:M.reduce((a,x)=>a+(+x.packages||0),0),pkA,dM:new Set(M.map(x=>x.date)).size,dA:Object.keys(per).length,best:Math.max(0,...Object.values(per)),incM:0,incA:0,b:0})}
  const names={};S.drivers.filter(current).forEach(d=>names[d.id]=shortName(d.name));S.roles.filter(r=>r.role==='recruiter'&&r.active&&r.code).forEach(r=>names[r.code]=shortName(r.name));
  if(!S.owner){const cur=S.pub.find(p=>p.id==='board');try{const o=cur&&JSON.parse(cur.json).names||{};Object.keys(o).filter(k=>/^r[a-z0-9]{6}$/.test(k)).forEach(k=>names[k]=o[k])}catch(x){}}
  return{month:m,rows,names}}

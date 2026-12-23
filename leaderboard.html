@@ -64,7 +64,7 @@ const fs=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl
 const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 const q=new URLSearchParams(location.search),ME=q.get('me')||'',REF=q.get('ref')||ME;
 const money=v=>'$'+(+v||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const ini=n=>String(n).split(/\s+/).map(w=>w[0]).join('').replace('.','').slice(0,2).toUpperCase();
+const ini=n=>String(n).split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)).map(w=>w[0]).join('').replace('.','').slice(0,2).toUpperCase();
 let B=null,by='pk',per='M';
 if(/^[A-Za-z0-9]{1,20}$/.test(REF))$('cta').href='apply.html?ref='+encodeURIComponent(REF);
 // A driver looking at their own spot gets an invite button instead of 'apply'
