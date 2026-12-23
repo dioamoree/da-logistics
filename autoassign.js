@@ -143,7 +143,7 @@ function setBoundary(k,pos){const P=plan();fixCounts(P);const B=P.blocks;if(!B[k
 
 // Assign page: the big button above the modes.
 function mountBtn(){const root=document.getElementById('asRoot');if(!root)return;css();const modes=root.querySelector('.asmodes');if(!modes)return;let b=root.querySelector('#aaGo');
- if(!b){b=document.createElement('button');b.type='button';b.id='aaGo';b.className='aago';modes.before(b)}
+ if(!b){b=document.createElement('button');b.type='button';b.id='aaGo';b.className='aago';modes.before(b)}else if(b.nextElementSibling!==modes)modes.before(b);
  const dt=today(),n=packages(dt).length,k=crew(dt).length,h=!k?'⚡ Auto-assign <small>no drivers confirmed yet</small>':n?`⚡ Auto-assign ${n} <small>to ${k} ${k===1?'driver':'drivers'} · preview first</small>`:'⚡ Auto-assign <small>everything is assigned</small>';
  if(b.innerHTML!==h)b.innerHTML=h;b.disabled=!k||!n}
 function undoBar(){let u=document.getElementById('aaUndo');const x=st.undo,live=x&&Date.now()-x.at<UNDO_MS;

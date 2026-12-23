@@ -720,7 +720,7 @@ async function mountOnb(){if(P&&P.gone)return;try{const m=await import('./onbdrv
  ONBM=m.mountOnb({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),
   go:t=>showTab(t,true),OB,office:'5203702162',readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('onb',x)}}
 let STK=null;
-async function mountStrk(){if(P&&P.gone)return;try{const m=await import('./drvstreak.js?v=1');if(STK)return STK.refresh(P);
+async function mountStrk(){if(P&&P.gone)return;try{const m=await import('./drvstreak.js?v=2');if(STK)return STK.refresh(P);
  STK=m.mountStreaks({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('strk',x)}}
 let PLM=null;
 async function mountPulseDrv(){if(P&&P.gone)return;try{const m=await import('./pulsedrv.js?v=1');if(PLM)return PLM.refresh(P);

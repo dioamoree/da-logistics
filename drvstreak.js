@@ -27,7 +27,7 @@ const css=`
 .dsk .m.on{color:#1a1405;background:linear-gradient(135deg,#f4dc8a,#d4af37 55%,#b8902a);border-color:#d4af37}
 .dsk .nx{font-size:13px;color:var(--soft,#a8a29a);margin:8px 0 0}
 .dskg #dxGoal{margin:10px 0 0;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:12px;background:rgba(0,0,0,.25)}
-.dskg #dxGoal>.card{background:none;border:0;box-shadow:none;padding:0;margin:0}
+.dskg #dxGoal>.card{background:none;border:0;box-shadow:none;padding:0;margin:0;contain:none}
 .dskg #dxGoal h3{margin:0 0 4px;font:700 18px 'Space Grotesk',sans-serif}
 .dskg #dxGoal .dxbig{font-size:22px}
 .dsk .fine{font-size:12px;color:var(--soft,#a8a29a);margin:10px 0 0}
