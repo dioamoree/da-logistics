@@ -122,7 +122,6 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="spots.js?v=1" defer></script>
 <script src="taps.js?v=1" defer></script>
 <script src="weekly.js?v=1" defer></script>
-<script src="markall.js?v=1" defer></script>
 <script src="payroll.js?v=1" defer></script>
 <script src="streaks.js?v=1" defer></script>
 <script src="disputes.js?v=1" defer></script>
@@ -730,6 +729,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
  <label>Packages delivered<input class="bignum" type="number" id="fPk" min="0" inputmode="numeric" required placeholder="0"></label>
  <label>Failed<input class="bignum" type="number" id="fFail" min="0" inputmode="numeric" value="0"></label>
  <div class="full"><label>Account<input id="fAcct" list="accts" placeholder="Whose account?"></label><div class="chips" id="acctChips"></div></div>
+ <div class="full" id="whoRow" hidden><span class="lbl">Which of you? <span class="note" style="font-weight:400">(needed for the leaderboard)</span></span><div class="chips" id="whoChips" role="radiogroup" aria-label="Which of you delivered"><button type="button" class="chip" data-who="konnor" role="radio">Konnor</button><button type="button" class="chip" data-who="bryan" role="radio">Bryan</button><button type="button" class="chip" data-who="both" role="radio">Together</button></div><input type="hidden" id="fWho"></div>
  <label>Note<input id="fNote" placeholder="Optional"></label>
  <label>Client rate (if different)<input type="number" step="0.01" min="0" id="fRate" inputmode="decimal" placeholder="Normal rate"></label>
  <label>Driver pay per package (if different)<input type="number" step="0.01" min="0" id="fDRate" inputmode="decimal" placeholder="Normal rate"></label>
@@ -748,7 +748,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <div class="scroll"><table class="stack" id="logTable"><thead><tr><th>Date</th><th>Driver</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Driver earns</th><th class="num">Profit</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div>
 <div class="card" id="ownCard" style="margin-top:20px"><div class="row" style="justify-content:space-between"><h3>Konnor &amp; Bryan's deliveries</h3><span class="note">Not part of driver pay</span></div>
 <div class="ptiles" id="ownTiles" style="margin:10px 0"></div>
-<div class="scroll"><table class="stack" id="ownTable"><thead><tr><th>Date</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Revenue</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div></div>
+<div class="scroll"><table class="stack" id="ownTable"><thead><tr><th>Date</th><th>Who</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Revenue</th><th>Note</th><th></th></tr></thead><tbody></tbody></table></div></div>
 </section>
 
 <section data-view="payroll">
@@ -1086,6 +1086,9 @@ const rateOf=d=>(d.rate!=null&&d.rate!=='')?+d.rate:clientRateOn(d.date);
 const current=d=>d.status!=='Inactive'&&d.status!=='Blacklisted';
 const working=d=>d.status==='Active'||d.status==='Trial';
 // Blacklisted (do-not-rehire) drivers: never asked for anything, never offered work, always listed last.
+// Owner rows say which of them delivered (who: konnor|bryan|both). Older rows without it count as together. Leaderboard only; money treats every OWNERS row the same.
+const whoOf=d=>d&&(d.who==='konnor'||d.who==='bryan')?d.who:'both',WHO_L={konnor:'Konnor',bryan:'Bryan',both:'Together'},WHO_K='da:ownWho';
+const whoSync=()=>{const on=$('#fDriver').value===OWNERS,r=$('#whoRow');if(!r)return;r.hidden=!on;const w=$('#fWho').value;document.querySelectorAll('#whoChips [data-who]').forEach(b=>{const p=b.dataset.who===w;b.setAttribute('aria-pressed',p);b.setAttribute('aria-checked',p)})};
 const isBL=d=>!!d&&d.status==='Blacklisted',blName=n=>isBL(S.drivers.find(d=>d.name===n)),blLast=(L,f)=>{const g=f||(x=>x),a=L.filter(x=>!isBL(g(x))),b=L.filter(x=>isBL(g(x)));return a.concat(b)},blChip=d=>isBL(d)?' <span class="pill Blacklisted blchip">Blacklisted</span>':'';
 // Failed packages stay pending (no chargeback, no driver fine) until the client's invoice for that account and week is marked paid.
 // Then only the ones the client actually charged back count. A fine confirmed after the driver's week was paid comes off a later week instead.
@@ -1651,7 +1654,7 @@ function renderLog(){renderReports();renderSched();renderOps();const opts=[OWNER
  const seen={};S.deliveries.forEach(d=>{if(!(seen[d.driver]>d.date))seen[d.driver]=d.date});
  const byUse=[...all].sort((a,b)=>(b===OWNERS)-(a===OWNERS)||(seen[b]||'').localeCompare(seen[a]||'')),few=drvMore||all.length<8?byUse:byUse.slice(0,6),rest=all.length-few.length;if(!few.includes(cur))few.push(cur);
  $('#drvChips').innerHTML=few.map(o=>`<button type="button" class="chip" data-drv="${esc(o)}" aria-pressed="${o===cur}">${esc(o)}</button>`).join('')+(rest?`<button type="button" class="chip" data-more style="border-style:dashed">+ ${rest} more</button>`:'');
- renderAccts();
+ renderAccts();whoSync();
  const fd=$('#fDate').value;document.querySelectorAll('#dayChips .chip').forEach(b=>b.setAttribute('aria-pressed',addDays(today(),+b.dataset.day)===fd));
  const onDay=S.deliveries.filter(d=>d.date===fd);let a=0,b=0;onDay.forEach(d=>isOwnRow(d)?b+=+d.packages||0:a+=+d.packages||0);
  $('#logSum').textContent=`${onDay.length} ${onDay.length===1?'entry':'entries'}${onDay.length?' · tap to edit':''}`;
@@ -1665,8 +1668,9 @@ function renderLog(){renderReports();renderSched();renderOps();const opts=[OWNER
 function renderOwn(rows){const t=today(),wk=monday(t),m=t.slice(0,7),all=S.deliveries.filter(isOwnRow);
  const sum=L=>({pk:L.reduce((a,d)=>a+(+d.packages||0),0),days:new Set(L.map(d=>d.date)).size,rev:L.reduce((a,d)=>a+(+d.packages||0)*rateOf(d)-cbN(d)*ratesOn(d.date).chargeback,0)});
  const W=sum(all.filter(d=>d.date>=wk&&d.date<=t)),M=sum(all.filter(d=>d.date.slice(0,7)===m)),A=sum(all);
- $('#ownTiles').innerHTML=[['This week',W],['This month',M],['All time',A]].map(([l,v])=>`<div class="pt" style="cursor:default"><span>${l}</span><b>${v.pk.toLocaleString()}</b><small>${v.days} ${v.days===1?'day':'days'} · ${money(v.rev)}</small></div>`).join('');
- $('#ownTable tbody').innerHTML=rows.length?rows.map(d=>`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td class="num"><strong>${+d.packages||0}</strong></td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${money((+d.packages||0)*rateOf(d)-cbN(d)*ratesOn(d.date).chargeback)}</td><td>${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit">›</button></td></tr>`).join(''):'<tr><td colspan="7" class="muted">None in this range.</td></tr>'}
+ $('#ownTiles').innerHTML=[['This week',W],['This month',M],['All time',A]].map(([l,v])=>`<div class="pt" style="cursor:default"><span>${l}</span><b>${v.pk.toLocaleString()}</b><small>${v.days} ${v.days===1?'day':'days'} · ${money(v.rev)}</small></div>`).join('')
+  +['konnor','bryan','both'].map(w=>{const L=all.filter(d=>d.date.slice(0,7)===m&&whoOf(d)===w),pk=L.reduce((a,d)=>a+(+d.packages||0),0),dy=new Set(L.map(d=>d.date)).size;return`<div class="pt" style="cursor:default" data-whotile="${w}"><span>${WHO_L[w]} · this month</span><b>${pk.toLocaleString()}</b><small>${dy} ${dy===1?'day':'days'}</small></div>`}).join('');
+ $('#ownTable tbody').innerHTML=rows.length?rows.map(d=>`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td><span class="pill${whoOf(d)==='both'?'':' ok'}" data-whocell="${whoOf(d)}">${WHO_L[whoOf(d)]}</span></td><td class="num"><strong>${+d.packages||0}</strong></td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${money((+d.packages||0)*rateOf(d)-cbN(d)*ratesOn(d.date).chargeback)}</td><td>${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit (date, packages or who)">›</button></td></tr>`).join(''):'<tr><td colspan="8" class="muted">None in this range.</td></tr>'}
 // Letting a driver go (can be undone) and deleting one for good. Owner only.
 let fireSure={};
 function fireBox(d){const gone=d.status==='Inactive'||d.status==='Blacklisted',hasMoney=S.deliveries.some(x=>x.driver===d.name)||S.extras.some(x=>x.driver===d.name),signed=S.contracts.some(c=>c.driverId===d.id&&c.status==='signed');
@@ -1864,8 +1868,9 @@ let boardT,boardBusy=false;
 function boardJson(){const t=today(),m=t.slice(0,7),from=m+'-01',ds=S.drivers.filter(d=>current(d)&&d.status!=='Applicant');
  const rows=ds.map(d=>{const L=S.deliveries.filter(x=>x.driver===d.name),M=L.filter(x=>x.date>=from&&x.date<=t),per={};L.forEach(x=>per[x.date]=(per[x.date]||0)+(+x.packages||0));
   return{id:d.id,n:shortName(d.name),pkM:M.reduce((a,x)=>a+(+x.packages||0),0),pkA:L.reduce((a,x)=>a+(+x.packages||0),0),dM:new Set(M.map(x=>x.date)).size,dA:Object.keys(per).length,best:Math.max(0,...Object.values(per)),incM:incOf(d.name,from,t),incA:incOf(d.name),b:(window.badgesOf?badgesOf(d.name):[]).length}}).filter(r=>r.pkA>0||r.incA>0);
- {const L=S.deliveries.filter(x=>x.driver===OWNERS),M=L.filter(x=>x.date>=from&&x.date<=t),per={};L.forEach(x=>per[x.date]=(per[x.date]||0)+(+x.packages||0));const pkA=L.reduce((a,x)=>a+(+x.packages||0),0);
-  if(pkA>0)rows.push({id:'owners',n:'Konnor & Bryan (CEOs)',ceo:1,pkM:M.reduce((a,x)=>a+(+x.packages||0),0),pkA,dM:new Set(M.map(x=>x.date)).size,dA:Object.keys(per).length,best:Math.max(0,...Object.values(per)),incM:0,incA:0,b:0})}
+ // CEO rows: Konnor alone, Bryan alone, and together (plus older rows saved before 'who' existed). Packages only, no incentives.
+ [['own_k','Konnor C. (CEO)','konnor'],['own_b','Bryan C. (CEO)','bryan'],['owners','Konnor & Bryan (team)','both']].forEach(([id,n,w])=>{const L=S.deliveries.filter(x=>x.driver===OWNERS&&whoOf(x)===w),M=L.filter(x=>x.date>=from&&x.date<=t),per={};L.forEach(x=>per[x.date]=(per[x.date]||0)+(+x.packages||0));const pkA=L.reduce((a,x)=>a+(+x.packages||0),0);
+  if(pkA>0)rows.push({id,n,ceo:1,pkM:M.reduce((a,x)=>a+(+x.packages||0),0),pkA,dM:new Set(M.map(x=>x.date)).size,dA:Object.keys(per).length,best:Math.max(0,...Object.values(per)),incM:0,incA:0,b:0})});
  const names={};S.drivers.filter(current).forEach(d=>names[d.id]=shortName(d.name));S.roles.filter(r=>r.role==='recruiter'&&r.active&&r.code).forEach(r=>names[r.code]=shortName(r.name));
  if(!S.owner){const cur=S.pub.find(p=>p.id==='board');try{const o=cur&&JSON.parse(cur.json).names||{};Object.keys(o).filter(k=>/^r[a-z0-9]{6}$/.test(k)).forEach(k=>names[k]=o[k])}catch(x){}}
  return{month:m,rows,names}}
@@ -2381,15 +2386,19 @@ addEventListener('click',e=>{if(e.target.closest?.('[data-day],#opsPrev,#opsNext
 addEventListener('change',e=>{if(e.target.id)delete oldDay['#'+e.target.id]},true);
 ['click','change','focusout'].forEach(e=>addEventListener(e,()=>{if(needRefresh||Object.keys(oldDay).length)setTimeout(checkNewDay,0)}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});addEventListener('pageshow',checkNewDay);setInterval(checkNewDay,15000);
-function resetLog(){editId=null;acctMore=drvMore=false;$('#fCancel').hidden=$('#fDel').hidden=true;$('#fSave').textContent='Save delivery';$('#logTitle').textContent='Log a delivery';$('#fPk').value='';$('#fFail').value=0;$('#fNote').value='';$('#fRate').value='';$('#fDRate').value='';$('#fAcct').value='';$('#fOn').checked=false;$('#fFull').checked=false}
-$('#drvChips').addEventListener('click',e=>{if(e.target.closest('[data-more]')){drvMore=true;renderLog();return}const b=e.target.closest('[data-drv]');if(!b)return;$('#fDriver').value=b.dataset.drv;document.querySelectorAll('#drvChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderAccts();$('#fPk').focus()});
+function resetLog(){editId=null;acctMore=drvMore=false;$('#fCancel').hidden=$('#fDel').hidden=true;$('#fSave').textContent='Save delivery';$('#logTitle').textContent='Log a delivery';$('#fPk').value='';$('#fFail').value=0;$('#fNote').value='';$('#fRate').value='';$('#fDRate').value='';$('#fAcct').value='';$('#fOn').checked=false;$('#fFull').checked=false;try{$('#fWho').value=localStorage.getItem(WHO_K)||''}catch(x){}}
+$('#drvChips').addEventListener('click',e=>{if(e.target.closest('[data-more]')){drvMore=true;renderLog();return}const b=e.target.closest('[data-drv]');if(!b)return;$('#fDriver').value=b.dataset.drv;document.querySelectorAll('#drvChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderAccts();whoSync();$('#fPk').focus()});
+$('#whoChips').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(!b)return;$('#fWho').value=b.dataset.who;whoSync()});
+try{$('#fWho').value=localStorage.getItem(WHO_K)||''}catch(x){}
 $('#acctChips').addEventListener('click',e=>{if(e.target.closest('[data-more]')){acctMore=true;renderAccts();return}const b=e.target.closest('[data-acct]');if(!b)return;$('#fAcct').value=b.dataset.acct;document.querySelectorAll('#acctChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b))});
 $('#fAcct').addEventListener('input',()=>document.querySelectorAll('#acctChips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.acct===$('#fAcct').value.trim())));
 $('#dayChips').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;$('#fDate').value=addDays(today(),+b.dataset.day);renderLog()});
 $('#fDate').addEventListener('change',renderLog);
 $('#rangeChips').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;range=b.dataset.r;document.querySelectorAll('#rangeChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderLog()});
-$('#logForm').addEventListener('submit',async e=>{e.preventDefault();if($('#fRate').value!==''&&rateErr('special',$('#fRate').value)){toast('Client rate '+rateErr('special',$('#fRate').value));return}const id=editId||uid(),was=editId;
- const d={id,date:$('#fDate').value,driver:$('#fDriver').value,packages:+$('#fPk').value||0,failed:+$('#fFail').value||0,account:sameAcct($('#fAcct').value.trim()),note:$('#fNote').value.trim(),onTime:$('#fOn').checked,fullRoute:$('#fFull').checked,...($('#fRate').value!==''?{rate:+$('#fRate').value}:{}),...($('#fDRate').value!==''?{dRate:+$('#fDRate').value}:{})};
+$('#logForm').addEventListener('submit',async e=>{e.preventDefault();if($('#fRate').value!==''&&rateErr('special',$('#fRate').value)){toast('Client rate '+rateErr('special',$('#fRate').value));return}const id=editId||uid(),was=editId,own=$('#fDriver').value===OWNERS,who=$('#fWho').value;
+ if(own&&!WHO_L[who]){whoSync();toast('Pick who delivered: Konnor, Bryan or Together');$('#whoRow').scrollIntoView({block:'center',behavior:'smooth'});return}
+ const d={id,date:$('#fDate').value,driver:$('#fDriver').value,packages:+$('#fPk').value||0,failed:+$('#fFail').value||0,account:sameAcct($('#fAcct').value.trim()),note:$('#fNote').value.trim(),onTime:$('#fOn').checked,fullRoute:$('#fFull').checked,...($('#fRate').value!==''?{rate:+$('#fRate').value}:{}),...($('#fDRate').value!==''?{dRate:+$('#fDRate').value}:{}),...(own?{who}:{})};
+ if(own)try{localStorage.setItem(WHO_K,who)}catch(x){}
  if(await save('deliveries/'+id,d)){if(!was)fly('+'+d.packages,['#opsTiles .pt','#nav a[href="#log"]']);resetLog();if(was)$('#logPanel').open=false;toast((was?'Updated ':'Saved ')+d.packages+' packages for '+d.driver+(S.paid[d.driver+'|'+monday(d.date)]?'. That week is already paid, so any difference goes on the next check.':''));renderLog()}});
 $('#fCancel').addEventListener('click',()=>{resetLog();$('#logPanel').open=false;renderLog()});
 $('#fDel').addEventListener('click',async()=>{const b=$('#fDel'),id=editId,d=S.deliveries.find(x=>x.id===id);b.disabled=true;const ok=!d||await delUndo('deliveries',d,'Deleted '+d.packages+' packages for '+d.driver);b.disabled=false;if(ok&&editId===id){resetLog();$('#logPanel').open=false;renderLog()}});
@@ -2418,7 +2427,7 @@ $('#bRows').addEventListener('click',async e=>{if(e.target.closest('[data-bx]'))
   if(n)fly('+'+pk,['#opsTiles .pt','#nav a[href="#log"]']);toast('Saved '+n+' deliveries, '+pk+' packages');bulk=[];$('#bulk').hidden=true;$('#bText').value='';renderLog()}});
 // Tapping anywhere on a delivery opens it for editing, except its links. Delete is inside the edit form.
 const logClick=e=>{if(e.target.closest('a'))return;const ed=e.target.closest('[data-edit]');
- if(ed){const d=S.deliveries.find(x=>x.id===ed.dataset.edit);if(!d)return;editId=d.id;$('#fDate').value=d.date;$('#fDriver').innerHTML+=`<option>${esc(d.driver)}</option>`;$('#fDriver').value=d.driver;$('#fPk').value=d.packages;$('#fFail').value=d.failed||0;$('#fAcct').value=d.account||'';$('#fNote').value=d.note||'';$('#fRate').value=d.rate??'';$('#fDRate').value=d.dRate??'';$('#fOn').checked=!!d.onTime;$('#fFull').checked=!!d.fullRoute;$('#logPanel').open=true;$('#fSave').textContent='Save changes';$('#logTitle').textContent='Edit delivery';$('#fCancel').hidden=$('#fDel').hidden=false;renderLog();$('#logTitle').scrollIntoView({behavior:'smooth'})}};
+ if(ed){const d=S.deliveries.find(x=>x.id===ed.dataset.edit);if(!d)return;editId=d.id;$('#fDate').value=d.date;$('#fDriver').innerHTML+=`<option>${esc(d.driver)}</option>`;$('#fDriver').value=d.driver;$('#fWho').value=isOwnRow(d)?whoOf(d):($('#fWho').value);$('#fPk').value=d.packages;$('#fFail').value=d.failed||0;$('#fAcct').value=d.account||'';$('#fNote').value=d.note||'';$('#fRate').value=d.rate??'';$('#fDRate').value=d.dRate??'';$('#fOn').checked=!!d.onTime;$('#fFull').checked=!!d.fullRoute;$('#logPanel').open=true;$('#fSave').textContent='Save changes';$('#logTitle').textContent='Edit delivery';$('#fCancel').hidden=$('#fDel').hidden=false;renderLog();$('#logTitle').scrollIntoView({behavior:'smooth'})}};
 function logFilter(){const q=($('#logQ').value||'').trim().toLowerCase();const trs=[...document.querySelectorAll('#logTable tbody tr')];let hd=null,any=false;
  const fin=()=>{if(hd)hd.hidden=!any};trs.forEach(tr=>{if(tr.classList.contains('dayh')){fin();hd=tr;any=false;return}const show=!q||tr.textContent.toLowerCase().includes(q);tr.hidden=!show;if(show)any=true});fin()}
 $('#logQ').addEventListener('input',logFilter);window.afterLog=logFilter;
