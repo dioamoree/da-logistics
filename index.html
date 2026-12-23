@@ -1884,8 +1884,9 @@ function boardJson(){const t=today(),m=t.slice(0,7),from=m+'-01',ds=S.drivers.fi
  return{month:m,rows,names}}
 function syncBoard(){clearTimeout(boardT);boardT=setTimeout(async()=>{if(!S.loaded||!db||boardBusy)return;let json;try{json=JSON.stringify(boardJson())}catch(x){return}
  const cur=S.pub.find(p=>p.id==='board');if(cur&&cur.json===json)return;boardBusy=true;try{await db.doc('public/board').set({json,updatedAt:Date.now()})}catch(x){}boardBusy=false},2000)}
-let portT,portBusy=new Set(),portKill=new Set();
-function syncPortals(now){clearTimeout(portT);portT=setTimeout(()=>{if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal)||portKill.has(d.portal))return;if(pageOff(d)){if(S.portal.some(p=>p.id===d.portal&&p.driverId===d.id)){portBusy.add(d.portal);db.doc('portal/'+d.portal).delete().catch(()=>{}).finally(()=>portBusy.delete(d.portal))}return}let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
+let portT=0,portDue=0,portBusy=new Set(),portKill=new Set();
+// Debounced, but a later call never pushes back a run that's already due sooner (a new link must publish right away).
+function syncPortals(now){const due=Date.now()+(now?0:1500);if(portT&&portDue<=due)return;clearTimeout(portT);portDue=due;portT=setTimeout(()=>{portT=0;if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal)||portKill.has(d.portal))return;if(pageOff(d)){if(S.portal.some(p=>p.id===d.portal&&p.driverId===d.id)){portBusy.add(d.portal);db.doc('portal/'+d.portal).delete().catch(()=>{}).finally(()=>portBusy.delete(d.portal))}return}let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
   const cur=S.portal.find(p=>p.id===d.portal);if(cur&&cur.json===json&&cur.driverId===d.id)return;portBusy.add(d.portal);
   db.doc('portal/'+d.portal).set({driverId:d.id,name:d.name,json,updatedAt:Date.now()}).catch(()=>{}).finally(()=>portBusy.delete(d.portal))})},now?0:1500)}
 // Sign-up info a driver enters on their page (from the barcode on their license) goes onto their driver record.
@@ -1984,7 +1985,7 @@ function portalBox(d){if(!d.portal)return`<div class="card"><h3>Driver page</h3>
 function uploadsBox(d){const L=upsOf(d),dt=ms=>ms?esc(new Date(ms).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'})):'';
  const ok=u=>typeof u.img==='string'&&u.img.startsWith('data:image/jpeg;base64,');
  return`<div style="margin-top:10px">${L.length?L.map(u=>`<div class="uprow">${ok(u)?`<button type="button" class="upth" data-uview="${esc(u.id)}" aria-label="View ${esc(UPN[u.kind]||'document')} photo"><img src="${esc(u.img)}" alt="" class="upth"></button>`:'<span class="upth"></span>'}<div style="flex:1"><b>${esc(UPN[u.kind]||'Document')}</b><div class="note">${u.by==='driver'?'Sent by driver':'Added by team'} ${dt(u.at)}${u.exp?' · expires '+esc(nice(u.exp)):''}</div>
- ${!u.status?`<div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm" data-uok="${esc(u.id)}">Accept</button><button type="button" class="btn ghost sm" data-unot="${esc(u.id)}">Can't use it</button></div>`:`<span class="pill ${u.status==='accepted'?'ok':'warn'}">${u.status==='accepted'?'Accepted':'Not usable'}</span>`}</div></div>`).join(''):''}
+ ${!u.status?`<div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm" data-uok="${esc(u.id)}">Accept</button><button type="button" class="btn ghost sm" data-unot="${esc(u.id)}">${tapSure.k==='unot:'+u.id&&Date.now()<tapSure.until?'Tap again':"Can't use it"}</button></div>`:`<span class="pill ${u.status==='accepted'?'ok':'warn'}">${u.status==='accepted'?'Accepted':'Not usable'}</span>`}</div></div>`).join(''):''}
  <details style="margin-top:8px"><summary class="note" style="cursor:pointer;color:var(--gold)">+ Add a document photo</summary><div class="row" style="gap:8px;margin-top:8px"><label style="flex:1 1 150px">Document<select id="upKind"><option value="license">Driver's license</option><option value="plate">License plate</option><option value="insurance">Car insurance</option><option value="declaration">Exhibit A declaration</option><option value="other">Other</option></select></label><label style="flex:1 1 150px">Expires (if any)<input type="date" id="upExp"></label></div>
  <label class="btn ghost sm" style="display:inline-flex;cursor:pointer;margin-top:6px">Take or choose a photo<input type="file" accept="image/*" id="upFile" data-upfor="${esc(d.id)}" hidden></label></details></div>`}
 async function shrinkImg(file){const img=await new Promise((ok,no)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
@@ -1992,14 +1993,16 @@ async function shrinkImg(file){const img=await new Promise((ok,no)=>{const u=URL
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);if(u.length<700000)return u}throw new Error('too big')}
 async function acceptUpload(u,d){const k=u.kind,patch={};if(k==='license'||k==='insurance'){patch[k]=true;if(u.exp)patch[k+'Exp']=u.exp}else if(k==='declaration')patch.declaration=true;else if(k==='plate')patch.platePhoto=true;
  if(Object.keys(patch).length&&!await save('drivers/'+d.id,{...d,...patch}))return false;return true}
+// Two-tap confirms that survive a redraw in between (a background save can repaint the profile).
+let tapSure={k:'',until:0};const sure2=k=>{if(tapSure.k===k&&Date.now()<tapSure.until){tapSure={k:'',until:0};return true}tapSure={k,until:Date.now()+6000};return false};
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-pmake],[data-ptext],[data-pcopy],[data-preset],[data-uview],[data-uok],[data-unot]');if(!t)return;
  if(t.dataset.uview){const u=S.uploads.find(x=>x.id===t.dataset.uview);if(!u||!String(u.img).startsWith('data:image/jpeg;base64,'))return;$('#imgViewI').src=u.img;$('#imgViewT').textContent=(UPN[u.kind]||'Document')+(u.exp?' · expires '+nice(u.exp):'');$('#imgView').showModal();return}
  if(t.dataset.uok||t.dataset.unot){const u=S.uploads.find(x=>x.id===(t.dataset.uok||t.dataset.unot)),d=u&&S.drivers.find(x=>x.id===u.driverId);if(!u||!d)return;
-  if(t.dataset.unot&&t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again';return}t.disabled=true;
+  if(t.dataset.unot&&!sure2('unot:'+t.dataset.unot)){t.textContent='Tap again';return}t.disabled=true;
   if(t.dataset.uok&&!await acceptUpload(u,d)){t.disabled=false;return}
   if(await save('uploads/'+u.id,{...u,status:t.dataset.uok?'accepted':'rejected',reviewedAt:Date.now()}))toast(t.dataset.uok?'Accepted '+(UPN[u.kind]||'document').toLowerCase()+' for '+d.name:'Marked not usable. Their page asks for a new photo');else t.disabled=false;return}
  const d=S.drivers.find(x=>x.id===(t.dataset.pmake||t.dataset.ptext||t.dataset.pcopy||t.dataset.preset));if(!d)return;
- if(t.dataset.preset){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Old link stops working. Tap again';return}const old=d.portal,k=cTok();
+ if(t.dataset.preset){if(!sure2('preset:'+t.dataset.preset)){t.textContent='Old link stops working. Tap again';return}const old=d.portal,k=cTok();
   if(await save('drivers/'+d.id,{...d,portal:k})){db.doc('portal/'+old).delete().catch(()=>{});syncPortals(true);toast('New link made. Text it to '+d.name)}return}
  if(t.dataset.pmake){t.disabled=true;const k=cTok();if(!await save('drivers/'+d.id,{...d,portal:k})){t.disabled=false;return}d.portal=k;syncPortals(true)}
  if(t.dataset.pcopy){try{await navigator.clipboard.writeText(portalUrl(d.portal));toast('Link copied')}catch(x){toast(portalUrl(d.portal))}return}
