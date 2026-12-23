@@ -2235,7 +2235,7 @@ const paint=()=>{if(S.loaded){PAINT[view]();try{const f=$('#scanFab');if(f)f.hid
 const XSEC={},XTILE=[];
 const HUBIC={log:'<path d="M4 7h16M4 12h16M4 17h10"/>',packages:'<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',drivers:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',payroll:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',profit:'<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>',money:'<path d="M4 19V9M10 19V5M16 19v-7M21 19H3"/>',today:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14.5l2 2 4-4"/>',apps:'<path d="M4 13.5 6.5 5h11l2.5 8.5V19H4zM4 13.5h4.5l1.5 2.5h4l1.5-2.5H20"/>',team:'<circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M15 14.6c2.6-.3 4.8 1 5.5 4.1"/>',clients:'<path d="M4 20V8l8-4 8 4v12M9 20v-6h6v6"/>',insights:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M8 12l2-2 2 2 2-3"/>',planner:'<path d="M5 19c3-6 6 2 9-4s3-6 5-8"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="7" r="1.6"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'};
 const hubSvg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${HUBIC[k]||HUBIC.insights}</svg>`;
-const nf=n=>(+n||0).toLocaleString('en-US'),m0=n=>money(n).replace('.00','');
+const nf=n=>(+n||0).toLocaleString('en-US'),m0=n=>money(n).replace('.00',''),mK=n=>{const v=+n||0,a=Math.abs(v),sg=v<0?'-':'',f=(x,d)=>x.toFixed(d).replace(/\.0$/,'');return a>=1e6?sg+'$'+f(a/1e6,a>=1e7?0:1)+'M':a>=1e3?sg+'$'+f(a/1e3,a>=1e5?0:1)+'k':m0(v)};
 function hubTiles(){const t=today(),td=S.deliveries.filter(d=>d.date===t),tpk=td.reduce((a,d)=>a+(+d.packages||0),0),out=new Set(td.filter(d=>!isOwnRow(d)).map(d=>d.driver)).size;
  let pk={rec:0,w:0,un:0};try{const {IN,P}=pkgDay(t);pk={rec:Object.keys(IN).length,w:P.filter(p=>p.st==='with').length,un:P.filter(p=>p.st==='unassigned').length}}catch(e){}
  const und=S.undeliv.filter(x=>(x.status||'open')==='open').length,act=S.drivers.filter(d=>current(d)&&d.status!=='Applicant'),trials=act.filter(d=>d.status==='Trial').length;
@@ -2245,19 +2245,28 @@ function hubTiles(){const t=today(),td=S.deliveries.filter(d=>d.date===t),tpk=td
  {k:'log',h:'#log',l:'Deliveries',n:nf(tpk),s:tpk?`today · ${out} ${out===1?'driver':'drivers'}`:'none logged today',c:''},
  {k:'packages',h:'#packages',l:'Packages',n:nf(pk.rec),s:und?`${und} not delivered`:pk.un?`${pk.un} not assigned`:pk.rec?`${pk.w} with drivers`:'scan packages in',c:und?'bad':pk.un?'warn':''},
  {k:'drivers',h:'#drivers',l:'Drivers',n:nf(act.length),s:trials?`${trials} on trial`:'active',c:''},
- {k:'payroll',h:'#payroll',l:'Payroll',n:m0(upT),s:late?`owed · ${late} overdue`:up.length?`owed · ${up.length} to pay`:'all paid',c:late?'bad':upT>0?'gold':'ok'},
- {k:'profit',h:'#profit',l:'Profit',n:m0(mst.profit),s:R().goal?`${g}% of monthly goal`:'this month',c:'gold',big:1},
+ {k:'payroll',h:'#payroll',l:'Payroll',n:m0(upT),cmp:mK(upT),s:late?`owed · ${late} overdue`:up.length?`owed · ${up.length} to pay`:'all paid',c:late?'bad':upT>0?'gold':'ok'},
+ {k:'profit',h:'#profit',l:'Profit',n:m0(mst.profit),cmp:mK(mst.profit),s:R().goal?`${g}% of monthly goal`:'this month',c:'gold',big:1},
  {k:'today',h:'#today',l:"Today's plan",n:nf(al.length),s:hot?`${hot} urgent`:al.length?'to check':'all clear',c:hot?'bad':''},
  {k:'apps',h:'#apps',l:'Hiring',n:nf(apps),s:apps===1?'application':'applications',c:apps?'warn':''},
- {k:'money',h:'#money',l:'Money',n:m0(mst.rev),s:'revenue this month',c:''},
+ {k:'money',h:'#money',l:'Money',n:m0(mst.rev),cmp:mK(mst.rev),s:'revenue this month',c:''},
  {k:'team',h:'#team',l:'Team & HR',n:nf(S.team?S.team.length:0),s:'hours, notes, hiring',c:''},
  ...XTILE.map(x=>{let n='',s='',c='';try{n=x.tile.num?x.tile.num():'';s=x.tile.sub?x.tile.sub():'';c=x.tile.hot&&x.tile.hot()?'bad':''}catch(e){}return{k:x.id,h:'#'+x.id,l:x.tile.label||x.title,n,s,c,ic:x.tile.icon}})]}
-const tileHtml=x=>`<a class="htile${x.big?' big':''}" href="${x.h}"${x.j?` data-jump="${x.j}"`:''}><span class="hic">${x.ic||hubSvg(x.k)}</span><span class="hl">${esc(x.l)}</span><b class="hn">${esc(String(x.n))}</b><small class="hs ${x.c||''}">${esc(x.s||'')}</small></a>`;
+const tileHtml=x=>`<a class="htile${x.big?' big':''}" href="${x.h}"${x.j?` data-jump="${x.j}"`:''}><span class="hic">${x.ic||hubSvg(x.k)}</span><span class="hl">${esc(x.l)}</span><b class="hn"${x.cmp&&x.cmp!==String(x.n)?` data-cmp="${esc(x.cmp)}"`:''} title="${esc(String(x.n))}">${esc(String(x.n))}</b><small class="hs ${x.c||''}">${esc(x.s||'')}</small></a>`;
 let hubSig='';
 function renderHub(){const main=hubTiles().filter(x=>['log','packages','drivers','payroll','profit','today','apps','money','team'].includes(x.k)),sig=JSON.stringify(main);if(sig===hubSig)return;hubSig=sig;
- $('#hubTiles').innerHTML=main.map(tileHtml).join('')}
+ $('#hubTiles').innerHTML=main.map(tileHtml).join('');fitTiles()}
+// Tile numbers must fit their tile (390px phone + large text): shrink the font a little, then fall back to a short money format ($2.6k).
+function fitTiles(){document.querySelectorAll('.hubtiles .htile .hn').forEach(el=>{if(!el.clientWidth)return;const full=el.getAttribute('title')||el.textContent;
+ if(el.textContent!==full)el.textContent=full;el.style.fontSize='';const over=()=>el.scrollWidth>el.clientWidth+1;if(!over())return;
+ let f=parseFloat(getComputedStyle(el).fontSize)||26;const min=Math.max(14,Math.round(f*.72));while(over()&&f>min){f-=1;el.style.fontSize=f+'px'}
+ if(over()&&el.dataset.cmp){el.style.fontSize='';el.textContent=el.dataset.cmp;f=parseFloat(getComputedStyle(el).fontSize)||26;while(over()&&f>min){f-=1;el.style.fontSize=f+'px'}}})}
+(()=>{let q=0;const go=()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fitTiles)};addEventListener('resize',go);
+ try{new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}
+ const hook=()=>{if(!window.ResizeObserver)return;const ro=new ResizeObserver(go);['hubTiles','moreTiles'].forEach(i=>{const b=document.getElementById(i);b&&ro.observe(b)})};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',hook):hook();
+ document.fonts&&document.fonts.ready&&document.fonts.ready.then(go)})();
 function renderMore(){const T=hubTiles(),extra=[{k:'clients',h:'#money',j:'cliCard',l:'Clients',n:'',s:'portals & reports'},{k:'insights',h:'#money',j:'insCard',l:'Insights',n:'',s:'profit per account, pace'},{k:'planner',h:'#log',j:'planCard',l:'Route planner',n:'',s:'morning plan & backups'}];
- $('#moreTiles').innerHTML=[...T,...extra].map(tileHtml).join('')}
+ $('#moreTiles').innerHTML=[...T,...extra].map(tileHtml).join('');fitTiles()}
 function renderMe(){const em=user&&user.email||'',own=S.owner;
  $('#meBox').innerHTML=`<div class="dx-hero mehero"><span class="meav big">${esc($('#meIni').textContent)}</span><div><span class="dx-kicker">My account</span><h2 class="dx-h">${esc(em.startsWith('bryan')?'Bryan Corredor':'Konnor Cleveland')}</h2><p class="dx-note">${esc(em)} · ${own?'Owner':'Partner'} · CEO</p></div></div>
  <div class="card mecard"><button type="button" class="merow" data-me="look"><b>Appearance</b><span class="note">Text size, Sunlight mode, tap feedback</span><i>›</i></button><button type="button" class="merow" data-me="tour"><b>Show me around</b><span class="note">Quick tour of the app</span><i>›</i></button><a class="merow" href="#team"><b>Team &amp; access</b><span class="note">Recruiters, HR and who can sign in</span><i>›</i></a></div>
