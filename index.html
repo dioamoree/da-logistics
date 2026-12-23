@@ -2961,7 +2961,7 @@ body:has(#toast:not([hidden])) #backFab,body:has(#toast:not([hidden])) #fab,body
 </style>
 <script>
 // Add-ons that only one page needs load the first time that page opens; background ones load once the app is idle.
-(function(){const PAGE={apps:['apps.js?v=20261222a']},IDLE=['hrstats.js?v=2','pubstats.js?v=2','mentorpub.js?v=1'],done={};
+(function(){const PAGE={apps:['apps.js?v=20261222a']},IDLE=['hrstats.js?v=2','pubstats.js?v=2','mentorpub.js?v=2'],done={};
  function add(src){if(done[src])return;done[src]=1;const s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s)}
  function onView(){const v=(location.hash.slice(1).split(/[/?]/)[0])||'home';(PAGE[v]||[]).forEach(add)}
  addEventListener('hashchange',onView);onView();
