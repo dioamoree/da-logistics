@@ -1675,7 +1675,7 @@ function renderOwn(rows){const t=today(),wk=monday(t),m=t.slice(0,7),all=S.deliv
 let fireSure={};
 function fireBox(d){const gone=d.status==='Inactive'||d.status==='Blacklisted',hasMoney=S.deliveries.some(x=>x.driver===d.name)||S.extras.some(x=>x.driver===d.name),signed=S.contracts.some(c=>c.driverId===d.id&&c.status==='signed');
  return`<div class="card danger" id="fireBox"><h3>Let go or remove</h3>
- ${gone?`<p class="note" style="margin:6px 0 10px">${esc(d.name.split(' ')[0])} is ${d.status==='Blacklisted'?'let go and marked do-not-rehire':'let go'}${d.endDate?' as of '+esc(nice(d.endDate)):''}. Their driver page is off.</p>
+ ${gone?`<p class="note" style="margin:6px 0 10px">${esc(d.name.split(' ')[0])} is ${d.status==='Blacklisted'?'let go and marked do-not-rehire':'let go'}${d.endDate?' as of '+esc(nice(d.endDate)):''}. ${d.portal&&!pageOff(d)?'Their driver page stays on until they\'re paid, so they can see their pay.':'Their driver page link is off.'}</p>
  <div class="row"><button type="button" class="btn ghost sm" data-rehire="${esc(d.id)}">Bring back as Active</button></div>`
  :`<p class="note" style="margin:6px 0 10px">Marks them inactive, turns off their driver page, and takes them off upcoming crew days. Their pay and history stay. You can bring them back later.</p>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
@@ -1689,10 +1689,14 @@ function fireBox(d){const gone=d.status==='Inactive'||d.status==='Blacklisted',h
  <label>Type <b>${esc(d.name)}</b> to confirm<input id="delName" autocomplete="off"></label>
  <div class="row" style="margin-top:8px"><button type="button" class="btn sm dangerbtn" data-deldrv="${esc(d.id)}">Delete permanently</button></div></details></div>`}
 async function fireDriver(d){const why=$('#fireWhy').value,note=$('#fireNote').value.trim(),day=$('#fireDay').value||today(),ban=$('#fireBan').checked;
- const ok=await save('drivers/'+d.id,{...d,status:ban?'Blacklisted':'Inactive',reason:why+(note?': '+note:''),endDate:day});if(!ok)return;
- if(d.portal)await del('portal/'+d.portal);
+ const keep=ban&&owedTo(d.name)>0,nd={...d,status:ban?'Blacklisted':'Inactive',reason:why+(note?': '+note:''),endDate:day};if(!keep)delete nd.portal;
+ const ok=await save('drivers/'+d.id,nd);if(!ok)return;
+ if(d.portal&&!keep)await del('portal/'+d.portal);
  for(const x of S.schedule.filter(x=>x.driverId===d.id&&x.date>today()))await del('schedule/'+x.id);
- toast(d.name+' was let go. Their driver page is off.')}
+// Let-go drivers lose their page link. Do-not-rehire drivers who are still owed pay keep it so they can see their pay; it turns off once they're paid.
+const owedTo=n=>unpaidList().filter(x=>x.n===n).reduce((a,x)=>a+(+x.owed||0),0);
+const pageOff=d=>!!d&&!!d.endDate&&(d.status==='Inactive'||(d.status==='Blacklisted'&&owedTo(d.name)<=0));
+ toast(d.name+' was let go. '+(keep?'Their driver page stays on until they\'re paid ('+money(owedTo(d.name))+' owed), then it turns off.':'Their driver page link is off.'))}
 const deleting=new Set();
 async function deleteDriver(d){const id=d.id,P=d.portal,col=(c,f)=>S[c].filter(f).map(x=>c+'/'+x.id);deleting.add(id);
  // Driver page and replies go first, so nothing re-creates their crew days while this runs
@@ -1703,7 +1707,7 @@ async function deleteDriver(d){const id=d.id,P=d.portal,col=(c,f)=>S[c].filter(f
  S.drivers.forEach(x=>{if(x.referredBy===id)save('drivers/'+x.id,{...x,referredBy:''})});
  location.hash='drivers';toast(`Deleted ${d.name}.${bad?' A few linked records couldn\'t be removed.':''}`)}
 document.addEventListener('click',async e=>{const f=e.target.closest('[data-fire],[data-deldrv],[data-rehire]');if(!f||!S.owner)return;const d=S.drivers.find(x=>x.id===(f.dataset.fire||f.dataset.deldrv||f.dataset.rehire));if(!d)return;
- if(f.dataset.rehire){await save('drivers/'+d.id,{...d,status:'Active',reason:'',endDate:''});toast(d.name+' is Active again. Make them a new driver page link if they need one.');return}
+ if(f.dataset.rehire){const nd={...d,status:'Active',reason:'',endDate:''};if(nd.portal&&!S.portal.some(p=>p.id===nd.portal))delete nd.portal;await save('drivers/'+d.id,nd);toast(d.name+' is Active again. Make them a new driver page link if they need one.');return}
  if(f.dataset.fire){if(!(fireSure.id===d.id&&Date.now()<fireSure.until)){fireSure={id:d.id,until:Date.now()+5000};f.textContent='Tap again to confirm';setTimeout(()=>{const b=document.querySelector(`[data-fire="${d.id}"]`);if(b&&Date.now()>=fireSure.until)b.textContent='Let '+d.name.split(' ')[0]+' go'},5100);return}fireSure={};f.disabled=true;await fireDriver(d);return}
  if(f.dataset.deldrv){const typed=($('#delName').value||'').trim().toLowerCase().replace(/\s+/g,' ');if(typed!==d.name.trim().toLowerCase().replace(/\s+/g,' ')){toast('Type their full name exactly to confirm');$('#delName').focus();return}f.disabled=true;f.textContent='Deleting…';await deleteDriver(d)}});
 // ---------- Recruiters (commission recruiting partners) ----------
@@ -1877,7 +1881,7 @@ function boardJson(){const t=today(),m=t.slice(0,7),from=m+'-01',ds=S.drivers.fi
 function syncBoard(){clearTimeout(boardT);boardT=setTimeout(async()=>{if(!S.loaded||!db||boardBusy)return;let json;try{json=JSON.stringify(boardJson())}catch(x){return}
  const cur=S.pub.find(p=>p.id==='board');if(cur&&cur.json===json)return;boardBusy=true;try{await db.doc('public/board').set({json,updatedAt:Date.now()})}catch(x){}boardBusy=false},2000)}
 let portT,portBusy=new Set();
-function syncPortals(now){clearTimeout(portT);portT=setTimeout(()=>{if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal))return;let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
+function syncPortals(now){clearTimeout(portT);portT=setTimeout(()=>{if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal))return;if(pageOff(d)){if(S.portal.some(p=>p.id===d.portal&&p.driverId===d.id)){portBusy.add(d.portal);db.doc('portal/'+d.portal).delete().catch(()=>{}).finally(()=>portBusy.delete(d.portal))}return}let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
   const cur=S.portal.find(p=>p.id===d.portal);if(cur&&cur.json===json&&cur.driverId===d.id)return;portBusy.add(d.portal);
   db.doc('portal/'+d.portal).set({driverId:d.id,name:d.name,json,updatedAt:Date.now()}).catch(()=>{}).finally(()=>portBusy.delete(d.portal))})},now?0:1500)}
 // Sign-up info a driver enters on their page (from the barcode on their license) goes onto their driver record.
