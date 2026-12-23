@@ -123,7 +123,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="autoassign.js?v=2" defer></script>
 <script src="spots.js?v=1" defer></script>
 <script src="markall.js?v=1" defer></script>
-<script src="taps.js?v=1" defer></script>
+<script src="taps.js?v=2" defer></script>
 <script src="weekly.js?v=1" defer></script>
 <script src="payroll.js?v=1" defer></script>
 <script src="streaks.js?v=1" defer></script>
@@ -1885,8 +1885,8 @@ function boardJson(){const t=today(),m=t.slice(0,7),from=m+'-01',ds=S.drivers.fi
 function syncBoard(){clearTimeout(boardT);boardT=setTimeout(async()=>{if(!S.loaded||!db||boardBusy)return;let json;try{json=JSON.stringify(boardJson())}catch(x){return}
  const cur=S.pub.find(p=>p.id==='board');if(cur&&cur.json===json)return;boardBusy=true;try{await db.doc('public/board').set({json,updatedAt:Date.now()})}catch(x){}boardBusy=false},2000)}
 let portT=0,portDue=0,portBusy=new Set(),portKill=new Set();
-// Debounced, but a later call never pushes back a run that's already due sooner (a new link must publish right away).
-function syncPortals(now){const due=Date.now()+(now?0:1500);if(portT&&portDue<=due)return;clearTimeout(portT);portDue=due;portT=setTimeout(()=>{portT=0;if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal)||portKill.has(d.portal))return;if(pageOff(d)){if(S.portal.some(p=>p.id===d.portal&&p.driverId===d.id)){portBusy.add(d.portal);db.doc('portal/'+d.portal).delete().catch(()=>{}).finally(()=>portBusy.delete(d.portal))}return}let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
+// Debounced; a later background call never pushes back an immediate run (a new link must publish right away).
+function syncPortals(now){if(portT&&portDue&&!now)return;clearTimeout(portT);portDue=now?1:0;portT=setTimeout(()=>{portT=0;portDue=0;if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal)||portKill.has(d.portal))return;if(pageOff(d)){if(S.portal.some(p=>p.id===d.portal&&p.driverId===d.id)){portBusy.add(d.portal);db.doc('portal/'+d.portal).delete().catch(()=>{}).finally(()=>portBusy.delete(d.portal))}return}let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
   const cur=S.portal.find(p=>p.id===d.portal);if(cur&&cur.json===json&&cur.driverId===d.id)return;portBusy.add(d.portal);
   db.doc('portal/'+d.portal).set({driverId:d.id,name:d.name,json,updatedAt:Date.now()}).catch(()=>{}).finally(()=>portBusy.delete(d.portal))})},now?0:1500)}
 // Sign-up info a driver enters on their page (from the barcode on their license) goes onto their driver record.

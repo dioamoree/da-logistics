@@ -51,8 +51,8 @@ function items(){const D=A(),S=D.S,t=D.today(),tm=D.addDays(t,1),out=[];
  try{let k=0;(window.DA_ALERTS||[]).forEach(f=>{let L=[];try{L=f()||[]}catch(e){}L.forEach(a=>{if(!a||!a.hot||k>=2)return;const m=String(a.html||'').match(/href="(#[^"]+)"/);if(!m)return;
   const txt=String(a.html).replace(/<a[\s\S]*?<\/a>/g,'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().replace(/[.\s]+$/,'');if(!txt)return;k++;out.push({k:'al'+k,n:'!',l:txt.length>70?txt.slice(0,68)+'…':txt,go:m[1],hot:true})})})}catch(e){}
  return out}
-const STY=`#tapsNow{display:block;position:static;margin:0 0 12px}#tapsNow h3{margin:0 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold,#d4af37)}
-.tn-l{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tn-l::-webkit-scrollbar{display:none}
+const STY=`#tapsNow{display:block;position:static;margin:0 0 12px;min-width:0;max-width:100%;overflow:hidden}#tapsNow h3{margin:0 0 8px;font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold,#d4af37)}
+.tn-l{display:flex;gap:8px;overflow-x:auto;min-width:0;max-width:100%;contain:paint;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tn-l::-webkit-scrollbar{display:none}
 .tn-i{flex:0 0 auto;max-width:78%;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px 8px 8px;border-radius:16px;border:1px solid var(--line,#2b2b2b);background:var(--card,#151515);color:var(--ink,#f5f1e6);text-decoration:none;font-size:14.5px;line-height:1.25}
 .tn-i b{flex:none;min-width:34px;height:34px;padding:0 6px;box-sizing:border-box;border-radius:11px;display:grid;place-items:center;background:var(--goldt,rgba(212,175,55,.12));color:var(--gold,#d4af37);font:700 16px 'Space Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums}
 .tn-i.hot{border-color:rgba(255,138,128,.45)}.tn-i.hot b{background:rgba(255,138,128,.14);color:var(--bad,#ff8a80)}.tn-i:focus-visible{outline:2px solid var(--gold,#d4af37);outline-offset:2px}
