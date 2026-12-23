@@ -622,6 +622,27 @@ service cloud.firestore {
       allow get: if team() || (recruiter() && em == email());
       allow list, write: if team();
     }
+    // Device sign-in log (secrec.js). One doc per account per browser: devices/{uid}_{deviceId}.
+    // Everyone writes only their own entries; nobody can mark their own sign-in "fine" except Konnor; Konnor can only touch `ok` on other people's entries.
+    // Konnor reads all; everyone else reads only their own. Only Konnor deletes (so a stolen login can't erase its own trace).
+    match /devices/{id} {
+      function devOK() {
+        return d().uid == request.auth.uid && d().email == email()
+          && id.matches(request.auth.uid + '_[A-Za-z0-9]{8,32}')
+          && d().keys().hasOnly(['uid','email','label','first','last','n','ok','revoked'])
+          && d().label is string && d().label.size() <= 60
+          && d().first is number && d().last is number && d().last <= request.time.toMillis() + 600000
+          && d().n is int && d().n >= 1
+          && (!('revoked' in d()) || d().revoked is bool);
+      }
+      allow get: if owner() || (signedIn() && id.matches(request.auth.uid + '_.*'));
+      allow list: if owner() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && devOK() && !('ok' in d()) && d().first > request.time.toMillis() - 600000;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && devOK() && d().first == resource.data.first
+        && (owner() || d().get('ok', null) == resource.data.get('ok', null));
+      allow update: if owner() && d().diff(resource.data).affectedKeys().hasOnly(['ok']);
+      allow delete: if owner();
+    }
     match /users/{uid} {
       allow read: if team();
       allow write: if team() && request.auth.uid == uid;

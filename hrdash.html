@@ -368,7 +368,8 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];ROLE=null;VIEWA
   $('who').innerHTML='<a href="./#team">← Back to app</a>';start();return}
  let r=null;try{const s=await getDoc(doc(fs,'roles/'+ME));if(s.exists())r=s.data()}catch(x){}
  if(!r||r.role!=='hr'||r.active===false){await signOut(auth);showOnly('loginBox');setMode(false);$('lgEmail').value=ME;lgErr(r&&r.role==='hr'?'Your HR access is paused. Text Konnor at 520-370-2162.':"Konnor hasn't added this email to HR yet. Text 520-370-2162.");return}
- ROLE={...r,email:ME};$('who').textContent=ROLE.name||ME;start()});
+ ROLE={...r,email:ME};$('who').textContent=ROLE.name||ME;start();
+ import('./secrec.js?v=1').then(m=>m.bind({fs,fb:{doc,getDoc,setDoc},uid:u.uid,email:ME,signOut:()=>signOut(auth)}).record()).catch(()=>{})});
 function start(){showOnly('dash');showPage(location.hash.slice(1)||'home');render();
  const on=(c,f,q0)=>unsub.push(onSnapshot(q0||collection(fs,c),q=>{f(q.docs.map(d=>({id:d.id,...d.data()})));READY[c]=1;render()},()=>{READY[c]=1;READY[c+'Denied']=1;render()}));
  const map=L=>{const o={};L.forEach(x=>o[x.id]=x);return o};

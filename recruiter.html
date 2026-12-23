@@ -397,7 +397,8 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];clearInterval(s
   return}
  if(!r||r.role!=='recruiter'||r.active!==true){await signOut(auth);showOnly('loginBox');setMode(false);$('lgEmail').value=em;
   lgErr(r&&r.role==='recruiter'?'Your recruiter access is paused. Text Konnor at 520-370-2162.':"Konnor hasn't added this email as a recruiter yet. Text 520-370-2162.");return}
- ROLE={m1:75,m1pk:500,m2:75,m2days:7,perPkg:.02,months:6,...r,email:em};start()});
+ ROLE={m1:75,m1pk:500,m2:75,m2days:7,perPkg:.02,months:6,...r,email:em};start();
+ import('./secrec.js?v=1').then(m=>m.bind({fs,fb:{doc,getDoc,setDoc},uid:u.uid,email:em,signOut:()=>signOut(auth)}).record()).catch(()=>{})});
 
 // ---------- Dashboard ----------
 function start(){QZ=null;QZ_LOADED=false;EXS={open:false,picks:[],practice:null,err:''};$('who').innerHTML=`${e(ROLE.name||ROLE.email)}`;showOnly('dash');showPage(location.hash.slice(1)||'home');renderStatic();

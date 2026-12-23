@@ -255,6 +255,7 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <link rel="stylesheet" href="scan.css?v=2" data-dsv>
 <script src="scanengine.js?v=20261222d"></script>
 <script src="offlineq.js?v=1"></script>
+<script src="paystmt.js?v=1" defer></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc as _setDoc,collection,addDoc as _addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -446,7 +447,7 @@ document.addEventListener('click',async ev=>{if(ev.target.closest('[data-dx="liv
  if(a==='load'){showTab('scan',true);return}
  if(a==='start'||a==='done'){const c=document.querySelector(`#dxLive [data-dx="live"][data-v="${a==='start'?'out':'done'}"]`);if(c&&!c.disabled){c.click();tdLater()}else tdFlash($('dxLive'));return}
  if(a==='rep'){const s=$('rDay');if(s&&s.value!==azDay(0)){s.value=azDay(0);s.dispatchEvent(new Event('change'))}const r=$('report');tdFlash(r);const i=$('rPk');if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}});
-function render(){const t=P.totals;
+function render(){window.DAPAYSTMT&&DAPAYSTMT.mountDriver(document.querySelector('.pane[data-pane="pay"]'),P);const t=P.totals;
  $('hi').textContent='Hi, '+P.first+'!';{const vn=$('viewName');if(vn)vn.textContent=P.name||P.first}
  $('sub').textContent='Updated '+new Date(P.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Phoenix'});
  $('tiles').innerHTML=`<div class="tile${t.owed>0?' hot':''}"><span>Coming to you</span><b>${money(t.owed)}</b><small>${t.nextPayday?'next payday '+e(nice(t.nextPayday)):'all paid up'}</small></div>
