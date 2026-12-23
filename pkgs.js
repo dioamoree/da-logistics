@@ -75,6 +75,9 @@ function timeline(t){const ev=[];S().intake.forEach(r=>{const v=r.pk&&r.pk[t];if
  return ev.sort((a,b)=>String(a.dt).localeCompare(String(b.dt))||(a.at||0)-(b.at||0))}
 
 // ---------- number ranges
+// "#500–540", "500-540", "500 to 540", "#503" → {a,b} (handwritten numbers, same rule as numOK). null if not a number / range.
+function parseRange(q){const m=String(q||'').trim().replace(/[\u2012-\u2015\u2212]/g,'-').replace(/\s*(?:-|to|through|thru)\s*/gi,'-').replace(/#/g,'').replace(/\s+/g,'').match(/^([0-9]{1,6})(?:-([0-9]{1,6}))?$/);
+ if(!m||!numOK(m[1])||(m[2]!=null&&!numOK(m[2])))return null;const x=+m[1],y=m[2]==null?x:+m[2];return{a:Math.min(x,y),b:Math.max(x,y)}}
 function rangesFor(dt){const r={},add=doc=>{if(doc&&doc.r)Object.entries(doc.r).forEach(([d,L])=>{if(!r[d])r[d]=(Array.isArray(L)?L:[L]).filter(x=>x&&x.a!=null&&x.b!=null).map(x=>({a:+x.a,b:+x.b}))})};
  add(st.ranges.find(x=>x.id===dt));const def=st.ranges.find(x=>x.id==='default');if(def)Object.entries(def.r||{}).forEach(([d,L])=>{if(!r[d]){r[d]=(Array.isArray(L)?L:[L]).map(x=>({a:+x.a,b:+x.b,def:1}))}});return r}
 function rangeOwner(n,dt){n=+n;const R=rangesFor(dt);for(const [d,L] of Object.entries(R))for(const x of L)if(n>=x.a&&n<=x.b)return{d,x};return null}
@@ -160,7 +163,8 @@ function rFind(){const el=$('#pgFind');const R=st.q.trim()?find(st.q):[];
   ${op?`<ul class="pgtl">${p.t?timeline(p.t).map(e=>`<li class="${e.bad?'bad':''}"><span>${E(nice(e.dt))} ${E(tm(e.at))}</span>${E(e.x)}</li>`).join(''):''}</ul>
   <div class="pgcase"${isNPp(p)?' hidden':''}><label class="note" for="pgN_${E(key)}">Notes for this case</label><input id="pgN_${E(key)}" data-pgnote placeholder="e.g. Customer called 2pm, porch camera checked" maxlength="200" value="${E((claimOf(p.t)||{}).notes||'')}">
   <div class="pgbtns">${Object.entries(CLAIM).filter(([k])=>k!=='missing').map(([k,[l,c]])=>`<button type="button" class="chipq pgc ${c}" data-pgclaim="${k}" data-pgkey="${E(key)}">${E(l)}</button>`).join('')}</div></div>`:''}${op&&!p.claimOnly?`<div class="pgbtns" style="margin-top:6px">${p.t&&window.DATRK?`<button type="button" class="btn sm" data-trkopen="${E(p.t)}|${E(p.dt)}">✎ Edit package</button>`:''}${rmBtn(p)}${isNPp(p)?'':npBtn(p.t||p.num,p.dt)}</div>`:''}</div>`}).join(''):(()=>{const q0=st.q.trim().replace(/^#/,'').toUpperCase(),np=window.DAASSIGN&&DAASSIGN.isNP(q0);return`<p class="pgline" style="margin:8px 0 0"><b>${E(q0)}</b> — ${np?'<span class="pgst np">Not picked up by us</span>':'Never scanned in <span class="note">(nothing in the last 45 days)</span>'}</p>${np?'':`<div class="pgbtns" style="margin-top:6px">${npBtn(q0,today())}</div>`}`})()):''}`;
- const q=$('#pgQ');q.oninput=()=>{st.q=q.value;const c=q.selectionStart;rFind();const n=$('#pgQ');n.focus();try{n.setSelectionRange(c,c)}catch(x){}}}
+ const q=$('#pgQ');q.oninput=()=>{st.q=q.value;const c=q.selectionStart;rFind();const n=$('#pgQ');n.focus();try{n.setSelectionRange(c,c)}catch(x){}}
+ try{window.DAPKBULK&&DAPKBULK.deco()}catch(x){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pgopen],[data-pgclaim],[data-pgscanfind],[data-pgper],[data-pgrec],[data-pggap],[data-pgrng],[data-pgrsave],[data-pgtog],[data-pgcf]');if(!b)return;e.preventDefault();
  if(b.dataset.pgopen){st.open=st.open===b.dataset.pgopen?'':b.dataset.pgopen;rFind();return}
  if(b.dataset.pgclaim){const [t,dt]=b.dataset.pgkey.split('|'),p=(t==='n'?null:day(dt)[t])||{t:'',dt,by:[],num:st.q.replace(/\D/g,'')},n=(b.closest('.pgcase')||document).querySelector('[data-pgnote]');setClaim(p,b.dataset.pgclaim,n?n.value:'');return}
@@ -262,7 +266,7 @@ function alerts(){const out=[];try{const t=today(),old=st.claims.filter(c=>CLAIM
 function start(){if(st.started||!window.DA||!A().watch)return;st.started=true;const W=(c,k)=>{try{A().watch(c,L=>{st[k]=L;st.ver++;if(A().view==='packages')render();try{A().alertsRefresh()}catch(e){}})}catch(e){}};W('claims','claims');W('ranges','ranges');W('live','live');observe()}
 (window.DA_RENDER=window.DA_RENDER||[]).push(v=>{start();render()});
 (window.DA_ALERTS=window.DA_ALERTS||[]).push(alerts);
-window.DAPKG={start,day,statusOf:status,timeline,days,afterScan:(t,ctx)=>{window.DAPKG.hooked=true;afterScan(t,ctx)},find,status:t=>{for(const dt of days()){const p=day(dt)[t];if(p)return status(p).line}return'Never scanned in'},lookup:q=>{if(window.DAASSIGN&&DAASSIGN.isNP(q))return [String(q).replace(/^#/,'').trim()+' — Not picked up by us'];return find(q).map(p=>(p.num?p.num+' — ':'')+status(p).line)},batches,pieData,morning,rangeOwner,ocrHook:null,get pad(){return st.pad},render,setClaim};
+window.DAPKG={start,day,statusOf:status,timeline,days,afterScan:(t,ctx)=>{window.DAPKG.hooked=true;afterScan(t,ctx)},find,status:t=>{for(const dt of days()){const p=day(dt)[t];if(p)return status(p).line}return'Never scanned in'},lookup:q=>{if(window.DAASSIGN&&DAASSIGN.isNP(q))return [String(q).replace(/^#/,'').trim()+' — Not picked up by us'];return find(q).map(p=>(p.num?p.num+' — ':'')+status(p).line)},batches,pieData,morning,rangeOwner,parseRange,ocrHook:null,get pad(){return st.pad},render,setClaim};
 
 const css=document.createElement('style');css.textContent=`
 .pgcard h3{margin:0}.pgrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px}

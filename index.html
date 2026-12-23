@@ -102,7 +102,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="w9.js?v=20261222a" defer></script>
 <script src="hiring.js?v=20261222a" defer></script>
 <script src="hirex.js?v=2" defer></script>
-<script src="pkgs.js?v=20261223a" defer></script>
+<script src="pkgs.js?v=20261223b" defer></script>
 <script src="assign.js?v=8" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=2" defer></script>
@@ -124,7 +124,8 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="offlineq.js?v=1" defer></script>
 <script src="autoassign.js?v=3" defer></script>
 <script src="spots.js?v=1" defer></script>
-<script src="markall.js?v=1" defer></script>
+<script src="markall.js?v=2" defer></script>
+<script src="pkgbulk.js?v=1" defer></script>
 <script src="taps.js?v=3" defer></script>
 <script src="weekly.js?v=1" defer></script>
 <script src="payroll.js?v=1" defer></script>
@@ -1474,7 +1475,8 @@ function renderScans(){if(WH.open)try{whPaint()}catch(e){}const el=$('#scanCard'
  ${un.length?`<div class="scdrv"><button type="button" class="scdh" data-scanopen="_un" aria-expanded="${scanOpenId==='_un'}"><span><strong>Not assigned yet</strong><span class="note">Received but not given to a driver</span></span><b style="color:var(--warn,#f3d77a)">${un.length}</b></button>${list(un,'_un')}</div>`:''}
  ${!P.length?'<p class="muted" style="margin:6px 0 0">No packages for this day yet. Tap <b>1 · Receive from warehouse</b> when the delivery arrives.</p>':''}
  ${P.length?`<p class="note pklegend"><span class="pk ok">With driver</span><span class="pk due">Waiting</span><span class="pk bad">Problem</span></p>`:''}`;
- const qi=$('#scanQ');qi.oninput=()=>{scanQ=qi.value;const p=qi.selectionStart;qi.blur();renderScans();const n2=$('#scanQ');if(n2){n2.focus();n2.setSelectionRange(p,p)}}}
+ const qi=$('#scanQ');qi.oninput=()=>{scanQ=qi.value;const p=qi.selectionStart;qi.blur();renderScans();const n2=$('#scanQ');if(n2){n2.focus();n2.setSelectionRange(p,p)}}
+ try{window.DAPKBULK&&DAPKBULK.deco()}catch(x){}}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-scanopen],[data-scancsv],#scanCard [data-undcopy],[data-pkpick],[data-pkwhy]');if(!t||!t.closest('#scanCard'))return;e.preventDefault();
  if(t.dataset.pkpick){pkPick=pkPick===t.dataset.pkpick?'':t.dataset.pkpick;renderScans();return}
  if(t.dataset.pkwhy!=null){const tr=pkPick;pkPick='';if(tr&&t.dataset.pkwhy){const p=pkgDay(scanDay()).P.find(x=>x.t===tr);if(await markUnd(tr,t.dataset.pkwhy,p&&(p.d||p.by[0])))toast('Marked not delivered: '+tr)}renderScans();return}
