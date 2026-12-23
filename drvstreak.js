@@ -109,6 +109,6 @@ export function mountStreaks(ctx){
   o.innerHTML=`<div class="cc">${conf}<div class="md" aria-hidden="true">${SV(IC.medal,44)}</div><h4 id="dskCelH">${esc(m.k==='pw4'?'4 perfect weeks in a row!':nf(+m.k.slice(1))+' packages!')}</h4><p>${esc(m.k==='pw4'?'Four weeks back to back with no failed or not-delivered packages.':'You just passed '+m.l+' delivered with D.A. Logistics.')} Nice work.</p><button type="button" data-dskclose="1">Thanks!</button></div>`;
   const close=()=>{o.remove();document.removeEventListener('keydown',kd)};const kd=e=>{if(e.key==='Escape')close()};
   o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-dskclose]'))close()});document.addEventListener('keydown',kd);
-  document.documentElement.appendChild(o);const btn=o.querySelector('button');btn&&btn.focus({preventScroll:true});try{!calm&&navigator.vibrate&&navigator.vibrate([12,40,12])}catch(e){}}
+  document.documentElement.appendChild(o);const btn=o.querySelector('button');btn&&btn.focus({preventScroll:true});try{!calm&&navigator.vibrate&&navigator.userActivation&&navigator.userActivation.hasBeenActive&&navigator.vibrate([12,40,12])}catch(e){}}
  paint();load();
  return{refresh(p){if(p)P=p;paint();if(st.loaded)celebrate()},el:box,goals:gbox}}

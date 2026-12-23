@@ -189,7 +189,7 @@ function openSettings(){css();const old=$('.dvset');if(old)old.remove();const el
  draw();el.addEventListener('click',e=>{if(e.target===el){el.remove();return}const b=e.target.closest('[data-dvs],[data-dvr]');if(!b)return;e.stopPropagation();prime();
   if(b.dataset.dvr){ls.set('dav:rate',+b.dataset.dvr);say('five eighty, Rudy',{force:true});draw();return}
   const k=b.dataset.dvs;if(k==='on'||k==='off'){DAV.on=k==='on';if(DAV.on)say('spoken numbers on',{force:true});draw()}else if(k==='test')say('five eighty, Rudy',{force:true});else el.remove()});
- host().appendChild(el)}
+ host().appendChild(el);const esc=e=>{if(e.key==='Escape'){if(el.isConnected){e.preventDefault();el.remove()}document.removeEventListener('keydown',esc,true)}};document.addEventListener('keydown',esc,true)}
 const spkBtn=()=>{const b=document.createElement('button');b.type='button';b.className='dvspk';b.dataset.dvspk=1;b.textContent=DAV.on?'🔊':'🔇';b.setAttribute('aria-label','Spoken numbers settings');b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openSettings()});return b};
 
 

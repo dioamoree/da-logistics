@@ -107,8 +107,8 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=2" defer></script>
 <script src="flow.js?v=1" defer></script>
-<script src="voice.js?v=1" defer></script>
-<script src="syncbadge.js?v=1" defer></script>
+<script src="voice.js?v=2" defer></script>
+<script src="syncbadge.js?v=2" defer></script>
 <script src="homecfg.js?v=2" defer></script>
 <script src="cmdk.js?v=1" defer></script>
 <script src="assistant.js?v=2" defer></script>
@@ -1697,8 +1697,8 @@ const owedTo=n=>unpaidList().filter(x=>x.n===n).reduce((a,x)=>a+(+x.owed||0),0);
 const pageOff=d=>!!d&&!!d.endDate&&(d.status==='Inactive'||(d.status==='Blacklisted'&&owedTo(d.name)<=0));
 async function fireDriver(d){const why=$('#fireWhy').value,note=$('#fireNote').value.trim(),day=$('#fireDay').value||today(),ban=$('#fireBan').checked;
  const keep=ban&&owedTo(d.name)>0,nd={...d,status:ban?'Blacklisted':'Inactive',reason:why+(note?': '+note:''),endDate:day};if(!keep)delete nd.portal;
- const ok=await save('drivers/'+d.id,nd);if(!ok)return;
- if(d.portal&&!keep)await del('portal/'+d.portal);
+ if(d.portal&&!keep)portKill.add(d.portal);const ok=await save('drivers/'+d.id,nd);if(!ok){portKill.delete(d.portal);return}
+ if(d.portal&&!keep){await del('portal/'+d.portal);setTimeout(()=>db.doc('portal/'+d.portal).delete().catch(()=>{}),2500)}
  for(const x of S.schedule.filter(x=>x.driverId===d.id&&x.date>today()))await del('schedule/'+x.id);
  toast(d.name+' was let go. '+(keep?'Their driver page stays on until they\'re paid ('+money(owedTo(d.name))+' owed), then it turns off.':'Their driver page link is off.'))}
 const deleting=new Set();
@@ -1884,8 +1884,8 @@ function boardJson(){const t=today(),m=t.slice(0,7),from=m+'-01',ds=S.drivers.fi
  return{month:m,rows,names}}
 function syncBoard(){clearTimeout(boardT);boardT=setTimeout(async()=>{if(!S.loaded||!db||boardBusy)return;let json;try{json=JSON.stringify(boardJson())}catch(x){return}
  const cur=S.pub.find(p=>p.id==='board');if(cur&&cur.json===json)return;boardBusy=true;try{await db.doc('public/board').set({json,updatedAt:Date.now()})}catch(x){}boardBusy=false},2000)}
-let portT,portBusy=new Set();
-function syncPortals(now){clearTimeout(portT);portT=setTimeout(()=>{if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal))return;if(pageOff(d)){if(S.portal.some(p=>p.id===d.portal&&p.driverId===d.id)){portBusy.add(d.portal);db.doc('portal/'+d.portal).delete().catch(()=>{}).finally(()=>portBusy.delete(d.portal))}return}let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
+let portT,portBusy=new Set(),portKill=new Set();
+function syncPortals(now){clearTimeout(portT);portT=setTimeout(()=>{if(!S.loaded||!db)return;S.drivers.filter(d=>d.portal).forEach(d=>{if(portBusy.has(d.portal)||portKill.has(d.portal))return;if(pageOff(d)){if(S.portal.some(p=>p.id===d.portal&&p.driverId===d.id)){portBusy.add(d.portal);db.doc('portal/'+d.portal).delete().catch(()=>{}).finally(()=>portBusy.delete(d.portal))}return}let json;try{json=JSON.stringify(portalJson(d))}catch(x){return}
   const cur=S.portal.find(p=>p.id===d.portal);if(cur&&cur.json===json&&cur.driverId===d.id)return;portBusy.add(d.portal);
   db.doc('portal/'+d.portal).set({driverId:d.id,name:d.name,json,updatedAt:Date.now()}).catch(()=>{}).finally(()=>portBusy.delete(d.portal))})},now?0:1500)}
 // Sign-up info a driver enters on their page (from the barcode on their license) goes onto their driver record.
