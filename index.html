@@ -117,6 +117,14 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="drvx-admin.js?v=3" defer></script>
 <script src="hrlink.js?v=1" defer></script>
 <script src="onbx.js?v=1" defer></script>
+<script src="offlineq.js?v=1" defer></script>
+<script src="autoassign.js?v=1" defer></script>
+<script src="spots.js?v=1" defer></script>
+<script src="taps.js?v=1" defer></script>
+<script src="weekly.js?v=1" defer></script>
+<script src="payroll.js?v=1" defer></script>
+<script src="streaks.js?v=1" defer></script>
+<script src="disputes.js?v=1" defer></script>
 <script src="da-motion.js?v=1" defer></script>
 <link rel="stylesheet" href="da-theme.css?v=1">
 <script type="module">
@@ -687,7 +695,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <a href="#home" class="back">← Home</a>
 <div class="mdhead"><span class="dx-kicker">Mini dashboard</span><h2>Today's plan</h2><p class="note">Briefing, tasks, routine and your inbox.</p></div>
 <div id="todayHost"></div>
-<div class="quick" id="quick"><a class="btn" href="#log" data-jump="logPanel">+ Log delivery</a><a class="btn ghost" href="#payroll">Payday</a><a class="btn ghost" href="#team" data-jump="hrAdd">Log hours</a><a class="btn ghost" href="#money" data-jump="acTable">Accounts</a><button type="button" class="btn ghost" id="eodBtn">Today's summary</button></div>
+<div class="quick" id="quick"><a class="btn" href="#log" data-jump="logPanel">+ Log delivery</a><a class="btn ghost" href="#payfri">Payday</a><a class="btn ghost" href="#team" data-jump="hrAdd">Log hours</a><a class="btn ghost" href="#money" data-jump="acTable">Accounts</a><button type="button" class="btn ghost" id="eodBtn">Today's summary</button></div>
 <a class="card pklink" id="pkLink" href="#packages"><span><b>Packages today</b><span class="note" id="pkLinkN">Scan packages in from the warehouse</span></span><span class="pkgo">Open ›</span></a>
 </section>
 
@@ -1460,14 +1468,15 @@ function whDrivers(){const dt=today(),yes=new Set(S.schedule.filter(x=>x.date===
 function whBeep(ok){try{navigator.vibrate&&navigator.vibrate(ok?50:[40,60,40])}catch(x){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=whBeep.c||(whBeep.c=new A()),o=c.createOscillator(),g=c.createGain();o.frequency.value=ok?1320:330;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(ok?.09:.18))}catch(x){}}
 function whFlash(kind,txt){const f=$('#whFlash');if(!f)return;f.className='scflash '+kind;f.textContent=txt;clearTimeout(whFlash.t);whFlash.t=setTimeout(()=>{f.className='scflash'},1700)}
 async function whWrite(dt,t,v){try{await db.doc('intake/'+dt).merge({date:dt,pk:{[t]:v}});return true}catch(x){whFlash('bad','Not saved. Check your connection.');return false}}
+async function whQ(kind,dt,t,v){if(!window.DAOQ)return whWrite(dt,t,v);try{const r=await DAOQ.write(kind,{date:dt,t,v});if(r.ok||r.queued)return true;}catch(x){}whFlash('bad','Not saved. Check your connection.');return false}
 async function whCode(raw,typed){const t=whTrk(raw),now=Date.now();if(t.length<6||t.length>40){whBeep(false);whFlash('bad','That didn\'t look like a tracking number');return}
  if(!typed&&t===WH.last.t&&now-WH.last.at<2500)return;WH.last={t,at:now};const dt=today(),cur=intakeOf(dt)[t];
  if(WH.mode==='nd'){const u=S.undeliv.find(x=>x.tracking===t&&(x.status||'open')==='open');if(u){whBeep(false);whFlash('dup','Already marked not delivered: '+t);return}WH.pend=t;whBeep(true);whFlash('dup','Why wasn\'t '+t+' delivered?');whPaint();return}
  if(WH.mode==='in'){if(cur){whBeep(false);whFlash('dup','Already received'+(cur.d?' · '+dFirst(cur.d):'')+': '+t);return}
-  const v={at:now,by:user.email,d:''},en={t,mode:'in',prev:null};whBeep(true);whFlash('ok','✓ Received '+t);WH.sess.unshift(en);whPaint();if(!await whWrite(dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}else if(window.DAPKG)DAPKG.afterScan(t,{mode:WH.mode})}
+  const v={at:now,by:user.email,d:''},en={t,mode:'in',prev:null};whBeep(true);whFlash('ok','✓ Received '+t);WH.sess.unshift(en);whPaint();if(!await whQ('in',dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}else if(window.DAPKG)DAPKG.afterScan(t,{mode:WH.mode})}
  else{if(!WH.drv){whBeep(false);whFlash('bad','Pick a driver first');return}if(cur&&cur.d===WH.drv){whBeep(false);whFlash('dup','Already '+dFirst(WH.drv)+'\'s: '+t);return}
   if(WH.sweep){if(!WH.grp.items.some(x=>x.t===t)){WH.grp.items.push({t});whBeep(true);whFlash('ok','+ '+t)}else{whBeep(false);whFlash('dup','Already in the group: '+t)}grpPaint();return}
-  const v={...(cur||{at:now,by:user.email}),d:WH.drv,as:now,aby:user.email},en={t,mode:'as',prev:cur||null};whBeep(true);whFlash(cur&&cur.d?'dup':'ok',cur&&cur.d?'Moved from '+dFirst(cur.d)+' to '+dFirst(WH.drv)+': '+t:'✓ '+dFirst(WH.drv)+': '+t);WH.sess.unshift(en);whPaint();if(!await whWrite(dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}else if(window.DAPKG)DAPKG.afterScan(t,{mode:WH.mode})}
+  const v={...(cur||{at:now,by:user.email}),d:WH.drv,as:now,aby:user.email},en={t,mode:'as',prev:cur||null};whBeep(true);whFlash(cur&&cur.d?'dup':'ok',cur&&cur.d?'Moved from '+dFirst(cur.d)+' to '+dFirst(WH.drv)+': '+t:'✓ '+dFirst(WH.drv)+': '+t);WH.sess.unshift(en);whPaint();if(!await whQ('as',dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}else if(window.DAPKG)DAPKG.afterScan(t,{mode:WH.mode})}
  whPaint()}
 function whPaint(){const ui=$('#whUI');if(!ui)return;const dt=today(),IN=intakeOf(dt),all=Object.values(IN).filter(v=>!v.np),un=all.filter(v=>!v.d).length,mine=WH.drv?all.filter(v=>v.d===WH.drv).length:0;
  const nd=S.undeliv.filter(x=>x.date===dt).length;$('#whN').textContent=WH.mode==='in'?all.length:WH.mode==='nd'?nd:mine;$('#whK').textContent=WH.mode==='in'?'RECEIVED TODAY':WH.mode==='nd'?'NOT DELIVERED TODAY':(WH.drv?dName(WH.drv).toUpperCase():'PICK A DRIVER');
@@ -1535,7 +1544,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-whop
  if(b.dataset.whwhy!=null){const t=WH.pend;WH.pend='';if(t&&b.dataset.whwhy){if(await markUnd(t,b.dataset.whwhy)){whFlash('ok','✓ Marked not delivered: '+t);WH.sess.unshift({t,mode:'nd'})}}whPaint();return}
  if(b.dataset.whopen!=null)return whOpen(b.dataset.whopen||'');if(b.dataset.whclose!=null)return whClose();if(b.dataset.whadd!=null)return whTyped();
  if(b.dataset.whmode){WH.mode=b.dataset.whmode;WH.pend='';try{localStorage.setItem('wh:mode',WH.mode)}catch(x){}whPaint();return}
- const s=WH.sess[+b.dataset.whundo];if(!s)return;const dt=today();if(s.mode==='nd'){if(await del('undeliv/team_'+s.t)){WH.sess.splice(+b.dataset.whundo,1);whFlash('dup','Undone: '+s.t);whPaint()}return}if(await whWrite(dt,s.t,s.mode==='in'?null:s.prev)){WH.sess.splice(+b.dataset.whundo,1);whFlash('dup','Undone: '+s.t);whPaint()}});
+ const s=WH.sess[+b.dataset.whundo];if(!s)return;const dt=today();if(s.mode==='nd'){if(await del('undeliv/team_'+s.t)){WH.sess.splice(+b.dataset.whundo,1);whFlash('dup','Undone: '+s.t);whPaint()}return}if(window.DAOQ)await DAOQ.remove(s.mode,dt,s.t);if(await whWrite(dt,s.t,s.mode==='in'?null:s.prev)){WH.sess.splice(+b.dataset.whundo,1);whFlash('dup','Undone: '+s.t);whPaint()}});
 window.DA_WH={code:whCode,open:whOpen,get mode(){return WH.mode},emit:(raw,fmt)=>WH.cam&&WH.cam.emit?WH.cam.emit(raw,fmt||'code_128'):(r=>r.t?whCode(r.t,false):(whBeep(false),whFlash('bad','No tracking number in that code. Try the barcode.')))(window.DAScan.trackOf(raw,fmt||'code_128')),photo:grpPhoto,get group(){return WH.grp.items.map(x=>({t:x.t,off:!!x.off}))},get engine(){return WH.cam&&WH.cam.engine||''},get torch(){return !!(WH.cam&&WH.cam.hasTorch)}};
 // Phone back button closes whatever is on top (a dialog or the warehouse scanner) instead of leaving the page.
 let popSkip=false;
@@ -1836,7 +1845,7 @@ function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
  return{...(d.appId?{applicant:d.status==='Applicant',appId:d.appId,hired:(d.status==='Trial'||d.status==='Active')&&!dl.length}:{}),first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
-  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),gone:isBL(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||'',pickup:x.pickup||''})),pkgs:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np).map(([t])=>t).slice(0,800),pkg:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&v.g).map(([t])=>t).slice(0,800),pkn:Object.fromEntries(Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&/^[0-9]{1,6}$/.test(String(v.num||''))).slice(0,800).map(([t,v])=>[t,String(v.num)])),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl),...(window.DA_ONB?{onb:DA_ONB.portalPart(d)}:{})}}
+  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),gone:isBL(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||'',pickup:x.pickup||''})),pkgs:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np).map(([t])=>t).slice(0,800),pkg:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&v.g).map(([t])=>t).slice(0,800),pkn:Object.fromEntries(Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&/^[0-9]{1,6}$/.test(String(v.num||''))).slice(0,800).map(([t,v])=>[t,String(v.num)])),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl),...(window.DA_ONB?{onb:DA_ONB.portalPart(d)}:{}),...(window.DA_STREAK?{strk:DA_STREAK.portalPart(d)}:{})}}
 // Extra driver-page data: this week's goal math, routes from the route plan, and their rank this month (rank only, no other names).
 function portalExtra(d,dl){const t=today(),w=monday(t),r=ratesOn(t),m=t.slice(0,7);
  const plan=[t,addDays(t,1)].map(dt=>{const p=S.schedule.find(x=>x.id==='plan_'+dt),a=p&&p.assign&&p.assign[d.id];return a&&!a.noShow&&a.account?{date:dt,account:String(a.account),pk:+a.pk||0}:null}).filter(Boolean);
@@ -2267,7 +2276,7 @@ window.DA={watch:(c,cb,er)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id
  save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),
  // Partial writes (merge) and raw set/delete for add-ons. Use merge for intake/<date> — set would replace the whole day.
  merge:(p,v)=>db.doc(p).merge(v),setDoc:(p,v)=>db.doc(p).set(v),delDoc:p=>db.doc(p).delete(),undPutBack:(...a)=>undPutBack(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
- today,addDays,parse,nice,money,esc,ratesOn,periodStats,ledger,paydayOf,rowCalc,scoreOf,noShows,trialStats,working,isBL,blLast,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R(),section:(id,o)=>daSection(id,o),syncPortals:n=>syncPortals(n)};
+ today,addDays,parse,nice,money,esc,ratesOn,periodStats,ledger,paydayOf,payPack,lockPay,unlockPay,canPay,confirmPay,rowCalc,scoreOf,noShows,trialStats,working,isBL,blLast,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R(),section:(id,o)=>daSection(id,o),syncPortals:n=>syncPortals(n),shrinkImg:f=>shrinkImg(f)};
 
 let profId=null,payDone=null;
 let profFrom='',pgFrom='home',routed=false;

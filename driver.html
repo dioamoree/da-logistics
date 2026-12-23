@@ -254,6 +254,7 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <script src="idscan.js?v=20261222a"></script>
 <link rel="stylesheet" href="scan.css?v=2" data-dsv>
 <script src="scanengine.js?v=20261222d"></script>
+<script src="offlineq.js?v=1"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc as _setDoc,collection,addDoc as _addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -547,9 +548,10 @@ function scanStore(){try{localStorage.setItem(scanKey(),JSON.stringify(SCAN))}ca
 async function scanLoad(){const dt=azDay(0);SCAN={date:dt,items:[]};try{const r=await getDoc(doc(fs,'scans/'+key+'_'+dt));if(r.exists()&&Array.isArray(r.data().items))SCAN.items=r.data().items.filter(x=>x&&x.t)}catch(x){}
  const loc=scanLocal();if(loc){const have=new Set(SCAN.items.map(x=>x.t));let add=false;loc.items.forEach(x=>{if(!have.has(x.t)&&!(loc.removed||[]).includes(x.t)){SCAN.items.push(x);add=true}});if(add||loc.dirty)scanQueue()}}
 function scanQueue(){scanStore();clearTimeout(scanSave);scanState='saving';scanStatus();scanSave=setTimeout(scanPush,1200)}
-async function scanPush(){const dt=SCAN.date;try{await setDoc(doc(fs,'scans/'+key+'_'+dt),{driverId:P.driverId,portal:key,date:dt,items:SCAN.items.slice(0,1500),count:Math.min(1500,SCAN.items.length),at:serverTimestamp()});scanState='saved';try{localStorage.setItem(scanKey(),JSON.stringify({...SCAN,dirty:false}))}catch(x){}}
- catch(x){scanState='offline';try{localStorage.setItem(scanKey(),JSON.stringify({...SCAN,dirty:true}))}catch(y){};clearTimeout(scanSave);scanSave=setTimeout(scanPush,8000)}scanStatus()}
+async function scanPush(){const dt=SCAN.date;try{await setDoc(doc(fs,'scans/'+key+'_'+dt),{driverId:P.driverId,portal:key,date:dt,items:SCAN.items.slice(0,1500),count:Math.min(1500,SCAN.items.length),at:serverTimestamp()});scanState='saved';window.DAOQ&&DAOQ.remove('drvscan',dt,key);try{localStorage.setItem(scanKey(),JSON.stringify({...SCAN,dirty:false}))}catch(x){}}
+ catch(x){scanState='offline';window.DAOQ&&DAOQ.add('drvscan',{date:dt,t:key,v:null});try{localStorage.setItem(scanKey(),JSON.stringify({...SCAN,dirty:true}))}catch(y){};clearTimeout(scanSave);scanSave=setTimeout(scanPush,8000)}scanStatus()}
 function scanStatus(){const el=$('scSt');if(el)el.textContent=scanState==='saving'?'Saving…':scanState==='saved'?'Saved ✓':scanState==='offline'?'No signal: saved on this phone, will send when you\'re back online':'';}
+if(window.DAOQ)DAOQ.handle('drvscan',{skip:x=>x.date!==SCAN.date||!SCAN.items.length,run:()=>setDoc(doc(fs,'scans/'+key+'_'+SCAN.date),{driverId:P.driverId,portal:key,date:SCAN.date,items:SCAN.items.slice(0,1500),count:Math.min(1500,SCAN.items.length),at:serverTimestamp()})});
 const scanned=()=>SCAN.date===azDay(0)?SCAN.items:[];
 function beep(ok){try{navigator.vibrate&&navigator.vibrate(ok?60:[40,60,40])}catch(x){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=beep.c||(beep.c=new A()),o=c.createOscillator(),g=c.createGain();o.frequency.value=ok?1320:330;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(ok?.09:.18))}catch(x){}}
 // Adds one tracking number. Returns 'ok', 'dup' or 'bad'.
@@ -704,7 +706,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  await scanLoad();
- $('app').hidden=false;tabsOn();render();if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb()}})();
+ $('app').hidden=false;tabsOn();render();if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb();mountStrk()}})();
 let DO=null;
 async function mountDO(){try{const m=await import('./drvops.js?v=1');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DO)return DO.refresh(P);
@@ -717,11 +719,14 @@ let ONBM=null;
 async function mountOnb(){if(P&&P.gone)return;try{const m=await import('./onbdrv.js?v=1');if(ONBM)return ONBM.refresh(P);
  ONBM=m.mountOnb({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),
   go:t=>showTab(t,true),OB,office:'5203702162',readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('onb',x)}}
+let STK=null;
+async function mountStrk(){if(P&&P.gone)return;try{const m=await import('./drvstreak.js?v=1');if(STK)return STK.refresh(P);
+ STK=m.mountStreaks({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('strk',x)}}
 let PLM=null;
 async function mountPulseDrv(){if(P&&P.gone)return;try{const m=await import('./pulsedrv.js?v=1');if(PLM)return PLM.refresh(P);
  PLM=m.mountPulse({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('pulse',x)}}
 let DXM=null;
-async function mountDX(){try{const m=await import('./drvx.js?v=2');
+async function mountDX(){try{const m=await import('./drvx.js?v=3');
  const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DXM)return DXM.refresh(P);
  DXM=m.mountDriverExtras({fs,P,key,fb:{doc,getDoc,setDoc,addDoc,collection,serverTimestamp},today:()=>azDay(0),

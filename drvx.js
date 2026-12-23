@@ -90,14 +90,14 @@ export function mountDriverExtras(ctx){
 
  // ---------- Home: earnings goal ----------
  const goal=mk(ctx.home,'dxGoal');
- function rGoal(){if(!goal)return;const g=+ls.get('dxGoal:'+key,0)||0,have=weekPay(P),rate=P.wk&&+P.wk.rate||0,left=Math.max(0,g-have),pct=g?Math.min(100,Math.round(have/g*100)):0;
-  goal.innerHTML=`<div class="card"><h3>This week's goal</h3>${g?`<div class="dxbig">${usd(have)} <span class="sub" style="font-size:14px">of ${usd(g)}</span></div><div class="dxbar"><i style="width:${pct}%"></i></div>
-  <p class="sub" id="dxGoalTxt">${left<=0?'Goal hit! 🎉 Everything from here is extra.':usd(left)+' to go'+(rate?' — about '+Math.ceil(left/rate)+' more packages.':'.')}</p>`:'<p class="sub">Set a target and watch it fill up as your days are approved.</p>'}
+ function rGoal(){if(!goal)return;{const gb=document.getElementById('dskGoals');if(gb&&!gb.hidden&&goal.parentNode!==gb)gb.appendChild(goal)}const g=+ls.get('dxGoal:'+key,0)||0,have=weekPay(P),rate=P.wk&&+P.wk.rate||0,left=Math.max(0,g-have),pct=g?Math.min(100,Math.round(have/g*100)):0;
+  goal.innerHTML=`<div class="card"><h3>Pay goal this week</h3>${g?`<div class="dxbig">${usd(have)} <span class="sub" style="font-size:14px">of ${usd(g)}</span></div><div class="dxbar"><i style="width:${pct}%"></i></div>
+  <p class="sub" id="dxGoalTxt">${left<=0?'Goal hit! Everything from here is extra.':usd(left)+' to go'+(rate?' — about '+Math.ceil(left/rate)+' more packages.':'.')}</p>`:'<p class="sub">Set a target and watch it fill up as your days are approved.</p>'}
   <div class="grid2"><input type="number" id="dxGoalIn" inputmode="decimal" min="0" placeholder="Weekly goal, e.g. 900" value="${g||''}"><button type="button" class="btn sm ghost" data-dx="goal">${g?'Change goal':'Set goal'}</button></div></div>`}
 
  // ---------- Home: clean-streak badges ----------
  const bdg=mk(ctx.home,'dxBadges');
- function rBadges(){if(!bdg)return;const n=cleanStreak(P),nx=BADGES.find(b=>n<b[0]);
+ function rBadges(){if(!bdg)return;if(P&&!P.gone&&P.strk&&P.strk.v===1){bdg.hidden=true;bdg.innerHTML='';return}bdg.hidden=false;const n=cleanStreak(P),nx=BADGES.find(b=>n<b[0]);
   bdg.innerHTML=`<div class="card"><h3>Clean streak: ${n} day${n===1?'':'s'}</h3><p class="sub">${nx?(nx[0]-n)+' more clean day'+(nx[0]-n===1?'':'s')+' for “'+nx[1]+'”':'You\'ve earned every streak badge. Legendary.'}</p>
   <div class="dxbadges">${BADGES.map(([k,l,d])=>`<div class="dxbadge${n>=k?' got':''}" title="${d}"><b>${k>=30?'💎':k>=14?'🏆':k>=7?'⭐':'✨'}</b>${l}</div>`).join('')}</div></div>`}
 

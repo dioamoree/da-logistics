@@ -323,6 +323,60 @@ service cloud.firestore {
         && d().mins in [10,20,30,45,60]
         && d().note is string && d().note.size() <= 120 && drvOK());
     }
+    // Backup offers for an open spot (spots.js): team only.
+    match /spots/{date} {
+      allow read, write: if team();
+    }
+    // Driver's own weekly package goal (driver page). 0 = "beat last week". Named by their private link.
+    match /drvgoal/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','goal','at'])
+        && id == d().portal && d().goal is int && d().goal >= 0 && d().goal <= 3000
+        && d().at == request.time && drvOK());
+    }
+    // Dispute log: client claims / package issues. Konnor + Bryan write, HR reads. Only Konnor deletes.
+    function dispOK() {
+      return d().keys().hasOnly(['date','account','tracking','num','driverId','type','desc','status','outcome','outcomeNote','timeline','evN','by','at','upd'])
+        && d().keys().hasAll(['date','account','tracking','type','status','timeline','by','at'])
+        && isDate(d().date) && d().account is string && d().account.size() >= 1 && d().account.size() <= 60
+        && d().tracking is list && d().tracking.size() <= 50
+        && (!('num' in d()) || (d().num is string && d().num.size() <= 12))
+        && (!('driverId' in d()) || (d().driverId is string && d().driverId.size() <= 40))
+        && d().type in ['missing','damaged','address','late','chargeback','other']
+        && (!('desc' in d()) || (d().desc is string && d().desc.size() <= 2000))
+        && d().status in ['open','investigating','resolved']
+        && (!('outcome' in d()) || d().outcome in ['','ours','client','driver','unresolved'])
+        && (d().status != 'resolved' || d().get('outcome','') in ['ours','client','driver','unresolved'])
+        && (!('outcomeNote' in d()) || (d().outcomeNote is string && d().outcomeNote.size() <= 1000))
+        && d().timeline is list && d().timeline.size() <= 60
+        && (!('evN' in d()) || (d().evN is int && d().evN >= 0 && d().evN <= 40))
+        && d().by is string && d().by.size() <= 80 && d().at is number
+        && (!('upd' in d()) || d().upd is number);
+    }
+    match /disputes/{id} {
+      allow read: if team() || hr();
+      allow create, update: if team() && dispOK();
+      allow delete: if owner();
+    }
+    // Claim amount + deduction decision: Konnor only (Bryan and HR can't even read it).
+    match /disputemoney/{id} {
+      allow read, delete: if owner();
+      allow create, update: if owner() && d().keys().hasOnly(['amount','deduct','at']) && d().at is number
+        && (!('amount' in d()) || (d().amount is number && d().amount >= 0 && d().amount <= 100000))
+        && (!('deduct' in d()) || (d().deduct is string && d().deduct.size() <= 500));
+    }
+    // New evidence photos for a dispute (one JPEG per record, same size limit as document uploads). Never edited, only removed.
+    match /dispev/{id} {
+      allow read: if team() || hr();
+      allow delete: if team();
+      allow create: if team() && d().keys().hasOnly(['did','img','cap','by','at'])
+        && d().did is string && d().did.size() <= 40 && id.matches('^[A-Za-z0-9]{6,40}_[0-9]{1,3}$') && id.matches('^' + d().did + '_[0-9]+$')
+        && d().img is string && d().img.matches('^data:image/jpeg;base64,.*') && d().img.size() > 1000 && d().img.size() < 1000000
+        && (!('cap' in d()) || (d().cap is string && d().cap.size() <= 120))
+        && d().by is string && d().by.size() <= 80 && d().at is number;
+      allow update: if false;
+    }
     match /live/{id} {
       allow read, delete: if team();
       allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','date','status','left','at'])

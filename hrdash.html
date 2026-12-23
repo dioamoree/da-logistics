@@ -301,6 +301,7 @@ details.nums .tw{overflow-x:auto}
  <button type="button" data-page="clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>My time</span></button>
 </nav>
 <script src="hirex.js?v=2"></script>
+<script src="disputes.js?v=1" defer></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -329,7 +330,7 @@ const DOCS=[['license','License'],['platePhoto','Plate photo'],['insurance','Ins
 const TEAMX=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'],KONNOR='5203702162',KEMAIL='konnorcleveland@gmail.com';
 const GONE=['Fired','Quit','Inactive','Former','Blacklisted'];
 const S={apps:[],drv:[],hire:{},notes:{},clock:{},hours:[],stats:null,tasks:[],cards:{},crew:{},anns:[],inc:[],incf:{},checks:[],exits:{},pulse:[]};
-let ONBH=null,rejFor='',ME='',ROLE=null,VIEWAS=false,creating=false,unsub=[],PAGE='home',openId='',stF='',dF='',tick=null,READY={},drSort='avg',rcSort='hires',rcView='cards';
+let DSPH=null,ONBH=null,rejFor='',ME='',ROLE=null,VIEWAS=false,creating=false,unsub=[],PAGE='home',openId='',stF='',dF='',tick=null,READY={},drSort='avg',rcSort='hires',rcView='cards';
 const DRAFT={};
 const toast=t=>{if(window.DX&&DX.toast)DX.toast(t);else{let b=document.querySelector('.dx-toast');if(!b){b=document.createElement('div');b.className='dx-toast';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),2600)}};
 const dv=(k,d)=>DRAFT[k]!=null?DRAFT[k]:(d==null?'':d);
@@ -379,7 +380,8 @@ function start(){showOnly('dash');showPage(location.hash.slice(1)||'home');rende
  clearInterval(tick);tick=setInterval(render,20000)
 ;window.DA_HIREX&&DA_HIREX.mount({side:'hr',watch:(c,cb,er)=>onSnapshot(collection(fs,c),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),er),merge:(p,v)=>setDoc(doc(fs,p),v,{merge:true}).then(()=>true,()=>false),set:(p,v)=>setDoc(doc(fs,p),v).then(()=>true,()=>false),del:p=>deleteDoc(doc(fs,p)).then(()=>true,()=>false),toast,who:()=>ME,ro:()=>VIEWAS,host:()=>document.querySelector('.pane[data-pane="hiring"]')})
  ;import('./onbhr.js?v=1').then(m=>{ONBH=m.mountOnbHR({fs,fb:{doc,setDoc},state:()=>({onb:S.onb,drv:S.drv,checks:S.checks,ROLE,VIEWAS,ME}),
-  home:document.querySelector('#dash .pane[data-pane="home"]'),toast,base:location.href});ONBH&&ONBH.render&&ONBH.render()}).catch(x=>console.error('onbhr',x))}
+  home:document.querySelector('#dash .pane[data-pane="home"]'),toast,base:location.href});ONBH&&ONBH.render&&ONBH.render()}).catch(x=>console.error('onbhr',x))
+ ;if(!DSPH&&!document.getElementById('dspHR'))DSPH=window.DA_DISPUTES&&DA_DISPUTES.mountHR({fs,fb:{collection,onSnapshot,doc,getDoc},host:document.querySelector('#dash .pane[data-pane="home"]'),drivers:()=>S.drv||[]})}
 const PAGES=['home','hiring','drivers','recruiters','insights','clock'];
 function showPage(p,push){if(!PAGES.includes(p))p='home';const ch=p!==PAGE;PAGE=p;document.querySelectorAll('#dash .pane').forEach(x=>x.classList.toggle('on',x.dataset.pane===p));
  document.querySelectorAll('#rtab button').forEach(x=>{if(x.dataset.page===p)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
