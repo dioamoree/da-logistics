@@ -101,6 +101,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="pulse.js?v=20261222a" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
 <script src="hiring.js?v=20261222a" defer></script>
+<script src="hirex.js?v=2" defer></script>
 <script src="pkgs.js?v=20261222h" defer></script>
 <script src="assign.js?v=8" defer></script>
 <script src="picklist.js?v=2" defer></script>
@@ -115,6 +116,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="ops.js?v=20261222b" defer></script>
 <script src="drvx-admin.js?v=3" defer></script>
 <script src="hrlink.js?v=1" defer></script>
+<script src="onbx.js?v=1" defer></script>
 <script src="da-motion.js?v=1" defer></script>
 <link rel="stylesheet" href="da-theme.css?v=1">
 <script type="module">
@@ -1834,7 +1836,7 @@ function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
  return{...(d.appId?{applicant:d.status==='Applicant',appId:d.appId,hired:(d.status==='Trial'||d.status==='Active')&&!dl.length}:{}),first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
-  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),gone:isBL(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||'',pickup:x.pickup||''})),pkgs:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np).map(([t])=>t).slice(0,800),pkg:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&v.g).map(([t])=>t).slice(0,800),pkn:Object.fromEntries(Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&/^[0-9]{1,6}$/.test(String(v.num||''))).slice(0,800).map(([t,v])=>[t,String(v.num)])),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl)}}
+  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),gone:isBL(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||'',pickup:x.pickup||''})),pkgs:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np).map(([t])=>t).slice(0,800),pkg:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&v.g).map(([t])=>t).slice(0,800),pkn:Object.fromEntries(Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&/^[0-9]{1,6}$/.test(String(v.num||''))).slice(0,800).map(([t,v])=>[t,String(v.num)])),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl),...(window.DA_ONB?{onb:DA_ONB.portalPart(d)}:{})}}
 // Extra driver-page data: this week's goal math, routes from the route plan, and their rank this month (rank only, no other names).
 function portalExtra(d,dl){const t=today(),w=monday(t),r=ratesOn(t),m=t.slice(0,7);
  const plan=[t,addDays(t,1)].map(dt=>{const p=S.schedule.find(x=>x.id==='plan_'+dt),a=p&&p.assign&&p.assign[d.id];return a&&!a.noShow&&a.account?{date:dt,account:String(a.account),pk:+a.pk||0}:null}).filter(Boolean);
@@ -2263,7 +2265,7 @@ window.DA={watch:(c,cb,er)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id
  save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),
  // Partial writes (merge) and raw set/delete for add-ons. Use merge for intake/<date> — set would replace the whole day.
  merge:(p,v)=>db.doc(p).merge(v),setDoc:(p,v)=>db.doc(p).set(v),delDoc:p=>db.doc(p).delete(),undPutBack:(...a)=>undPutBack(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
- today,addDays,parse,nice,money,esc,ratesOn,periodStats,ledger,paydayOf,rowCalc,scoreOf,noShows,trialStats,working,isBL,blLast,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R(),section:(id,o)=>daSection(id,o)};
+ today,addDays,parse,nice,money,esc,ratesOn,periodStats,ledger,paydayOf,rowCalc,scoreOf,noShows,trialStats,working,isBL,blLast,schRec,smsHref,dlink,portalUrl,OWNERS,PHX,R:()=>R(),section:(id,o)=>daSection(id,o),syncPortals:n=>syncPortals(n)};
 
 let profId=null,payDone=null;
 let profFrom='',pgFrom='home',routed=false;
@@ -2918,7 +2920,7 @@ body:has(#toast:not([hidden])) #backFab,body:has(#toast:not([hidden])) #fab,body
 </style>
 <script>
 // Add-ons that only one page needs load the first time that page opens; background ones load once the app is idle.
-(function(){const PAGE={apps:['apps.js?v=20261222a']},IDLE=['hrstats.js?v=2'],done={};
+(function(){const PAGE={apps:['apps.js?v=20261222a']},IDLE=['hrstats.js?v=2','pubstats.js?v=1'],done={};
  function add(src){if(done[src])return;done[src]=1;const s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s)}
  function onView(){const v=(location.hash.slice(1).split(/[/?]/)[0])||'home';(PAGE[v]||[]).forEach(add)}
  addEventListener('hashchange',onView);onView();

@@ -43,7 +43,7 @@ function fields(text){const o={},k={'name':'name','phone':'phone','email':'email
 function elig(text){const f=fields(text),yn=v=>v==null||v===''?null:/^y(es)?\b/i.test(v)?true:/^no?\b/i.test(v)?false:null;
  const age=yn(f.age),lic=yn(f.lic),ins=yn(f.ins),car=yn(f.car);
  const zip=(String(f.zip||'').match(/\b\d{5}\b/)||[''])[0],cf=(String(f.city||'')+' '+String(f.zip||'')).toLowerCase().trim();
- const area=zip?/^85[023]\d\d$/.test(zip):cf?CITIES.some(c=>cf.includes(c)):null;
+ const area=zip?/^85[0-3]\d\d$/.test(zip):cf?CITIES.some(c=>cf.includes(c)):null;
  const miss=[],no=[];
  const chk=(v,l)=>{if(v!==true)miss.push(l);if(v===false)no.push(l)};
  chk(age,'18+');chk(lic,'license');chk(ins,'insurance');chk(car,'car');chk(area,area===false?'Phoenix area':'ZIP');
@@ -194,16 +194,16 @@ function badges(p){const ctx={roles:roles(),drivers:drivers()};return(p.hot?`<sp
  (p.e.ready?'<span class="hxb ok">✓ Ready</span>':`<span class="hxb ${p.e.notEligible?'no':'miss'}">${p.e.notEligible?'Not eligible: '+esc(p.e.no.join(', ')):'Missing: '+esc(p.e.miss.join(', '))}</span>`)+
  (p.wl?'<span class="hxb wl">Waitlist</span>':'')+`<span class="hxb src">${esc(srcLabel(p.ref,ctx))}</span>`}
 function rowNew(p){const h=p.h,last=Array.isArray(h.contacts)&&h.contacts.length?h.contacts[h.contacts.length-1]:null,ago=Math.round((Date.now()-p.at)/36e5);
- return`<div class="hxr${p.hot?' hot':p.e.ready?' rdy':''}" data-hxrow="${esc(p.id)}"><div class="hxtop"><div><strong>${esc(p.name)}</strong><small>Applied ${ago<1?'just now':ago<24?ago+'h ago':Math.round(ago/24)+' days ago'}${p.e.zip?' · ZIP '+esc(p.e.zip):''}${p.phone?' · '+esc(p.phone):''}</small></div></div>
+ return`<div class="hxr${p.hot?' hot':p.e.ready?' rdy':''}" data-hxrow="${esc(p.id)}"><div class="hxtop"><div><strong>${esc(p.name)}</strong><small>Applied ${ago<1?'just now':ago<24?ago+'h ago':Math.round(ago/24)===1?'1 day ago':Math.round(ago/24)+' days ago'}${p.e.zip?' · ZIP '+esc(p.e.zip):''}${p.phone?' · '+esc(p.phone):''}</small></div></div>
  <div class="hxbs">${badges(p)}</div>
  ${last?`<div class="hxdone">✓ Contacted ${esc(dayNice(ymd(last.at)).toLowerCase()==='today'?'today':dayNice(ymd(last.at)))} ${esc(clock(last.at))} by ${last.via==='call'?'call':'text'}${(h.contacts||[]).length>1?' · '+h.contacts.length+' times':''}</div>`:''}
  <div class="hxbtns">${p.phone?link('tel:'+dig(p.phone),'Call')+link(smsHref(p.phone,T.hello(p)),'Text'):''}${btn(`data-hxc="${esc(p.id)}|text"`,'Texted ✓',p.hot?'':'ghost')}${btn(`data-hxc="${esc(p.id)}|call"`,'Called ✓')}
  ${btn(`data-hxwl="${esc(p.id)}"`,p.wl?'Off waitlist':'Waitlist')}
  ${p.e.notEligible?btn(`data-hxno="${esc(p.id)}"`,sure==='no:'+p.id?'Tap again: reject'+(p.phone?' + text':''):'✕ No thanks'+(p.phone?' text':''),'ghost hxbad'):''}</div></div>`}
-function paneNew(P){let L=P.filter(p=>!p.rj&&p.at>Date.now()-30*DAY&&rank(p.h.stage)<=2&&!(p.d&&['Trial','Active'].includes(p.d.status)));
+function paneNew(P){let L=P.filter(p=>!p.rj&&p.at>Date.now()-30*DAY&&rank(p.h.stage)<=2&&!p.wl&&!(p.d&&['Trial','Active'].includes(p.d.status)));
  const n={hot:L.filter(p=>p.hot).length,ready:L.filter(p=>p.e.ready).length,no:L.filter(p=>p.e.notEligible).length};
  if(filt==='hot')L=L.filter(p=>p.hot);else if(filt==='ready')L=L.filter(p=>p.e.ready);else if(filt==='no')L=L.filter(p=>p.e.notEligible);
- L.sort((a,b)=>(b.e.ready-a.e.ready)||(b.hot-a.hot)||(a.e.notEligible-b.e.notEligible)||(b.at-a.at));
+ L.sort((a,b)=>(b.e.ready-a.e.ready)||(a.e.notEligible-b.e.notEligible)||(b.hot-a.hot)||(b.at-a.at));
  return`<div class="hxchips" role="group" aria-label="Filter applicants">${[['','All'],['hot','Contact now ('+n.hot+')'],['ready','Ready ('+n.ready+')'],['no','Not eligible ('+n.no+')']].map(([k,l])=>`<button type="button" data-hxf="${k}" aria-pressed="${filt===k}">${l}</button>`).join('')}</div>
  ${L.map(rowNew).join('')||'<p class="hxempty">No new applicants here. New ones show up the moment they apply.</p>'}`}
 function paneOrient(P){const t=today(),S=Object.values(X.slots).filter(s=>s&&s.date>=t).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));

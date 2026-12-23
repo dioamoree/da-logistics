@@ -143,6 +143,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
  <div id="okBox">
   <div class="yay"><div class="ychk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
    <h2>You're in<span id="okName"></span>!</h2><p>Application sent ✓ It's with Konnor now. Here's what happens next.</p></div>
+  <div id="bookBox" hidden></div>
   <div class="mypage" id="myPage" hidden>
    <b>Your applicant page is ready</b>
    <span>Get hired faster: scan your license, add your car and insurance, sign, and do the short training. About 20 minutes, all on your phone.</span>
@@ -178,13 +179,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 <script type="module">
 // Saves the application to the D.A. Logistics database. Anyone may add one; only the team can read them.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getFirestore,collection,addDoc,serverTimestamp,doc,getDoc,setDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,serverTimestamp,doc,getDoc,setDoc,getDocs,query,where,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const db=getFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}));
 const REF=new URLSearchParams(location.search).get('ref')||'';
+// Where they came from (flyer, Facebook, Indeed…): apply.html?src=flyer-print. Saved in the same ref field when there's no recruiter/referral code.
+const SRC=(new URLSearchParams(location.search).get('src')||'').toLowerCase(),REFV=/^[A-Za-z0-9]{1,20}$/.test(REF)?REF:/^[a-z0-9-]{1,20}$/.test(SRC)?SRC:'';
 // "Invited by" from the public leaderboard names (first name and last initial only)
 if(/^[A-Za-z0-9]{1,20}$/.test(REF)){document.getElementById('lbLink').href='leaderboard.html?ref='+encodeURIComponent(REF);getDoc(doc(db,'public/board')).then(s=>{if(!s.exists())return;const n=(JSON.parse(s.data().json).names||{})[REF];if(!n)return;const el=document.getElementById('invite');el.textContent='⭐ '+n+' invited you to drive with us';el.hidden=false}).catch(()=>{})}
-window.saveApplication=(text,name)=>Promise.race([addDoc(collection(db,'applications'),{text:text.slice(0,3000),name:name.slice(0,80),at:serverTimestamp(),...(/^[A-Za-z0-9]{1,20}$/.test(REF)?{ref:REF}:{})}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
+window.saveApplication=(text,name)=>Promise.race([addDoc(collection(db,'applications'),{text:text.slice(0,3000),name:name.slice(0,80),at:serverTimestamp(),...(REFV?{ref:REFV}:{})}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),15000))]);
 // The applicant's private page (driver.html?k=KEY). Made right after the application; the app turns it into a driver record.
+// Book-your-own orientation (book.js): open slots only, one seat per application.
+window.bookSlot=(appId,name)=>import('./book.js?v=1').then(m=>m.mountBooking(document.getElementById('bookBox'),{db,appId,name,fb:{collection,doc,getDocs,query,where,writeBatch,serverTimestamp}})).catch(()=>{});
 window.makePortal=async(appId,p)=>{if(!/^[A-Za-z0-9]{1,40}$/.test(appId||''))throw new Error('id');const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',r=crypto.getRandomValues(new Uint8Array(24)),K=Array.from(r,x=>A[x%A.length]).join('');
  const json=JSON.stringify({first:String(p.first||'').slice(0,40),name:String(p.name||'').slice(0,80),applicant:true,phone:String(p.phone||'').slice(0,30),email:String(p.email||'').slice(0,120),createdAt:Date.now()});
  await Promise.race([setDoc(doc(db,'portal/'+K),{driverId:'a_'+appId,applicant:true,appId,json,at:serverTimestamp()}),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),12000))]);return K};
@@ -220,7 +225,7 @@ $('app').addEventListener('submit',e=>{e.preventDefault();
  $('vcard').href='data:text/vcard;charset=utf-8,'+encodeURIComponent('BEGIN:VCARD\nVERSION:3.0\nFN:D.A. Logistics (Konnor)\nORG:D.A. Logistics\nTEL;TYPE=CELL:+15203702162\nNOTE:Delivery driver jobs in Phoenix\nEND:VCARD\n');
  const b=$('sendBtn');b.disabled=true;b.textContent='Sending…';
  const show=(ok,K)=>{b.disabled=false;b.textContent='Send application';$('okBox').hidden=!ok;$('failBox').hidden=ok;$('app').hidden=true;$('cont').hidden=true;$('done').hidden=false;if(ok&&K){myPage(K,fn,$('phone').value);try{localStorage.setItem(LK,JSON.stringify({k:K,n:fn,at:Date.now()}))}catch(x){}}scrollTo(0,0);if(ok)cheer()};
- (window.saveApplication?window.saveApplication(text,nm):Promise.reject()).then(async r=>{let K='';try{if(r&&r.id&&window.makePortal)K=await window.makePortal(r.id,{first:fn,name:nm,phone:$('phone').value.trim(),email:$('email').value.trim()})}catch(x){}show(true,K)},()=>show(false))});
+ (window.saveApplication?window.saveApplication(text,nm):Promise.reject()).then(async r=>{let K='';try{if(r&&r.id&&window.makePortal)K=await window.makePortal(r.id,{first:fn,name:nm,phone:$('phone').value.trim(),email:$('email').value.trim()})}catch(x){}show(true,K);try{r&&r.id&&window.bookSlot&&window.bookSlot(r.id,nm)}catch(x){}},()=>show(false))});
 // Applicant page link: open, text to yourself, copy. Saved on this phone so coming back offers "Continue".
 const LK='daApplicant',pageUrl=K=>new URL('driver.html?k='+encodeURIComponent(K),location.href).href;
 function myPage(K,fn,ph){const u=pageUrl(K),d=String(ph||'').replace(/\D/g,'').slice(-10);$('openPage').href=u;

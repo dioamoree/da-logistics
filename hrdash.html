@@ -300,6 +300,7 @@ details.nums .tw{overflow-x:auto}
  <button type="button" data-page="insights"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Insights</span></button>
  <button type="button" data-page="clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>My time</span></button>
 </nav>
+<script src="hirex.js?v=2"></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -328,7 +329,7 @@ const DOCS=[['license','License'],['platePhoto','Plate photo'],['insurance','Ins
 const TEAMX=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'],KONNOR='5203702162',KEMAIL='konnorcleveland@gmail.com';
 const GONE=['Fired','Quit','Inactive','Former','Blacklisted'];
 const S={apps:[],drv:[],hire:{},notes:{},clock:{},hours:[],stats:null,tasks:[],cards:{},crew:{},anns:[],inc:[],incf:{},checks:[],exits:{},pulse:[]};
-let rejFor='',ME='',ROLE=null,VIEWAS=false,creating=false,unsub=[],PAGE='home',openId='',stF='',dF='',tick=null,READY={},drSort='avg',rcSort='hires',rcView='cards';
+let ONBH=null,rejFor='',ME='',ROLE=null,VIEWAS=false,creating=false,unsub=[],PAGE='home',openId='',stF='',dF='',tick=null,READY={},drSort='avg',rcSort='hires',rcView='cards';
 const DRAFT={};
 const toast=t=>{if(window.DX&&DX.toast)DX.toast(t);else{let b=document.querySelector('.dx-toast');if(!b){b=document.createElement('div');b.className='dx-toast';b.setAttribute('role','status');document.body.appendChild(b)}b.textContent=t;b.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>b.classList.remove('show'),2600)}};
 const dv=(k,d)=>DRAFT[k]!=null?DRAFT[k]:(d==null?'':d);
@@ -371,11 +372,14 @@ function start(){showOnly('dash');showPage(location.hash.slice(1)||'home');rende
  const on=(c,f,q0)=>unsub.push(onSnapshot(q0||collection(fs,c),q=>{f(q.docs.map(d=>({id:d.id,...d.data()})));READY[c]=1;render()},()=>{READY[c]=1;READY[c+'Denied']=1;render()}));
  const map=L=>{const o={};L.forEach(x=>o[x.id]=x);return o};
  on('applications',L=>S.apps=L.map(parseApp));on('drivers',L=>S.drv=L);on('hiring',L=>S.hire=map(L));on('hrnotes',L=>S.notes=map(L));on('clock',L=>S.clock=map(L));
- on('hrstats',L=>S.stats=L.find(x=>x.id==='summary')||null);on('hrtasks',L=>S.tasks=L);on('scorecards',L=>S.cards=map(L));on('crewprop',L=>S.crew=map(L));
+ on('hrstats',L=>{S.stats=L.find(x=>x.id==='summary')||null;S.onb=L.find(x=>x.id==='onboard')||null});on('hrtasks',L=>S.tasks=L);on('scorecards',L=>S.cards=map(L));on('crewprop',L=>S.crew=map(L));
  on('anndrafts',L=>S.anns=L);on('incidents',L=>S.inc=L);on('incfollow',L=>S.incf=map(L));on('checkins',L=>S.checks=L);on('exitnotes',L=>S.exits=map(L));on('drvpulse',L=>S.pulse=L);
  const hq=VIEWAS?(ROLE.email?query(collection(fs,'hours'),where('by','==',ROLE.email)):null):query(collection(fs,'hours'),where('by','==',ME));
  if(hq)on('hours',L=>S.hours=L,hq);else READY.hours=1;
- clearInterval(tick);tick=setInterval(render,20000)}
+ clearInterval(tick);tick=setInterval(render,20000)
+;window.DA_HIREX&&DA_HIREX.mount({side:'hr',watch:(c,cb,er)=>onSnapshot(collection(fs,c),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),er),merge:(p,v)=>setDoc(doc(fs,p),v,{merge:true}).then(()=>true,()=>false),set:(p,v)=>setDoc(doc(fs,p),v).then(()=>true,()=>false),del:p=>deleteDoc(doc(fs,p)).then(()=>true,()=>false),toast,who:()=>ME,ro:()=>VIEWAS,host:()=>document.querySelector('.pane[data-pane="hiring"]')})
+ ;import('./onbhr.js?v=1').then(m=>{ONBH=m.mountOnbHR({fs,fb:{doc,setDoc},state:()=>({onb:S.onb,drv:S.drv,checks:S.checks,ROLE,VIEWAS,ME}),
+  home:document.querySelector('#dash .pane[data-pane="home"]'),toast,base:location.href});ONBH&&ONBH.render&&ONBH.render()}).catch(x=>console.error('onbhr',x))}
 const PAGES=['home','hiring','drivers','recruiters','insights','clock'];
 function showPage(p,push){if(!PAGES.includes(p))p='home';const ch=p!==PAGE;PAGE=p;document.querySelectorAll('#dash .pane').forEach(x=>x.classList.toggle('on',x.dataset.pane===p));
  document.querySelectorAll('#rtab button').forEach(x=>{if(x.dataset.page===p)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
@@ -554,7 +558,7 @@ function render(){if(!ROLE)return;const t=today(),nl=nowLocal(),C=cards(),wk=Dat
  const tp=(()=>{try{return JSON.parse(localStorage.getItem('uxPrefs')||'{}').t||0}catch(x){return 0}})();document.querySelectorAll('#tSize button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.t===tp)));
  $('outBtn').textContent=VIEWAS?'Back to CEO dashboard':'Sign out';
  if(PAGE==='insights')renderIns();if(PAGE==='recruiters')renderRecs();
- if(window.DX&&DX.stagger)DX.stagger(document.querySelector('#dash .pane.on'),'.card')}
+ if(window.DX&&DX.stagger)DX.stagger(document.querySelector('#dash .pane.on'),'.card');ONBH&&ONBH.render()}
 const myHours=()=>{const nm=ROLE.clockName||ROLE.name,em=VIEWAS?ROLE.email:ME;return S.hours.filter(h=>h.by===em||(nm&&h.person===nm))};
 function weekHours(ck){const t=today(),from=mon(t),days=Array.from({length:7},(_,i)=>({d:addD(from,i),l:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][i],h:0}));
  myHours().filter(h=>h.date>=from&&h.date<=addD(from,6)).forEach(h=>{const x=days.find(y=>y.d===h.date);if(x)x.h+=hrsOf(h)});

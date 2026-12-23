@@ -150,6 +150,39 @@ service cloud.firestore {
 
     // HR: hiring board stages, notes & warnings, clock-in sessions (team only)
     match /hiring/{id}  { allow read, write: if team() || hr(); }
+    // Orientation slots. Team/HR manage them. The public apply page can read OPEN slots only (the doc holds just
+    // date, time, place, cap, count, open, at) and can take one seat: count +1, nothing else, only in the same batch
+    // that creates the matching seat booking.
+    match /slots/{id} {
+      allow read: if team() || hr() || resource.data.open == true;
+      allow create, delete: if team() || hr();
+      allow update: if team() || hr() || (
+        resource.data.open == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count'])
+        && d().count is int && d().count == resource.data.count + 1 && d().count <= resource.data.cap
+        && getAfter(/databases/$(database)/documents/bookings/$(id + '_' + string(d().count))).data.slot == id);
+    }
+    // Bookings. Nobody outside the team/HR can read, change or delete one. The public can only create the two docs of a
+    // booking: the seat <slotId>_<n> and the one-per-application guard app_<appId>, for an application made in the last 3 days.
+    match /bookings/{id} {
+      allow read, update, delete: if team() || hr();
+      allow create: if team() || hr() || (
+        d().keys().hasOnly(['slot','n','appId','at']) && d().keys().hasAll(['slot','n','appId','at'])
+        && d().slot is string && d().slot.size() > 0 && d().slot.size() <= 40
+        && d().n is int && d().n >= 1 && d().n <= 50
+        && d().appId is string && d().appId.size() > 0 && d().appId.size() <= 40
+        && d().at == request.time
+        && exists(/databases/$(database)/documents/applications/$(d().appId))
+        && get(/databases/$(database)/documents/applications/$(d().appId)).data.at > request.time - duration.value(3, 'd')
+        && (
+          (id == d().slot + '_' + string(d().n)
+            && getAfter(/databases/$(database)/documents/slots/$(d().slot)).data.count == d().n
+            && getAfter(/databases/$(database)/documents/bookings/$('app_' + d().appId)).data.slot == d().slot)
+          ||
+          (id == 'app_' + d().appId
+            && getAfter(/databases/$(database)/documents/bookings/$(d().slot + '_' + string(d().n))).data.appId == d().appId)
+        ));
+    }
     match /hrnotes/{id} { allow read: if team() || hr(); allow create: if team() || (hr() && d().by is string && d().text is string && d().text.size() <= 500); allow update, delete: if team(); }
     match /clock/{id}   { allow read: if team() || hr(); allow create, update: if team() || (hr() && d().by == email()); allow delete: if team() || (hr() && resource.data.by == email()); }
     // Who has read the activity center up to when (per signed-in team member)
@@ -270,6 +303,15 @@ service cloud.firestore {
     function drvOK() { return d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
         && exists(/databases/$(database)/documents/portal/$(d().portal))
         && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId; }
+    // New-hire onboarding: package cap / check-in start date (onb/config) and ride-alongs (onb/ride_<newId>_<date>). Team only.
+    match /onb/{id} { allow read, write: if team(); }
+    // Training videos a driver watched (from their page), so the office sees it. Named by their private link.
+    match /onbv/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','vids','at'])
+        && id == d().portal && d().vids is list && d().vids.size() <= 40 && d().at == request.time && drvOK());
+    }
 
     // Route status a driver taps on their page (one record per driver, named by their private link).
     match /late/{id} {
@@ -327,7 +369,25 @@ service cloud.firestore {
         && (owner() || (resource == null && !('boost' in d())) || (resource != null && d().get('boost', null) == resource.data.get('boost', null)));
     }
 
-    match /public/{id} { allow get: if true; allow list, write: if team(); }
+    // Public summaries anyone can read (leaderboard board, tiers, videos, tips, swaps, recboard, stats).
+    // public/stats (spectator page stats.html): counts and dates only — shape-checked so nothing else can slip in.
+    function statN(k) { return !(k in d()) || (d()[k] is number && d()[k] >= 0); }
+    function statD(k) { return !(k in d()) || isDate(d()[k]); }
+    function statsOK() {
+      return d().keys().hasOnly(['v','today','week','month','all','rate','out','active','team','days',
+                                 'launch','series','seriesEnd','best','bestDate','updatedAt'])
+        && d().updatedAt is number && d().updatedAt >= 0
+        && statN('v') && statN('today') && statN('week') && statN('month') && statN('all')
+        && statN('out') && statN('active') && statN('team') && statN('days') && statN('best')
+        && (!('rate' in d()) || (d().rate is number && d().rate >= 0 && d().rate <= 100))
+        && statD('launch') && statD('seriesEnd') && statD('bestDate')
+        && (!('series' in d()) || (d().series is list && d().series.size() <= 31));
+    }
+    match /public/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() && (id != 'stats' || statsOK());
+    }
     match /templates/{id} { allow read: if team(); allow write: if owner(); }
 
     // Training progress and the signed driver handbook, from a driver's own page.
