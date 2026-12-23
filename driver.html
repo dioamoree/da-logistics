@@ -258,14 +258,14 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <script src="paystmt.js?v=1" defer></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc as _setDoc,collection,addDoc as _addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc as _setDoc,collection,addDoc as _addDoc,deleteDoc as _deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 const fs=initializeFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}),{localCache:persistentLocalCache()});
 const key=new URLSearchParams(location.search).get('k')||'';
 // Konnor/Bryan viewing from the app (&from=app) see the page exactly, but nothing they tap is saved as the driver.
 const RO=new URLSearchParams(location.search).get('from')==='app';
 const roNo=()=>{const m='View only — this is the driver\'s page';try{window.DX&&DX.toast?DX.toast(m):alert(m)}catch(x){}const er=new Error(m);er.viewOnly=true;return Promise.reject(er)};
-const setDoc=(...a)=>RO?roNo():_setDoc(...a),addDoc=(...a)=>RO?roNo():_addDoc(...a);
+const setDoc=(...a)=>RO?roNo():_setDoc(...a),addDoc=(...a)=>RO?roNo():_addDoc(...a),deleteDoc=(...a)=>RO?roNo():_deleteDoc(...a);
 // Konnor/Bryan opening this page from the main app (Open driver page adds &from=app) get a way back. Drivers never see it.
 {const q=new URLSearchParams(location.search);if(q.get('from')==='app'){const b=$('ceoBar'),d=q.get('d')||'';b.href='./'+(d?'#driver/'+encodeURIComponent(d):'');$('viewBar').hidden=false;document.body.classList.add('viewas');b.addEventListener('click',ev=>{ev.preventDefault();const go=()=>{location.href=b.href};let same=false;try{same=new URL(document.referrer).origin===location.origin&&!/driver\.html/.test(document.referrer)}catch(x){}if(window.opener&&!window.opener.closed){try{window.close()}catch(x){}setTimeout(go,350);return}if(same&&history.length>1){history.back();setTimeout(()=>{if(!document.hidden)go()},450);return}go()})}}
 const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -559,7 +559,7 @@ function beep(ok){try{navigator.vibrate&&navigator.vibrate(ok?60:[40,60,40])}cat
 function scanAdd(raw,how){const t=trk(raw);if(t.length<6||t.length>40)return 'bad';if(SCAN.date!==azDay(0))SCAN={date:azDay(0),items:[]};
  if(SCAN.items.some(x=>x.t===t))return 'dup';if(SCAN.items.length>=1500)return 'bad';SCAN.items.unshift({t,at:Date.now(),...(how==='typed'?{m:1}:{})});scanQueue();return 'ok'}
 function scanFlash(kind,t){const f=$('scFlash');if(!f)return;f.className='scflash '+kind;f.textContent=kind==='nt'?'No tracking number in that code. Try the barcode.':kind==='warn'?'⚠ Not assigned to you: '+t:kind==='ok'?'✓ '+t:kind==='dup'?'Already scanned: '+t:'That didn\'t look like a tracking number';clearTimeout(scanFlash.t);scanFlash.t=setTimeout(()=>{f.className='scflash'},1600)}
-function onCode(txt){if(PICK){const t=trk(txt);if(t.length<6)return;const f=PICK;PICK=null;beep(true);scanCloseUI().then(()=>f(t));return}const t=trk(txt),now=Date.now();if(t===lastHit.t&&now-lastHit.at<2500)return;lastHit={t,at:now};const r=scanAdd(txt,'cam');beep(r==='ok');scanFlash(r==='ok'&&(P.pkgs||[]).length&&!(P.pkgs||[]).includes(t)?'warn':r,t);scanList()}
+function onCode(txt){if(PICK){const t=trk(txt);if(t.length<6)return;const f=PICK;PICK=null;beep(true);scanCloseUI().then(()=>f(t));return}if(/^DAHO-[A-Z]{20}$/.test(trk(txt))&&window.DRVHO){beep(true);const h=trk(txt);scanCloseUI().then(()=>window.DRVHO.code(h));return}const t=trk(txt),now=Date.now();if(t===lastHit.t&&now-lastHit.at<2500)return;lastHit={t,at:now};const r=scanAdd(txt,'cam');beep(r==='ok');scanFlash(r==='ok'&&(P.pkgs||[]).length&&!(P.pkgs||[]).includes(t)?'warn':r,t);scanList()}
 function scanList(){const n=scanned().length,c=$('scN');if(c)c.textContent=n;const l=$('scL');if(l){const N=P.pkn||{},nb=t=>N[t]?+N[t]:null,hasN=Object.keys(N).length>0;l.innerHTML=scanned().slice(0,60).sort((a,b)=>{const x=nb(a.t),y=nb(b.t);return x!=null&&y!=null?x-y:x!=null?-1:y!=null?1:0}).map(x=>`<div class="scrow"><span>${hasN?`<b class="mpn sc${N[x.t]?'':' none'}">${N[x.t]?'#'+e(N[x.t]):'—'}</b> `:''}${e(x.t)}${x.m?' <small>typed</small>':''}</span><button type="button" data-scrm="${e(x.t)}" aria-label="Remove ${e(x.t)}">×</button></div>`).join('')||'<p class="note" style="text-align:center;margin:14px 0">Point the camera at a package barcode.</p>'}renderScanCard()}
 function renderPkSum(){const el=$('pkSum'),t=$('tabScan');if(t)t.hidden=!P.crew;try{renderToday()}catch(x){}if(!el)return;if(!P.crew){el.innerHTML='';return}
  const n=scanned().length,a=(P.pkgs||[]).length,nd=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===azDay(0)).length;
@@ -655,7 +655,8 @@ function renderRoute(){const el=$('route');if(!el)return;const L=(P.plan||[]).fi
 let CALC={pk:150,days:5};
 function calcOut(){const W=P.wk||{},rate=W.rate||0,wk=CALC.pk*CALC.days,tiers=(W.tiers||[]).filter(t=>wk>=t.min).sort((a,b)=>b.min-a.min),tb=tiers[0]?tiers[0].bonus:0,cb=W.cleanBonus>0&&wk>=W.weekMin?W.cleanBonus:0,sb=W.showUp>0&&CALC.pk>=W.showUpMin?W.showUp*CALC.days:0;
  return{wk,base:wk*rate,tb,cb,sb,total:wk*rate+tb+cb+sb}}
-function renderCalc(){const el=$('calc');if(!el||!P.wk||!P.wk.rate){if(el)el.innerHTML='';return}const o=calcOut();
+// When the what-if card has data (P.wif), it carries the full-week planner too, so this older card stays empty (one card, not two).
+function renderCalc(){const el=$('calc');if(!el||!P.wk||!P.wk.rate||(P.wif&&P.wif.v===1&&+P.wif.rate>0)){if(el)el.innerHTML='';return}const o=calcOut();
  el.innerHTML=`<div class="card calc"><b>What could I make?</b><p class="note" style="margin:4px 0 0">Slide to see a week at your pay rate of ${money(P.wk.rate)} a package.</p>
  <label>Packages a day <b id="cPkV">${CALC.pk}</b><input type="range" id="cPk" min="25" max="350" step="5" value="${CALC.pk}"></label>
  <label>Days a week <b id="cDV">${CALC.days}</b><input type="range" id="cD" min="1" max="7" step="1" value="${CALC.days}"></label>
@@ -707,7 +708,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  await scanLoad();
- $('app').hidden=false;tabsOn();render();if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb();mountStrk()}})();
+ $('app').hidden=false;tabsOn();render();if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb();mountStrk();mountChal();mountWif();mountHO();mountSlot();mountHF();mountBaton();mountGas();mountDq()}})();
 let DO=null;
 async function mountDO(){try{const m=await import('./drvops.js?v=1');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DO)return DO.refresh(P);
@@ -721,11 +722,38 @@ async function mountOnb(){if(P&&P.gone)return;try{const m=await import('./onbdrv
  ONBM=m.mountOnb({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),
   go:t=>showTab(t,true),OB,office:'5203702162',readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('onb',x)}}
 let STK=null;
-async function mountStrk(){if(P&&P.gone)return;try{const m=await import('./drvstreak.js?v=3');if(STK)return STK.refresh(P);
+async function mountStrk(){if(P&&P.gone)return;try{const m=await import('./drvstreak.js?v=4');if(STK)return STK.refresh(P);
  STK=m.mountStreaks({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('strk',x)}}
 let PLM=null;
 async function mountPulseDrv(){if(P&&P.gone)return;try{const m=await import('./pulsedrv.js?v=1');if(PLM)return PLM.refresh(P);
  PLM=m.mountPulse({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('pulse',x)}}
+let CHM=null;
+async function mountChal(){if(P&&P.gone)return;try{const m=await import('./drvchallenge.js?v=1');if(CHM)return CHM.refresh(P);
+ CHM=m.mountChallenge({P,home:document.querySelector('.pane[data-pane="home"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('chal',x)}}
+let WIFM=null;
+async function mountWif(){if(P&&P.gone)return;try{await import('./whatif.js?v=1');if(WIFM)return WIFM.refresh(P);
+ WIFM=window.DA_WIF.mount({P,pay:document.querySelector('.pane[data-pane="pay"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('wif',x)}}
+let HOM=null;
+async function mountHO(){if(P&&P.gone)return;try{const m=await import('./drvhandoff.js?v=1');if(HOM)return HOM.refresh(P);
+ HOM=m.mountHandoff({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),scan:cb=>pickOpen(cb),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('handoff',x)}}
+let SLM=null;
+async function mountSlot(){try{const m=await import('./drvslot.js?v=1');if(SLM)return SLM.refresh(P);
+ SLM=m.mountSlot({P,today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),office:'5203702162'})}catch(x){console.error('slot',x)}}
+let HFM=null;
+async function mountHF(){if(!P||P.gone)return;try{const m=await import('./drvvoice.js?v=1');if(HFM)return HFM.refresh(P);
+ const re=()=>{MP.open='';renderMyPk();renderPkSum();renderUnd();renderReport()};
+ HFM=m.mountHandsFree({fs,P,key,fb:{doc,getDoc,setDoc,deleteDoc,serverTimestamp},today:()=>azDay(0),host:$('mypk'),list:()=>myPkgs(),
+  onUnd:x=>{if(!UNDsent.some(y=>y.tracking===x.tracking))UNDsent.unshift(x);re()},onUnundo:t=>{UNDsent=UNDsent.filter(y=>y.tracking!==t);re()},
+  onLate:()=>{try{B4M&&B4M.reload&&B4M.reload()}catch(x){}},readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('hf',x)}}
+let BTM=null;
+async function mountBaton(){if(P&&P.gone)return;try{const m=await import('./drvbaton.js?v=1');if(BTM)return BTM.refresh(P);
+ BTM=m.mountBaton({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),office:'5203702162',readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('baton',x)}}
+let GASM=null;
+async function mountGas(){if(P&&P.gone)return;try{await import('./gasdrv.js?v=1');if(GASM)return GASM.refresh(P);
+ GASM=window.DA_GAS.mountDriver({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},pay:document.querySelector('.pane[data-pane="pay"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('gas',x)}}
+let DQM=null;
+async function mountDq(){if(P&&P.gone)return;try{await import('./dailyq.js?v=1');if(DQM)return DQM.refresh(P);
+ DQM=window.DA_DQ.mountDriver({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},home:document.querySelector('.pane[data-pane="home"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('dq',x)}}
 let DXM=null;
 async function mountDX(){try{const m=await import('./drvx.js?v=3');
  const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');

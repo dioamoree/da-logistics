@@ -45,6 +45,7 @@ function status(p){if(p.in&&p.in.np)return{k:'np',cls:'np',line:'Not picked up b
  if(c&&CLAIM[c.status])return{k:c.status,cls:CLAIM[c.status][1],line:CLAIM[c.status][0]+who};
  if(p.und){const s=p.und.status||'open';if(s==='returned')return{k:'returned',cls:'due',line:'Returned to warehouse'+who};if(s==='redelivered'||s==='resolved')return{k:'delivered',cls:'ok',line:'Delivered later'+who};
   return{k:'und',cls:'bad',line:'Not delivered'+who+' · '+(REASON[p.und.reason]||'Other')}}
+ if(window.DADLV){const dv=DADLV.of(p.t,p.dt);if(dv)return{k:'delivered',cls:'ok',line:'Delivered'+who+' · driver confirmed'+(dv.at?' '+tm(dv.at):'')}}
  if(p.in&&p.in.dl)return{k:'delivered',cls:'ok',line:'Delivered'+who}; // marked delivered by the team (tracker editor)
  const past=p.dt<today();
  if(p.d){if(past)return{k:'delivered',cls:'ok',line:'Delivered'+who};const L=liveOf(p.d,p.dt);if(L&&L.status==='done')return{k:'delivered',cls:'ok',line:'Delivered (route finished)'+who};
@@ -67,7 +68,10 @@ function timeline(t){const ev=[];S().intake.forEach(r=>{const v=r.pk&&r.pk[t];if
   if(numOK(v.num))ev.push({at:v.numAt||v.at,dt:r.id,x:'Number #'+v.num+' written on the box'});if(v.d)ev.push({at:v.as||v.at,dt:r.id,x:'Assigned to '+dName(v.d)})});
  S().scans.forEach(s=>(s.items||[]).forEach(i=>{if(i.t===t)ev.push({at:i.at,dt:s.date,x:'Loaded / scanned by '+dName(s.driverId)+(i.m?' (typed in)':'')})}));
  S().undeliv.filter(u=>u.tracking===t).forEach(u=>{ev.push({at:u.at||0,dt:u.date,x:dName(u.driverId)+' marked it not delivered: '+(REASON[u.reason]||'Other')+(u.note?' · “'+u.note+'”':''),bad:1});if(u.status&&u.status!=='open')ev.push({at:u.statusAt||u.at||0,dt:u.date,x:u.status==='returned'?'Returned to warehouse':u.status==='redelivered'?'Delivered later':'Resolved'})});
+ if(window.DAHANDOFF)DAHANDOFF.events(t).forEach(e=>ev.push(e));
+ if(window.DA_BATON)DA_BATON.events(t).forEach(e=>ev.push(e));
  const c=claimOf(t);if(c)(c.hist||[{s:c.status,at:c.at,by:c.by,n:c.notes}]).forEach(h=>ev.push({at:h.at,dt:new Date(h.at||0).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}),x:(CLAIM[h.s]||[h.s])[0]+(h.n?' · “'+h.n+'”':''),bad:CLAIM[h.s]&&CLAIM[h.s][2]}));
+ if(window.DADLV){const dv=DADLV.of(t);if(dv)ev.push({at:dv.at,dt:dv.date,x:'Driver said delivered'+(dv.via==='voice'?' (hands-free)':dv.via==='keypad'?' (keypad)':'')})}
  return ev.sort((a,b)=>String(a.dt).localeCompare(String(b.dt))||(a.at||0)-(b.at||0))}
 
 // ---------- number ranges

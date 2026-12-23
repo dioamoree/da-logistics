@@ -98,7 +98,10 @@ export function mountStreaks(ctx){
  box.addEventListener('click',onClick);gbox.addEventListener('click',onClick);
  // ---------- milestone celebration (once per milestone, only for ones reached in the last 7 days) ----------
  const seenK='strkSeen:'+key;
- function celebrate(){const s=S();if(!s||ctx.readOnly||document.querySelector('.dskcel'))return;let seen;try{seen=JSON.parse(localStorage.getItem(seenK)||'null')}catch(e){seen=null}
+ let celW=0;
+ function celebrate(){const s=S();if(!s||ctx.readOnly||document.querySelector('.dskcel'))return;
+  // A crew-challenge celebration (.dchcel) is open: wait for it to close so two never stack.
+  if(document.querySelector('.dchcel')){if(!celW&&celW!==-1){let n=0;const w=()=>{if(document.querySelector('.dchcel')&&n++<150){celW=setTimeout(w,700);return}celW=0;celebrate()};celW=setTimeout(w,700)}return}let seen;try{seen=JSON.parse(localStorage.getItem(seenK)||'null')}catch(e){seen=null}
   const t=ctx.today(),cut=(()=>{const [y,m,d]=t.split('-').map(Number),x=new Date(Date.UTC(y,m-1,d-7));return x.toISOString().slice(0,10)})();
   const fresh=s.ms.filter(m=>m.d>=cut&&!(seen||[]).includes(m.k));
   try{localStorage.setItem(seenK,JSON.stringify(s.ms.map(m=>m.k)))}catch(e){}

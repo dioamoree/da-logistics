@@ -102,12 +102,14 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="w9.js?v=20261222a" defer></script>
 <script src="hiring.js?v=20261222a" defer></script>
 <script src="hirex.js?v=2" defer></script>
-<script src="pkgs.js?v=20261222i" defer></script>
+<script src="pkgs.js?v=20261223a" defer></script>
 <script src="assign.js?v=8" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=2" defer></script>
 <script src="flow.js?v=1" defer></script>
 <script src="voice.js?v=2" defer></script>
+<script src="snapbox.js?v=1" defer></script>
+<script src="dlvceo.js?v=1" defer></script>
 <script src="syncbadge.js?v=2" defer></script>
 <script src="homecfg.js?v=2" defer></script>
 <script src="cmdk.js?v=1" defer></script>
@@ -120,14 +122,25 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="secwatch.js?v=1" defer></script>
 <script src="onbx.js?v=1" defer></script>
 <script src="offlineq.js?v=1" defer></script>
-<script src="autoassign.js?v=2" defer></script>
+<script src="autoassign.js?v=3" defer></script>
 <script src="spots.js?v=1" defer></script>
 <script src="markall.js?v=1" defer></script>
 <script src="taps.js?v=3" defer></script>
 <script src="weekly.js?v=1" defer></script>
 <script src="payroll.js?v=1" defer></script>
 <script src="streaks.js?v=1" defer></script>
-<script src="disputes.js?v=1" defer></script>
+<script src="disputes.js?v=2" defer></script>
+<script src="challenge.js?v=1" defer></script>
+<script src="whatif.js?v=1" defer></script>
+<script src="handoff.js?v=1" defer></script>
+<script src="pickslot.js?v=1" defer></script>
+<script src="carsize.js?v=1" defer></script>
+<script src="baton.js?v=1" defer></script>
+<script src="replay.js?v=1" defer></script>
+<script src="refchain.js?v=1" defer></script>
+<script src="gasdrv.js?v=1" defer></script>
+<script src="dailyq.js?v=1" defer></script>
+<script src="health.js?v=1" defer></script>
 <script src="da-motion.js?v=1" defer></script>
 <link rel="stylesheet" href="da-theme.css?v=2">
 <script type="module">
@@ -157,7 +170,7 @@ onAuthStateChanged(auth,async u=>{
  show(false);if(started)return;started=true;
  import('./secrec.js?v=1').then(m=>{window.DASEC=m.bind({fs,fb:{doc,getDoc,setDoc,collection,query,where,onSnapshot},uid:u.uid,email:em,signOut:()=>signOut(auth)});DASEC.record();window.DASECW&&DASECW.render()}).catch(x=>console.warn('secrec',x));
  // Package scans pile up daily, so only the last 45 days are loaded.
- const since=c=>(c==='scans'||c==='intake')?query(collection(fs,c),where('date','>=',new Date(Date.now()-45*864e5).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}))):collection(fs,c);
+ const since=c=>(c==='scans'||c==='intake'||c==='dailyq')?query(collection(fs,c),where('date','>=',new Date(Date.now()-45*864e5).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}))):collection(fs,c);
  const db={collection:c=>({onSnapshot:(next,err)=>onSnapshot(since(c),q=>next({docs:q.docs.map(x=>({id:x.id,data:()=>dec(x.data())}))}),err)}),
   doc:p=>{const T=x=>window.DASYNC?DASYNC.track(x):x;return{set:v=>T(setDoc(doc(fs,p),enc(v))),merge:v=>T(setDoc(doc(fs,p),enc(v),{merge:true})),delete:()=>T(deleteDoc(doc(fs,p)))}}};
  const user={isOwner:async()=>em===OWNER,id:async()=>u.uid,email:em,
@@ -1516,7 +1529,7 @@ async function whOpen(mode){if(WH.open)return;try{if(!WH.drv)WH.drv=localStorage
  <div class="sclist" id="whL"></div><aside class="whside" id="whSide" aria-label="Today's packages by driver"></aside>`;document.body.appendChild(d);document.body.classList.add('scanning');
  $('#whDrv').onchange=e=>{WH.drv=e.target.value;try{localStorage.setItem('wh:drv',WH.drv)}catch(x){}whPaint()};$('#whT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();whTyped()}});whPaint();
  const msg=$('#whCamMsg');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='The camera isn\'t available here. Type the numbers below.';return}
- msg.textContent='Starting camera…';try{WH.cam=await window.DAScan.start($('#whCam'),{onCode:t=>whCode(t,false),onNoTrack:()=>{whBeep(false);whFlash('bad','No tracking number in that code. Try the barcode.')}});msg.textContent='';
+ msg.textContent='Starting camera…';try{WH.cam=await window.DAScan.start($('#whCam'),{onCode:t=>{if(window.DASNAP&&DASNAP.take(t))return;whCode(t,false)},onNoTrack:()=>{whBeep(false);whFlash('bad','No tracking number in that code. Try the barcode.')}});msg.textContent='';
   const tb=$('#whTorch');if(tb&&WH.cam.hasTorch){tb.hidden=false;tb.onclick=async()=>{const on=await WH.cam.torch();tb.classList.toggle('on',on);tb.setAttribute('aria-pressed',String(on))}}}
  catch(x){msg.textContent=/Permission|NotAllowed/i.test(String(x&&(x.name||x.message||x)))?'Camera is blocked. Allow camera access for this site, or type the numbers below.':'The camera didn\'t start. Type the numbers below.';WH.cam=null}}
 // Group scan: one photo (or a sweep) of many labels, then assign them all at once.
@@ -1858,7 +1871,7 @@ function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
  return{...(d.appId?{applicant:d.status==='Applicant',appId:d.appId,hired:(d.status==='Trial'||d.status==='Active')&&!dl.length}:{}),first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
-  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),gone:isBL(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||'',pickup:x.pickup||''})),pkgs:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np).map(([t])=>t).slice(0,800),pkg:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&v.g).map(([t])=>t).slice(0,800),pkn:Object.fromEntries(Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&/^[0-9]{1,6}$/.test(String(v.num||''))).slice(0,800).map(([t,v])=>[t,String(v.num)])),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl),...(window.DAPAYSTMT?{stm:DAPAYSTMT.portalPart(d)}:{}),...(window.DA_ONB?{onb:DA_ONB.portalPart(d)}:{}),...(window.DA_STREAK?{strk:DA_STREAK.portalPart(d)}:{})}}
+  pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),gone:isBL(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||'',pickup:x.pickup||'',slot:x.slot||''})),pkgs:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np).map(([t])=>t).slice(0,800),pkg:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&v.g).map(([t])=>t).slice(0,800),pkn:Object.fromEntries(Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&/^[0-9]{1,6}$/.test(String(v.num||''))).slice(0,800).map(([t,v])=>[t,String(v.num)])),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl),...(window.DAPAYSTMT?{stm:DAPAYSTMT.portalPart(d)}:{}),...(window.DA_ONB?{onb:DA_ONB.portalPart(d)}:{}),...(window.DA_STREAK?{strk:DA_STREAK.portalPart(d)}:{}),...(window.DA_BATON?{bt:DA_BATON.portalPart(d)}:{}),...(window.DA_CHAL?{chal:DA_CHAL.portalPart(d)}:{}),...(window.DA_WIF?{wif:DA_WIF.portalPart(d)}:{}),...(window.DADLV?{dlv:DADLV.forDriver(d.id,today())}:{})}}
 // Extra driver-page data: this week's goal math, routes from the route plan, and their rank this month (rank only, no other names).
 function portalExtra(d,dl){const t=today(),w=monday(t),r=ratesOn(t),m=t.slice(0,7);
  const plan=[t,addDays(t,1)].map(dt=>{const p=S.schedule.find(x=>x.id==='plan_'+dt),a=p&&p.assign&&p.assign[d.id];return a&&!a.noShow&&a.account?{date:dt,account:String(a.account),pk:+a.pk||0}:null}).filter(Boolean);
@@ -2961,7 +2974,7 @@ body:has(#toast:not([hidden])) #backFab,body:has(#toast:not([hidden])) #fab,body
 </style>
 <script>
 // Add-ons that only one page needs load the first time that page opens; background ones load once the app is idle.
-(function(){const PAGE={apps:['apps.js?v=20261222a']},IDLE=['hrstats.js?v=2','pubstats.js?v=2','mentorpub.js?v=2'],done={};
+(function(){const PAGE={apps:['apps.js?v=20261222a']},IDLE=['hrstats.js?v=2','pubstats.js?v=2','mentorpub.js?v=3'],done={};
  function add(src){if(done[src])return;done[src]=1;const s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s)}
  function onView(){const v=(location.hash.slice(1).split(/[/?]/)[0])||'home';(PAGE[v]||[]).forEach(add)}
  addEventListener('hashchange',onView);onView();

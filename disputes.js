@@ -98,6 +98,8 @@ function history(t){const S=D().S,ev=[];
  (S.scans||[]).forEach(s=>(s.items||[]).forEach(i=>{if(i&&i.t===t)ev.push({dt:s.date,at:ms(i.at),txt:`Loaded and scanned by ${short(dName(s.driverId))}${i.m?' (typed in)':''}`,drv:s.driverId})}));
  (S.undelivAll||S.undeliv||[]).filter(u=>u.tracking===t).forEach(u=>{ev.push({dt:u.date,at:ms(u.at),txt:`Not delivered — ${UREASON[u.reason]||'Other'}${u.note?' · “'+u.note+'”':''}${u.img?' (photo taken)':''}`,drv:u.driverId});
   if(u.status&&u.status!=='open'&&u.status!=='mistake')ev.push({dt:u.date,at:ms(u.statusAt),txt:({returned:'Returned to warehouse',redelivered:'Delivered later',resolved:'Resolved'})[u.status]||u.status})});
+ if(window.DAHANDOFF)DAHANDOFF.events(t).forEach(e=>ev.push({dt:e.dt,at:e.at,txt:e.x,drv:e.drv}));
+ if(window.DA_BATON)DA_BATON.events(t).forEach(e=>ev.push({dt:e.dt,at:e.at,txt:e.x,drv:e.drv}));
  X.claims.filter(c=>c.id===t||c.t===t).forEach(c=>ev.push({dt:c.date||'',at:ms(c.at),txt:(CLAIM[c.status]||'Case: '+c.status)+(c.notes?' · '+c.notes:'')}));
  return ev.sort((a,b)=>(a.dt||'').localeCompare(b.dt||'')||(a.at||0)-(b.at||0))}
 function curStatus(t){try{if(window.DAPKG&&DAPKG.status)return DAPKG.status(t)}catch(e){}const u=(D().S.undelivAll||[]).filter(x=>x.tracking===t).pop();return u?'Not delivered':''}

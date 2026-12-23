@@ -122,7 +122,10 @@ service cloud.firestore {
 
     // Packages a driver couldn't deliver, sent from their own page. One record per tracking number; only the team can change or read them.
     match /undeliv/{id} {
-      allow read, delete: if team();
+      allow read: if team();
+      // A driver can undo their own report for 5 minutes (before the team touches it).
+      allow delete: if team() || (resource.data.status == 'open' && !('by' in resource.data)
+        && id == resource.data.portal + '_' + resource.data.tracking && request.time < resource.data.at + duration.value(5, 'm'));
       allow update: if team() || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['img','imgAt'])
         && d().imgAt == request.time && d().img is string && d().img.size() > 1000 && d().img.size() < 1000000
         && resource.data.status == 'open' && id == resource.data.portal + '_' + resource.data.tracking
@@ -320,6 +323,50 @@ service cloud.firestore {
     function drvOK() { return d().portal is string && d().portal.size() >= 20 && d().portal.size() <= 40
         && exists(/databases/$(database)/documents/portal/$(d().portal))
         && get(/databases/$(database)/documents/portal/$(d().portal)).data.driverId == d().driverId; }
+    // Package handoffs (handoff.js / drvhandoff.js). hid = 20 random capital letters, only in the QR and on that driver's page.
+    function hoDoc(hid) { return /databases/$(database)/documents/handoffs/$(hid); }
+    match /handoffs/{hid} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() && hid.matches('^[A-Z]{20}$') && d().hid == hid
+        && d().keys().hasOnly(['hid','driverId','portal','date','items','count','hash','ranges','status','by','at','exp','upd'])
+        && d().keys().hasAll(['hid','driverId','portal','date','items','count','hash','ranges','status','by','at','exp'])
+        && isDate(d().date) && d().driverId is string && d().portal is string && d().portal.size() <= 40
+        && d().items is list && d().count is int && d().count >= 1 && d().count <= 800 && d().items.size() == d().count
+        && d().hash is string && d().hash.size() <= 16 && d().ranges is string && d().ranges.size() <= 300
+        && d().status in ['pending','cancelled','replaced','expired']
+        && d().by is string && d().at is int && d().exp is int && (!('upd' in d()) || d().upd is int);
+    }
+    // Pointer so a driver page finds today's pending handoff by its own link.
+    match /hopend/{portal} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() && d().keys().hasOnly(['hid','date','at']) && d().hid is string && d().hid.matches('^[A-Z]{20}$')
+        && isDate(d().date) && d().at is int;
+    }
+    // Receipt: written ONCE by the driver's page, only for a pending handoff the team made for that driver, before midnight Phoenix.
+    match /handrcpt/{hid} {
+      allow get: if true;
+      allow list: if team();
+      allow delete: if owner();
+      allow update: if false;
+      allow create: if d().keys().hasOnly(['handoffId','driverId','portal','date','hash','count','ranges','missing','how','confirmedAt','ua'])
+        && d().keys().hasAll(['handoffId','driverId','portal','date','hash','count','ranges','missing','how','confirmedAt','ua'])
+        && d().handoffId == hid && drvOK()
+        && exists(hoDoc(hid))
+        && get(hoDoc(hid)).data.status == 'pending'
+        && get(hoDoc(hid)).data.driverId == d().driverId
+        && get(hoDoc(hid)).data.portal == d().portal
+        && get(hoDoc(hid)).data.date == d().date
+        && get(hoDoc(hid)).data.hash == d().hash
+        && get(hoDoc(hid)).data.count == d().count
+        && get(hoDoc(hid)).data.ranges == d().ranges
+        && request.time.toMillis() < get(hoDoc(hid)).data.exp
+        && d().missing is list && d().missing.size() <= d().count && d().missing.size() <= 200
+        && d().how in ['scan','tap']
+        && d().confirmedAt == request.time
+        && d().ua is string && d().ua.size() <= 300;
+    }
     // New-hire onboarding: package cap / check-in start date (onb/config) and ride-alongs (onb/ride_<newId>_<date>). Team only.
     match /onb/{id} { allow read, write: if team(); }
     // Training videos a driver watched (from their page), so the office sees it. Named by their private link.
@@ -339,6 +386,25 @@ service cloud.firestore {
         && d().reason in ['traffic','car','warehouse','personal','other']
         && d().mins in [10,20,30,45,60]
         && d().note is string && d().note.size() <= 120 && drvOK());
+    }
+    // Pass the baton (drvbaton.js / baton.js): a driver asks to have their remaining packages given to someone else.
+    // Named by their private link + date. The driver can only write their own open/cancelled request (no team fields);
+    // once the team passes or closes it, only the team can change it.
+    match /baton/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() || ((resource == null || resource.data.status in ['open','cancelled'])
+        && d().keys().hasOnly(['driverId','portal','date','reason','note','items','count','status','at'])
+        && d().keys().hasAll(['driverId','portal','date','reason','note','items','count','status','at'])
+        && id == d().portal + '_' + d().date && isDate(d().date)
+        && d().reason in ['car','sick','family','other']
+        && d().note is string && d().note.size() <= 200
+        && d().items is list && d().items.size() >= 1 && d().items.size() <= 800 && d().count == d().items.size()
+        && d().status in ['open','cancelled'] && d().at == request.time && drvOK());
+    }
+    // Car sizes per type (carsize.js). Team only.
+    match /carcfg/{id} {
+      allow read, write: if team();
     }
     // Backup offers for an open spot (spots.js): team only.
     match /spots/{date} {
@@ -376,6 +442,23 @@ service cloud.firestore {
       allow create, update: if team() && dispOK();
       allow delete: if owner();
     }
+    // Crew challenges (challenge.js). Team only; drivers see progress through their own portal page. Only Konnor deletes.
+    function chalOK() {
+      return d().keys().hasOnly(['title','type','target','from','to','reward','hide','own','off','by','at','upd'])
+        && d().keys().hasAll(['type','target','from','to','by','at'])
+        && d().type in ['pk','rate','zerofail','show']
+        && d().target is number && d().target > 0 && d().target <= 100000
+        && isDate(d().from) && isDate(d().to) && d().to >= d().from
+        && (!('title' in d()) || (d().title is string && d().title.size() <= 60))
+        && (!('reward' in d()) || (d().reward is string && d().reward.size() <= 120))
+        && (!('hide' in d()) || d().hide is bool) && (!('own' in d()) || d().own is bool) && (!('off' in d()) || d().off is bool)
+        && d().by is string && d().by.size() <= 80 && d().at is number && (!('upd' in d()) || d().upd is number);
+    }
+    match /challenges/{id} {
+      allow read: if team();
+      allow create, update: if team() && chalOK();
+      allow delete: if owner();
+    }
     // Claim amount + deduction decision: Konnor only (Bryan and HR can't even read it).
     match /disputemoney/{id} {
       allow read, delete: if owner();
@@ -393,6 +476,21 @@ service cloud.firestore {
         && (!('cap' in d()) || (d().cap is string && d().cap.size() <= 120))
         && d().by is string && d().by.size() <= 80 && d().at is number;
       allow update: if false;
+    }
+    // Hands-free driver mode (drvvoice.js): a package the driver said / tapped delivered. dlv/{portal}_{tracking}.
+    // Only a package on that driver's page today (portal json "pkgs"), only from a page that isn't let go.
+    match /dlv/{id} {
+      allow get: if true;
+      allow list, update: if team();
+      allow delete: if team() || (id == resource.data.portal + '_' + resource.data.tracking
+        && request.time < resource.data.at + duration.value(10, 'm'));
+      allow create: if team() || (d().keys().hasOnly(['driverId','portal','date','tracking','at','via'])
+        && d().keys().hasAll(['driverId','portal','date','tracking','at','via'])
+        && isDate(d().date) && d().at == request.time && d().via in ['voice','keypad','tap']
+        && d().tracking is string && d().tracking.matches('^[A-Z0-9-]{4,40}$') && id == d().portal + '_' + d().tracking
+        && drvOK()
+        && get(/databases/$(database)/documents/portal/$(d().portal)).data.json.matches('.*"pkgs":\\[[^\\]]*"' + d().tracking + '"[^\\]]*\\].*')
+        && !get(/databases/$(database)/documents/portal/$(d().portal)).data.json.matches('.*"gone":true.*'));
     }
     match /live/{id} {
       allow read, delete: if team();
@@ -414,6 +512,24 @@ service cloud.firestore {
       allow list, delete: if team();
       allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','log','at'])
         && id == d().portal && d().log is map && d().log.size() <= 400 && d().at == request.time && drvOK());
+    }
+    // A driver's car MPG for the gas estimate. Named by their private link.
+    match /mpg/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create, update: if team() || (d().keys().hasOnly(['driverId','portal','mpg','at']) && d().keys().hasAll(['driverId','portal','mpg','at'])
+        && id == d().portal && d().mpg is number && d().mpg >= 5 && d().mpg <= 150 && d().at == request.time && drvOK());
+    }
+    // Daily quiz answers: one per driver page per day, never changed. Only the team can remove one (to allow a retry).
+    match /dailyq/{id} {
+      allow get: if true;
+      allow list, delete: if team();
+      allow create: if d().keys().hasOnly(['driverId','portal','date','q','pick','at']) && d().keys().hasAll(['driverId','portal','date','q','pick','at'])
+        && isDate(d().date) && id == d().portal + '_' + d().date
+        && d().q is string && d().q.size() >= 1 && d().q.size() <= 20
+        && d().pick is int && d().pick >= 0 && d().pick <= 3
+        && d().at == request.time && drvOK();
+      allow update: if false;
     }
     // Route tips sent for review. The team publishes approved ones to public/tips.
     match /tips/{id} {
@@ -454,10 +570,20 @@ service cloud.firestore {
         && statD('launch') && statD('seriesEnd') && statD('bestDate')
         && (!('series' in d()) || (d().series is list && d().series.size() <= 31));
     }
+    // Team gas-price estimate for the drivers' gas helper (gasdrv.js). Konnor or Bryan; never touches pay.
+    function gasOK() {
+      return d().keys().hasOnly(['price','by','at']) && d().price is number && d().price >= 1 && d().price <= 15
+        && d().by is string && d().by.size() <= 80 && d().at is number;
+    }
+    // Daily quiz question bank (dailyq.js), one JSON string.
+    function dqBankOK() {
+      return d().keys().hasOnly(['json','by','upd']) && d().json is string && d().json.size() <= 60000
+        && d().by is string && d().by.size() <= 80 && d().upd is number;
+    }
     match /public/{id} {
       allow get: if true;
       allow list, delete: if team();
-      allow create, update: if team() && (id != 'stats' || statsOK());
+      allow create, update: if team() && (id != 'stats' || statsOK()) && (id != 'gas' || gasOK()) && (id != 'dailyq' || dqBankOK());
     }
     match /templates/{id} { allow read: if team(); allow write: if owner(); }
 
