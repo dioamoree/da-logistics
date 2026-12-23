@@ -57,6 +57,10 @@ h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.1;margin:0}
 .cbk{margin:0 0 12px}.cbk a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px 8px 10px;border-radius:99px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.08);color:#f3d77a;font:700 15px/1.2 Inter,sans-serif;text-decoration:none;max-width:100%}.cbk a:active{transform:scale(.97)}.cbk svg{flex:none}
 @media print{.cbk{display:none!important}}
 </style>
+<style>/* Gold damask flourish background from the D.A. emblem */
+html{background:#0b0b0b}body{background-color:transparent!important}
+body::before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none;background:url(damask.png?v=1) center top/240px 340px repeat;opacity:.12;-webkit-mask-image:radial-gradient(75% 55% at 50% 42%,rgba(0,0,0,.3),#000 100%);mask-image:radial-gradient(75% 55% at 50% 42%,rgba(0,0,0,.3),#000 100%);filter:drop-shadow(0 0 6px rgba(243,215,122,.55))}
+@media print{body::before{display:none}}</style>
 </head>
 <body>
 <div class="wrap">

@@ -7,10 +7,23 @@ body.dx{
  --dx-r:20px;--dx-r2:14px;--dx-ease:cubic-bezier(.2,.8,.2,1);
  --dx-card:linear-gradient(165deg,rgba(32,27,17,.92),rgba(14,13,11,.94) 55%);
  --dx-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,243,196,.08);
- background:var(--dx-bg);color:var(--dx-ink);-webkit-font-smoothing:antialiased;
+ background:transparent;color:var(--dx-ink);-webkit-font-smoothing:antialiased;
 }
-/* Ambient glow on its own fixed layer (no repaint on scroll, unlike background-attachment:fixed) */
-body.dx::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(900px 500px at 85% -10%,rgba(212,175,55,.10),transparent 60%),radial-gradient(700px 500px at -10% 110%,rgba(184,144,31,.08),transparent 60%)}
+html:has(body.dx){background:#0b0b0b}
+/* Background: the gold damask flourish pattern from the D.A. emblem, fading in from the edges, with a soft gold glow and a slow light sweep.
+   Each layer is its own fixed element (no repaint on scroll). */
+body.dx::before{content:"";position:fixed;inset:-40px;z-index:-1;pointer-events:none;background:url(damask.png?v=1) center top/240px 340px repeat;opacity:.13;
+ -webkit-mask-image:radial-gradient(75% 55% at 50% 42%,rgba(0,0,0,.3),#000 100%);mask-image:radial-gradient(75% 55% at 50% 42%,rgba(0,0,0,.3),#000 100%);
+ filter:drop-shadow(0 0 6px rgba(243,215,122,.55));animation:dxDamask 90s linear infinite}
+body.dx::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(115deg,transparent 35%,rgba(243,215,122,.06) 48%,rgba(255,240,200,.09) 50%,rgba(243,215,122,.06) 52%,transparent 65%) 120% 0/300% 100% no-repeat,
+ radial-gradient(900px 520px at 50% -12%,rgba(212,175,55,.16),transparent 62%) 0 0/100% 100% no-repeat,
+ radial-gradient(700px 500px at -10% 110%,rgba(184,144,31,.09),transparent 60%) 0 0/100% 100% no-repeat;
+ animation:dxSheen 16s ease-in-out infinite}
+@keyframes dxDamask{to{transform:translateY(40px)}}
+@keyframes dxSheen{0%,15%{background-position:120% 0,0 0,0 0}85%,100%{background-position:-20% 0,0 0,0 0}}
+@media (prefers-reduced-motion:reduce){body.dx::before,body.dx::after{animation:none}}
+@media print{body.dx::before,body.dx::after{display:none}}
 body.dx .dx-grid>*,body.dx .dx-kpis>*{min-width:0}
 /* ---------- Cards ---------- */
 body.dx .dx-card,body.dx .card{position:relative;border-radius:var(--dx-r);background:var(--dx-card);border:1px solid rgba(212,175,55,.18);box-shadow:var(--dx-shadow);contain:content}
