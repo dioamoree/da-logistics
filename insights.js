@@ -37,7 +37,7 @@ function rowCalc(d){const A=D();if(typeof A.rowCalc==='function')return A.rowCal
  const pay=pk*((d.dRate!=null&&d.dRate!=='')?+d.dRate:r.driverRate)-fine*r.fine;
  const show=(d.onTime&&d.fullRoute&&pk>=r.showUpMin&&f===0)?r.showUp:0;
  return{pay,show,profit:pk*cr-pay-cb*r.chargeback,cb}}
-function revOf(d){const r=D().ratesOn(d.date);return num(d.packages)*((d.rate!=null&&d.rate!=='')?+d.rate:r.clientRate)}
+function revOf(d){if(typeof D().revOf==='function')return D().revOf(d);const r=D().ratesOn(d.date);return num(d.packages)*((d.rate!=null&&d.rate!=='')?+d.rate:r.clientRate)}
 
 // ---------- memo
 let memo={k:null,v:null};

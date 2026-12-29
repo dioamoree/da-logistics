@@ -30,15 +30,22 @@ function driverOf(name){return((A().S.drivers)||[]).find(d=>d.name===name)||null
 // rows + extras + deductions always add up to the app's total for the week.
 function build(name,w){if(!bridged())return null;const D=A(),x=D.ledger().find(r=>r.n===name&&r.w===w);if(!x)return null;
  const s=D.weekDetail(name,w),drv=driverOf(name)||{},dels=D.S.deliveries||[];
- const byKey={},fines=[];
+ const byKey={},fines=[],xs=[];
  (s.rows||[]).forEach(r=>{const d=r.d||{},date=d.date,pk=+d.packages||0,f=+d.failed||0,pay=cents(r.pay);
   let own=d.dRate;if(own==null&&!d.id){const m=dels.find(y=>y.driver===name&&y.date===date&&(+y.packages||0)===pk);if(m)own=m.dRate}
   let rate=(own!=null&&own!=='')?+own:+D.ratesOn(date).driverRate||0,gross=cents(pk*rate),fine=cents(gross-pay);
+  // Same-address packages: merged into this day's package pay (average rate) unless Konnor shows them to drivers, then their own line.
+  {let sm=d.same;if(sm==null&&!d.id){const m=dels.find(y=>y.driver===name&&y.date===date&&(+y.packages||0)===pk);if(m)sm=m.same}
+   const n=Math.min(pk,Math.max(0,Math.floor(+sm||0))),sd=(D.ratesOn(date)||{}).sameDriverRate;
+   if(n&&sd!=null){const sAmt=cents(n*sd);
+    if(D.sameShow&&D.sameShow()){gross=cents((pk-n)*rate);fine=cents(gross+sAmt-pay);xs.push(['Extra packages at the same address: '+n+' × '+money(sd)+' ('+dMid(date)+')',sAmt]);
+     if(fine<-0.004||(fine>0.004&&!f)){fine=0}const k=date+'|'+rate,o=byKey[k]||(byKey[k]={date,pk:0,f:0,rate,amt:0});o.pk+=pk-n;o.f+=f;o.amt=cents(o.amt+gross);if(fine>0.004)fines.push([date,fine,f]);return}
+    const base=(pk-n)*rate+n*sd;rate=pk?base/pk:rate;gross=cents(base);fine=cents(gross-pay)}}
   if(fine<-0.004||(fine>0.004&&!f)){rate=pk?pay/pk:rate;gross=pay;fine=0} // records don't explain the difference: show what was paid
   const k=date+'|'+rate,o=byKey[k]||(byKey[k]={date,pk:0,f:0,rate,amt:0});o.pk+=pk;o.f+=f;o.amt=cents(o.amt+gross);
   if(fine>0.004)fines.push([date,fine,f])});
  const rows=Object.values(byKey).sort((a,b)=>a.date.localeCompare(b.date)||a.rate-b.rate).map(o=>[o.date,o.pk,o.f,cents(o.rate*1000)/1000,o.amt]);
- const xs=[],dd=[];
+ const dd=[];
  fines.forEach(([date,amt,f])=>dd.push(['Fine for failed package'+(f>1?'s':'')+' charged back by the client ('+dMid(date)+')',-amt]));
  (s.lines||[]).forEach(l=>{const lab=String(l[0]),amt=cents(l[1]);if(!amt)return;(amt>0?xs:dd).push([lab==='Balance from earlier weeks'?(amt>0?'Balance from earlier weeks':'Negative balance carried from earlier weeks'):lab,amt])});
  const paid=x.st==='paid',tot=cents(paid?x.owed:(s.total!=null?s.total:x.bal));

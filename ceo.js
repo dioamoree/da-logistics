@@ -109,7 +109,7 @@ function decHtml(){const E=D().esc,q=decQ.trim().toLowerCase(),L=T.decisions.sli
  <div>${L.map(x=>`<div class="ceodec"><b>${E(x.title)}</b>${x.why?`<p>${E(x.why)}</p>`:''}<small>${E(NM[x.by]||x.by||'')} · ${E(x.at?new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Phoenix'}):'')}${x.tags?' · '+String(x.tags).split(',').map(s=>s.trim()).filter(Boolean).map(s=>`<span class="ceopill">${E(s)}</span>`).join(''):''}</small></div>`).join('')||`<p class="muted" style="margin:6px 0 0">${q?'No matches.':'No decisions logged yet.'}</p>`}</div></div>`}
 
 // ---------- 4. Cash forecast ----------
-function revOf(d){const r=D().ratesOn(d.date);return(+d.packages||0)*((d.rate!=null&&d.rate!=='')?+d.rate:+r.clientRate||0)}
+function revOf(d){if(typeof D().revOf==='function')return D().revOf(d);const r=D().ratesOn(d.date);return(+d.packages||0)*((d.rate!=null&&d.rate!=='')?+d.rate:+r.clientRate||0)}
 const isOwn=d=>d.driver===D().OWNERS;
 function invPaid(acct,w){const S=D().S,id=encodeURIComponent(acct+'|'+w).replace(/[%.]/g,'_'),i=(S.invoices||[]).find(x=>x.id===id);return!!(i&&(i.paidOn||i.paid||i.status==='paid'))}
 function forecast(){const S=D().S,t=D().today(),w0=monday(t),days=+(S.invDays>=0?S.invDays:7);

@@ -88,7 +88,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script>window.fbReady=new Promise(r=>window.fbResolve=r)</script>
 <script src="contract.js?v=20261222a"></script>
 <script src="onboarding.js?v=20261222a"></script>
-<script src="insights.js?v=20261222a" defer></script>
+<script src="insights.js?v=20261228b" defer></script>
 <link rel="stylesheet" href="scan.css?v=2" data-dsv>
 <script src="scanengine.js?v=20261222d"></script>
 <script src="planner.js?v=20261222b" defer></script>
@@ -96,7 +96,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="clients.js?v=20261223a" defer></script>
 <script src="recboard.js?v=20261228a" defer></script>
 <script src="hr.js?v=20261222b" defer></script>
-<script src="ceo.js?v=20261228a" defer></script>
+<script src="ceo.js?v=20261228b" defer></script>
 <script src="ux.js?v=20261222c" defer></script>
 <script src="pulse.js?v=20261228a" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
@@ -119,7 +119,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="ops.js?v=20261228a" defer></script>
 <script src="drvx-admin.js?v=20261228a" defer></script>
 <script src="hrlink.js?v=20261228a" defer></script>
-<script src="paystmt.js?v=1" defer></script>
+<script src="paystmt.js?v=20261228b" defer></script>
 <script src="secwatch.js?v=20261228a" defer></script>
 <script src="onbx.js?v=20261228a" defer></script>
 <script src="offlineq.js?v=1" defer></script>
@@ -747,6 +747,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
  <div class="full row" style="align-items:end"><label style="flex:1 1 170px">Date<input type="date" id="fDate" required></label><div class="chips" id="dayChips"><button type="button" class="chip" data-day="0">Today</button><button type="button" class="chip" data-day="-1">Yesterday</button></div></div>
  <label>Packages delivered<input class="bignum" type="number" id="fPk" min="0" inputmode="numeric" required placeholder="0"></label>
  <label>Failed<input class="bignum" type="number" id="fFail" min="0" inputmode="numeric" value="0"></label>
+ <label>Same-address packages<input class="bignum" type="number" id="fSame" min="0" step="1" inputmode="numeric" value="0" aria-describedby="fSameH"><span class="note" id="fSameH" style="font-weight:400">Of the packages above, how many went to an address that got more than one</span></label>
  <div class="full"><label>Account<input id="fAcct" list="accts" placeholder="Whose account?"></label><div class="chips" id="acctChips"></div></div>
  <label>Note<input id="fNote" placeholder="Optional"></label>
  <label>Client rate (if different)<input type="number" step="0.01" min="0" id="fRate" inputmode="decimal" placeholder="Normal rate"></label>
@@ -916,6 +917,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 </div>
 <div class="mtab" data-tab="rForm"><h2 style="margin-top:28px">Rates and rules</h2>
 <form class="grid" id="rForm"></form>
+<div id="rSame" style="margin-top:12px"></div>
 <p class="note" id="rNote"></p>
 </div>
 <div class="mtab" data-tab="taxCard"><h2 style="margin-top:28px">1099s</h2><div class="card" id="taxCard"></div></div>
@@ -998,7 +1000,8 @@ dialog#stub::backdrop{background:rgba(0,0,0,.75)}
 .hist .when{font-size:13px;color:var(--soft)}
 .hist.other{border-left:3px solid var(--gold);padding-left:10px}
 .chg{font-size:14px;color:var(--soft)}
-.brow{display:grid;grid-template-columns:minmax(0,1.6fr) 80px 64px 40px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.smtag{display:block;font-size:12px;font-weight:500;color:var(--soft);white-space:nowrap}
+.brow{display:grid;grid-template-columns:minmax(0,1.6fr) 64px 52px 56px 36px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .brow input,.brow select{min-height:42px;padding:6px 8px}
 .brow .x{background:none;border:0;color:var(--soft);font-size:22px;cursor:pointer;min-height:42px}
 .brow.bad select{border-color:var(--bad)}
@@ -1052,7 +1055,9 @@ const niceDay=s=>s===today()?'Today':s===addDays(today(),-1)?'Yesterday':parse(s
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const tel=p=>`<a href="tel:${esc(String(p).replace(/[^0-9+]/g,''))}">${esc(p)}</a>`;
 
-const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:1,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}]};
+const DEF={clientRate:1.6,driverRate:0.8,fine:55,chargeback:50,goal:10000,konnorShare:1,showUp:15,showUpMin:100,cleanBonus:40,weekMin:500,partnerGoal:10000,tiers:[{min:750,bonus:25},{min:1000,bonus:50},{min:1500,bonus:100},{min:2000,bonus:150}],
+ // Same-address packages (several left at one address): no special rate before Dec 23, 2026; $0.40 from the client and $0.05 to the driver from then on.
+ sameClientRate:null,sameDriverRate:null,sameClientRateChanges:[{from:'2026-12-23',rate:0.4,at:0}],sameDriverRateChanges:[{from:'2026-12-23',rate:0.05,at:0}],sameShowDrivers:false};
 const S={intake:[],scans:[],undeliv:[],undelivAll:[],roles:[],leads:[],recstats:[],recquiz:[],pub:[],training:[],reports:[],refBonus:50,drvinfo:[],templates:[],replies:[],invoices:[],invDays:7,portal:[],uploads:[],contracts:[],applications:[],schedule:[],deliveries:[],drivers:[],team:[],extras:[],paid:{},paidDocs:[],transfers:[],expenses:[],hours:[],history:[],settings:{...DEF},owner:false,loaded:0};
 let db=null,user=null,myId=null,editId=null,wk=monday(today()),range='7',dFilter='cur',hFilter='others',aRange='month',lbRange='30',bulk=[],sheetText='';
 const hrsOf=h=>{if(!h.start||!h.end)return +h.hours||0;const [a,b]=h.start.split(':').map(Number),[c,d]=h.end.split(':').map(Number);let m=(c*60+d)-(a*60+b);if(m<0)m+=1440;return Math.round(m/60*100)/100};
@@ -1063,16 +1068,16 @@ const tm=t=>{if(!t)return'';let [h,m]=t.split(':').map(Number);const ap=h>=12?'p
 const R=()=>({...DEF,...S.settings});
 // Dated rates. settings/rates keeps the original value in <key> and every later change in <key>Changes as {from,rate,at}.
 // Changes are only ever added. On a given date the latest start date wins; for the same start date, the last one added wins.
-const RATE_KEYS=['clientRate','driverRate','fine','chargeback','showUp','showUpMin','cleanBonus','weekMin','tiers'];
+const RATE_KEYS=['clientRate','driverRate','fine','chargeback','showUp','showUpMin','cleanBonus','weekMin','tiers','sameClientRate','sameDriverRate'],SAME_K=['sameClientRate','sameDriverRate'];
 function rateAt(base,changes,dt){let v=base,f='';(changes||[]).forEach(c=>{if(c&&c.from&&c.from<=dt&&c.from>=f){v=c.rate;f=c.from}});return v}
 let rateMemo={src:null,on:{}};
 // Settings with every rate as it stood on one date. Weekly bonuses pass the week's Monday, so a change never alters a week already started.
 function ratesOn(dt){if(rateMemo.src!==S.settings)rateMemo={src:S.settings,on:{}};if(rateMemo.on[dt])return rateMemo.on[dt];
- const r=R(),o={...r};RATE_KEYS.forEach(k=>{const v=rateAt(r[k],r[k+'Changes'],dt);o[k]=k==='tiers'?v:+v});o.konnorShare=1;return rateMemo.on[dt]=o}
+ const r=R(),o={...r};RATE_KEYS.forEach(k=>{const v=rateAt(r[k],r[k+'Changes'],dt);o[k]=k==='tiers'?v:SAME_K.includes(k)&&(v==null||v==='')?null:+v});o.konnorShare=1;return rateMemo.on[dt]=o}
 const tierOf=(tiers,pk)=>tiers.reduce((b,t)=>pk>=t.min&&(!b||t.min>b.min)?t:b,null);
 const clientRateOn=dt=>ratesOn(dt).clientRate;
-const RATE_NAMES={clientRate:'Client rate',driverRate:'Driver rate',fine:'Driver fine',chargeback:'Client chargeback',konnorShare:'Konnor\'s share',showUp:'Show-up bonus',showUpMin:'Show-up bonus minimum',cleanBonus:'Clean-week bonus',weekMin:'Clean-week minimum',tiers:'Weekly volume bonuses',goal:'Monthly goal',partnerGoal:'Konnor\'s monthly goal'};
-const rateText=(k,v)=>k==='tiers'?v.map(t=>t.min.toLocaleString()+'+: '+money(t.bonus)).join(', '):k==='konnorShare'?+(v*100).toFixed(2)+'%':/Min$/.test(k)?v.toLocaleString()+' packages':money(v);
+const RATE_NAMES={clientRate:'Client rate',driverRate:'Driver rate',fine:'Driver fine',chargeback:'Client chargeback',konnorShare:'Konnor\'s share',showUp:'Show-up bonus',showUpMin:'Show-up bonus minimum',cleanBonus:'Clean-week bonus',weekMin:'Clean-week minimum',tiers:'Weekly volume bonuses',sameClientRate:'Same-address client rate',sameDriverRate:'Same-address driver pay',goal:'Monthly goal',partnerGoal:'Konnor\'s monthly goal'};
+const rateText=(k,v)=>v==null&&SAME_K.includes(k)?'normal rate':k==='tiers'?v.map(t=>t.min.toLocaleString()+'+: '+money(t.bonus)).join(', '):k==='konnorShare'?+(v*100).toFixed(2)+'%':/Min$/.test(k)?v.toLocaleString()+' packages':money(v);
 function rateErr(k,raw){const t=String(raw??'').trim(),v=Number(t);if(t===''||!Number.isFinite(v))return'needs a number';if(v<0)return'can\'t be negative';
  if(['clientRate','driverRate','goal','partnerGoal','hourly'].includes(k)&&v===0)return'must be more than 0';if(k==='konnorShare'&&v>1)return'must be between 0 and 1';if(/[mM]in$/.test(k)&&!Number.isInteger(v))return'must be a whole number';return''}
 // First date a new rate can start: today, or the day after the last day that already has deliveries or hours.
@@ -1104,11 +1109,18 @@ const invDoc=d=>{if(invMemo.k!==S.invoices){const m={};S.invoices.forEach(i=>m[i
 function cbN(d){const f=+d.failed||0;if(!f)return 0;const i=invDoc(d);if(!i||!i.paid)return 0;const n=i.cb&&i.cb[d.id]!=null?+i.cb[d.id]:f;return Math.max(0,Math.min(f,n||0))}
 const pendN=d=>{const f=+d.failed||0;if(!f)return 0;const i=invDoc(d);return i&&i.paid?0:f};
 const fineN=d=>{const i=invDoc(d);return i&&i.late&&i.late.includes(d.id)?0:cbN(d)};
-function rowCalc(d){const r=ratesOn(d.date),pk=+d.packages||0,f=+d.failed||0,cr=rateOf(d),cb=cbN(d);
- if(isOwnRow(d))return{pay:0,show:0,profit:pk*cr-cb*r.chargeback};
- const pay=pk*((d.dRate!=null&&d.dRate!=='')?+d.dRate:r.driverRate)-fineN(d)*r.fine;
+// Same-address packages: N of a row's packages (0..packages) went to an address that got several. On dates with a same-address rate,
+// the client pays sameClientRate and the driver gets sameDriverRate for those N (owner rows: no driver pay, as always). Failed/chargebacks unchanged.
+const sameN=d=>{const pk=+d.packages||0,n=Math.floor(+d.same||0);return n>0?Math.min(pk,n):0};
+const drvRateOf=d=>(d.dRate!=null&&d.dRate!=='')?+d.dRate:ratesOn(d.date).driverRate;
+function revOf(d){const pk=+d.packages||0,n=sameN(d),sc=ratesOn(d.date).sameClientRate,cr=rateOf(d);return n&&sc!=null?(pk-n)*cr+n*sc:pk*cr}
+function drvBase(d){const pk=+d.packages||0,n=sameN(d),sd=ratesOn(d.date).sameDriverRate,dr=drvRateOf(d);return n&&sd!=null?(pk-n)*dr+n*sd:pk*dr}
+const smTag=d=>sameN(d)?`<small class="smtag">incl. ${sameN(d)} same-address</small>`:'';
+function rowCalc(d){const r=ratesOn(d.date),pk=+d.packages||0,f=+d.failed||0,cb=cbN(d),rev=revOf(d);
+ if(isOwnRow(d))return{pay:0,show:0,profit:rev-cb*r.chargeback};
+ const pay=drvBase(d)-fineN(d)*r.fine;
  const show=(d.onTime&&d.fullRoute&&pk>=r.showUpMin&&f===0)?r.showUp:0;
- return{pay,show,profit:pk*cr-pay-cb*r.chargeback}}
+ return{pay,show,profit:rev-pay-cb*r.chargeback}}
 const cents=v=>Math.round((v+Number.EPSILON)*100)/100||0;
 function weekPay(name,w){const end=addDays(w,7);
  const rows=S.deliveries.filter(d=>d.driver===name&&d.date>=w&&d.date<end);
@@ -1128,7 +1140,7 @@ const weekBonus=(name,w)=>S.extras.filter(x=>x.kind==='weekly'&&x.driver===name&
 function periodStats(from,to){const byShare={},part=(dt,amt)=>{const q=ratesOn(dt).konnorShare;byShare[q]=(byShare[q]||0)+amt;return amt},inR=d=>d>=from&&d<=to,sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
  let drvPk=0,ownPk=0,rev=0,cb=0,dpay=0,bon=0,fails=0,gross=0;
  S.deliveries.filter(d=>inR(d.date)).forEach(d=>{const c=rowCalc(d),pk=+d.packages||0,f=+d.failed||0;
-  if(isOwnRow(d))ownPk+=pk;else{drvPk+=pk;dpay+=c.pay}gross+=c.profit;bon+=c.show;part(d.date,c.profit-c.show);rev+=pk*rateOf(d);cb+=cbN(d)*ratesOn(d.date).chargeback;fails+=f});
+  if(isOwnRow(d))ownPk+=pk;else{drvPk+=pk;dpay+=c.pay}gross+=c.profit;bon+=c.show;part(d.date,c.profit-c.show);rev+=revOf(d);cb+=cbN(d)*ratesOn(d.date).chargeback;fails+=f});
  const wkBon=sum(S.extras.filter(x=>x.kind==='weekly'&&inR(x.date)),x=>-part(x.date,-(+x.amount||0)));
  const ex=sum(S.extras.filter(x=>x.kind!=='weekly'&&inR(x.date)),x=>-part(x.date,-(+x.amount||0)));
  const exp=sum(S.expenses.filter(x=>inR(x.date)),x=>-part(x.date,-(+x.amount||0)));
@@ -1174,8 +1186,14 @@ function weekDetail(name,w){const end=addDays(w,7),row=ledger().find(x=>x.n===na
 function stubText(name,w){const s=weekDetail(name,w);
  return['D.A. Logistics pay stub',name,'Week of '+nice(w)+' – '+nice(addDays(w,6)),'',...s.rows.map(x=>`${nice(x.d.date)}: ${x.d.packages} packages${+x.d.failed?`, ${x.d.failed} failed`:''} = ${money(x.pay)}`),...s.lines.map(l=>`${l[0]}: ${money(l[1])}`),...(s.pend?[`${s.pend} failed pending: no fine unless the client charges it back`]:[]),'',`Total: ${money(s.total)}`,s.total<0?'Nothing to pay. This balance carries into the next week.':s.paidOn?`Paid ${nice(s.paidOn)}`:`Paid by ${nice(addDays(w,11))}`].join('\n')}
 // "204 packages at $0.80", or one part per rate when the driver rate changed during the week
-function stubRates(s){if(s.rates)return s.rates;const p={},f=new Set();s.rows.forEach(x=>{const r=ratesOn(x.d.date),dr=(x.d.dRate!=null&&x.d.dRate!=='')?+x.d.dRate:r.driverRate;p[dr]=(p[dr]||0)+(+x.d.packages||0);if(fineN(x.d))f.add(money(r.fine))});
+function stubRates(s){if(s.rates)return s.rates;if(s.rows.some(x=>sameN(x.d)&&ratesOn(x.d.date).sameDriverRate!=null))return stubRatesSame(s);const p={},f=new Set();s.rows.forEach(x=>{const r=ratesOn(x.d.date),dr=(x.d.dRate!=null&&x.d.dRate!=='')?+x.d.dRate:r.driverRate;p[dr]=(p[dr]||0)+(+x.d.packages||0);if(fineN(x.d))f.add(money(r.fine))});
  const q=Object.entries(p);return(q.length?q.map(([v,n])=>n+' packages at '+money(+v)).join(' and '):'0 packages at '+money(ratesOn(s.w).driverRate))+' each'+(f.size?', minus '+[...f].join(' or ')+' per failed package the client charged back':'')+(s.pend?`. ${s.pend} failed ${s.pend===1?'package is':'packages are'} pending: no fine unless the client charges ${s.pend===1?'it':'them'} back`:'')}
+function stubRatesSame(s){const show=!!R().sameShowDrivers,p={},f=new Set();let smN=0,smA=0;
+ s.rows.forEach(x=>{const r=ratesOn(x.d.date),dr=drvRateOf(x.d),pk=+x.d.packages||0,n=r.sameDriverRate!=null?sameN(x.d):0,g=p[dr]||(p[dr]={n:0,amt:0,mix:0});
+  if(n&&show){g.n+=pk-n;g.amt+=(pk-n)*dr;smN+=n;smA+=n*r.sameDriverRate}else{g.n+=pk;g.amt+=n?drvBase(x.d):pk*dr;if(n)g.mix=1}if(fineN(x.d))f.add(money(r.fine))});
+ const parts=Object.entries(p).filter(([v,g])=>g.n).map(([v,g])=>g.mix?`${g.n} packages for ${money(cents(g.amt))}`:`${g.n} packages at ${money(+v)} each`);
+ if(smN)parts.push(`extra packages at the same address: ${smN} × ${money(smA/smN)}`);
+ return parts.join(' and ')+(f.size?', minus '+[...f].join(' or ')+' per failed package the client charged back':'')+(s.pend?`. ${s.pend} failed ${s.pend===1?'package is':'packages are'} pending: no fine unless the client charges ${s.pend===1?'it':'them'} back`:'')}
 function openStub(name,w){const s=weekDetail(name,w),paid=!!S.paid[name+'|'+w];
  $('#stubBody').innerHTML=`<div class="stubhd"><b id="stubTitle">D.A. Logistics</b><span class="note">Pay stub</span></div>
  <h3 style="font-size:22px">${esc(name)}</h3><p class="muted" style="margin:2px 0 10px">Week of ${esc(nice(w))} – ${esc(nice(addDays(w,6)))} · ${paid?'<span class="pill ok">Paid'+(s.paidOn?' '+esc(nice(s.paidOn)):'')+'</span>':s.total<0?'Carries into the next week':'Paid by '+esc(nice(addDays(w,11)))}</p>
@@ -1390,7 +1408,7 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
  <div class="card"><h3>Pay history</h3>${wp.length?wp.map(x=>`<div class="prow" style="padding-left:0;padding-right:0"><div><strong>${esc(nice(x.w))} – ${esc(nice(addDays(x.w,6)))}</strong><div class="pmeta"><span class="spill st-${x.st}"><i class="dot"></i>${SNAME[x.st]}</span><span class="note">${x.pk} packages</span>${payNote(x)}</div></div><div class="amt">${money(x.st==='paid'?x.owed:x.bal)}</div><div class="acts"><button type="button" class="btn ghost sm" data-pstub="${esc(n+'|'+x.w)}">Stub</button></div></div>`).join(''):'<p class="muted">No pay yet.</p>'}</div>
  </div>
  <h3 style="font-size:20px;margin:20px 0 8px">Delivery history</h3>
- <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Earned</th><th>Note</th></tr></thead><tbody>${dels.map(x=>{const c=rowCalc(x);return`<tr><td>${esc(niceDay(x.date))}</td><td class="num"><strong>${+x.packages||0}</strong></td><td class="num">${+x.failed||0}</td><td>${esc(x.account||'—')}</td><td class="num">${money(c.pay+c.show)}</td><td>${esc(x.note||'')}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">No deliveries yet.</td></tr>'}</tbody></table></div>`;ui.restore()}
+ <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th class="num">Packages</th><th class="num">Failed</th><th>Account</th><th class="num">Earned</th><th>Note</th></tr></thead><tbody>${dels.map(x=>{const c=rowCalc(x);return`<tr><td>${esc(niceDay(x.date))}</td><td class="num"><strong>${+x.packages||0}</strong>${smTag(x)}</td><td class="num">${+x.failed||0}</td><td>${esc(x.account||'—')}</td><td class="num">${money(c.pay+c.show)}</td><td>${esc(x.note||'')}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">No deliveries yet.</td></tr>'}</tbody></table></div>`;ui.restore()}
 function renderOps(){const day=$('#fDate').value||today(),st=periodStats(day,day),rows=S.deliveries.filter(d=>d.date===day).sort((a,b)=>(+b.packages||0)-(+a.packages||0));
  $('#opsDay').textContent=niceDay(day)===nice(day)?parse(day).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):niceDay(day)+', '+nice(day);
  $('#opsNext').setAttribute('aria-disabled',day>=today());
@@ -1398,7 +1416,7 @@ function renderOps(){const day=$('#fDate').value||today(),st=periodStats(day,day
  $('#opsTiles').innerHTML=[['Packages',st.pk.toLocaleString(),`${st.drvPk} drivers · ${st.ownPk} Konnor`],['Profit',money(st.profit),`on ${money(st.rev)} revenue`],['Drivers out',drv,rows.some(isOwnRow)?'+ Konnor':'—'],['Failed',st.fails,st.fails?money(st.cb)+' chargebacks':'Clean day']].map(([l,v,sub])=>`<div class="pt" style="cursor:default"><span>${esc(l)}</span><b>${esc(String(v))}</b><small>${esc(sub)}</small></div>`).join('');
  $('#opsAccts').innerHTML=Object.entries(acc).sort((a,b)=>b[1]-a[1]).map(([a,p])=>`<span class="achip">${esc(a)} <b>${p}</b></span>`).join('');
  const max=Math.max(1,...rows.map(d=>+d.packages||0));
- $('#opsBoard').innerHTML=rows.length?rows.map(d=>{const c=rowCalc(d),pk=+d.packages||0;return`<div class="orow" data-edit="${esc(d.id)}"><div class="on"><strong>${dlink(d.driver)}</strong><div class="pmeta">${d.account?`<span class="achip">${esc(d.account)}</span>`:'<span class="pill warn">Needs account</span>'}${d.rate!=null&&d.rate!==''?`<span class="pill ok">Client ${money(+d.rate)} each</span>`:''}${d.dRate!=null&&d.dRate!==''?`<span class="pill ok">Driver ${money(+d.dRate)} each</span>`:''}${d.note?`<span class="note">${esc(d.note)}</span>`:''}</div><div class="tdbar"><i style="width:${pk/max*100}%"></i></div></div>
+ $('#opsBoard').innerHTML=rows.length?rows.map(d=>{const c=rowCalc(d),pk=+d.packages||0;return`<div class="orow" data-edit="${esc(d.id)}"><div class="on"><strong>${dlink(d.driver)}</strong><div class="pmeta">${d.account?`<span class="achip">${esc(d.account)}</span>`:'<span class="pill warn">Needs account</span>'}${d.rate!=null&&d.rate!==''?`<span class="pill ok">Client ${money(+d.rate)} each</span>`:''}${d.dRate!=null&&d.dRate!==''?`<span class="pill ok">Driver ${money(+d.dRate)} each</span>`:''}${sameN(d)?`<span class="pill">${sameN(d)} same-address</span>`:''}${d.note?`<span class="note">${esc(d.note)}</span>`:''}</div><div class="tdbar"><i style="width:${pk/max*100}%"></i></div></div>
   <div class="os">${isOwnRow(d)?'<span>Owner route</span>':`<span>Earns <b>${money(c.pay+c.show)}</b></span>`}<span>Profit <b>${money(c.profit-c.show)}</b></span><span>${+d.failed?`<b style="color:var(--bad)">${d.failed} failed</b>${pendN(d)?' · pending':''}`:'0 failed'}</span>${c.show?'<span>+ show-up bonus</span>':''}</div>
   <div class="opk"><b>${pk}</b><small>packages</small></div><button type="button" class="go" aria-label="Edit ${esc(d.driver)}, ${pk} packages">›</button></div>`}).join(''):`<p class="muted" style="margin:8px 0 0">Nothing logged for ${esc(niceDay(day).toLowerCase()===niceDay(day)?niceDay(day):nice(day))} yet. Tap <b>+ Log delivery</b>, paste a list, or repeat the last day.</p>`}
 // Account choices: accounts already used (newest first), then the owners and every working driver. People who left are kept only as typed suggestions.
@@ -1668,14 +1686,14 @@ function renderLog(){renderReports();renderSched();renderOps();const opts=[OWNER
  const allRows=S.deliveries.filter(d=>d.date>=from).sort((x,y)=>y.date.localeCompare(x.date)||x.driver.localeCompare(y.driver)),rows=allRows.filter(d=>!isOwnRow(d));
  renderOwn(allRows.filter(isOwnRow));
  const dayT={};rows.forEach(d=>{const x=dayT[d.date]||(dayT[d.date]={n:0,pk:0,pr:0});x.n++;x.pk+=+d.packages||0;const c=rowCalc(d);x.pr+=c.profit-c.show});let lastD='';
- $('#logTable tbody').innerHTML=(rows.length?'':`<tr><td colspan="9" class="muted">No driver deliveries in this range.</td></tr>`)+rows.map(d=>{const c=rowCalc(d),hd=d.date!==lastD?(lastD=d.date,`<tr class="dayh" data-day="${esc(d.date)}"><td colspan="9"><b>${esc(niceDay(d.date))}</b><span>${dayT[d.date].n} ${dayT[d.date].n===1?'driver':'drivers'} · ${dayT[d.date].pk.toLocaleString()} packages · ${esc(money(dayT[d.date].pr))} profit</span></td></tr>`):'';return hd+`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td>${esc(d.driver)}</td><td class="num"><strong>${+d.packages||0}</strong></td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${isOwnRow(d)?'':money(c.pay+c.show)}</td><td class="num">${money(c.profit-c.show)}</td><td>${d.rate!=null&&d.rate!==''?`<span class="pill ok">Client ${money(+d.rate)} each</span> `:''}${d.dRate!=null&&d.dRate!==''?`<span class="pill ok">Driver ${money(+d.dRate)} each</span> `:''}${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit ${esc(d.driver)}, ${esc(nice(d.date))}">›</button></td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Nothing logged in this range.</td></tr>'}
+ $('#logTable tbody').innerHTML=(rows.length?'':`<tr><td colspan="9" class="muted">No driver deliveries in this range.</td></tr>`)+rows.map(d=>{const c=rowCalc(d),hd=d.date!==lastD?(lastD=d.date,`<tr class="dayh" data-day="${esc(d.date)}"><td colspan="9"><b>${esc(niceDay(d.date))}</b><span>${dayT[d.date].n} ${dayT[d.date].n===1?'driver':'drivers'} · ${dayT[d.date].pk.toLocaleString()} packages · ${esc(money(dayT[d.date].pr))} profit</span></td></tr>`):'';return hd+`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td>${esc(d.driver)}</td><td class="num"><strong>${+d.packages||0}</strong>${smTag(d)}</td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${isOwnRow(d)?'':money(c.pay+c.show)}</td><td class="num">${money(c.profit-c.show)}</td><td>${d.rate!=null&&d.rate!==''?`<span class="pill ok">Client ${money(+d.rate)} each</span> `:''}${d.dRate!=null&&d.dRate!==''?`<span class="pill ok">Driver ${money(+d.dRate)} each</span> `:''}${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit ${esc(d.driver)}, ${esc(nice(d.date))}">›</button></td></tr>`}).join('')||'<tr><td colspan="9" class="muted">Nothing logged in this range.</td></tr>'}
 
 // Konnor's own deliveries, kept apart from the drivers'. Revenue here isn't paid out as driver pay.
 function renderOwn(rows){const t=today(),wk=monday(t),m=t.slice(0,7),all=S.deliveries.filter(isOwnRow);
- const sum=L=>({pk:L.reduce((a,d)=>a+(+d.packages||0),0),days:new Set(L.map(d=>d.date)).size,rev:L.reduce((a,d)=>a+(+d.packages||0)*rateOf(d)-cbN(d)*ratesOn(d.date).chargeback,0)});
+ const sum=L=>({pk:L.reduce((a,d)=>a+(+d.packages||0),0),days:new Set(L.map(d=>d.date)).size,rev:L.reduce((a,d)=>a+revOf(d)-cbN(d)*ratesOn(d.date).chargeback,0)});
  const W=sum(all.filter(d=>d.date>=wk&&d.date<=t)),M=sum(all.filter(d=>d.date.slice(0,7)===m)),A=sum(all);
  $('#ownTiles').innerHTML=[['This week',W],['This month',M],['All time',A]].map(([l,v])=>`<div class="pt" style="cursor:default"><span>${l}</span><b>${v.pk.toLocaleString()}</b><small>${v.days} ${v.days===1?'day':'days'} · ${money(v.rev)}</small></div>`).join('');
- $('#ownTable tbody').innerHTML=rows.length?rows.map(d=>`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td><span class="pill ok">Konnor</span></td><td class="num"><strong>${+d.packages||0}</strong></td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${money((+d.packages||0)*rateOf(d)-cbN(d)*ratesOn(d.date).chargeback)}</td><td>${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit (date, packages or who)">›</button></td></tr>`).join(''):'<tr><td colspan="8" class="muted">None in this range.</td></tr>'}
+ $('#ownTable tbody').innerHTML=rows.length?rows.map(d=>`<tr data-edit="${esc(d.id)}"><td>${esc(niceDay(d.date))}</td><td><span class="pill ok">Konnor</span></td><td class="num"><strong>${+d.packages||0}</strong>${smTag(d)}</td><td class="num">${+d.failed||0}</td><td>${d.account?esc(d.account):'<span class="pill warn">Needs account</span>'}</td><td class="num">${money(revOf(d)-cbN(d)*ratesOn(d.date).chargeback)}</td><td>${esc(d.note||'')}</td><td class="goc"><button type="button" class="go" aria-label="Edit (date, packages or who)">›</button></td></tr>`).join(''):'<tr><td colspan="8" class="muted">None in this range.</td></tr>'}
 // Letting a driver go (can be undone) and deleting one for good. Owner only.
 let fireSure={};
 function fireBox(d){const gone=d.status==='Inactive'||d.status==='Blacklisted',hasMoney=S.deliveries.some(x=>x.driver===d.name)||S.extras.some(x=>x.driver===d.name),signed=S.contracts.some(c=>c.driverId===d.id&&c.status==='signed');
@@ -1852,9 +1870,11 @@ const portalUrl=k=>new URL('driver.html?k='+k,location.href).href;
 const daysTo=x=>/^\d{4}-\d\d-\d\d$/.test(x||'')?Math.round((parse(x)-parse(today()))/864e5):null;
 const upsOf=(d,k)=>S.uploads.filter(u=>u.driverId===d.id&&(!k||u.kind===k)).sort((a,b)=>(b.at||0)-(a.at||0));
 const UPN={license:'Driver\'s license',plate:'License plate',insurance:'Car insurance',declaration:'Exhibit A declaration',other:'Other document'};
+// Same-address packages on the driver's page: nothing (merged into package pay) unless Konnor turns on sameShowDrivers.
+function drvSame(d){if(!R().sameShowDrivers)return{};const n=sameN(d),sd=ratesOn(d.date).sameDriverRate;return n&&sd!=null?{sm:n,smr:sd,smAmt:cents(n*sd)}:{}}
 function portalJson(d){const L=ledger().filter(x=>x.n===d.name),dl=S.deliveries.filter(x=>x.driver===d.name);
  const weeks=L.map(x=>{const s=weekDetail(d.name,x.w),st=x.st||'pending';return{w:x.w,end:addDays(x.w,6),st,pk:+s.pk||0,f:+s.f||0,total:cents(st==='paid'?x.owed:(x.bal!=null?x.bal:s.total)),
-  rows:s.rows.map(r=>({date:r.d.date,pk:+r.d.packages||0,f:+r.d.failed||0,pd:pendN(r.d),pay:cents(+r.pay||0)})),lines:s.lines.map(l=>({label:String(l[0]),amount:cents(+l[1]||0)})),payday:st!=='paid'&&st!=='carried'?paydayOf(x):'',paidOn:x.paidOn||''}});
+  rows:s.rows.map(r=>({date:r.d.date,pk:+r.d.packages||0,f:+r.d.failed||0,pd:pendN(r.d),pay:cents(+r.pay||0),...drvSame(r.d)})),lines:s.lines.map(l=>({label:String(l[0]),amount:cents(+l[1]||0)})),payday:st!=='paid'&&st!=='carried'?paydayOf(x):'',paidOn:x.paidOn||''}});
  const unpaid=L.filter(x=>x.st!=='paid'&&x.st!=='carried'&&x.owed>0),paid=L.filter(x=>x.st==='paid'&&x.owed>0);
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
@@ -2018,15 +2038,16 @@ let invShow='unpaid',invEdit='';
 function invList(){const R={};S.deliveries.filter(d=>d.account).forEach(d=>{const w=monday(d.date),k=d.account+'|'+w,x=R[k]||(R[k]={account:d.account,w,days:{},pk:0,f:0,gross:0,cb:0,pend:0,fails:[]});
   const pk=+d.packages||0,f=+d.failed||0,rate=rateOf(d),r=ratesOn(d.date),n=cbN(d),cb=n*r.chargeback,day=x.days[d.date]||(x.days[d.date]={date:d.date,pk:0,f:0,cbn:0,amt:0,cb:0,pend:0,rates:[]});
   if(f)x.fails.push({id:d.id,date:d.date,driver:d.driver,f,n,cbr:r.chargeback,fine:r.fine,own:isOwnRow(d)});
-  day.pk+=pk;day.f+=f;day.cbn+=n;day.pend+=pendN(d);day.amt+=pk*rate;day.cb+=cb;if(!day.rates.includes(rate))day.rates.push(rate);x.pk+=pk;x.f+=f;x.pend+=pendN(d);x.gross+=pk*rate;x.cb+=cb});
+  const sc=r.sameClientRate,sm=sc!=null?sameN(d):0,amt=revOf(d);day.sm=(day.sm||0)+sm;day.smAmt=(day.smAmt||0)+sm*(sc||0);if(sm)day.smRate=sc;
+  day.pk+=pk;day.f+=f;day.cbn+=n;day.pend+=pendN(d);day.amt+=amt;day.cb+=cb;if(pk>sm&&!day.rates.includes(rate))day.rates.push(rate);x.pk+=pk;x.f+=f;x.pend+=pendN(d);x.gross+=amt;x.cb+=cb});
  const t=today();return Object.values(R).map(x=>{const id=invPath(x.account,x.w).split('/')[1],doc=S.invoices.find(i=>i.id===id),total=cents(x.gross-x.cb),end=addDays(x.w,6),due=addDays(end,S.invDays);
   const st=doc&&doc.paid?'paid':t<=end?'open':t>due?'overdue':'due';return{...x,id,doc,total,gross:cents(x.gross),cb:cents(x.cb),end,due,st,days:Object.values(x.days).sort((a,b)=>a.date.localeCompare(b.date))}}).sort((a,b)=>b.w.localeCompare(a.w)||a.account.localeCompare(b.account))}
 const INVN={open:'This week',due:'Due',overdue:'Overdue',paid:'Paid'};
 function invText(x){return['D.A. Logistics LLC · Phoenix, AZ','Invoice '+x.id.replace(/_7C/,' ').replace(/_20/g,' '),'Account: '+x.account,'Week: '+nice(x.w)+' – '+nice(x.end)+', '+x.w.slice(0,4),'',
- ...x.days.map(d=>`${nice(d.date)}: ${d.pk} packages × ${d.rates.map(r=>money(r)).join('/')} = ${money(d.amt)}${d.cb?` (chargebacks −${money(d.cb)})`:''}${d.pend?` (${d.pend} failed, pending)`:''}`),'',`Packages: ${x.pk.toLocaleString()} = ${money(x.gross)}`,...(x.cb?[`Chargebacks: ${x.fails.reduce((a,q)=>a+q.n,0)} failed = −${money(x.cb)}`]:[]),...(x.pend?[`${x.pend} failed ${x.pend===1?'package':'packages'} pending`]:[]),`Total due: ${money(x.total)}`,'Due by '+nice(x.due)].join('\n')}
+ ...x.days.map(d=>`${nice(d.date)}: ${d.pk-(d.sm||0)} packages × ${d.rates.map(r=>money(r)).join('/')||money(0)} = ${money(d.amt-(d.smAmt||0))}${d.sm?`; same-address packages: ${d.sm} × ${money(d.smRate)} = ${money(d.smAmt)}`:''}${d.cb?` (chargebacks −${money(d.cb)})`:''}${d.pend?` (${d.pend} failed, pending)`:''}`),'',`Packages: ${x.pk.toLocaleString()} = ${money(x.gross)}`,...(x.cb?[`Chargebacks: ${x.fails.reduce((a,q)=>a+q.n,0)} failed = −${money(x.cb)}`]:[]),...(x.pend?[`${x.pend} failed ${x.pend===1?'package':'packages'} pending`]:[]),`Total due: ${money(x.total)}`,'Due by '+nice(x.due)].join('\n')}
 function openInv(id){const x=invList().find(i=>i.id===id);if(!x)return;
  openSheet(`<div class="stubhd"><b id="stubTitle">Invoice · ${esc(x.account)}</b><span class="note">${esc(nice(x.w))} – ${esc(nice(x.end))}</span></div><p class="note" style="margin:0 0 8px">D.A. Logistics LLC · Phoenix, AZ · due ${esc(nice(x.due))}</p>
- <table><thead><tr><th>Day</th><th class="num">Packages</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${x.days.map(d=>`<tr><td>${esc(nice(d.date))}</td><td class="num">${d.pk}</td><td class="num">${d.rates.map(r=>money(r)).join('/')}</td><td class="num">${money(d.amt)}</td></tr>${d.cb?`<tr><td colspan="3" class="note">Chargebacks: ${d.cbn} failed</td><td class="num">−${money(d.cb)}</td></tr>`:''}${d.pend?`<tr><td colspan="4" class="note">${d.pend} failed, pending</td></tr>`:''}`).join('')}</tbody>
+ <table><thead><tr><th>Day</th><th class="num">Packages</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>${x.days.map(d=>`<tr><td>${esc(nice(d.date))}</td><td class="num">${d.pk-(d.sm||0)}</td><td class="num">${d.rates.map(r=>money(r)).join('/')}</td><td class="num">${money(d.amt-(d.smAmt||0))}</td></tr>${d.sm?`<tr data-invsame><td class="note">Same-address packages</td><td class="num">${d.sm}</td><td class="num">${money(d.smRate)}</td><td class="num">${money(d.smAmt)}</td></tr>`:''}${d.cb?`<tr><td colspan="3" class="note">Chargebacks: ${d.cbn} failed</td><td class="num">−${money(d.cb)}</td></tr>`:''}${d.pend?`<tr><td colspan="4" class="note">${d.pend} failed, pending</td></tr>`:''}`).join('')}</tbody>
  <tfoot><tr><td><b>Total due</b></td><td class="num">${x.pk.toLocaleString()}</td><td></td><td class="num"><b>${money(x.total)}</b></td></tr></tfoot></table>
  ${x.doc&&x.doc.paid?`<p class="note" style="margin:10px 0 0">Paid ${esc(nice(x.doc.paidOn))}: ${money(+x.doc.received||0)}</p>`:''}`,invText(x))}
 function renderInv(){const el=$('#invCard');if(!el)return;const L=invList(),m=today().slice(0,7);
@@ -2125,8 +2146,8 @@ function renderBulk(){const box=$('#bulk');if(!bulk.length){$('#bRows').innerHTM
  const names=[OWNERS,...S.drivers.filter(working).map(d=>d.name)];
  $('#bRows').innerHTML=`<p class="note" style="margin:10px 0 4px">For ${esc(niceDay($('#fDate').value))}. Check the names and counts, then save.</p>
  <label style="margin-bottom:6px">Account for all<input id="bAcct" list="accts" placeholder="Leave blank to set each one" value="${esc(box.dataset.acct||'')}"></label>
- <div class="brow note" style="border:0"><span>Driver</span><span>Packages</span><span>Failed</span><span></span></div>
- ${bulk.map((b,i)=>`<div class="brow ${b.driver?'':'bad'}"><select data-bi="${i}" data-bk="driver"><option value="">${esc(b.hint||'Choose driver')}</option>${names.map(n=>`<option ${n===b.driver?'selected':''}>${esc(n)}</option>`).join('')}</select><input type="number" inputmode="numeric" min="0" data-bi="${i}" data-bk="packages" value="${esc(b.packages)}" placeholder="0"><input type="number" inputmode="numeric" min="0" data-bi="${i}" data-bk="failed" value="${esc(b.failed)}"><button type="button" class="x" data-bx="${i}" aria-label="Remove">×</button></div>${b.prevAcct!==undefined?`<div class="note" style="margin:-2px 0 4px">Account: ${esc(b.account||'none')}</div>`:''}`).join('')}
+ <div class="brow note" style="border:0"><span>Driver</span><span>Packages</span><span>Failed</span><span>Same addr.</span><span></span></div>
+ ${bulk.map((b,i)=>`<div class="brow ${b.driver?'':'bad'}"><select data-bi="${i}" data-bk="driver"><option value="">${esc(b.hint||'Choose driver')}</option>${names.map(n=>`<option ${n===b.driver?'selected':''}>${esc(n)}</option>`).join('')}</select><input type="number" inputmode="numeric" min="0" data-bi="${i}" data-bk="packages" value="${esc(b.packages)}" placeholder="0"><input type="number" inputmode="numeric" min="0" data-bi="${i}" data-bk="failed" value="${esc(b.failed)}"><input type="number" inputmode="numeric" min="0" step="1" data-bi="${i}" data-bk="same" value="${esc(b.same??0)}" aria-label="Same-address packages"><button type="button" class="x" data-bx="${i}" aria-label="Remove">×</button></div>${b.prevAcct!==undefined?`<div class="note" style="margin:-2px 0 4px">Account: ${esc(b.account||'none')}</div>`:''}`).join('')}
  <div class="row" style="margin-top:10px"><button type="button" class="btn big" id="bSave">Save ${bulk.length} ${bulk.length===1?'delivery':'deliveries'}</button><button type="button" class="btn ghost" id="bCancel">Cancel</button></div>`}
 function renderDrivers(){renderPayday();renderBoard();renderHiring();$('#wkLbl').textContent=nice(wk)+' – '+nice(addDays(wk,6));
  const rows=ledger().filter(x=>x.w===wk);
@@ -2172,7 +2193,7 @@ function renderTeam(){renderBackup();renderRecruiters();
 function renderAccounts(){const t=today(),m=t.slice(0,7),lm=(()=>{const d=parse(m+'-01');d.setMonth(d.getMonth()-1);return ymd(d).slice(0,7)})(),w=monday(t);
  document.querySelectorAll('#aFilter .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===aRange));
  const inR=d=>aRange==='all'||(aRange==='week'?d.date>=w:aRange==='month'?d.date.slice(0,7)===m:d.date.slice(0,7)===lm);
- const A={};S.deliveries.filter(inR).forEach(d=>{const k=d.account||'No account';const a=A[k]||(A[k]={pk:0,f:0,rev:0,pr:0,who:{}});const pk=+d.packages||0,f=+d.failed||0,c=rowCalc(d);a.pk+=pk;a.f+=f;a.rev+=pk*rateOf(d)-cbN(d)*ratesOn(d.date).chargeback;a.pr+=c.profit-c.show;a.who[d.driver]=(a.who[d.driver]||0)+pk});
+ const A={};S.deliveries.filter(inR).forEach(d=>{const k=d.account||'No account';const a=A[k]||(A[k]={pk:0,f:0,rev:0,pr:0,who:{}});const pk=+d.packages||0,f=+d.failed||0,c=rowCalc(d);a.pk+=pk;a.f+=f;a.rev+=revOf(d)-cbN(d)*ratesOn(d.date).chargeback;a.pr+=c.profit-c.show;a.who[d.driver]=(a.who[d.driver]||0)+pk});
  const rows=Object.entries(A).sort((a,b)=>b[1].pk-a[1].pk);const T=rows.reduce((t,[,a])=>({pk:t.pk+a.pk,f:t.f+a.f,rev:t.rev+a.rev,pr:t.pr+a.pr}),{pk:0,f:0,rev:0,pr:0});
  $('#acTable tbody').innerHTML=rows.length?rows.map(([k,a])=>`<tr><td><strong>${esc(k)}</strong></td><td><div class="share"><div class="tdbar" style="margin:0;flex:1"><i style="width:${T.pk?a.pk/T.pk*100:0}%"></i></div><span>${T.pk?Math.round(a.pk/T.pk*100):0}%</span></div></td><td class="num">${a.pk.toLocaleString()}</td><td class="num">${money(a.rev)}</td><td class="num"><strong>${money(a.pr)}</strong></td><td class="num">${a.pk?money(a.pr/a.pk):'—'}</td><td class="num">${a.f}</td><td class="note">${Object.entries(a.who).sort((x,y)=>y[1]-x[1]).map(([n,p])=>esc(n)+' '+p).join(', ')}</td></tr>`).join('')+`<tr><td><strong>Total</strong></td><td></td><td class="num"><strong>${T.pk.toLocaleString()}</strong></td><td class="num"><strong>${money(T.rev)}</strong></td><td class="num"><strong>${money(T.pr)}</strong></td><td class="num">${T.pk?money(T.pr/T.pk):'—'}</td><td class="num">${T.f}</td><td></td></tr>`:'<tr><td colspan="8" class="muted">No deliveries in this period.</td></tr>'}
 let sim=null;
@@ -2222,17 +2243,22 @@ function renderAnalytics(){document.querySelectorAll('#anSel button').forEach(b=
 function renderMoney(){const st=monthStats();renderTax();renderInv();renderAccounts();renderAnalytics();renderSim();
  $('#payouts').innerHTML=[["Profit this month",money(st.profit)],["Konnor's profit (100%)",money(st.kp)],...(st.hr?[["Hourly team pay",money(st.hr)]]:[])].map(x=>`<div class="kpi"><span>${esc(x[0])}</span><b>${esc(x[1])}</b></div>`).join('');
  $('#exTable tbody').innerHTML=[...S.expenses].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(nice(x.date))}</td><td>${esc(x.category||'')}</td><td class="num">${money(+x.amount||0)}</td><td>${esc(x.paidTo||'')}</td><td>${esc(x.note||'')}</td><td>${S.owner?`<button class="btn ghost sm" data-delex="${esc(x.id)}">Delete</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">No business expenses yet.</td></tr>';
- const F=[['clientRate','Client pays per package ($)'],['driverRate','Driver rate per package ($)'],['fine','Driver fine per failed package ($)'],['chargeback','Client chargeback per failed package ($)'],['goal','Monthly profit goal ($)'],['partnerGoal','Konnor\'s monthly goal ($)'],['showUp','Show-up bonus ($)'],['showUpMin','Packages needed for show-up bonus'],['cleanBonus','Clean-week bonus ($)'],['weekMin','Packages needed for clean-week bonus']];
+ const F=[['clientRate','Client pays per package ($)'],['driverRate','Driver rate per package ($)'],['fine','Driver fine per failed package ($)'],['chargeback','Client chargeback per failed package ($)'],['sameClientRate','Same-address packages: client pays ($)'],['sameDriverRate','Same-address packages: driver pay ($)'],['goal','Monthly profit goal ($)'],['partnerGoal','Konnor\'s monthly goal ($)'],['showUp','Show-up bonus ($)'],['showUpMin','Packages needed for show-up bonus'],['cleanBonus','Clean-week bonus ($)'],['weekMin','Packages needed for clean-week bonus']];
  const form=$('#rForm');if(!document.activeElement?.closest('#rForm')&&!form.dataset.dirty){const from=S.owner?rateStart():today(),r=ratesOn(from),dis=S.owner?'':'disabled';
   const fld=(l,at,v,k,ph)=>`<label>${esc(l)}<input type="number" min="0" step="${/[mM]in$/.test(k)?1:.01}" ${at} data-k="${k}" data-l="${esc(l)}" data-was="${esc(v)}" value="${esc(v)}" ${ph?'placeholder="Not set"':'required'} ${dis}></label>`;
-  form.innerHTML=(S.owner?`<label class="full">New rates start on<input type="date" id="rFrom" min="${from}" value="${from}" required></label>`:'')+F.map(([k,l])=>fld(l,`data-rate="${k}"`,r[k],k)).join('')
+  form.innerHTML=(S.owner?`<label class="full">New rates start on<input type="date" id="rFrom" min="${from}" value="${from}" required></label>`:'')+F.map(([k,l])=>fld(l,`data-rate="${k}"`,r[k]??'',k,r[k]==null)).join('')
    +r.tiers.map((t,i)=>fld(`Weekly volume level ${i+1}: packages`,`data-tier="${i}|min"`,t.min,'tierMin')+fld(`Weekly volume level ${i+1}: bonus ($)`,`data-tier="${i}|bonus"`,t.bonus,'tierBonus')).join('')
    +S.team.filter(t=>!/owner/i.test(t.role||'')).map(t=>{const v=hrRate(t.name,from)||'';return fld(t.name+'\'s hourly rate ($)',`data-hr="${esc(t.name)}"`,v,'hourly',v==='')}).join('')+(S.owner?'<p class="full note" id="rErr" role="alert" style="margin:0;color:var(--bad)" hidden></p><button class="btn">Save rates</button>':'')}
- const hist=rateHistory();
+ renderSameSw();const hist=rateHistory();
  $('#rNote').textContent=(S.owner?'A new rate applies from its start date. Earlier deliveries, pay and profit keep the rates they had. Weekly bonus changes begin with the first full week after the start date. If today already has entries, new rates start the next day.':'Only Konnor can change rates and money items.')+(hist?' '+hist:'')}
 
 // History is kept as written; names of the former partner are shown as "former partner".
 const hMask=v=>v==null?v:String(v).replace(/Konnor & Bryan/g,'Konnor').replace(/bryandalogistics@gmail\.com/gi,'former partner').replace(/Bryan( Corredor)?/g,'former partner');
+// Owner switch: whether drivers see same-address packages on their page and pay statements (off = merged into package pay, no wording).
+function renderSameSw(){const el=$('#rSame');if(!el)return;const on=!!R().sameShowDrivers;
+ el.innerHTML=`<label class="chk"><input type="checkbox" id="rSameShow" ${on?'checked':''} ${S.owner?'':'disabled'}>Show same-address packages to drivers</label><p class="note" style="margin:4px 0 0">${on?'Drivers see a line like Extra packages at the same address: 6 × '+money(ratesOn(today()).sameDriverRate??0)+'.':'Off: drivers see one package-pay amount; their totals are the same either way.'}</p>`}
+document.addEventListener('change',async e=>{if(e.target.id!=='rSameShow'||!S.owner)return;const on=e.target.checked,was=!!R().sameShowDrivers;if(on===was)return;
+ if(await save('settings/rates',{...R(),sameShowDrivers:on},[['Same-address packages on driver pages',was?'Shown':'Hidden',on?'Shown':'Hidden']])){toast(on?'Drivers now see same-address packages':'Same-address packages hidden from drivers');syncPortals(true)}else e.target.checked=was;renderSameSw()});
 function renderHistory(){if(!S.owner)return;
  document.querySelectorAll('#hFilter .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h===hFilter));
  const list=S.history.filter(h=>hFilter==='all'||(hFilter==='others'?h.by!==myId:MONEY.includes(h.col))).sort((a,b)=>b.at-a.at).slice(0,150);
@@ -2304,7 +2330,7 @@ window.DA={watch:(c,cb,er)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id
  save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),
  // Partial writes (merge) and raw set/delete for add-ons. Use merge for intake/<date> — set would replace the whole day.
  merge:(p,v)=>db.doc(p).merge(v),setDoc:(p,v)=>db.doc(p).set(v),delDoc:p=>db.doc(p).delete(),undPutBack:(...a)=>undPutBack(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
- today,addDays,parse,nice,money,esc,ratesOn,periodStats,ledger,paydayOf,weekDetail,payPack,lockPay,unlockPay,canPay,confirmPay,rowCalc,scoreOf,noShows,trialStats,working,isBL,blLast,schRec,smsHref,dlink,portalUrl,OWNERS,isOwnRow,PHX,R:()=>R(),section:(id,o)=>daSection(id,o),syncPortals:n=>syncPortals(n),shrinkImg:f=>shrinkImg(f)};
+ today,addDays,parse,nice,money,esc,ratesOn,periodStats,ledger,paydayOf,weekDetail,payPack,lockPay,unlockPay,canPay,confirmPay,rowCalc,scoreOf,noShows,trialStats,working,isBL,blLast,schRec,smsHref,dlink,portalUrl,OWNERS,isOwnRow,revOf,drvBase,sameN,sameShow:()=>!!R().sameShowDrivers,invList:()=>invList(),PHX,R:()=>R(),section:(id,o)=>daSection(id,o),syncPortals:n=>syncPortals(n),shrinkImg:f=>shrinkImg(f)};
 
 let profId=null,payDone=null;
 let profFrom='',pgFrom='home',routed=false;
@@ -2399,7 +2425,7 @@ addEventListener('click',e=>{if(e.target.closest?.('[data-day],#opsPrev,#opsNext
 addEventListener('change',e=>{if(e.target.id)delete oldDay['#'+e.target.id]},true);
 ['click','change','focusout'].forEach(e=>addEventListener(e,()=>{if(needRefresh||Object.keys(oldDay).length)setTimeout(checkNewDay,0)}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNewDay()});addEventListener('pageshow',checkNewDay);setInterval(checkNewDay,15000);
-function resetLog(){editId=null;acctMore=drvMore=false;$('#fCancel').hidden=$('#fDel').hidden=true;$('#fSave').textContent='Save delivery';$('#logTitle').textContent='Log a delivery';$('#fPk').value='';$('#fFail').value=0;$('#fNote').value='';$('#fRate').value='';$('#fDRate').value='';$('#fAcct').value='';$('#fOn').checked=false;$('#fFull').checked=false}
+function resetLog(){editId=null;acctMore=drvMore=false;$('#fCancel').hidden=$('#fDel').hidden=true;$('#fSave').textContent='Save delivery';$('#logTitle').textContent='Log a delivery';$('#fPk').value='';$('#fFail').value=0;$('#fSame').value=0;$('#fNote').value='';$('#fRate').value='';$('#fDRate').value='';$('#fAcct').value='';$('#fOn').checked=false;$('#fFull').checked=false}
 $('#drvChips').addEventListener('click',e=>{if(e.target.closest('[data-more]')){drvMore=true;renderLog();return}const b=e.target.closest('[data-drv]');if(!b)return;$('#fDriver').value=b.dataset.drv;document.querySelectorAll('#drvChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderAccts();whoSync();$('#fPk').focus()});
 $('#acctChips').addEventListener('click',e=>{if(e.target.closest('[data-more]')){acctMore=true;renderAccts();return}const b=e.target.closest('[data-acct]');if(!b)return;$('#fAcct').value=b.dataset.acct;document.querySelectorAll('#acctChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b))});
 $('#fAcct').addEventListener('input',()=>document.querySelectorAll('#acctChips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.acct===$('#fAcct').value.trim())));
@@ -2408,6 +2434,7 @@ $('#fDate').addEventListener('change',renderLog);
 $('#rangeChips').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;range=b.dataset.r;document.querySelectorAll('#rangeChips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderLog()});
 $('#logForm').addEventListener('submit',async e=>{e.preventDefault();if($('#fRate').value!==''&&rateErr('special',$('#fRate').value)){toast('Client rate '+rateErr('special',$('#fRate').value));return}const id=editId||uid(),was=editId,own=$('#fDriver').value===OWNERS;
  const d={id,date:$('#fDate').value,driver:$('#fDriver').value,packages:+$('#fPk').value||0,failed:+$('#fFail').value||0,account:sameAcct($('#fAcct').value.trim()),note:$('#fNote').value.trim(),onTime:$('#fOn').checked,fullRoute:$('#fFull').checked,...($('#fRate').value!==''?{rate:+$('#fRate').value}:{}),...($('#fDRate').value!==''?{dRate:+$('#fDRate').value}:{})};
+ {const raw=String($('#fSame').value??'').trim(),n=raw===''?0:Number(raw);if(!Number.isInteger(n)||n<0||n>d.packages){toast(`Same-address packages must be a whole number from 0 to ${d.packages}`);$('#fSame').focus();return}d.same=n}
  if(await save('deliveries/'+id,d)){if(!was)fly('+'+d.packages,['#opsTiles .pt','#nav a[href="#log"]']);resetLog();if(was)$('#logPanel').open=false;toast((was?'Updated ':'Saved ')+d.packages+' packages for '+d.driver+(S.paid[d.driver+'|'+monday(d.date)]?'. That week is already paid, so any difference goes on the next check.':''));renderLog()}});
 $('#fCancel').addEventListener('click',()=>{resetLog();$('#logPanel').open=false;renderLog()});
 $('#fDel').addEventListener('click',async()=>{const b=$('#fDel'),id=editId,d=S.deliveries.find(x=>x.id===id);b.disabled=true;const ok=!d||await delUndo('deliveries',d,'Deleted '+d.packages+' packages for '+d.driver);b.disabled=false;if(ok&&editId===id){resetLog();$('#logPanel').open=false;renderLog()}});
@@ -2421,22 +2448,23 @@ $('#bRead').addEventListener('click',()=>{const r=parseBulk($('#bText').value);i
 $('#bCrew').addEventListener('click',()=>{const fd=$('#fDate').value,crew=S.schedule.filter(x=>x.date===fd&&x.reply==='yes').map(x=>S.drivers.find(d=>d.id===x.driverId)).filter(Boolean).filter(d=>!S.deliveries.some(y=>y.date===fd&&y.driver===d.name));
  if(!crew.length){toast(S.schedule.some(x=>x.date===fd&&x.reply==='yes')?'Everyone who said Yes is already logged':'Nobody has said Yes for '+nice(fd)+' yet');return}
  const lastAcct=n=>([...S.deliveries].filter(y=>y.driver===n&&y.account).sort((a,b)=>b.date.localeCompare(a.date))[0]||{}).account||'';
- bulk=crew.map(d=>({driver:d.name,packages:'',failed:0,account:lastAcct(d.name),prevAcct:lastAcct(d.name)}));
+ bulk=crew.map(d=>({driver:d.name,packages:'',failed:0,same:0,account:lastAcct(d.name),prevAcct:lastAcct(d.name)}));
  $('#bulk').hidden=false;$('#bPaste').hidden=true;$('#bulk').dataset.acct='';renderBulk();toast(crew.length+(crew.length===1?' driver':' drivers')+' said Yes for '+nice(fd)+'. Fill in the counts.');$('#bRows input[data-bk=packages]')?.focus()});
 $('#bRepeat').addEventListener('click',()=>{const fd=$('#fDate').value;const prev=[...new Set(S.deliveries.map(d=>d.date).filter(d=>d<fd))].sort().pop();
  if(!prev){toast('No earlier day to repeat');return}
- bulk=S.deliveries.filter(d=>d.date===prev).map(d=>({driver:d.driver,packages:'',failed:0,account:d.account||'',prevAcct:d.account||''}));
+ bulk=S.deliveries.filter(d=>d.date===prev).map(d=>({driver:d.driver,packages:'',failed:0,same:0,account:d.account||'',prevAcct:d.account||''}));
  $('#bulk').hidden=false;$('#bPaste').hidden=true;$('#bulk').dataset.acct='';renderBulk();toast('Copied '+nice(prev)+'. Fill in today\'s counts.');$('#bRows input[data-bk=packages]')?.focus()});
 $('#bRows').addEventListener('input',e=>{const t=e.target;if(t.id==='bAcct'){$('#bulk').dataset.acct=t.value;return}if(t.dataset.bi==null)return;const b=bulk[+t.dataset.bi];b[t.dataset.bk]=t.dataset.bk==='driver'?t.value:(t.value===''?'':+t.value);if(t.dataset.bk==='driver')t.closest('.brow').classList.toggle('bad',!t.value)});
 $('#bRows').addEventListener('click',async e=>{if(e.target.closest('[data-bx]')){bulk.splice(+e.target.closest('[data-bx]').dataset.bx,1);renderBulk();return}
  if(e.target.id==='bCancel'){bulk=[];$('#bulk').hidden=true;$('#bText').value='';renderBulk();return}
- if(e.target.id==='bSave'){const bad=bulk.findIndex(b=>!b.driver||b.packages===''||isNaN(b.packages));if(bad>=0){status('Row '+(bad+1)+' needs a driver and a package count.',true);return}status('');
+ if(e.target.id==='bSave'){const bad=bulk.findIndex(b=>!b.driver||b.packages===''||isNaN(b.packages));if(bad>=0){status('Row '+(bad+1)+' needs a driver and a package count.',true);return}
+  const bs=bulk.findIndex(b=>{const n=b.same===''||b.same==null?0:+b.same;return!Number.isInteger(n)||n<0||n>+b.packages});if(bs>=0){status('Row '+(bs+1)+': same-address packages must be a whole number from 0 to its package count.',true);return}status('');
   const all=sameAcct($('#bulk').dataset.acct?.trim()),date=$('#fDate').value;e.target.disabled=true;let n=0,pk=0;
-  for(const b of bulk){const id=uid();if(await save('deliveries/'+id,{id,date,driver:b.driver,packages:+b.packages,failed:+b.failed||0,account:all||b.account||'',note:'',onTime:false,fullRoute:false})){n++;pk+=+b.packages}}
+  for(const b of bulk){const id=uid();if(await save('deliveries/'+id,{id,date,driver:b.driver,packages:+b.packages,failed:+b.failed||0,same:+b.same||0,account:all||b.account||'',note:'',onTime:false,fullRoute:false})){n++;pk+=+b.packages}}
   if(n)fly('+'+pk,['#opsTiles .pt','#nav a[href="#log"]']);toast('Saved '+n+' deliveries, '+pk+' packages');bulk=[];$('#bulk').hidden=true;$('#bText').value='';renderLog()}});
 // Tapping anywhere on a delivery opens it for editing, except its links. Delete is inside the edit form.
 const logClick=e=>{if(e.target.closest('a'))return;const ed=e.target.closest('[data-edit]');
- if(ed){const d=S.deliveries.find(x=>x.id===ed.dataset.edit);if(!d)return;editId=d.id;$('#fDate').value=d.date;$('#fDriver').innerHTML+=`<option>${esc(d.driver)}</option>`;$('#fDriver').value=d.driver;$('#fPk').value=d.packages;$('#fFail').value=d.failed||0;$('#fAcct').value=d.account||'';$('#fNote').value=d.note||'';$('#fRate').value=d.rate??'';$('#fDRate').value=d.dRate??'';$('#fOn').checked=!!d.onTime;$('#fFull').checked=!!d.fullRoute;$('#logPanel').open=true;$('#fSave').textContent='Save changes';$('#logTitle').textContent='Edit delivery';$('#fCancel').hidden=$('#fDel').hidden=false;renderLog();$('#logTitle').scrollIntoView({behavior:'smooth'})}};
+ if(ed){const d=S.deliveries.find(x=>x.id===ed.dataset.edit);if(!d)return;editId=d.id;$('#fDate').value=d.date;$('#fDriver').innerHTML+=`<option>${esc(d.driver)}</option>`;$('#fDriver').value=d.driver;$('#fPk').value=d.packages;$('#fFail').value=d.failed||0;$('#fSame').value=d.same||0;$('#fAcct').value=d.account||'';$('#fNote').value=d.note||'';$('#fRate').value=d.rate??'';$('#fDRate').value=d.dRate??'';$('#fOn').checked=!!d.onTime;$('#fFull').checked=!!d.fullRoute;$('#logPanel').open=true;$('#fSave').textContent='Save changes';$('#logTitle').textContent='Edit delivery';$('#fCancel').hidden=$('#fDel').hidden=false;renderLog();$('#logTitle').scrollIntoView({behavior:'smooth'})}};
 function logFilter(){const q=($('#logQ').value||'').trim().toLowerCase();const trs=[...document.querySelectorAll('#logTable tbody tr')];let hd=null,any=false;
  const fin=()=>{if(hd)hd.hidden=!any};trs.forEach(tr=>{if(tr.classList.contains('dayh')){fin();hd=tr;any=false;return}const show=!q||tr.textContent.toLowerCase().includes(q);tr.hidden=!show;if(show)any=true});fin()}
 $('#logQ').addEventListener('input',logFilter);window.afterLog=logFilter;
@@ -2581,7 +2609,7 @@ $('#alerts').addEventListener('click',e=>{if(e.target.id==='alerts'){$('#alerts'
 const paidPath=k=>'paid/'+encodeURIComponent(k).replace(/%/g,'_');
 // Locks one week: the amount paid plus everything that produced it. Earlier weeks below $0 that it settles are closed first.
 function payPack(n,w){const x=payRow(n,w);if(!canPay(x))return null;const s=weekDetail(n,w);
- return{n,w,owed:x.owed,closes:x.closes||[],calc:{earned:x.live,carried:x.adj,pk:x.pk,failed:s.f,pay:cents(x.pay),bonus:cents(x.bonus),rates:stubRates(s),rows:s.rows.map(r=>({date:r.d.date,packages:+r.d.packages||0,failed:+r.d.failed||0,account:r.d.account||'',pay:cents(r.pay)})),lines:s.lines.map(l=>({label:l[0],amount:cents(l[1])}))}}}
+ return{n,w,owed:x.owed,closes:x.closes||[],calc:{earned:x.live,carried:x.adj,pk:x.pk,failed:s.f,pay:cents(x.pay),bonus:cents(x.bonus),rates:stubRates(s),rows:s.rows.map(r=>({date:r.d.date,packages:+r.d.packages||0,failed:+r.d.failed||0,account:r.d.account||'',pay:cents(r.pay),...(sameN(r.d)?{same:sameN(r.d)}:{})})),lines:s.lines.map(l=>({label:l[0],amount:cents(l[1])}))}}}
 const paidDocOf=(n,w)=>S.paidDocs.find(d=>d.driver===n&&d.week===w);
 async function lockPay(p){if(S.paid[p.n+'|'+p.w]){toast(p.n+' is already marked paid for that week');return false}
  for(const c of p.closes){const y=payRow(p.n,c);if(!y||y.doc)continue;const s=weekDetail(p.n,c),old=paidDocOf(p.n,c);
@@ -2871,7 +2899,7 @@ const fab=Q('#fab');if(fab){fab.innerHTML='<span class="fp">+</span><span class=
 const Q=s=>document.querySelector(s),quiet=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const myName=()=>{const e=(user&&user.email)||'';return {'konnorcleveland@gmail.com':'Konnor'}[e]||(e.split('@')[0]||'').replace(/^./,c=>c.toUpperCase())};
 const dayPk=d=>S.deliveries.filter(x=>x.date===d).reduce((a,x)=>a+(+x.packages||0),0);
-const dayRev=d=>S.deliveries.filter(x=>x.date===d).reduce((a,x)=>a+(+x.packages||0)*rateOf(x),0);
+const dayRev=d=>S.deliveries.filter(x=>x.date===d).reduce((a,x)=>a+revOf(x),0);
 // Greeting with one useful line
 function hello(){let h=Q('#hello');if(!h){h=document.createElement('div');h.id='hello';Q('#todayBar')?.before(h)}
  const hr=+new Date().toLocaleString('en-US',{timeZone:'America/Phoenix',hour:'numeric',hour12:false}),part=hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
