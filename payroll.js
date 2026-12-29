@@ -1,7 +1,7 @@
 // One-tap Friday payroll: #payfri — everyone owed right now, how they're paid, copy buttons, tick + "Mark selected paid".
 // Uses the app's own pay logic only: DA.ledger() rows (due/overdue = payable), DA.canPay, DA.payPack, DA.confirmPay, DA.lockPay, DA.unlockPay
 // (the exact functions the Payroll page's "Mark paid" uses). Never sends money and never opens a bank or Zelle app.
-// Only Konnor (S.owner) sees checkboxes / Mark paid; Bryan sees the same list read-only (Copy still works). Firestore rules also block non-owner writes.
+// Only Konnor (S.owner) sees checkboxes / Mark paid; anyone else on the team sees the list read-only (Copy still works). Firestore rules also block non-owner writes.
 // window.DAPAYFRI = {rows, totals, copyText, markPaid(names), render}
 (function(){'use strict';
 const A=()=>window.DA,$=s=>document.querySelector(s);

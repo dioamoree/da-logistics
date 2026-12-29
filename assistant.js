@@ -18,10 +18,9 @@ const monday=s=>{const d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return 
 const nice=s=>{try{return A().nice(s)}catch(e){return s}};
 const dim=s=>new Date(+s.slice(0,4),+s.slice(5,7),0).getDate();
 const me=()=>{const u=A()&&A().user;return String((u&&u.email)||'').toLowerCase()};
-const isBryan=()=>/bryan/i.test(me());
-const myOwn=()=>isBryan()?'own:bryan':'own:konnor';
-const OWN={'own:konnor':'Konnor Cleveland','own:bryan':'Bryan Corredor'};
-const OWNROW="Konnor & Bryan";
+const myOwn=()=>'own:konnor';
+const OWN={'own:konnor':'Konnor Cleveland'};
+const OWNROW="Konnor";const ownName=()=>(A()&&A().OWNERS)||"Konnor (CEO)";
 const pk12=p=>{if(!p)return'';const [h,m]=String(p).split(':').map(Number);if(isNaN(h))return'';return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
 function dName(id){if(!id)return'';if(OWN[id])return OWN[id];const d=(S().drivers||[]).find(x=>x.id===id);return d?d.name:'Unknown driver'}
 const first=n=>String(n||'').split(' ')[0];
@@ -69,7 +68,7 @@ function wordsToDigits(T){const out=[];let i=0;while(i<T.length){const t=T[i];
  return out}
 
 // Driver name words, so the typo fixer leaves names alone
-function nameWords(){const s=new Set(['konnor','connor','conner','bryan','brian']);(S().drivers||[]).forEach(d=>{String(d.name||'').toLowerCase().split(/[\s-]+/).forEach(w=>w&&s.add(w.replace(/[^a-z]/g,'')));['nick','nickname'].forEach(k=>d[k]&&String(d[k]).toLowerCase().split(/\s+/).forEach(w=>s.add(w)))});return s}
+function nameWords(){const s=new Set(['konnor','connor','conner']);(S().drivers||[]).forEach(d=>{String(d.name||'').toLowerCase().split(/[\s-]+/).forEach(w=>w&&s.add(w.replace(/[^a-z]/g,'')));['nick','nickname'].forEach(k=>d[k]&&String(d[k]).toLowerCase().split(/\s+/).forEach(w=>s.add(w)))});return s}
 function norm(text){let s=String(text||'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[“”]/g,'"')
   .replace(/\bwhat's\b/g,'what is').replace(/\bwho's\b/g,'who is').replace(/\bwhere's\b/g,'where is').replace(/\bhow's\b/g,'how is').replace(/\bwe're\b/g,'we are').replace(/\bdidn't\b/g,'didnt').replace(/\bdon't\b/g,'dont').replace(/\bcan't\b/g,'cant').replace(/\bwasn't\b/g,'wasnt').replace(/\bhaven't\b/g,'havent')
   .replace(/(\d),(\d{3})\b/g,'$1$2').replace(/(\d),(\d{3})\b/g,'$1$2').replace(/#\s*/g,' ').replace(/\$\s*/g,' $').replace(/[?!,;:()"]+/g,' ').replace(/\.(?!\d)/g,' ')
@@ -116,7 +115,7 @@ function moneyAmt(n){let m=n.match(/\$?(\d+(?:\.\d+)?)\s*k\b/);if(m)return +m[1]
  m=n.match(/\b(\d{3,7}(?:\.\d+)?)\b(?!\s*(?:packages?|a day|per day|drivers?))/);return m?+m[1]:0}
 
 // ---------------------------------------------------------------- drivers (fuzzy)
-const OWNER_WORDS={konnor:'own:konnor',connor:'own:konnor',conner:'own:konnor',bryan:'own:bryan',brian:'own:bryan',bryant:'own:bryan'};
+const OWNER_WORDS={konnor:'own:konnor',connor:'own:konnor',conner:'own:konnor'};
 function people(all){const L=(S().drivers||[]).filter(d=>all||(d.status!=='Inactive'&&d.status!=='Blacklisted')).map(d=>({id:d.id,name:d.name,status:d.status,parts:String(d.name||'').toLowerCase().split(/[\s-]+/).map(w=>w.replace(/[^a-z]/g,'')).filter(Boolean),nick:[d.nick,d.nickname].filter(Boolean).map(x=>String(x).toLowerCase())}));return L}
 // → {id,name} | {amb:[...]} | {none:'word'} | null
 function findDriver(words,o){o=o||{};const toks=words.filter(w=>w&&!/\d/.test(w)&&!STOP.has(w)&&!VSET.has(w)&&w.length>=2);
@@ -209,7 +208,7 @@ function locate(nums,tracks,dt){const IN=intakeOf(dt),hits=[],missing=[],dups={}
  return{hits,missing,dups,IN}}
 const rows=(from,to)=>(S().deliveries||[]).filter(d=>d.date>=from&&d.date<=to);
 const stats=(from,to)=>A().periodStats(from,to);
-const ownRow=d=>d.driver===OWNROW;
+const ownRow=d=>A().isOwnRow?A().isOwnRow(d):d.driver===ownName();
 const rangeLabel=w=>w?w.label:'';
 const L=(k,v)=>`<div class="dak-kv"><span>${esc(k)}</span><b>${v}</b></div>`;
 const btn=(label,attr,cls)=>`<button type="button" class="dak-b${cls?' '+cls:''}" ${attr}>${esc(label)}</button>`;
@@ -242,7 +241,7 @@ function aDelivered(p){const t=today(),w=p.when||(()=>{const m=monday(t);return{
  if(drv||p.mine){const own=drv?drv.own:true,mine=R.filter(d=>own?ownRow(d):d.driver===drv.name),n=mine.reduce((a,d)=>a+(+d.packages||0),0),f=mine.reduce((a,d)=>a+(+d.failed||0),0),days=new Set(mine.map(d=>d.date)).size;const nm=own?OWNROW:drv.name;
   return{html:`<p class="dak-big">${num(n)} <small>packages · ${esc(nm)} · ${esc(w.label)}</small></p><div class="dak-kvs">${L('Days worked',num(days))}${L('Per day',days?num(n/days):'—')}${L('Failed',num(f))}</div>`,say:`${first(nm)} delivered ${n} packages ${w.label}.`,val:n}}
  const by={};R.filter(d=>!ownRow(d)).forEach(d=>{by[d.driver]=(by[d.driver]||0)+(+d.packages||0)});
- return{html:`<p class="dak-big">${num(st.pk)} <small>packages delivered ${esc(w.label)}</small></p><div class="dak-kvs">${L('By drivers',num(st.drvPk))}${L('By Konnor & Bryan',num(st.ownPk))}${L('Failed',num(st.fails))}</div>${Object.keys(by).length?`<h4>By driver</h4><div class="dak-kvs">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>L(n,num(v))).join('')}</div>`:''}${w.from===w.to&&!R.length?'<p class="note">Nothing logged for that day yet. Deliveries are logged at the end of the day.</p>':''}<div class="dak-acts">${link('Open Deliveries','#log')}</div>`,say:`${st.pk} packages delivered ${w.label}.`,val:st.pk}}
+ return{html:`<p class="dak-big">${num(st.pk)} <small>packages delivered ${esc(w.label)}</small></p><div class="dak-kvs">${L('By drivers',num(st.drvPk))}${L('By Konnor',num(st.ownPk))}${L('Failed',num(st.fails))}</div>${Object.keys(by).length?`<h4>By driver</h4><div class="dak-kvs">${Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([n,v])=>L(n,num(v))).join('')}</div>`:''}${w.from===w.to&&!R.length?'<p class="note">Nothing logged for that day yet. Deliveries are logged at the end of the day.</p>':''}<div class="dak-acts">${link('Open Deliveries','#log')}</div>`,say:`${st.pk} packages delivered ${w.label}.`,val:st.pk}}
 function aTop(p){const t=today(),w=p.when||(()=>{const m=monday(t);return{from:m,to:addDays(m,6),label:'this week'}})();const by={};
  rows(w.from,w.to).filter(d=>!ownRow(d)).forEach(d=>{const x=by[d.driver]=by[d.driver]||{pk:0,f:0,days:new Set()};x.pk+=+d.packages||0;x.f+=+d.failed||0;x.days.add(d.date)});
  const L2=Object.entries(by).sort((a,b)=>b[1].pk-a[1].pk);if(!L2.length)return{html:`<p>No driver deliveries logged ${esc(w.label)} yet.</p>`,say:'No deliveries yet.'};
@@ -260,10 +259,8 @@ function aUnassigned(){const dt=today(),IN=intakeOf(dt),U=Object.entries(IN).fil
 function aWarehouse(p){const D=window.DAASSIGN;if(!D||!D.clientList)return{html:'<p>The package list is still loading. Try again in a moment.</p>'};
  const on=D.clientList('onhand'),wh=D.clientList('wh'),IN=intakeOf(today()),whN=Object.entries(IN).filter(([t,v])=>!v.np&&!v.d).map(([t,v])=>v.num).filter(Boolean);
  return{html:`<p class="dak-big">${num(wh.n)} <small>in the warehouse</small></p><div class="dak-kvs">${L('On hand now (warehouse + out with drivers)',num(on.n))}${L('In the warehouse',num(wh.n))}</div>${whN.length?`<p class="note">${esc(runs(whN))}</p>`:''}<div class="dak-acts">${btn('Copy on-hand list','data-dakcopy="onhand"','dak-go')}${btn('Copy warehouse only','data-dakcopy="wh"')}</div>`,say:`${wh.n} in the warehouse, ${on.n} on hand.`,val:wh.n}}
-function aProfit(p){const t=today(),w=p.when||{from:t.slice(0,7)+'-01',to:t.slice(0,7)+'-31',label:'this month'};const st=stats(w.from,w.to),q=A().ratesOn(t).konnorShare,kp=Math.round(q*100),bp=100-kp;
- const mine=p.mine?(isBryan()?{n:'Your share (Bryan)',v:st.b,po:st.bp}:{n:'Your share (Konnor)',v:st.k,po:st.kp}):null;
- return{html:`<p class="dak-big">${esc(money(st.profit))} <small>profit ${esc(w.label)}</small></p><div class="dak-kvs">${L('Client revenue',esc(money(st.rev)))}${L('Driver pay & bonuses',esc(money(-st.payroll)))}${st.cb?L('Chargebacks',esc(money(-st.cb))):''}${st.exp?L('Business expenses',esc(money(-st.exp))):''}${st.hr?L('Hourly team pay',esc(money(-st.hr))):''}${L('Packages',num(st.pk))}${L('Profit per package',st.pk?esc(money(st.profit/st.pk)):'—')}</div>
- <h4>Split</h4><div class="dak-kvs">${L('Konnor '+kp+'%',esc(money(st.k)))}${L('Bryan '+bp+'%',esc(money(st.b)))}${st.tr?L('Bryan pays Konnor back',esc(money(st.tr))):''}${L("Konnor's payout",esc(money(st.kp)))}${L("Bryan's payout",esc(money(st.bp)))}</div>${mine?`<p>${esc(mine.n)}: <b>${esc(money(mine.v))}</b>, payout <b>${esc(money(mine.po))}</b></p>`:''}<div class="dak-acts">${link('Open Profit','#profit')}</div>`,
+function aProfit(p){const t=today(),w=p.when||{from:t.slice(0,7)+'-01',to:t.slice(0,7)+'-31',label:'this month'};const st=stats(w.from,w.to);
+ return{html:`<p class="dak-big">${esc(money(st.profit))} <small>profit ${esc(w.label)}</small></p><div class="dak-kvs">${L('Client revenue',esc(money(st.rev)))}${L('Driver pay & bonuses',esc(money(-st.payroll)))}${st.cb?L('Chargebacks',esc(money(-st.cb))):''}${st.exp?L('Business expenses',esc(money(-st.exp))):''}${st.hr?L('Hourly team pay',esc(money(-st.hr))):''}${L('Packages',num(st.pk))}${L('Profit per package',st.pk?esc(money(st.profit/st.pk)):'—')}</div><p class="note">All of it is Konnor's: he owns 100% of the business.</p><div class="dak-acts">${link('Open Profit','#profit')}</div>`,
   say:`${money(st.profit)} profit ${w.label} on ${money(st.rev)} revenue.`,val:st.profit,st}}
 function aOwe(){const D=A();if(typeof D.ledger!=='function')return{html:`<p>Open Payroll to see what's owed.</p><div class="dak-acts">${link('Open Payroll','#payroll')}</div>`,say:'Open payroll to see what is owed.'};
  const pdOf=D.paydayOf||(x=>addDays(x.w,11)),un=D.ledger().filter(x=>x.st!=='paid'&&x.owed>0),tot=un.reduce((a,x)=>a+x.owed,0);
@@ -273,7 +270,7 @@ function aOwe(){const D=A();if(typeof D.ledger!=='function')return{html:`<p>Open
   say:`We owe drivers ${money(tot)}. Next payday is ${nice(next)}, ${money(nxT)}.`,val:tot,next,nxT}}
 // Goal math with the real split and recent profit per package
 function goalMath(p){const t=today(),r=A().ratesOn(t),q=+r.konnorShare,days=dim(t),dom=+t.slice(8,10),left=days-dom+1;
- const share=p.scope==='each'?Math.min(q,1-q):p.scope==='me'?(isBryan()?1-q:q):1;
+ const share=1;
  const totalP=p.amount/(share||1);
  const from=addDays(t,-27),st=stats(from,t),ppp=st.pk>=50?st.profit/st.pk:0,margin=r.clientRate-r.driverRate,use=ppp>0?ppp:margin;
  const drvRows=rows(from,t).filter(d=>!ownRow(d)&&(+d.packages||0)>0),perDrvDay=drvRows.length?drvRows.reduce((a,d)=>a+(+d.packages||0),0)/drvRows.length:115;
@@ -282,15 +279,15 @@ function goalMath(p){const t=today(),r=A().ratesOn(t),q=+r.konnorShare,days=dim(
  const perMonth=p.per==='week'?totalP*days/7:p.per==='day'?totalP*days:totalP;
  const pkM=Math.ceil(perMonth/use),pkD=Math.ceil(pkM/days),pkW=Math.ceil(pkM/days*7),rev=pkM*r.clientRate;
  const mtd=stats(t.slice(0,7)+'-01',t),remain=Math.max(0,perMonth-mtd.profit),pkRest=Math.ceil(remain/use),pkRestD=Math.ceil(pkRest/left);
- const dash=Math.ceil(2*r.partnerGoal/margin/days);
+ const dash=Math.ceil(r.partnerGoal/margin/days);
  return{t,q,share,totalP,perMonth,ppp,margin,use,pkM,pkD,pkW,rev,mtd,remain,pkRest,pkRestD,left,days,pace,working,perDrvDay,drvNeed:Math.ceil(pkD/perDrvDay),dash,partnerGoal:r.partnerGoal,clientRate:r.clientRate,driverRate:r.driverRate}}
-function aGoal(p){const g=goalMath(p),kp=Math.round(g.q*100),who=p.scope==='each'?money0(p.amount)+' each':p.scope==='me'?money0(p.amount)+' for you':money0(p.amount)+' total',per=p.per==='month'?'a month':'a '+p.per;
- const canSet=A().owner&&!isBryan()&&p.scope==='each'&&p.per==='month'&&Math.round(p.amount)!==Math.round(g.partnerGoal);
+function aGoal(p){const g=goalMath(p),kp=Math.round(g.q*100),who=p.scope==='total'?money0(p.amount)+' total':money0(p.amount)+' for you',per=p.per==='month'?'a month':'a '+p.per;
+ const canSet=A().owner&&p.scope!=='total'&&p.per==='month'&&Math.round(p.amount)!==Math.round(g.partnerGoal);
  const head=p.thisMonth?`<p class="dak-big">${num(g.pkRest)} <small>more packages this month for ${esc(who)}</small></p><p>That's about <b>${num(g.pkRestD)} a day</b> for the ${pl(g.left,'day')} left. Profit so far this month: <b>${esc(money(g.mtd.profit))}</b>, still need <b>${esc(money(g.remain))}</b>.</p>`
   :`<p class="dak-big">${esc(money0(Math.round(g.totalP)))} <small>profit ${esc(per)} for ${esc(who)}</small></p>`;
  return{html:head+`<div class="dak-kvs">${L('Total profit needed a month',esc(money0(Math.round(g.perMonth))))}${L('Client revenue needed a month',esc(money0(Math.round(g.rev))))}${L('Packages a month',num(g.pkM))}${L('Packages a week',num(g.pkW))}${L('Packages a day',num(g.pkD))}${L('Your pace lately',num(g.pace)+' a day')}${L('Drivers needed',`${num(g.drvNeed)} at ${num(g.perDrvDay)} a day each (you have ${num(g.working)} working)`)}</div>
- <details class="dak-how"><summary>How I worked it out</summary><p>Split: Konnor ${kp}% · Bryan ${100-kp}%${p.scope==='each'?`, so ${esc(money0(p.amount))} each needs ${esc(money0(Math.round(g.totalP)))} total profit`:''}.</p><p>Profit per package: ${g.ppp>0?`<b>${esc(money(g.ppp))}</b>, your real average over the last 4 weeks after driver pay, bonuses, expenses and hourly pay`:`<b>${esc(money(g.margin))}</b> (client ${esc(money(g.clientRate))} − driver ${esc(money(g.driverRate))}), not enough recent data yet`}. Month = ${g.days} days.</p><p>Home's “Path to ${esc(money0(g.partnerGoal))} each” card uses the simpler ${esc(money(g.margin))} margin: about ${num(g.dash)} a day.</p></details>
- <div class="dak-acts">${canSet?btn('Set '+money0(p.amount)+' each as the monthly goal','data-dakgoal="'+Math.round(p.amount)+'"','dak-go'):''}${link('Open growth simulator','#money')}</div>`,
+ <details class="dak-how"><summary>How I worked it out</summary><p>Konnor owns 100%, so the goal is the total profit needed.</p><p>Profit per package: ${g.ppp>0?`<b>${esc(money(g.ppp))}</b>, your real average over the last 4 weeks after driver pay, bonuses, expenses and hourly pay`:`<b>${esc(money(g.margin))}</b> (client ${esc(money(g.clientRate))} − driver ${esc(money(g.driverRate))}), not enough recent data yet`}. Month = ${g.days} days.</p><p>Home's “Path to ${esc(money0(g.partnerGoal))} a month” card uses the simpler ${esc(money(g.margin))} margin: about ${num(g.dash)} a day.</p></details>
+ <div class="dak-acts">${canSet?btn('Set '+money0(p.amount)+' as the monthly goal','data-dakgoal="'+Math.round(p.amount)+'"','dak-go'):''}${link('Open growth simulator','#money')}</div>`,
   say:p.thisMonth?`${g.pkRest} more packages this month, about ${g.pkRestD} a day.`:`${money0(Math.round(g.totalP))} profit ${per}: about ${g.pkM} packages a month, ${g.pkD} a day.`,val:g}}
 function aWhere(p){const P=window.DAPKG,q=[...p.nums,...p.tracks];if(!q.length)return unknown(p);
  const out=q.slice(0,12).map(x=>{const lines=P&&P.lookup?P.lookup(x):[];const hit=locate(/^\d{1,6}$/.test(x)?[x]:[],/^\d{1,6}$/.test(x)?[]:[x],today()).hits.filter(h=>!h.fresh);
@@ -319,9 +316,9 @@ function planNP(p){const loc=locate(p.nums,p.tracks,today()),found=new Set(loc.h
 function planGrab(p,on){const loc=locate(p.nums,p.tracks,today()),go=loc.hits.filter(h=>h.v&&(!!h.v.g)!==on),same=loc.hits.filter(h=>h.v&&(!!h.v.g)===on);
  return{card:{kind:on?'grab':'ungrab',ts:go.map(h=>h.t),prevG:Object.fromEntries(go.map(h=>[h.t,h.v.g||null])),title:on?`Mark ${pl(go.length,'package')} grabbed (pulled from the shelf)`:`Clear grabbed on ${pl(go.length,'package')}`,
   lines:go.map(h=>`<li><b>${esc(lab(h.t,h.v))}</b> <span>${h.v.d?esc(dFirst(h.v.d))+"'s":'unassigned'}</span></li>`),notes:[...(loc.missing.length?[`Not found today: ${runs(loc.missing)}`]:[]),...(same.length?[(on?'Already grabbed: ':'Not grabbed: ')+same.map(h=>lab(h.t,h.v)).join(', ')]:[])]}}}
-function planGoal(p){if(!A().owner||isBryan())return{html:'<p>Only Konnor can change goals. I can still work out what it takes: try “how much to make 10k each”.</p>',say:'Only Konnor can change goals.'};
- const old=+A().ratesOn(today()).partnerGoal||0,v=Math.round(p.amount);if(v===old)return{html:`<p>The partner goal is already ${esc(money0(v))} each a month.</p>`};
- return{card:{kind:'goal',v,old,title:'Change the monthly partner goal',lines:[`<li><b>${esc(money0(old))} → ${esc(money0(v))}</b> <span>each, a month (Home “Path to … each”)</span></li>`],notes:[]}}}
+function planGoal(p){if(!A().owner)return{html:'<p>Only Konnor can change goals. I can still work out what it takes: try “how much to make 10k a month”.</p>',say:'Only Konnor can change goals.'};
+ const old=+A().ratesOn(today()).partnerGoal||0,v=Math.round(p.amount);if(v===old)return{html:`<p>The monthly goal is already ${esc(money0(v))}.</p>`};
+ return{card:{kind:'goal',v,old,title:'Change the monthly goal',lines:[`<li><b>${esc(money0(old))} → ${esc(money0(v))}</b> <span>a month (Home “Path to …”)</span></li>`],notes:[]}}}
 
 // ---------------------------------------------------------------- run
 function run(text){const p=parse(text);let r;
@@ -344,7 +341,7 @@ function run(text){const p=parse(text);let r;
   case'owe':r=aOwe(p);break;
   case'goal':r=aGoal(p);break;
   case'setgoal':r=planGoal(p);break;
-  case'paydrv':r={html:A().owner&&!isBryan()?`<p>I don't mark pay here, so nothing gets paid by mistake. Open Payroll to pay drivers.</p><div class="dak-acts">${link('Open Payroll','#payroll')}</div>`:'<p>Only Konnor can mark drivers paid.</p>',say:'Open payroll to pay drivers.'};break;
+  case'paydrv':r={html:A().owner?`<p>I don't mark pay here, so nothing gets paid by mistake. Open Payroll to pay drivers.</p><div class="dak-acts">${link('Open Payroll','#payroll')}</div>`:'<p>Only Konnor can mark drivers paid.</p>',say:'Open payroll to pay drivers.'};break;
   default:r=unknown(p)}
  if(r&&r.card&&!r.card.ts&&r.card.kind!=='goal')r.card.ts=[];
  if(r&&r.card&&r.card.kind!=='goal'&&!r.card.ts.length)r={html:`<p>Nothing to change.</p>${r.card.notes.map(x=>`<p class="note">${esc(x)}</p>`).join('')}`,say:'Nothing to change.'};
@@ -358,7 +355,7 @@ async function doCard(c){const D=window.DAASSIGN,dt=today();c.dt=dt;
  if(c.kind==='remove'){const n=await D.removeFromDriver(c.ts);if(!n)return{ok:false,msg:'Nothing changed.'};c.u=grabU();return{ok:true,msg:`Done: ${pl(n,'package')} back to Unassigned.`}}
  if(c.kind==='np'){const n=await D.notPickedUp(c.ts);if(!n)return{ok:false,msg:'Nothing changed.'};c.u=grabU();return{ok:true,msg:`Done: ${pl(n,'package')} marked Not picked up by us.`}}
  if(c.kind==='grab'||c.kind==='ungrab'){const ok=await D.setGrab(c.ts,c.kind==='grab',dt);if(!ok)return{ok:false,msg:'Not saved. Check your connection.'};return{ok:true,msg:`Done: ${pl(c.ts.length,'package')} ${c.kind==='grab'?'marked grabbed':'not grabbed'}.`}}
- if(c.kind==='goal'){if(!A().owner||isBryan())return{ok:false,msg:'Only Konnor can change goals.'};const ok=await saveGoal(c.v,c.old);return ok?{ok:true,msg:`Done: partner goal is ${money0(c.v)} each a month.`}:{ok:false,msg:'Not saved.'}}
+ if(c.kind==='goal'){if(!A().owner)return{ok:false,msg:'Only Konnor can change goals.'};const ok=await saveGoal(c.v,c.old);return ok?{ok:true,msg:`Done: monthly goal is ${money0(c.v)}.`}:{ok:false,msg:'Not saved.'}}
  return{ok:false,msg:'Nothing changed.'}}
 async function saveGoal(v,old){const base={...S().settings};delete base.id;return !!await A().save('settings/rates',{...base,partnerGoal:v},[['Partner goal',money0(old),money0(v)]])}
 async function undoCard(c){const D=window.DAASSIGN;
@@ -439,7 +436,7 @@ async function onClick(e){const b=e.target.closest('button,a[data-dakgo]');if(!b
   c.msg=r.msg;c.state=r.ok?'done':'fail';c.undoable=r.ok&&(c.kind==='grab'||c.kind==='ungrab'||c.kind==='goal'||!!c.u);c.doneAt=Date.now();if(r.ok)lastUndo=c.id;paintCard(c);try{A().paint()}catch(err){}
   if(c.undoable)setTimeout(()=>{if(c.state==='done'){c.undoable=false;paintCard(c)}},5*60e3);return}
  if(b.dataset.dakc==='undo'&&c.state==='done'&&c.undoable){await undoOne(c);return}}
-function greet(){const n=isBryan()?'Bryan':'Konnor';addMsg(`<p>Hi ${esc(n)}. Tell me what to do or ask a question.</p><div class="dak-chips">${['add 653 657 to Rudy','how many failed deliveries this week','who is working tomorrow','how much to make 10k each','help'].map(x=>`<button type="button" class="dak-chip" data-dakfill="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,'a')}
+function greet(){const n='Konnor';addMsg(`<p>Hi ${esc(n)}. Tell me what to do or ask a question.</p><div class="dak-chips">${['add 653 657 to Rudy','how many failed deliveries this week','who is working tomorrow','how much to make 10k a month','help'].map(x=>`<button type="button" class="dak-chip" data-dakfill="${esc(x)}">${esc(x)}</button>`).join('')}</div>`,'a')}
 function open(text){build();if(el.hidden){el.hidden=false;const L=hist.load();const lg=logEl();if(!lg.childElementCount){if(L.length)L.forEach(m=>addMsg(m.h,m.w));else greet()}}
  if(text){ask(text)}else setTimeout(()=>{try{el.querySelector('input').focus({preventScroll:true})}catch(e){}},60);return el}
 function close(){if(!el)return;el.hidden=true;stopMic()}
@@ -455,7 +452,7 @@ function mic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition,
  try{r.start()}catch(e){stopMic();i.focus()}}
 
 // Header button + Home card
-function team(){const D=A();if(!D||!D.S||!D.S.loaded)return false;return /^(konnorcleveland@gmail\.com|bryandalogistics@gmail\.com)$/.test(me())}
+function team(){const D=A();if(!D||!D.S||!D.S.loaded)return false;return /^konnorcleveland@gmail\.com$/.test(me())}
 function mount(){if(!window.DA)return;css();const ok=team();
  const h=document.querySelector('header .hicons');let hb=document.getElementById('dakBtn');
  if(h&&!hb){hb=document.createElement('button');hb.type='button';hb.id='dakBtn';hb.className='ibtn';hb.setAttribute('aria-label','Ask D.A.');hb.title='Ask D.A.';hb.innerHTML=ICON+'<span>Ask</span>';hb.dataset.v='1';hb.addEventListener('click',()=>open());const s=document.getElementById('srchBtn');h.insertBefore(hb,s||h.firstChild)}

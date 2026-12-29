@@ -20,7 +20,7 @@ const css=`
 .dxa img.ph{max-width:100%;max-height:220px;border-radius:10px;margin-top:6px;display:block}
 `;
 function style(){if(document.getElementById('dxaCss'))return;const s=document.createElement('style');s.id='dxaCss';s.textContent=css;document.head.appendChild(s)}
-const nameOf=id=>{const d=(D().S.drivers||[]).find(x=>x.id===id);return d?d.name:id==='own:konnor'?'Konnor':id==='own:bryan'?'Bryan':'Driver'};
+const nameOf=id=>{const d=(D().S.drivers||[]).find(x=>x.id===id);return d?d.name:id==='own:konnor'?'Konnor':'Driver'};
 const short=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1?w[0]+' '+w[w.length-1][0].toUpperCase()+'.':w[0]||''};
 const tms=v=>v&&v.toMillis?v.toMillis():v&&v.seconds?v.seconds*1000:+v||0;
 const ago=ms=>{const m=Math.round((Date.now()-tms(ms))/6e4);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};

@@ -9,7 +9,7 @@
 // window.DAMARK = {list, plan, skipWhy, WHY, open, openFor, close, confirm, undo, write, css, state}
 (function(){'use strict';
 const A=()=>window.DA,S=()=>window.DA.S,E=s=>window.DA.esc(String(s==null?'':s));
-const UNDO_MS=30000,OWNN={'own:konnor':'Konnor','own:bryan':'Bryan'};
+const UNDO_MS=30000,OWNN={'own:konnor':'Konnor'};
 const me=()=>{const u=A().user;return (u&&u.email)||''};
 const today=()=>A().today();
 const st={open:false,dt:'',only:'',items:null,src:'',cb:null,undo:null,busy:false};

@@ -20,7 +20,7 @@ const X={started:false,cfg:null,prev:{},mo:null,warned:{},edit:false,msg:''};
 const label=k=>(TYPES.find(t=>t[0]===k)||[])[1]||'';
 const drv=x=>typeof x==='object'&&x?x:(S().drivers||[]).find(d=>d.id===x);
 const first=d=>String((d&&d.name)||'').split(' ')[0]||'Driver';
-const me=()=>{const u=A().user;return (u&&u.email)||''},who=()=>/bryan/i.test(me())?'Bryan':'Konnor';
+const me=()=>{const u=A().user;return (u&&u.email)||''},who=()=>'Konnor';
 function caps(){const c=(X.cfg&&X.cfg.caps)||{},o={};TYPES.forEach(([k])=>{const v=+c[k];o[k]=v>0&&v<=800?Math.round(v):DEF[k]});return o}
 
 // ---------- reading a car description ("2014 Toyota Sienna", "ford transit", "Civic") ----------

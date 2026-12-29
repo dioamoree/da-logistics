@@ -27,7 +27,7 @@ function addCss(){if(document.getElementById('pl2Style'))return;const s=document
 const E=v=>D().esc(v),M=v=>D().money(v);
 const ui={pulseOpen:false,routineOpen:null,inboxAll:false};
 function phx(){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Phoenix',hour:'2-digit',hourCycle:'h23',weekday:'short'}).formatToParts(new Date());return{h:+p.find(x=>x.type==='hour').value}}catch(e){return{h:new Date().getHours()}}}
-const me=()=>/bryan/i.test((D().user&&D().user.email)||'')?'bryan':'konnor';
+const me=()=>'konnor';
 function el(id,cls,html){let x=document.getElementById(id);if(!x){x=document.createElement('div');x.id=id}x.className=cls;if(html!=null)x.innerHTML=html;return x}
 function intakeOf(dt){const r=(D().S.intake||[]).find(x=>x.id===dt),o={};if(r&&r.pk)for(const [t,v] of Object.entries(r.pk))if(v)o[t]=v;return o}
 const isOwnId=id=>/^own:/.test(id||'');
@@ -89,15 +89,15 @@ function renderRoutine(host){const st=routine(),done=st.filter(s=>s.ok).length,n
  ${next?`<a class="btn sm" href="${next.href}" style="margin-top:10px;display:inline-flex;text-decoration:none">${E(next.l)} →</a>`:''}`:''}`)}
 
 // ---------- 4) Your inbox ----------
-const ROLE={konnor:['Payroll','Money','Team','Activity'],bryan:['Operations','Drivers']};
+const ROLE={konnor:['Payroll','Money','Team','Activity','Operations','Drivers']};
 function alertItems(){const L=document.getElementById('alertsList'),out=[];if(!L)return out;let cat='';
  [...L.children].forEach(n=>{if(n.matches('h4.acat'))cat=(n.childNodes[0]&&n.childNodes[0].textContent||'').trim();else if(n.matches('ul.alist'))n.querySelectorAll('li').forEach(li=>{const t=li.querySelector('.atext');if(t)out.push({cat,html:t.innerHTML,hot:li.classList.contains('hot')})})});return out}
 function renderInbox(){const who=me(),cats=ROLE[who],al=alertItems().filter(a=>cats.includes(a.cat)).sort((a,b)=>b.hot-a.hot);
  const tasks=Array.isArray(D().S.tasks)?D().S.tasks.filter(x=>!x.done&&x.owner===who):[];
  const items=[...tasks.map(x=>({cat:'Task',html:E(x.title)+(x.due?` <span class="note">due ${E(D().nice(x.due))}</span>`:''),hot:x.due&&x.due<=D().today()})),...al];
  const show=ui.inboxAll?items:items.slice(0,5);
- return el('pl2Inbox','pl2 card pl2card',`<div class="pl2hd"><h3>Your inbox</h3><span class="note">${items.length?items.length+' for '+(who==='bryan'?'Bryan':'Konnor'):''}</span></div>
- <p class="note" style="margin:4px 0 0">${who==='bryan'?'Routes, packages and drivers that need you.':'Approvals, pay and money that need you.'}</p>
+ return el('pl2Inbox','pl2 card pl2card',`<div class="pl2hd"><h3>Your inbox</h3><span class="note">${items.length?items.length+' for Konnor':''}</span></div>
+ <p class="note" style="margin:4px 0 0">Approvals, pay, routes and drivers that need you.</p>
  ${items.length?`<ul class="pl2ibx">${show.map(a=>`<li class="${a.hot?'hot':''}"><span class="pl2cat">${E(a.cat)}</span>${a.html}</li>`).join('')}</ul>${items.length>5?`<button type="button" class="btn ghost sm" data-pl2all style="margin-top:8px">${ui.inboxAll?'Show less':'See all '+items.length}</button>`:''}`:'<p class="note pl2ok" style="margin:8px 0 0">Nothing waiting on you. ✓</p>'}`)}
 
 // ---------- 3) Payday checklist (Payroll) ----------

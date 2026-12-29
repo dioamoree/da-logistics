@@ -1,4 +1,4 @@
-// CEO tools for Konnor and Bryan: morning briefing + shared tasks (Home), decision log (Team),
+// CEO tools for Konnor: morning briefing + shared tasks (Home), decision log (Team),
 // cash forecast + partner split (Money → Cash). Reads app data through window.DA.
 // Tasks and decisions live in their own collections (tasks/, decisions/), which this file listens to itself.
 (function(){
@@ -58,8 +58,8 @@ const css=`
 @media (prefers-reduced-motion:reduce){.ceocard,.ceobars i{animation:none}}
 `;
 function addCss(){if(document.getElementById('ceoCss'))return;const s=document.createElement('style');s.id='ceoCss';s.textContent=css;document.head.appendChild(s)}
-const me=()=>{try{return /bryan/i.test((D().user||{}).email||'')?'bryan':'konnor'}catch(e){return'konnor'}};
-const NM={konnor:'Konnor',bryan:'Bryan'};
+const me=()=>'konnor';
+const NM={konnor:'Konnor'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const phxNow=()=>{try{return new Date(new Date().toLocaleString('en-US',{timeZone:'America/Phoenix'}))}catch(e){return new Date()}};
 const monday=s=>{const d=D().parse(s),w=(d.getDay()+6)%7;return D().addDays(s,-w)};
@@ -95,7 +95,7 @@ function tasksHtml(){const t=D().today(),E=D().esc,who=me(),L=(taskShowDone?T.ta
   <div class="ceot"><b>${E(x.title)}</b><small><span class="ceopill">${E(NM[x.owner]||x.owner)}</span>${x.due?`<span class="due">${over?'Overdue · ':today?'Due today · ':'Due '}${E(D().nice(x.due))}</span>`:''}${x.createdBy&&x.createdBy!==x.owner?` · from ${E(NM[x.createdBy]||x.createdBy)}`:''}</small></div>
   <button type="button" class="ceox" data-ceodel="${E(x.id)}" aria-label="Delete ${E(x.title)}">Delete</button></div>`};
  return`<div class="card ceocard" id="ceoTasks" style="margin-bottom:12px"><div class="ceohead"><h3>Tasks</h3><span class="note">${tasksFor(who).length} yours · ${openTasks().length} open</span></div>
- <div class="ceoadd"><input type="text" id="ceoTT" maxlength="140" placeholder="New task, e.g. Call Asma about chargebacks"><div class="ceorow"><select id="ceoTO" aria-label="Who"><option value="konnor" ${who==='konnor'?'selected':''}>Konnor</option><option value="bryan" ${who==='bryan'?'selected':''}>Bryan</option></select><input type="date" id="ceoTD" aria-label="Due date"><button type="button" class="btn sm" data-ceoadd>Add task</button></div></div>
+ <div class="ceoadd"><input type="text" id="ceoTT" maxlength="140" placeholder="New task, e.g. Call Asma about chargebacks"><div class="ceorow"><input type="hidden" id="ceoTO" value="konnor"><input type="date" id="ceoTD" aria-label="Due date"><button type="button" class="btn sm" data-ceoadd>Add task</button></div></div>
  <div>${L.map(row).join('')||'<p class="muted" style="margin:6px 0 0">No open tasks. Nice.</p>'}</div>
  ${T.tasks.some(x=>x.done)?`<button type="button" class="btn ghost sm" data-ceoshowdone style="margin-top:8px">${taskShowDone?'Hide finished':'Show finished'}</button>`:''}</div>`}
 
@@ -136,18 +136,12 @@ function forecastHtml(){const F=forecast(),M=D().money,E=D().esc,mx=Math.max(1,.
  ${F.weeks.map(w=>`<tr><td>${E(lbl(w))}</td><td>${M(w.in)}</td><td>${M(w.out)}</td><td style="color:${w.net<0?'var(--bad,#ff8a80)':'#8fe3a8'}">${M(w.net)}</td><td>${M(w.bal)}</td></tr>`).join('')}</tbody></table></div>
  <p class="ceonote">Estimate. <b>In</b> = client invoices not marked paid, landing ${F.weeks?'':''}after each week ends plus your invoice terms${F.pastDue?` (${M(F.pastDue)} already past due, counted this week)`:''}, then about ${M(F.avgRev)} a week based on the last 4 weeks. <b>Out</b> = driver pay each Friday (about ${M(F.avgPay)} a week), recruiter pay owed now (${M(F.recOwed)}), and other costs (about ${M(F.avgExp)} a week).</p></div>`}
 
-// ---------- 5. Partner split ----------
-function splitHtml(){const M=D().money,E=D().esc,t=D().today(),m0=t.slice(0,7)+'-01';let a={},b={};try{a=D().periodStats(m0,t)}catch(e){}try{b=D().periodStats('2000-01-01',t)}catch(e){}
- const S=D().S,share=+(D().ratesOn(t).konnorShare)||.5;
- const kPaid=(S.expenses||[]).filter(x=>/konnor/i.test(x.paidBy||'')).reduce((s,x)=>s+(+x.amount||0),0),bPaid=(S.expenses||[]).filter(x=>/bryan/i.test(x.paidBy||'')).reduce((s,x)=>s+(+x.amount||0),0);
- const box=(n,v,sub)=>`<div><span>${E(n)}</span><b>${M(v)}</b><small>${sub}</small></div>`;
- return`<div class="card ceocard" id="ceoSplit" style="margin-bottom:12px"><div class="ceohead"><h3>Partner split</h3><span class="note">${Math.round(share*100)}/${Math.round((1-share)*100)} Konnor/Bryan</span></div>
- <p class="ceok" style="margin:12px 0 0">THIS MONTH</p>
- <div class="ceosplit">${box('Konnor',+a.kp||0,`${M(+a.k||0)} share${a.tr?` + ${M(a.tr)} payback`:''}`)}${box('Bryan',+a.bp||0,`${M(+a.b||0)} share${a.tr?` − ${M(a.tr)} payback`:''}`)}</div>
- <p class="ceonote">Profit this month ${M(+a.profit||0)}.${a.tr?` Bryan's half of shared costs Konnor paid: ${M(a.tr)}.`:''}</p>
- <p class="ceok" style="margin:14px 0 0">ALL TIME</p>
- <div class="ceosplit">${box('Konnor',+b.kp||0,`${M(+b.k||0)} share${b.tr?` + ${M(b.tr)} payback`:''}`)}${box('Bryan',+b.bp||0,`${M(+b.b||0)} share${b.tr?` − ${M(b.tr)} payback`:''}`)}</div>
- <p class="ceonote">All-time profit ${M(+b.profit||0)}. Bryan owes Konnor ${M(+b.tr||0)} for shared costs.${kPaid||bPaid?` Expenses marked paid by Konnor: ${M(kPaid)}, by Bryan: ${M(bPaid)}.`:''} Read-only. Change payback items in Money → Payback.</p></div>`}
+// ---------- 5. Owner profit (Konnor owns 100%) ----------
+function splitHtml(){const M=D().money,t=D().today(),m0=t.slice(0,7)+'-01';let a={},b={};try{a=D().periodStats(m0,t)}catch(e){}try{b=D().periodStats('2000-01-01',t)}catch(e){}
+ const box=(n,v,sub)=>`<div><span>${n}</span><b>${M(v)}</b><small>${sub}</small></div>`;
+ return`<div class="card ceocard" id="ceoSplit" style="margin-bottom:12px"><div class="ceohead"><h3>Owner profit</h3><span class="note">Konnor · 100% owner</span></div>
+ <div class="ceosplit">${box('This month',+a.profit||0,'after pay, bonuses and costs')}${box('All time',+b.profit||0,'every record so far')}</div>
+ <p class="ceonote">Read-only. Same math as the Profit page.</p></div>`}
 
 // Keep half-typed text when the app redraws.
 const DRAFT={};const KEEP=['ceoTT','ceoTO','ceoTD','ceoDT','ceoDW','ceoDG'];

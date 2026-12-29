@@ -1,5 +1,5 @@
 // Crew challenge card on the driver page (driver.html add-on). Read-only: everything comes from P.chal, which the team app
-// works out from real delivery records (challenge.js portalPart). The reward is whatever Konnor or Bryan typed; nothing here
+// works out from real delivery records (challenge.js portalPart). The reward is whatever Konnor typed; nothing here
 // is a pay promise. Blacklisted drivers (P.gone) and pages without P.chal show nothing.
 // mountChallenge(ctx) with ctx = {P, home (Home pane), today:()=>'YYYY-MM-DD', readOnly}. Call .refresh(P) when P is re-read.
 const css=`
@@ -72,7 +72,7 @@ export function mountChallenge(ctx){
   <div class="chips">${status(c)}${m&&!soon?`<span>${esc(m)}</span>`:''}</div>
   ${c.rw?`<div class="rw">${SV(IC.gift,18)}<div><b>Reward:</b> ${esc(c.rw)}</div></div>`:''}
   ${soon?'':who(c)}
-  <p class="fine">Counts come from the deliveries logged by the office${pctT(c.ty)?'; the final number is set on the last day':''}. The reward is set by Konnor and Bryan.</p></section>`}
+  <p class="fine">Counts come from the deliveries logged by the office${pctT(c.ty)?'; the final number is set on the last day':''}. The reward is set by Konnor.</p></section>`}
  function paint(){const A=L();if(!A.length){box.hidden=true;box.innerHTML='';return}box.hidden=false;box.innerHTML=A.map(card).join('');celebrate(A)}
  let celT=null;
  // Waits for any other celebration on the page (streak milestones) to close first, so two never stack.

@@ -1,11 +1,11 @@
 // Owner security check (CEO app). Needs window.DASEC (secrec.js bind(), set up by index.html after sign-in) and the DA bridge.
-//  (a) New sign-ins: a new device on Konnor's or Bryan's account, or any account's first sign-in → red card on Home + alert, Konnor only.
+//  (a) New sign-ins: a new device on Konnor's account, or any account's first sign-in → red card on Home + alert, Konnor only.
 //      "That's fine" (records ok on the device) / "Not recognized" (what to do: change password, pause access; nothing is done automatically).
 //  (b) Money changes: owner-only money collections + the edit history → "Money changes" feed with who / what / when.
 //      Any money change by an account other than Konnor's is flagged loudly (the rules should make that impossible).
 //  (c) Team access: roles/ changes (recruiter / HR access granted, paused, changed) in the same feed.
 //  (d) My account → Security card: devices, last sign-in times, sign out this device / your other devices.
-// Konnor sees everything; Bryan sees only his own devices. No IP addresses or locations (not available to a web page; never guessed).
+// Konnor sees everything; anyone else sees only their own devices. No IP addresses or locations (not available to a web page; never guessed).
 // window.DASECW = {state, alerts(), feed(days), render(v)}
 (function(){'use strict';
 const A=()=>window.DA,$=s=>document.querySelector(s);
@@ -25,7 +25,7 @@ const ownerEmail=()=>team()[0]||'';
 const isOwner=()=>!!(A()&&A().owner);
 function nameOf(email,uid){const D=A(),S=D&&D.S||{};email=String(email||'').toLowerCase();
  const u=st.users.find(x=>(uid&&x.id===uid)||(email&&String(x.email||'').toLowerCase()===email));if(!email&&u)email=String(u.email||'').toLowerCase();
- if(email===ownerEmail())return'Konnor';if(team().includes(email))return email.startsWith('bryan')?'Bryan':(u&&u.name&&u.name!==email?u.name:email);
+ if(email===ownerEmail())return'Konnor';if(team().includes(email))return u&&u.name&&u.name!==email?u.name:email;
  const r=(S.roles||[]).find(x=>x.id===email);if(r&&r.name)return r.name;if(u&&u.name&&u.name!==email)return u.name;return email||'Unknown account'}
 const roleOf=email=>{const r=((A().S||{}).roles||[]).find(x=>x.id===email);return team().includes(email)?(email===ownerEmail()?'Owner':'Partner'):r?(r.role==='hr'?'HR':r.role==='recruiter'?'Recruiter':r.role):'No role'};
 const meUid=()=>window.DASEC&&DASEC.uid||'';
@@ -52,7 +52,7 @@ function feed(days=st.feedDays){const D=A(),S=D.S,since=days<=1?new Date(dayOf(D
   const evm=!h.label&&st.events.find(e=>e.col===h.col&&Math.abs(e.at-(+h.at||0))<180000);
   return{key:'h:'+h.id,at:+h.at,col:h.col,who:h.by?who:'Unknown account',what:(h.action||'changed')+': '+(h.label||(evm?descr(evm.col,evm.v):COLN[h.col])),ch:(h.changes||[]).slice(0,3).map(c=>Array.isArray(c)?c:c&&c.__a||[]).filter(c=>c.length>=3),bad:notK}});
  // Live changes with no edit-history entry near them (an add-on or another device wrote directly). Only Konnor's account can write money.
- const now=Date.now(),U=st.events.filter(e=>e.at>=since&&now-e.at>8000&&!(S.history||[]).some(h=>h.col===e.col&&Math.abs((+h.at||0)-e.at)<180000)).map(e=>({key:'e:'+e.col+e.id+e.at,at:e.at,col:e.col,who:e.col==='roles'?'Konnor or Bryan':'Konnor\'s account',what:e.action+': '+descr(e.col,e.v),ch:[],bad:false,nolog:true}));
+ const now=Date.now(),U=st.events.filter(e=>e.at>=since&&now-e.at>8000&&!(S.history||[]).some(h=>h.col===e.col&&Math.abs((+h.at||0)-e.at)<180000)).map(e=>({key:'e:'+e.col+e.id+e.at,at:e.at,col:e.col,who:e.col==='roles'?'Konnor':'Konnor\'s account',what:e.action+': '+descr(e.col,e.v),ch:[],bad:false,nolog:true}));
  return H.concat(U).sort((a,b)=>b.at-a.at)}
 const flagged=()=>isOwner()&&meUid()?feed(7).filter(x=>x.bad&&!st.flagOk.has(x.key)):[];
 

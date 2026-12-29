@@ -1,4 +1,4 @@
-// New-hire onboarding, CEO app side (Konnor + Bryan). Reads through window.DA.
+// New-hire onboarding, CEO app side (Konnor). Reads through window.DA.
 // 6  "Get started" progress for every new hire: W-9, license, insurance, contract, training videos, quizzes + handbook, payout method.
 //    New hires page (#newhires + tile): % and what's missing, one-tap nudge text. The same numbers go to the driver page
 //    (DA_ONB.portalPart → portal JSON "onb") and to Hailey's HR page (hrstats/onboard, because HR can't read deliveries).
@@ -64,7 +64,7 @@ function steps(d){const V=videoIds(),seen=(X.onbv[d.portal]||{}).vids||[];
  return L.map(s=>({...s,label:STEP[s.k]}))}
 function prog(d){const L=steps(d),n=L.filter(s=>s.done).length;return{L,n,N:L.length,pct:Math.round(n/L.length*100),miss:L.filter(s=>!s.done&&!s.review),review:L.filter(s=>s.review)}}
 const nudgeText=(d,p)=>{const m=[...p.miss,...p.review].filter(s=>!s.review).map(s=>ASK[s.k]);const j=m.length>1?m.slice(0,-1).join(', ')+' and '+m[m.length-1]:m[0]||'';
- return`Hi ${first(d.name)}, it's ${D().owner?'Konnor':'Bryan'} from D.A. Logistics. To finish getting set up, please ${j} on your driver page${d.portal?': '+D().portalUrl(d.portal):'.'} Thanks!`};
+ return`Hi ${first(d.name)}, it's Konnor from D.A. Logistics. To finish getting set up, please ${j} on your driver page${d.portal?': '+D().portalUrl(d.portal):'.'} Thanks!`};
 
 // ---------- check-ins ----------
 const ciId=(id,n)=>'onb_'+id+'_d'+n;

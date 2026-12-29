@@ -118,7 +118,7 @@ function mount(ctx){let P=ctx.P;const pay=ctx.pay;
   const why=u=>u.pk?`${esc(u.n)}: one more day of ${nf(u.pk)}+ packages with 0 failed would get you there.`:u.days?`${esc(u.n)} needs ${u.days} more ${u.days===1?'day':'days'} worked in 30 — packages alone won't do it yet.`:u.show?`${esc(u.n)} needs you to show up ${u.show}%+ of the days you say Yes.`:u.fail!=null?`${esc(u.n)} needs returns at ${u.fail}% or less over 30 days.`:u.avg?`${esc(u.n)} needs a 30-day average of ${nf(u.avg)}+ packages a day.`:'';
   const h=t.up.find(u=>u.pk);
   return`<div class="blk"><p class="tierh">${h?`You're ${line(h)}`:`You're <em>${esc(t.curN)}</em>`}</p><ul>${t.up.map(u=>`<li>${SV(IC.star)}<span>${why(u)}</span></li>`).join('')}</ul>
-  <p class="fine" style="margin-top:8px">You're ${esc(t.curN)} now. Tiers use your last 30 days (days worked, packages a day, returns, showing up) and update by themselves. Tier perks are set by Konnor and Bryan.</p></div>`}
+  <p class="fine" style="margin-top:8px">You're ${esc(t.curN)} now. Tiers use your last 30 days (days worked, packages a day, returns, showing up) and update by themselves. Tier perks are set by Konnor.</p></div>`}
  function paint(){const w=W();if(!w){box.hidden=true;box.innerHTML='';return}box.hidden=false;
   if(st.t==null)st.t=w.tom&&w.tom.pk>0?Math.min(400,Math.round(w.tom.pk/5)*5):100;
   box.innerHTML=`<div class="wif"><h3>${SV(IC.calc,20)} What if I deliver more?</h3><p class="sub">So far this week: ${nf(w.pk)} packages${w.f?' · '+nf(w.f)+' failed':''}. At your rate of ${$$(w.rate)} a package.</p>

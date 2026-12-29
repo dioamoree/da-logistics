@@ -262,11 +262,11 @@ import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc as _setDoc,co
 const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 const fs=initializeFirestore(initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"}),{localCache:persistentLocalCache()});
 const key=new URLSearchParams(location.search).get('k')||'';
-// Konnor/Bryan viewing from the app (&from=app) see the page exactly, but nothing they tap is saved as the driver.
+// Konnor viewing from the app (&from=app) see the page exactly, but nothing they tap is saved as the driver.
 const RO=new URLSearchParams(location.search).get('from')==='app';
 const roNo=()=>{const m='View only — this is the driver\'s page';try{window.DX&&DX.toast?DX.toast(m):alert(m)}catch(x){}const er=new Error(m);er.viewOnly=true;return Promise.reject(er)};
 const setDoc=(...a)=>RO?roNo():_setDoc(...a),addDoc=(...a)=>RO?roNo():_addDoc(...a),deleteDoc=(...a)=>RO?roNo():_deleteDoc(...a);
-// Konnor/Bryan opening this page from the main app (Open driver page adds &from=app) get a way back. Drivers never see it.
+// Konnor opening this page from the main app (Open driver page adds &from=app) get a way back. Drivers never see it.
 {const q=new URLSearchParams(location.search);if(q.get('from')==='app'){const b=$('ceoBar'),d=q.get('d')||'';b.href='./'+(d?'#driver/'+encodeURIComponent(d):'');$('viewBar').hidden=false;document.body.classList.add('viewas');b.addEventListener('click',ev=>{ev.preventDefault();const go=()=>{location.href=b.href};let same=false;try{same=new URL(document.referrer).origin===location.origin&&!/driver\.html/.test(document.referrer)}catch(x){}if(window.opener&&!window.opener.closed){try{window.close()}catch(x){}setTimeout(go,350);return}if(same&&history.length>1){history.back();setTimeout(()=>{if(!document.hidden)go()},450);return}go()})}}
 const money=n=>(n<0?'−':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric'})};
@@ -593,7 +593,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-scopen],
   SCAN.items=SCAN.items.filter(x=>x.t!==t);try{const v=JSON.parse(localStorage.getItem(scanKey())||'{}');v.removed=[...(v.removed||[]),t];localStorage.setItem(scanKey(),JSON.stringify({...SCAN,removed:v.removed}))}catch(x){}scanQueue();scanList()}});
 window.DA_SCAN={code:(raw,fmt)=>{if(scanner&&scanner.emit)return scanner.emit(raw,fmt||'code_128');const r=window.DAScan.trackOf(raw,fmt||'code_128');if(r.t)onCode(r.t);else if(r.err==='notrack'){beep(false);scanFlash('nt','')}else onCode(raw)},count:()=>scanned().length,get engine(){return scanner&&scanner.engine||''},get torch(){return !!(scanner&&scanner.hasTorch)}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&scanState==='saving'){clearTimeout(scanSave);scanPush()}});
-// ---------- My packages today: assigned by Konnor/Bryan + scanned by me. One tap to say a package wasn't delivered. ----------
+// ---------- My packages today: assigned by Konnor + scanned by me. One tap to say a package wasn't delivered. ----------
 let MP={open:'',all:false,q:''};
 const QR=[['address','Bad address'],['access','Gate / access'],['signature','Nobody home'],['closed','Business closed'],['nosafe','No safe place'],['refused','Refused'],['damaged','Damaged'],['unsafe','Dog / unsafe'],['other','Other']];
 function myPkgs(){const A=new Set(P.pkgs||[]),Sx=new Set(scanned().map(x=>x.t)),R=new Map([...(P.undeliv||[]),...UNDsent].filter(x=>x.date===azDay(0)||A.has(x.tracking)||Sx.has(x.tracking)).map(x=>[x.tracking,x]));
@@ -674,7 +674,7 @@ function renderUnd(){const el=$('und');if(!el)return;if(!P.crew){el.innerHTML=''
  const have=new Set((P.undeliv||[]).map(x=>x.tracking)),L=[...UNDsent.filter(x=>!have.has(x.tracking)),...(P.undeliv||[])].sort((a,b)=>b.date.localeCompare(a.date));
  const canScan='BarcodeDetector' in window;
  const hasList=myPkgs().length>0,keep={open:!!document.querySelector('#und details[open]'),t:$('uT')?$('uT').value:'',r:$('uR')?$('uR').value:'',n:$('uN')?$('uN').value:''};
- el.innerHTML=`<div class="card"><details ${hasList&&!keep.open?'':'open'} class="undd"><summary><b>${hasList?'Package not on your list?':'Couldn\'t deliver a package?'}</b></summary><p class="note" style="margin:4px 0 8px">Add the tracking number and why. Konnor, Bryan and HR see it right away. Bring the package back to the warehouse unless we tell you otherwise.</p>
+ el.innerHTML=`<div class="card"><details ${hasList&&!keep.open?'':'open'} class="undd"><summary><b>${hasList?'Package not on your list?':'Couldn\'t deliver a package?'}</b></summary><p class="note" style="margin:4px 0 8px">Add the tracking number and why. Konnor and HR see it right away. Bring the package back to the warehouse unless we tell you otherwise.</p>
  <label>Tracking number<div style="display:flex;gap:8px"><input type="text" id="uT" list="uTL" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" placeholder="${scanned().length?'Start typing or pick a scanned package':'e.g. TBA123456789000'}" style="flex:1"><datalist id="uTL">${scanned().slice(0,400).map(x=>`<option value="${e(x.t)}">`).join('')}</datalist><button type="button" class="btn sm" data-uscan style="white-space:nowrap;margin:0">Scan</button></div></label>
  <label>Why<select id="uR" style="width:100%;min-height:50px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px"><option value="">Choose a reason</option>${UR.map(([k,l])=>`<option value="${k}">${e(l)}</option>`).join('')}</select></label>
  <label>Details (optional)<input type="text" id="uN" maxlength="200" placeholder="e.g. Gate code didn't work, called customer"></label>
@@ -710,11 +710,11 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  await scanLoad();
  $('app').hidden=false;tabsOn();render();if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb();mountStrk();mountChal();mountWif();mountHO();mountSlot();mountHF();mountBaton();mountGas();mountDq()}})();
 let DO=null;
-async function mountDO(){try{const m=await import('./drvops.js?v=1');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
+async function mountDO(){try{const m=await import('./drvops.js?v=20261228a');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DO)return DO.refresh(P);
  DO=m.mountDriverOps({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:pane('home'),help:pane('help'),readOnly:RO||document.body.classList.contains('viewas')});renderToday()}catch(x){console.error('drvops',x)}}
 let B4M=null;
-async function mountB4(){try{const m=await import('./b4drv.js?v=1');
+async function mountB4(){try{const m=await import('./b4drv.js?v=20261228a');
  if(B4M)return B4M.refresh(P);
  B4M=m.mountB4({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),train:$('train'),readOnly:RO||document.body.classList.contains('viewas')});renderToday()}catch(x){console.error('b4',x)}}
 let ONBM=null;
@@ -728,13 +728,13 @@ let PLM=null;
 async function mountPulseDrv(){if(P&&P.gone)return;try{const m=await import('./pulsedrv.js?v=1');if(PLM)return PLM.refresh(P);
  PLM=m.mountPulse({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('pulse',x)}}
 let CHM=null;
-async function mountChal(){if(P&&P.gone)return;try{const m=await import('./drvchallenge.js?v=1');if(CHM)return CHM.refresh(P);
+async function mountChal(){if(P&&P.gone)return;try{const m=await import('./drvchallenge.js?v=20261228a');if(CHM)return CHM.refresh(P);
  CHM=m.mountChallenge({P,home:document.querySelector('.pane[data-pane="home"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('chal',x)}}
 let WIFM=null;
-async function mountWif(){if(P&&P.gone)return;try{await import('./whatif.js?v=1');if(WIFM)return WIFM.refresh(P);
+async function mountWif(){if(P&&P.gone)return;try{await import('./whatif.js?v=20261228a');if(WIFM)return WIFM.refresh(P);
  WIFM=window.DA_WIF.mount({P,pay:document.querySelector('.pane[data-pane="pay"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('wif',x)}}
 let HOM=null;
-async function mountHO(){if(P&&P.gone)return;try{const m=await import('./drvhandoff.js?v=1');if(HOM)return HOM.refresh(P);
+async function mountHO(){if(P&&P.gone)return;try{const m=await import('./drvhandoff.js?v=20261228a');if(HOM)return HOM.refresh(P);
  HOM=m.mountHandoff({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),scan:cb=>pickOpen(cb),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('handoff',x)}}
 let SLM=null;
 async function mountSlot(){try{const m=await import('./drvslot.js?v=1');if(SLM)return SLM.refresh(P);
@@ -746,13 +746,13 @@ async function mountHF(){if(!P||P.gone)return;try{const m=await import('./drvvoi
   onUnd:x=>{if(!UNDsent.some(y=>y.tracking===x.tracking))UNDsent.unshift(x);re()},onUnundo:t=>{UNDsent=UNDsent.filter(y=>y.tracking!==t);re()},
   onLate:()=>{try{B4M&&B4M.reload&&B4M.reload()}catch(x){}},readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('hf',x)}}
 let BTM=null;
-async function mountBaton(){if(P&&P.gone)return;try{const m=await import('./drvbaton.js?v=1');if(BTM)return BTM.refresh(P);
+async function mountBaton(){if(P&&P.gone)return;try{const m=await import('./drvbaton.js?v=20261228a');if(BTM)return BTM.refresh(P);
  BTM=m.mountBaton({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),office:'5203702162',readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('baton',x)}}
 let GASM=null;
-async function mountGas(){if(P&&P.gone)return;try{await import('./gasdrv.js?v=1');if(GASM)return GASM.refresh(P);
+async function mountGas(){if(P&&P.gone)return;try{await import('./gasdrv.js?v=20261228a');if(GASM)return GASM.refresh(P);
  GASM=window.DA_GAS.mountDriver({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},pay:document.querySelector('.pane[data-pane="pay"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('gas',x)}}
 let DQM=null;
-async function mountDq(){if(P&&P.gone)return;try{await import('./dailyq.js?v=1');if(DQM)return DQM.refresh(P);
+async function mountDq(){if(P&&P.gone)return;try{await import('./dailyq.js?v=20261228a');if(DQM)return DQM.refresh(P);
  DQM=window.DA_DQ.mountDriver({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},home:document.querySelector('.pane[data-pane="home"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('dq',x)}}
 let DXM=null;
 async function mountDX(){try{const m=await import('./drvx.js?v=3');

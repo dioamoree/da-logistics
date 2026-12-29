@@ -108,7 +108,7 @@ function renderMsgs(){const S0=sec('inbox','team');if(!S0)return;const el=card(S
  ${W.length?`<div style="display:flex;gap:8px;margin-top:10px"><select id="opsNew" aria-label="Driver to message"><option value="">Message a driver…</option>${W.map(x=>`<option value="${E(x.portal)}">${E(x.name)}</option>`).join('')}</select><button type="button" class="btn sm" data-ops="tnew">Open</button></div>`:''}`}
 async function markThread(k){const m=X.msgs[k];if(!m)return;const n={...m,readTeam:Date.now()};delete n.id;X.msgs[k]={...n,id:k};try{await D().save('msgs/'+k,n)}catch(e){}bell()}
 async function sendMsg(){const k=openThread,tx=(document.getElementById('opsReply')||{}).value||'';const text=tx.trim().slice(0,500);if(!text)return D().toast('Write a message first');
- const m=X.msgs[k]||{},dv=drvByPortal(k),items=[...(m.items||[]),{from:'team',by:first(({'konnorcleveland@gmail.com':'Konnor','bryandalogistics@gmail.com':'Bryan'})[me()]||me()),text,at:Date.now()}].slice(-500);
+ const m=X.msgs[k]||{},dv=drvByPortal(k),items=[...(m.items||[]),{from:'team',by:first(({'konnorcleveland@gmail.com':'Konnor'})[me()]||me()),text,at:Date.now()}].slice(-500);
  const n={driverId:m.driverId||(dv&&dv.id)||'',portal:k,items,readTeam:Date.now(),readDrv:+m.readDrv||0,at:Date.now()};
  if(await D().save('msgs/'+k,n)){X.msgs[k]={...n,id:k};renderMsgs();D().toast('Sent')}}
 
@@ -161,7 +161,7 @@ function cards(){const d=D(),S=d.S,w=d.addDays(weekStart(d.today()),-7),end=d.ad
   const pk=rows.reduce((a,x)=>a+(+x.packages||0),0),f=rows.reduce((a,x)=>a+(+x.failed||0),0),days=new Set(rows.map(x=>x.date)).size,clean=new Set(rows.filter(x=>!(+x.failed)).map(x=>x.date)).size;
   const cl=Object.values(X.claims).filter(c=>c.driverId===dv.id&&inW(new Date(tms(c.at)).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}))).length;
   const pct=pk?Math.round((pk-f)/pk*1000)/10:0,badge=clean>=7?'🏆 Clean week badge!':clean>=3?'🥉 Clean 3 badge':'';
-  const msg=`${first(dv.name)}, your D.A. Logistics report card (${d.nice(w)} – ${d.nice(end)}):\n📦 ${pk} packages in ${days} day${days===1?'':'s'}\n✅ ${pct}% delivered${f?` (${f} not delivered)`:''}\n${cl?`⚠️ ${cl} customer claim${cl===1?'':'s'}`:'🛡️ No customer claims'}\n✨ ${clean} clean day${clean===1?'':'s'}${badge?' — '+badge:''}\nThank you for the hard work! — Konnor & Bryan`;
+  const msg=`${first(dv.name)}, your D.A. Logistics report card (${d.nice(w)} – ${d.nice(end)}):\n📦 ${pk} packages in ${days} day${days===1?'':'s'}\n✅ ${pct}% delivered${f?` (${f} not delivered)`:''}\n${cl?`⚠️ ${cl} customer claim${cl===1?'':'s'}`:'🛡️ No customer claims'}\n✨ ${clean} clean day${clean===1?'':'s'}${badge?' — '+badge:''}\nThank you for the hard work! — Konnor`;
   return{dv,pk,f,days,clean,cl,pct,msg}}).filter(c=>c.days>0)}
 function renderCards(sec){const d=D(),w=d.addDays(weekStart(d.today()),-7),C=cards(),sent=LS.g('ops:rc:'+w,{}),el=card(sec,'opsRC');
  const next=C.find(c=>!sent[c.dv.id]);
@@ -178,7 +178,7 @@ function renderHR(sec){const d=D(),el=card(sec,'opsHR'),L=(d.S.roles||[]).filter
  ${d.owner?`<div style="display:grid;gap:8px;margin-top:12px"><b style="font-size:13px">Add an HR person</b><div class="g2"><input id="opsHrName" maxlength="60" placeholder="Name" aria-label="HR name"><input id="opsHrEm" type="email" maxlength="120" placeholder="Their Google / sign-in email" aria-label="HR email"></div><button type="button" class="btn sm" data-ops="hradd">Add to HR</button><p class="note" style="margin:0">They sign in at the app link with that email and land on the HR dashboard.</p></div>`:''}`}
 async function addHR(){const d=D();if(!d.owner)return;const nm=document.getElementById('opsHrName').value.trim().slice(0,60),em=document.getElementById('opsHrEm').value.trim().toLowerCase();
  if(!nm)return d.toast('Add their name');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return d.toast('Enter a valid email');
- if(['konnorcleveland@gmail.com','bryandalogistics@gmail.com'].includes(em)||(d.S.roles||[]).some(r=>r.id===em))return d.toast('That email already has access');
+ if(['konnorcleveland@gmail.com'].includes(em)||(d.S.roles||[]).some(r=>r.id===em))return d.toast('That email already has access');
  if(await d.save('roles/'+em,{role:'hr',active:true,name:nm,email:em,addedAt:Date.now()})){d.toast(nm+' added to HR');renderTeam()}}
 
 // ---------------- wiring ----------------

@@ -185,7 +185,7 @@ function ceo(){const A=()=>window.DA,$=s=>document.querySelector(s);
   ${err?`<p class="note" role="alert" style="color:var(--bad)">${esc(err)}</p>`:''}
   <div class="row" style="gap:8px;margin-top:12px;display:flex;flex-wrap:wrap"><button type="button" class="btn" data-dqa="save">Save</button><button type="button" class="btn ghost" data-dqa="cancel">Cancel</button></div></div>`}
  function page(){return`<div class="dqc"><div class="dq-tabs" role="group" aria-label="Daily quiz view"><button type="button" data-dqtab="overview" aria-pressed="${tab==='overview'}">Overview</button><button type="button" data-dqtab="bank" aria-pressed="${tab==='bank'}">Question bank</button></div>${tab==='bank'?bankView():overview()}</div>`}
- const who=()=>{const u=A().user,e=u&&u.email||'';return/konnor/i.test(e)?'Konnor':/bryan/i.test(e)?'Bryan':e||'team'};
+ const who=()=>{const u=A().user,e=u&&u.email||'';return/konnor/i.test(e)?'Konnor':e||'team'};
  async function saveBank(L){const pd=pubDoc(),v={json:JSON.stringify({qs:L}),by:who(),upd:Math.max(Date.now(),(pd&&+pd.upd||0)+1)};try{await A().setDoc('public/dailyq',v);localPub={id:'dailyq',...v};return true}catch(e){err='Couldn\'t save — try again.';return false}}
  document.addEventListener('click',async ev=>{const tb=ev.target.closest('[data-dqtab]');if(tb){tab=tb.dataset.dqtab;edit=null;err='';del='';paint();return}
   const b=ev.target.closest('[data-dqa]');if(!b||!b.closest('.dqc'))return;const a=b.dataset.dqa,id=b.dataset.id,B=bank();err='';

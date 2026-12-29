@@ -155,7 +155,7 @@ function rTrends(){const T=M.trends;if(!T){setHTML('daily',empty('box','Trends w
  const R=T.reasons30||[],mx=Math.max(1,...R.map(x=>x.n));setHTML('reasons',R.length?R.map(x=>`<div class="hb"><span class="lb">${e(x.label)}</span><span class="tr" role="img" aria-label="${e(x.label)}: ${x.n}"><i style="width:${pc(x.n,mx)}%"></i></span><span class="ct">${x.n}</span></div>`).join(''):empty('ok','No not-delivered packages in 30 days'))}
 
 function tick(){if(!UPD)return;const m=(Date.now()-UPD)/6e4,stale=m>30;$('live').classList.toggle('stale',stale);$('liveT').innerHTML=m<1?'Live<span class="lw"> · just now</span>':'<span class="lw">Updated </span>'+e(ago(UPD));
- $('staleBox').hidden=!stale;if(stale)$('staleBox').textContent=`Last update was ${ago(UPD)}. Numbers refresh whenever Konnor or Bryan has the team app open.`}
+ $('staleBox').hidden=!stale;if(stale)$('staleBox').textContent=`Last update was ${ago(UPD)}. Numbers refresh whenever Konnor has the team app open.`}
 setInterval(()=>{if(STATE==='dash'){tick();if(UPD)$('aboutUpd').textContent='Last updated '+ago(UPD)+'.'}},30000);
 
 // ---------- navigation + events

@@ -1,6 +1,6 @@
 // Monday business review: #weekly page + a Home card for LAST week (Mon–Sun, Phoenix dates from DA.today()).
 // Big card on Mondays, a slim one-line link the rest of the week. Read-only: no writes.
-// Money numbers come from DA.periodStats (the same math as the Profit page), so Konnor and Bryan see what they already see there.
+// Money numbers come from DA.periodStats (the same math as the Profit page), so Konnor sees what he already sees there.
 // window.DAWEEKLY = {data(), render(), card()}
 (function(){'use strict';
 const A=()=>window.DA,$=s=>document.querySelector(s);

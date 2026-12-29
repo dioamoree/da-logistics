@@ -1,4 +1,4 @@
-// Crew challenges, team side (main app add-on). Konnor or Bryan set a team goal for a week (or any dates), the app tracks it
+// Crew challenges, team side (main app add-on). Konnor sets a team goal for a week (or any dates), the app tracks it
 // from the real delivery records, and every active driver's page shows the progress (portal JSON `chal`, see drvchallenge.js).
 // The reward is only the text they type ("Team lunch Friday"). Nothing is ever paid automatically: if they want cash, they add
 // a normal owner-only extra themselves. Nothing here touches pay.
@@ -8,7 +8,7 @@
 //  zerofail = days the team worked (packages > 0) with 0 failed packages, counted across everyone
 //  show     = show-up rate: days a driver said Yes (not excused) and has a delivery logged that day; today counts only once
 //             they've logged it. Final at the end date.
-// Konnor & Bryan's own rows count only when "own" is on (never for show-up). Blacklisted drivers' real packages still count
+// Konnor's own rows count only when "own" is on (never for show-up). Blacklisted drivers' real packages still count
 // toward the team total but they are never named and never see anything.
 (function(){
 'use strict';
@@ -82,7 +82,7 @@ function compute(c){if(!c||!TYPES[c.type]||!isD(c.from)||!isD(c.to))return null;
  const add=(key,lab,n,y)=>{const o=per[key]=per[key]||{lab,n:0,y:0};o.n+=n;o.y+=y||0};
  if(c.type!=='show'){const byDay={};
   rows.forEach(x=>{const p=+x.packages||0,f=+x.failed||0;PK+=p;F+=f;const o=byDay[x.date]=byDay[x.date]||{p:0,f:0};o.p+=p;o.f+=f;
-   if(x.driver===da.OWNERS)add('own','Konnor & Bryan',p);else{const d=byName[x.driver];if(named(d))add(d.id,d.name,p);else add('others','Others',p)}});
+   if(x.driver===da.OWNERS)add('own','Konnor',p);else{const d=byName[x.driver];if(named(d))add(d.id,d.name,p);else add('others','Others',p)}});
   Object.values(byDay).forEach(o=>{if(o.p>0){days++;if(o.f===0)good++}});
   v=c.type==='pk'?PK:c.type==='zerofail'?good:PK?r1(100-F/PK*100):null}
  else{const logged=new Set((S.deliveries||[]).filter(x=>isD(x.date)).map(x=>x.driver+'|'+x.date)),seen=new Set();
@@ -167,7 +167,7 @@ function formHtml(){const E=D().esc,f=X.form,T=D().today(),w=mon(T);
  <p class="note" style="margin:4px 0 0">Just text. Nothing is paid automatically — if you want to give cash, add it as an extra on payroll yourself.</p>
  <label>Name (optional)<input type="text" id="chlTi" maxlength="60" placeholder="${E(autoTitle({type:f.type,target:+f.target||(f.type==='rate'?98:f.type==='show'?100:f.type==='zerofail'?5:3000)}))}" value="${E(f.title)}"></label>
  <label class="tg"><input type="checkbox" id="chlHide" ${f.hide?'checked':''}> Hide each driver's count from drivers (they only see the team total and their own)</label>
- ${f.type!=='show'?`<label class="tg"><input type="checkbox" id="chlOwn" ${f.own?'checked':''}> Count Konnor &amp; Bryan's deliveries too</label>`:''}
+ ${f.type!=='show'?`<label class="tg"><input type="checkbox" id="chlOwn" ${f.own?'checked':''}> Count Konnor's deliveries too</label>`:''}
  <p class="msg" id="chlMsg" role="alert">${E(X.msg)}</p>
  <div class="btns"><button type="button" class="btn" data-chla="save"${X.busy?' disabled':''}>${X.busy?'Saving…':X.edit?'Save changes':'Start challenge'}</button><button type="button" class="btn ghost" data-chla="list">Cancel</button></div></div>`}
 function readForm(){const f=X.form,g=id=>document.getElementById(id);if(!f)return;
@@ -186,7 +186,7 @@ async function save(){readForm();const f=X.form,err=check(f);X.msg=err;if(err){p
  const da=D(),now=Date.now(),old=X.edit?X.list.find(x=>x.id===X.edit):null,em=(da.user&&da.user.email)||'';
  const id=old?old.id:'ch'+da.today().replace(/-/g,'')+Math.random().toString(36).slice(2,8).padEnd(6,'0');
  const doc={type:f.type,target:Number(f.target),from:f.from,to:f.to,reward:String(f.reward).trim().slice(0,120),hide:!!f.hide,own:f.type==='show'?false:!!f.own,
-  by:old?old.by:(em.startsWith('bryan')?'Bryan':'Konnor'),at:old?+old.at||now:now,upd:now};
+  by:old?old.by:'Konnor',at:old?+old.at||now:now,upd:now};
  const ti=String(f.title).trim().slice(0,60);if(ti)doc.title=ti;if(old&&old.off)doc.off=true;
  X.busy=true;paint(true);try{await da.setDoc('challenges/'+id,doc);X.v='list';X.edit='';X.form=null;X.msg='';da.toast(old?'Challenge updated':'Challenge started. Drivers see it on their page.')}
  catch(e){X.msg='That didn\'t save. Check your connection and try again.'}X.busy=false;paint(true)}

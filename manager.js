@@ -9,7 +9,7 @@ import {getFirestore,collection,doc,getDoc,setDoc,deleteDoc,onSnapshot,query,whe
 const app=initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"});
 const auth=getAuth(app),fs=getFirestore(app);
 const $=i=>document.getElementById(i),E=s=>String(s==null?'':s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const PHX='America/Phoenix',TEAMX=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'];
+const PHX='America/Phoenix',TEAMX=['konnorcleveland@gmail.com'];
 const today=()=>new Date().toLocaleDateString('en-CA',{timeZone:PHX}),ymd=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:PHX});
 const pd=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(Date.UTC(y,(m||1)-1,d||1,12))};
 const addDays=(s,n)=>{const d=pd(s);d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
@@ -25,7 +25,7 @@ const dig=p=>String(p||'').replace(/[^0-9+]/g,''),first=n=>String(n||'').trim().
 const ini=n=>String(n||'?').trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()||'?';
 const pl=(n,a,b)=>n+' '+(n===1?a:(b||a+'s'));
 const working=d=>!!d&&(d.status==='Active'||d.status==='Trial'),isBL=d=>!!d&&d.status==='Blacklisted';
-const OWN={'own:konnor':'Konnor Cleveland','own:bryan':'Bryan Corredor'};
+const OWN={'own:konnor':'Konnor Cleveland'};
 const SV=(p,s)=>`<svg class="ic" viewBox="0 0 24 24" width="${s||18}" height="${s||18}" aria-hidden="true">${p}</svg>`;
 const IC={alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',phone:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',msg:'<path d="M4 5h16v11H8l-4 4z"/>',user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',back:'<path d="M15 5l-7 7 7 7"/>',box:'<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',check:'<path d="M5 12l5 5 9-10"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'};
 const REASON={address:'Address wrong',access:'Gate / access',closed:'Business closed',signature:'Needs signature',nosafe:'No safe place',refused:'Refused',damaged:'Damaged',unsafe:'Dog / unsafe',other:'Other'};
@@ -66,7 +66,7 @@ function scoreOf(d,from=''){const t=today(),dl=S.deliveries.filter(x=>x.driver==
 window.DA={watch:(c,cb,er)=>{const u=onSnapshot(collection(fs,c),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),e=>{try{er&&er(e)}catch(x){}});unsub.push(u);return u},
  get S(){return S},get view(){return CURV},get route(){return PANE},owner:false,manager:true,get user(){return ME?{email:ME,uid:UID}:null},
  save,del,toast,merge,setDoc:(p,v)=>setDoc(doc(fs,p),v),delDoc,undPutBack,paint,alertsRefresh:()=>paint(),
- today,addDays,parse,nice,esc:E,working,isBL,blLast:(L,f)=>{const g=f||(x=>x);return L.filter(x=>!isBL(g(x))).concat(L.filter(x=>isBL(g(x))))},scoreOf,OWNERS:'Konnor & Bryan',PHX,
+ today,addDays,parse,nice,esc:E,working,isBL,blLast:(L,f)=>{const g=f||(x=>x);return L.filter(x=>!isBL(g(x))).concat(L.filter(x=>isBL(g(x))))},scoreOf,OWNERS:'Konnor (CEO)',isOwnRow:x=>x.driver==='Konnor (CEO)'||x.driver==='Konnor & Bryan',PHX,
  money:()=>'',ratesOn:()=>false,R:()=>({}),section,syncPortals:()=>{},smsHref:(d)=>'sms:'+dig(d&&d.phone),
  shrinkImg:f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})};
 
@@ -88,7 +88,7 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>{try{f()}catch(x){}});unsub=[
  if(!u){ME='';$('who').innerHTML='';showOnly('loginBox');return}
  showOnly('loading');ME=(u.email||'').toLowerCase();UID=u.uid||'';
  if(TEAMX.includes(ME)){let r=null;try{const s=await getDoc(doc(fs,'roles/'+(new URLSearchParams(location.search).get('as')||'').toLowerCase()));if(s.exists())r=s.data()}catch(x){}
-  VIEWAS=true;$('viewBar').hidden=false;ROLE={name:'Konnor/Bryan',role:'manager',driverId:r&&r.driverId||'',preview:true};start();return}
+  VIEWAS=true;$('viewBar').hidden=false;ROLE={name:'Konnor',role:'manager',driverId:r&&r.driverId||'',preview:true};start();return}
  let r=null;try{const s=await getDoc(doc(fs,'roles/'+ME));if(s.exists())r=s.data()}catch(x){}
  if(!r||r.role!=='manager'||r.active!==true){await signOut(auth);showOnly('loginBox');setMode(false);$('lgEmail').value=ME;lgErr(r&&r.role==='manager'?'Your manager access is paused. Text Konnor at 520-370-2162.':"Konnor hasn't added this email as manager yet. Text 520-370-2162.");return}
  ROLE={...r,email:ME};start();
@@ -100,7 +100,7 @@ function start(){showOnly('dash');
  const sinceQ=c=>query(collection(fs,c),where('date','>=',since));
  on('intake',L=>S.intake=L,sinceQ('intake'));on('scans',L=>S.scans=L,sinceQ('scans'));
  on('undeliv',L=>{S.undelivAll=L;S.undeliv=L.filter(d=>d.status!=='mistake')});on('schedule',L=>S.schedule=L);on('replies',L=>S.replies=L.map(r=>({...r,at:ms(r.at)})));
- on('drivers',L=>S.drivers=L);on('deliveries',L=>S.deliveries=L);on('live',L=>S.live=L.map(x=>({...x,at:ms(x.at)})));on('late',L=>S.late=L.map(x=>({...x,at:ms(x.at)})));
+ on('drivers',L=>S.drivers=L);on('deliveries',L=>S.deliveries=L.map(x=>x.driver==='Konnor & Bryan'?{...x,driver:'Konnor (CEO)'}:x));on('live',L=>S.live=L.map(x=>({...x,at:ms(x.at)})));on('late',L=>S.late=L.map(x=>({...x,at:ms(x.at)})));
  on('checkins',L=>S.checkins=L.map(x=>({...x,at:ms(x.at)})));on('msgs',L=>S.msgs=L);on('baton',L=>S.baton=L.map(x=>({...x,at:ms(x.at)})));
  on('handrcpt',L=>S.handrcpt=L.map(x=>({...x,confirmedAt:ms(x.confirmedAt)})),query(collection(fs,'handrcpt'),where('date','>=',addDays(today(),-2))));
  const who=VIEWAS?'':ME;
@@ -330,7 +330,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#tSize [da
 
 function rDots(){const AL=allAlerts().filter(a=>a.hot).length;$('dotToday').hidden=!AL;$('dotToday').textContent=AL>9?'9+':AL;
  const un=S.msgs.reduce((a,m)=>a+(m.items||[]).filter(i=>i.from==='driver'&&ms(i.at)>(+m.readTeam||0)).length,0);$('dotDrv').hidden=!un;$('dotDrv').textContent=un>9?'9+':un}
-// assign.js labels Konnor's own route "(me)" for anyone who isn't Bryan; on the manager page that route is Konnor's, not hers.
+// assign.js labels Konnor's own route "(me)"; on the manager page that route is Konnor's, not hers.
 new MutationObserver(()=>{document.querySelectorAll('#secAssign small').forEach(x=>{if(x.childElementCount===0&&x.textContent.trim()==='(me)')x.textContent='(owner)'})}).observe($('secAssign'),{childList:true,subtree:true,characterData:true});
 window.DA_MGR={dayCounts,crewFor,week,get state(){return{PANE,CURV,ROLE,VIEWAS,ME}},paint:paintNow,TASKS};
 addEventListener('online',paint);

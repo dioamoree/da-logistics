@@ -8,7 +8,7 @@
 // - Morning count: received vs assigned vs loaded, flagged before pickup.
 (function(){'use strict';
 const FS='https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-const OWN={'own:konnor':'Konnor Cleveland','own:bryan':'Bryan Corredor'};
+const OWN={'own:konnor':'Konnor Cleveland'};
 const REASON={address:'Address wrong',access:'Gate / access',closed:'Business closed',signature:'Needs signature',nosafe:'No safe place',refused:'Refused',damaged:'Damaged',unsafe:'Dog / unsafe',other:'Other'};
 const CLAIM={not_received:['Customer says not received','bad',1],stolen:['Stolen / missing','bad',1],missing:['Missing – never found','bad',1],found:['Found – delivered','ok',0],returned:['Returned to warehouse','due',0]};
 const COLORS=['#d4af37','#7fe7ff','#c792ea','#8fe3a8','#ff9e64','#f78fb3','#89ddff','#e6c07b','#a3be8c','#f6c177','#9ccfd8','#eb6f92'];
@@ -16,7 +16,7 @@ const st={started:false,claims:[],ranges:[],live:[],pad:null,seen:{},q:'',open:'
 const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const A=()=>window.DA,S=()=>window.DA.S,E=s=>window.DA.esc(String(s==null?'':s));
 const today=()=>A().today(),addDays=(d,n)=>A().addDays(d,n),nice=d=>A().nice(d);
-const me=()=>{const u=A().user;return (u&&u.email)||''},myOwn=()=>/bryan/i.test(me())?'own:bryan':'own:konnor';
+const me=()=>{const u=A().user;return (u&&u.email)||''},myOwn=()=>'own:konnor';
 const $=s=>document.querySelector(s);
 function dName(id){if(!id)return'';if(OWN[id])return OWN[id];const d=S().drivers.find(x=>x.id===id);return d?d.name:'Unknown driver'}
 const dFirst=id=>dName(id).split(' ')[0];
@@ -64,7 +64,7 @@ function find(q){q=String(q||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
  for(const dt of days()){const P=day(dt);Object.values(P).sort(byNum).forEach(p=>{if(isNum?(p.num===q||(q.length>=4&&p.t.endsWith(q))):(q.length>=4&&p.t.includes(q)))out.push(p)});if(out.length>=8)break}
  if(isNum&&!out.length){const c=st.claims.find(x=>x.num===q&&!x.t);if(c)out.push({t:'',dt:c.date||today(),by:[],num:q,claimOnly:c})}
  return out.slice(0,8)}
-function timeline(t){const ev=[];S().intake.forEach(r=>{const v=r.pk&&r.pk[t];if(!v)return;ev.push({at:v.at,dt:r.id,x:'Received from the warehouse'+(v.by?' by '+(/bryan/i.test(v.by)?'Bryan':/konnor/i.test(v.by)?'Konnor':v.by):'')});
+function timeline(t){const ev=[];S().intake.forEach(r=>{const v=r.pk&&r.pk[t];if(!v)return;ev.push({at:v.at,dt:r.id,x:'Received from the warehouse'+(v.by?' by '+(/konnor/i.test(v.by)?'Konnor':v.by):'')});
   if(numOK(v.num))ev.push({at:v.numAt||v.at,dt:r.id,x:'Number #'+v.num+' written on the box'});if(v.d)ev.push({at:v.as||v.at,dt:r.id,x:'Assigned to '+dName(v.d)})});
  S().scans.forEach(s=>(s.items||[]).forEach(i=>{if(i.t===t)ev.push({at:i.at,dt:s.date,x:'Loaded / scanned by '+dName(s.driverId)+(i.m?' (typed in)':'')})}));
  S().undeliv.filter(u=>u.tracking===t).forEach(u=>{ev.push({at:u.at||0,dt:u.date,x:dName(u.driverId)+' marked it not delivered: '+(REASON[u.reason]||'Other')+(u.note?' · “'+u.note+'”':''),bad:1});if(u.status&&u.status!=='open')ev.push({at:u.statusAt||u.at||0,dt:u.date,x:u.status==='returned'?'Returned to warehouse':u.status==='redelivered'?'Delivered later':'Resolved'})});

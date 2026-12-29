@@ -1,5 +1,5 @@
 // Pass the baton (driver.html add-on). "Emergency — pass my route": the driver says why (car trouble / sick / family / other + a note),
-// checks which packages are still in the car, confirms, and Konnor/Bryan get a red alert right away (baton.js). The card then shows
+// checks which packages are still in the car, confirms, and Konnor gets a red alert right away (baton.js). The card then shows
 // "Help is on the way", and once the team gives the packages to someone, "Your packages were passed to Jessica U.".
 // The driver who receives them sees "Passed to you: 41 packages from Rudy T." (from P.bt, which the team app publishes).
 // Card sits on Home right after section#pkSum (the package summary), or after #today.
@@ -73,12 +73,12 @@ export function mountBaton(ctx){
   if(p&&p.st==='passed')return{k:'passed',to:p.to,n:p.n,rg:p.rg,at:p.at};
   if(B&&B.status==='open')return{k:'open',n:+B.count||0,at:tms(B.at),reason:B.reason};
   if(B&&B.status==='closed')return{k:'closed'};return{k:'none'}}
- function gotHtml(){const g=(bt()&&bt().got)||[];return g.map(x=>`<div class="cd ok" style="margin:0 0 10px"><span class="k">${SV('hand',14)} Passed to you</span><h3>${esc(pkTxt(x.n))} from ${esc(x.fr)}</h3>${x.rg?`<div class="rg">${esc(x.rg)}</div>`:''}<p class="m">They're on your list below. Konnor or Bryan will text you where to grab them.</p></div>`).join('')}
+ function gotHtml(){const g=(bt()&&bt().got)||[];return g.map(x=>`<div class="cd ok" style="margin:0 0 10px"><span class="k">${SV('hand',14)} Passed to you</span><h3>${esc(pkTxt(x.n))} from ${esc(x.fr)}</h3>${x.rg?`<div class="rg">${esc(x.rg)}</div>`:''}<p class="m">They're on your list below. Konnor will text you where to grab them.</p></div>`).join('')}
  function render(){if(!allowed()){box.innerHTML='';box.hidden=true;closeOv();return}box.hidden=false;const s=state(),L=mine(),office=String(ctx.office||'').replace(/\D/g,'');let h=gotHtml();
   if(s.k==='passed')h+=`<div class="cd ok"><span class="k">${SV('check',14)} Route passed</span><h3>Your packages were passed to ${esc(s.to||'another driver')}</h3><p>${esc(pkTxt(s.n))}${s.rg?' · '+esc(s.rg):''}${s.at?' · '+esc(clock(s.at)):''}</p><p class="m">Thanks for letting us know. Keep them safe until they're picked up. Take care of yourself.</p></div>`;
-  else if(s.k==='open')h+=`<div class="cd" role="status"><span class="k">${SV('alert',14)} Help is on the way</span><h3>Konnor and Bryan got your message</h3><p>${esc(pkTxt(s.n))} · sent ${esc(clock(s.at))}. They're picking a driver to take them.</p><p class="m">Keep the packages in your car until someone picks them up. This page updates by itself.</p>
+  else if(s.k==='open')h+=`<div class="cd" role="status"><span class="k">${SV('alert',14)} Help is on the way</span><h3>Konnor got your message</h3><p>${esc(pkTxt(s.n))} · sent ${esc(clock(s.at))}. He's picking a driver to take them.</p><p class="m">Keep the packages in your car until someone picks them up. This page updates by itself.</p>
    <div class="bt">${office?`<a href="tel:${office}">${SV('phone',16)} Call the office</a>`:''}${RO?'':`<button type="button" data-dbt="cancel">${msg==='sure'?'Tap again to cancel':'Cancel — I can finish'}</button>`}</div></div>`;
-  else if(s.k==='closed')h+=`<div class="cd ok"><span class="k">${SV('check',14)} Handled</span><h3>Konnor or Bryan is taking care of it</h3><p class="m">They'll text you. Nothing else to do here.</p></div>`;
+  else if(s.k==='closed')h+=`<div class="cd ok"><span class="k">${SV('check',14)} Handled</span><h3>Konnor is taking care of it</h3><p class="m">He'll text you. Nothing else to do here.</p></div>`;
   else if(L.length)h+=`<button type="button" class="go" data-dbt="open"${RO?' disabled':''}>${SV('alert',20)} Emergency — pass my route</button><p class="sub">${RO?'View only.':'Car trouble or sick? We\'ll move your packages to another driver.'}</p>`;
   if(box.innerHTML!==h)box.innerHTML=h}
  // ---------- the form (full screen) ----------
@@ -95,7 +95,7 @@ export function mountBaton(ctx){
    <div class="pk">${L.map(x=>`<button type="button" data-dbt="t" data-v="${esc(x.t)}" aria-pressed="${form.keep.has(x.t)}" aria-label="${esc(x.n?'#'+x.n:x.t)}${form.keep.has(x.t)?' still in my car':' delivered'}">${esc(x.n?'#'+x.n:'…'+x.t.slice(-5))}</button>`).join('')}</div>
    ${form.err?`<p class="msg" role="alert">${esc(form.err)}</p>`:''}<div class="bt"><button type="button" class="r" data-dbt="next">Next</button></div>`;
   else h=head+`<div class="sum"><b>${N.length}</b><p>${esc(rg||'')}</p><p>${esc((REASONS.find(r=>r[0]===form.reason)||[])[1]||'')}${form.note?' · “'+esc(form.note)+'”':''}</p></div>
-   <p style="margin:14px 0 0">Konnor and Bryan get an alert right away and give your packages to another driver. Keep them safe in your car until someone picks them up.</p>
+   <p style="margin:14px 0 0">Konnor gets an alert right away and gives your packages to another driver. Keep them safe in your car until someone picks them up.</p>
    ${form.err?`<p class="msg" role="alert">${esc(form.err)}</p>`:''}<div class="bt"><button type="button" class="r" data-dbt="send"${busy?' disabled':''}>${busy?'Sending…':'Yes, pass my route'}</button><button type="button" data-dbt="back">Back</button></div>`;
   const i=ov.querySelector('.in');if(i.innerHTML!==h)i.innerHTML=h}
  async function send(){if(RO||busy||!form)return;const L=mine(),items=L.filter(x=>form.keep.has(x.t)).map(x=>x.t).slice(0,800);if(!items.length){form.err='Pick at least one package.';form.step=1;return paintOv()}

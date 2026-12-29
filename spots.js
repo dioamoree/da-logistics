@@ -10,7 +10,7 @@
 // window.DASPOT = {info(dt), open(dt), close(), offerText(dt), backups(dt), accept(id,dt), mark(id,st,dt)}
 (function(){'use strict';
 const A=()=>window.DA,S=()=>window.DA.S,E=s=>window.DA.esc(String(s==null?'':s));
-const OWN=new Set(['own:konnor','own:bryan']),TIER={gold:0,silver:1,bronze:2};
+const OWN=new Set(['own:konnor']),TIER={gold:0,silver:1,bronze:2};
 const st={spots:[],watching:false,open:'',sig:''};
 const me=()=>{const u=A().user;return (u&&u.email)||''};
 const tomorrow=()=>A().addDays(A().today(),1);

@@ -1,5 +1,5 @@
 // Pass the baton (main app add-on). A driver taps "Emergency — pass my route" on their page (drvbaton.js): their packages that are
-// still with them go into a request. Konnor/Bryan get a red alert + a red bar on every page, open it, see the list (#ranges, count,
+// still with them go into a request. Konnor gets a red alert + a red bar on every page, open it, see the list (#ranges, count,
 // where the driver is if they sent a route status), and tap "Give to…" — drivers ranked by who can take it (working today, done or
 // light load, room left in their car via DA_CAR, never blacklisted). One tap moves the packages exactly like assign.js "Move"
 // (intake/<date>.pk[t] = {...pk, d:to, as, aby, np:null} + bt:{f:from,at,id}), records the baton on the request, offers prefilled
@@ -14,10 +14,10 @@ const A=()=>window.DA,S=()=>window.DA.S,E=s=>String(s==null?'':s).replace(/[&<>"
 const $=s=>document.querySelector(s);
 const REASON={car:'Car trouble',sick:'Sick',family:'Family emergency',other:'Other'};
 const LIVE={loaded:'Loaded up',out:'On the road',half:'Halfway done',last:'On the last stops',done:'Done for the day',issue:'Has a problem on the route'};
-const OWNN={'own:konnor':'Konnor Cleveland','own:bryan':'Bryan Corredor'};
+const OWNN={'own:konnor':'Konnor Cleveland'};
 const X={started:false,list:[],live:[],liveOn:false,seen:null,open:'',step:'pick',to:'',all:false,done:null,undo:null,busy:false};
 const today=()=>A().today();
-const me=()=>{const u=A().user;return (u&&u.email)||''},who=()=>/bryan/i.test(me())?'Bryan':'Konnor',myOwn=()=>/bryan/i.test(me())?'own:bryan':'own:konnor';
+const me=()=>{const u=A().user;return (u&&u.email)||''},who=()=>'Konnor',myOwn=()=>'own:konnor';
 const drv=id=>(S().drivers||[]).find(d=>d.id===id);
 const isBL=id=>{const d=drv(id);return !!(d&&d.status==='Blacklisted')};
 function dName(id){if(OWNN[id])return OWNN[id];const d=drv(id);return d?String(d.name||''):'Unknown driver'}
@@ -140,7 +140,7 @@ function sheetHtml(){const b=byId(X.open);if(!b)return'';const n=still(b),rg=ran
  const box=`<div class="rg"><span class="n">${n.length}</span> <span class="note" style="display:inline">${n.length===1?'package still with':'packages still with'} ${E(dFirst(b.driverId))}</span><div class="r">${E(rg||'—')}</div>${gone>0?`<small>${gone} of the ${b.count} they listed were already moved, delivered or reported.</small>`:''}</div>
   ${lv?`<div class="lv">${SV('pin')}<span>Route status: <b>${E(LIVE[lv.status]||lv.status)}</b>${lv.left>=0?' · '+lv.left+' left':''} · ${E(tm(ms(lv.at)))}</span></div>`:`<div class="lv">${SV('pin')}<span>No route status from ${E(dFirst(b.driverId))} today — call or text to find out where they are.</span></div>`}`;
  if(!n.length)return head+why+box+`<p class="note">Nothing left to move.</p><div class="bt"><button type="button" class="q" data-btdismiss>Mark handled</button></div>`;
- const C=cands(b.id),show=X.all?C:C.slice(0,6),mine=myOwn(),other=mine==='own:konnor'?'own:bryan':'own:konnor';
+ const C=cands(b.id),show=X.all?C:C.slice(0,6),mine=myOwn();
  if(X.step==='confirm'&&X.to){const c=C.find(x=>x.id===X.to),over=c&&c.cap&&c.load+n.length>c.cap;
   return head+why+box+`<h3>Give ${E(pkTxt(n.length))} to ${E(dShort(X.to))}?</h3><p class="note">Moves them off ${E(dFirst(b.driverId))}'s list and onto ${E(dFirst(X.to))}'s, like Move on the Assign page.${over?` <span class="warn">That's ${c.load+n.length} for ${E(dFirst(X.to))} — more than a ${E(c.car)} usually fits (${c.cap}).</span>`:''}</p>
   <div class="bt"><button type="button" class="g" data-btgo>${SV('hand')} Give to ${E(dFirst(X.to))}</button><button type="button" class="q" data-btback>Back</button></div>`}
@@ -149,7 +149,6 @@ function sheetHtml(){const b=byId(X.open);if(!b)return'';const n=still(b),rg=ran
   return`<button type="button" class="cd" data-btto="${E(c.id)}" aria-pressed="${X.to===c.id}"><span class="nm"><b>${E(c.name)}</b><span>${ch}</span></span><span class="go">Give ›</span></button>`};
  return head+why+box+`<h3>Give to…</h3>${C.length?show.map(row).join(''):'<p class="note">No other driver is working today.</p>'}${C.length>6&&!X.all?`<button type="button" class="more" data-btall>Show all ${C.length} drivers</button>`:''}
   <button type="button" class="cd" data-btto="${mine}"><span class="nm"><b>${E(dName(mine))} (me)</b><span><i class="m">Owner route</i></span></span><span class="go">Give ›</span></button>
-  <button type="button" class="cd" data-btto="${other}"><span class="nm"><b>${E(dName(other))}</b><span><i class="m">Owner route</i></span></span><span class="go">Give ›</span></button>
   <div class="bt"><button type="button" class="q" data-btdismiss>Handled another way</button></div>`}
 function paint(){bar();const ov=$('#btOv');if(!X.open){if(ov)ov.remove();return}css();let el=ov;
  if(!el){el=document.createElement('div');el.id='btOv';el.className='btov';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Pass the route');el.innerHTML='<div class="in"></div>';document.documentElement.appendChild(el)}

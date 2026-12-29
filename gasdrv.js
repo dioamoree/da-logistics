@@ -144,7 +144,7 @@ function ceo(){const A=()=>window.DA,$=s=>document.querySelector(s);
   b.innerHTML=h}
  document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-gs="save"]');if(!b)return;const v=Math.round(parseFloat(($('#gsPrice')||{}).value)*100)/100;
   if(!okPrice(v)){msgT='Enter a price from $1.00 to $15.00.';msgK='bad';paint();return}
-  const D=A(),u=D.user,by=/konnor/i.test(u&&u.email||'')?'Konnor':/bryan/i.test(u&&u.email||'')?'Bryan':(u&&u.email||'team');b.disabled=true;
+  const D=A(),u=D.user,by=/konnor/i.test(u&&u.email||'')?'Konnor':(u&&u.email||'team');b.disabled=true;
   const pd=doc(),gv={price:v,by,at:Math.max(Date.now(),(pd&&+pd.at||0)+1)};try{await D.setDoc('public/gas',gv);localGas={id:'gas',...gv};msgT='Saved. Drivers see '+usd(v)+'/gal next time they open Pay.';msgK='good';D.toast&&D.toast('Gas price saved')}
   catch(e){msgT='Couldn\'t save — try again.';msgK='bad'}paint()});
  (window.DA_RENDER=window.DA_RENDER||[]).push(v=>{if(!ready())return;mount();if(v==='gas')paint()});

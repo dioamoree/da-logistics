@@ -53,7 +53,7 @@ function data(){const D=A(),S=D.S,drivers=S.drivers||[],byId=Object.fromEntries(
  return{nodes,rank,best,roots,tot}}
 
 function thanks(n){const K=n.kids,names=K.slice(0,4).map(x=>first(x.name));if(K.length>4)names.push(K.length-4+' more');
- const u=A().user,e=u&&u.email||'',me=/konnor/i.test(e)?'Konnor':/bryan/i.test(e)?'Bryan':'D.A. Logistics';
+ const u=A().user,e=u&&u.email||'',me=/konnor/i.test(e)?'Konnor':'D.A. Logistics';
  let s=`Hi ${first(n.name)}, thank you for bringing ${list(names)||'new drivers'} to D.A. Logistics!`;
  if(n.active&&n.pk)s+=` ${n.active===K.length?(K.length===1?'They\'re':'All '+K.length+' are'):n.active+' of them are'} still driving with us, and ${K.length===1?'they\'ve':'together they\'ve'} delivered ${nf(n.pk)} packages.`;
  else if(n.pk)s+=` ${K.length===1?'They':'Together they'} delivered ${nf(n.pk)} packages.`;

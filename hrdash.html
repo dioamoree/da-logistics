@@ -301,7 +301,7 @@ details.nums .tw{overflow-x:auto}
  <button type="button" data-page="clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>My time</span></button>
 </nav>
 <script src="hirex.js?v=2"></script>
-<script src="disputes.js?v=2" defer></script>
+<script src="disputes.js?v=20261228a" defer></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -327,7 +327,7 @@ const fm2=v=>(v<0?'−':'')+'$'+Math.abs(+v||0).toLocaleString('en-US',{minimumF
 const sms=(p,b)=>`sms:${dig(p)}?&body=${encodeURIComponent(b)}`;
 const STAGES=[['applied','Applied'],['called','Called'],['interview','Interview'],['docs','Docs'],['training','Training'],['hired','Hired']],SN=Object.fromEntries(STAGES),SR=Object.fromEntries(STAGES.map((s,i)=>[s[0],i]));SN.rejected='Rejected';SR.rejected=-1;
 const DOCS=[['license','License'],['platePhoto','Plate photo'],['insurance','Insurance'],['contract','Contract'],['w9','W-9']];
-const TEAMX=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'],KONNOR='5203702162',KEMAIL='konnorcleveland@gmail.com';
+const TEAMX=['konnorcleveland@gmail.com'],KONNOR='5203702162',KEMAIL='konnorcleveland@gmail.com';
 const GONE=['Fired','Quit','Inactive','Former','Blacklisted'];
 const S={apps:[],drv:[],hire:{},notes:{},clock:{},hours:[],stats:null,tasks:[],cards:{},crew:{},anns:[],inc:[],incf:{},checks:[],exits:{},pulse:[]};
 let DSPH=null,ONBH=null,rejFor='',ME='',ROLE=null,VIEWAS=false,creating=false,unsub=[],PAGE='home',openId='',stF='',dF='',tick=null,READY={},drSort='avg',rcSort='hires',rcView='cards';
@@ -380,7 +380,7 @@ function start(){showOnly('dash');showPage(location.hash.slice(1)||'home');rende
  if(hq)on('hours',L=>S.hours=L,hq);else READY.hours=1;
  clearInterval(tick);tick=setInterval(render,20000)
 ;window.DA_HIREX&&DA_HIREX.mount({side:'hr',watch:(c,cb,er)=>onSnapshot(collection(fs,c),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),er),merge:(p,v)=>setDoc(doc(fs,p),v,{merge:true}).then(()=>true,()=>false),set:(p,v)=>setDoc(doc(fs,p),v).then(()=>true,()=>false),del:p=>deleteDoc(doc(fs,p)).then(()=>true,()=>false),toast,who:()=>ME,ro:()=>VIEWAS,host:()=>document.querySelector('.pane[data-pane="hiring"]')})
- ;import('./onbhr.js?v=1').then(m=>{ONBH=m.mountOnbHR({fs,fb:{doc,setDoc},state:()=>({onb:S.onb,drv:S.drv,checks:S.checks,ROLE,VIEWAS,ME}),
+ ;import('./onbhr.js?v=20261228a').then(m=>{ONBH=m.mountOnbHR({fs,fb:{doc,setDoc},state:()=>({onb:S.onb,drv:S.drv,checks:S.checks,ROLE,VIEWAS,ME}),
   home:document.querySelector('#dash .pane[data-pane="home"]'),toast,base:location.href});ONBH&&ONBH.render&&ONBH.render()}).catch(x=>console.error('onbhr',x))
  ;if(!DSPH&&!document.getElementById('dspHR'))DSPH=window.DA_DISPUTES&&DA_DISPUTES.mountHR({fs,fb:{collection,onSnapshot,doc,getDoc},host:document.querySelector('#dash .pane[data-pane="home"]'),drivers:()=>S.drv||[]})}
 const PAGES=['home','hiring','drivers','recruiters','insights','clock'];
@@ -619,7 +619,7 @@ function lineHTML(rows,k,fmt,lbl,key){key=key||'wk';const P=rows.map((r,i)=>({i,
 function hbars(items,fmt){const mx=Math.max(1e-9,...items.map(x=>x.v));return items.map(x=>`<div class="hb" title="${e(x.l)}: ${e(fmt(x.v))}"><span class="lb">${e(x.l)}</span><span class="tr"><i style="width:${Math.max(0,x.v)/mx*100}%"></i></span><span class="ct">${e(fmt(x.v))}</span></div>`).join('')}
 const sugHTML=L=>L.map(([c,ic,t])=>`<div class="sug ${c}"><span class="ic">${ic}</span><span>${e(t)}</span></div>`).join('');
 const updated=St=>`<span class="hdate">Updated ${e(ago(ms(St.at)))}</span>`;
-const noStats=()=>`<div class="card">${empty('📊','No numbers yet','<br>These appear after Konnor or Bryan opens the main app, and update by themselves every few minutes.')}</div>`;
+const noStats=()=>`<div class="card">${empty('📊','No numbers yet','<br>These appear after Konnor opens the main app, and update by themselves every few minutes.')}</div>`;
 // ---------- recruiters ----------
 const PRIZE='2027-01-01';
 function recSug(R){const out=[];R.filter(r=>r.active).forEach(r=>{const f=first(r.name);

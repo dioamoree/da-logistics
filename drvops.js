@@ -36,7 +36,7 @@ export function mountDriverOps(ctx){
   draw()}
  function draw(){drawMsgs();drawSwaps();const b=document.querySelector('[data-tab="help"],.dtab [data-pane="help"]');if(b){let d=b.querySelector('.dxoDot');const n=unread();if(n&&!d){d=document.createElement('i');d.className='dxoDot';d.style.cssText='position:absolute;top:4px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#ff8a80';b.style.position='relative';b.appendChild(d)}if(!n&&d)d.remove()}}
  function drawMsgs(){const el=box(ctx.help,'dxoMsgs',true);if(!el)return;const it=(M&&M.items)||[],n=unread();
-  el.innerHTML=`<h3>💬 Message Konnor & Bryan${n?`<span class="new">${n}</span>`:''}</h3><p style="margin:0;font-size:14px;opacity:.75">Questions about a route, a package or pay? Write here — the team sees it in the app.</p>
+  el.innerHTML=`<h3>💬 Message Konnor${n?`<span class="new">${n}</span>`:''}</h3><p style="margin:0;font-size:14px;opacity:.75">Questions about a route, a package or pay? Write here — the team sees it in the app.</p>
   <div class="thr" id="dxoThr">${it.length?it.map(i=>`<div class="bub ${i.from==='driver'?'d':'t'}">${esc(i.text)}<small>${i.from==='driver'?'You':esc(first(i.by)||'Team')} · ${ago(i.at)}</small></div>`).join(''):'<p style="font-size:14px;opacity:.7;margin:6px 0">No messages yet.</p>'}</div>
   <div class="${ro?'ro':''}"><textarea id="dxoText" maxlength="500" placeholder="Write a message…" aria-label="Message to the team"></textarea><button type="button" class="btn" id="dxoSend" style="width:100%;margin-top:8px">Send</button></div>`;
   const th=document.getElementById('dxoThr');if(th)th.scrollTop=th.scrollHeight;

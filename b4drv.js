@@ -51,13 +51,13 @@ export function mountB4(ctx){
  // Home: running-late card + tier card, placed after the driver extras banner if it is there.
  function host(){const h=ctx.home;if(!h)return null;let el=document.getElementById('b4Top');if(!el){el=document.createElement('div');el.id='b4Top';const dx=document.getElementById('dxTop');dx&&dx.parentElement===h?dx.after(el):h.prepend(el)}return el}
  function lateHtml(){const sentToday=LATE&&LATE.date===today();
-  if(sentToday&&!open)return`<div class="b4sent" id="b4LateSent"><div>⏰ <b>Sent: running ~${+LATE.mins>=60?'60+':+LATE.mins} min late</b> (${esc((REASONS.find(r=>r[0]===LATE.reason)||[])[2]||LATE.reason)})<div class="sub" style="margin:2px 0 0">Konnor and Bryan were told${LATE.at?' at '+esc(clock(tms(LATE.at))):''}.</div></div>${RO?'':'<button type="button" data-b4="lopen">Update</button>'}</div>`;
+  if(sentToday&&!open)return`<div class="b4sent" id="b4LateSent"><div>⏰ <b>Sent: running ~${+LATE.mins>=60?'60+':+LATE.mins} min late</b> (${esc((REASONS.find(r=>r[0]===LATE.reason)||[])[2]||LATE.reason)})<div class="sub" style="margin:2px 0 0">Konnor was told${LATE.at?' at '+esc(clock(tms(LATE.at))):''}.</div></div>${RO?'':'<button type="button" data-b4="lopen">Update</button>'}</div>`;
   if(!open)return`<button type="button" class="b4late" data-b4="lopen"${RO?' disabled':''}>⏰ I'm running late</button>${RO?'<p class="sub" style="margin:6px 0 0">View only.</p>':''}`;
   return`<div class="card" style="padding:14px"><h3>Running late?</h3><p class="sub">Tap why and about how late. We'll see it right away.</p>
   <div class="b4lbl">Why</div><div class="b4chips">${REASONS.map(([k,i,l])=>`<button type="button" class="b4c${pick.reason===k?' on':''}" data-b4="reason" data-v="${k}" aria-pressed="${pick.reason===k}">${i} ${l}</button>`).join('')}</div>
   <div class="b4lbl">About how late</div><div class="b4chips">${MINS.map(m=>`<button type="button" class="b4c${pick.mins===m?' on':''}" data-b4="mins" data-v="${m}" aria-pressed="${pick.mins===m}">${m===60?'60+':m} min</button>`).join('')}</div>
   <input type="text" id="b4LateNote" maxlength="120" placeholder="Note (optional)" value="${esc(pick.note||'')}">
-  <button type="button" class="b4go" data-b4="lsend"${busy?' disabled':''}>${busy?'Sending…':'Send to Konnor & Bryan'}</button>
+  <button type="button" class="b4go" data-b4="lsend"${busy?' disabled':''}>${busy?'Sending…':'Send to Konnor'}</button>
   <button type="button" class="b4c" data-b4="lclose" style="margin-top:8px;width:100%">Cancel</button>
   <p class="b4msg ${msg.c}" role="status">${esc(msg.t)}</p></div>`}
  function tierHtml(){const t=TIERS&&TIERS.t&&TIERS.t[P.driverId];if(!t)return'';const R=(TIERS.rules||[]),cur=R.find(r=>r.k===t.tier)||{perks:[]},nx=R.find(r=>r.k===t.next);

@@ -1,4 +1,4 @@
-// Public stats publisher (CEO app add-on). When Konnor or Bryan has the app open, this writes ONE public doc,
+// Public stats publisher (CEO app add-on). When Konnor has the app open, this writes ONE public doc,
 // public/stats, that the spectator page (stats.html) reads without signing in.
 // What goes in (counts only): packages delivered today / this week / this month / all time (Phoenix time),
 // delivery success rate, packages out for delivery now, drivers active today, drivers on the team, days in business,
@@ -9,7 +9,7 @@
 // Uses window.DA (S, setDoc, user, today) and window.DAPKG.status (pkgs.js) for "out for delivery".
 (function(){
 'use strict';
-const TEAM=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'];
+const TEAM=['konnorcleveland@gmail.com'];
 const LAUNCH='2026-12-07'; // first route day (matches the first delivery log)
 const MIN_GAP=5*60*1000,STALE=60*60*1000,POLL=60*1000,DAYS=14;
 const D=()=>window.DA;
@@ -22,7 +22,7 @@ const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
 const int=v=>Math.max(0,Math.round(+v||0));
 const phxToday=()=>{try{return D().today()}catch(e){return new Date().toLocaleDateString('en-CA',{timeZone:'America/Phoenix'})}};
 const GONE=['Inactive','Blacklisted','Applicant','Rejected','Fired','Quit','Former'],GONE_L=GONE.map(x=>x.toLowerCase());
-const isOwnName=n=>/&/.test(String(n||''))||/^(konnor|bryan)\b/i.test(String(n||''));
+const isOwnName=n=>/&/.test(String(n||''))||/^konnor\b/i.test(String(n||''));
 
 // Packages seen today (warehouse intake, driver scans, not-delivered reports) → out for delivery / delivered by tracking.
 function tracked(S,t){const T=new Set();

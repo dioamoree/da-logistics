@@ -7,14 +7,14 @@
 // Packages page exactly. What NEVER goes in: money of any kind, phone numbers, emails, addresses, notes typed by drivers or
 // customers, W-9/SSN, applicants. Driver names are "First L.".
 // Throttle: checks every 30 s; writes only when something changed and at most every 2 minutes, plus a refresh every
-// 15 minutes so "Updated x min ago" stays fresh. Only Konnor/Bryan's signed-in app publishes.
+// 15 minutes so "Updated x min ago" stays fresh. Only Konnor's signed-in app publishes.
 // Later (business money): add a section builder to SECTIONS below (e.g. money:()=>({...})) — the page renders unknown
 // sections as nothing, so adding one is a two-file change (here + mentor.html) plus a rules review.
 (function(){
 'use strict';
-const TEAM=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'];
+const TEAM=['konnorcleveland@gmail.com'];
 const MIN_GAP=2*60*1000,POLL=30*1000,REFRESH=15*60*1000,MAXJ=900000,BACK=14;
-const OWN={'own:konnor':'Konnor C.','own:bryan':'Bryan C.'};
+const OWN={'own:konnor':'Konnor C.'};
 const REASON={address:'Address wrong',access:'Gate / access',closed:'Business closed',signature:'Needs signature',nosafe:'No safe place',refused:'Refused',damaged:'Damaged',unsafe:'Dog / unsafe',other:'Other'};
 const D=()=>window.DA,P=()=>window.DAPKG;
 const ms=x=>!x?0:typeof x==='number'?x:x.toMillis?x.toMillis():x.seconds?x.seconds*1000:(+new Date(x)||0);
@@ -35,7 +35,7 @@ const UND=['und','returned','not_received','stolen','missing'];
 const bucket=k=>UND.includes(k)?'und':(k==='delivered'||k==='found')?'del':(k==='out'||k==='wrong')?'out':'wh';
 // Clean a line of package history: short names, no emails, no quoted notes (driver/customer notes can hold addresses).
 function clean(x,N){let s=String(x||'');s=s.replace(/\s*·\s*“[^”]*”/g,'').replace(/[^\s@]+@[^\s@]+/g,'team');
- Object.entries(N).forEach(([id,n])=>{const full=id.startsWith('own:')?(id==='own:konnor'?'Konnor Cleveland':'Bryan Corredor'):((D().S.drivers.find(d=>d.id===id)||{}).name||'');if(full&&full.includes(' '))s=s.split(full).join(n)});return s.slice(0,160)}
+ Object.entries(N).forEach(([id,n])=>{const full=id.startsWith('own:')?'Konnor Cleveland':((D().S.drivers.find(d=>d.id===id)||{}).name||'');if(full&&full.includes(' '))s=s.split(full).join(n)});return s.slice(0,160)}
 
 function daySum(dt,N){const p=P(),all=Object.values(p.day(dt)),L=all.filter(x=>!isNP(x)),S=D().S;
  const o={date:dt,total:L.length,np:all.length-L.length,del:0,out:0,und:0,wh:0,wait:0,un:0,k:{},rs:{},drv:{}};

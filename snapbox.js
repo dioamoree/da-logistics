@@ -143,7 +143,7 @@ function tone(ok){try{navigator.vibrate&&navigator.vibrate(ok?40:[40,60,40])}cat
 // ---------- data helpers
 const today=()=>{try{return A().today()}catch(e){return''}};
 const intake=dt=>{try{const r=A().S.intake.find(x=>x.id===dt);return(r&&r.pk)||{}}catch(e){return{}}};
-const dFirst=id=>{try{if(/^own:/.test(id))return id==='own:bryan'?'Bryan':'Konnor';const d=A().S.drivers.find(x=>x.id===id);return d?d.name.split(' ')[0]:''}catch(e){return''}};
+const dFirst=id=>{try{if(/^own:/.test(id))return'Konnor';const d=A().S.drivers.find(x=>x.id===id);return d?d.name.split(' ')[0]:''}catch(e){return''}};
 const dupOf=(t,n)=>{if(!n)return null;const P=intake(today());for(const [x,v] of Object.entries(P))if(x!==t&&v&&!v.np&&String(v.num||'')===String(n))return{t:x,d:v.d||''};return null};
 const mode=()=>{try{return window.DA_WH?window.DA_WH.mode:(($('#whUI')||{}).dataset||{}).mode||'in'}catch(e){return'in'}};
 const tail=t=>'…'+String(t).slice(-4);

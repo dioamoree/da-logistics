@@ -1,4 +1,4 @@
-// CEO side of the HR desk (Hailey works in hrdash.html). Team only: Konnor and Bryan see and do the same things here.
+// CEO side of the HR desk (Hailey works in hrdash.html). Team only: Konnor sees and does everything here.
 // HR page (#hr, DA.section 'hr' + its More tile): tasks for HR, crew proposals to approve, announcement drafts to approve.
 // Injected after render: interview scorecards on applicant cards (Applications page + Ready to approve),
 // HR follow-ups under incident reports (Drivers page), check-ins + exit note on the driver profile.
@@ -18,8 +18,8 @@ const REC={hire:['Hire','y'],maybe:['Maybe','m'],no:['No','n']};
 const REASON={quit:'Quit','no-show':'No-show',fired:'Let go',blacklisted:'Blacklisted',moved:'Moved away',other:'Other'};
 const REH={yes:['Would rehire','y'],no:["Don't rehire",'n'],maybe:['Maybe rehire','m']};
 const KIND={call:'📞 Call',text:'💬 Text','in person':'🤝 In person'};
-// Who wrote it: HR person's name from roles, else Konnor/Bryan, else the email's first part.
-function who(em){em=String(em||'').toLowerCase();if(!em)return'';if(em.startsWith('konnor'))return'Konnor';if(em.startsWith('bryan'))return'Bryan';
+// Who wrote it: HR person's name from roles, else Konnor, else the email's first part.
+function who(em){em=String(em||'').toLowerCase();if(!em)return'';if(em.startsWith('konnor'))return'Konnor';
  const r=(D().S.roles||[]).find(x=>x.id===em||x.email===em);return r&&r.name?first(r.name):em.split('@')[0]}
 function hrName(){const r=(D().S.roles||[]).find(x=>x.role==='hr'&&x.active!==false&&x.name);return r?first(r.name):'Hailey'}
 const drv=id=>(D().S.drivers||[]).find(x=>x.id===id);

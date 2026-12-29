@@ -4,7 +4,7 @@
 (function(){'use strict';
 const A=()=>window.DA,S=()=>window.DA.S,E=s=>window.DA.esc(String(s==null?'':s)),$=s=>document.querySelector(s);
 const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const OWN={'own:konnor':'Konnor','own:bryan':'Bryan'};
+const OWN={'own:konnor':'Konnor'};
 const numOK=n=>/^[0-9]{1,6}$/.test(String(n||''));
 const st={open:'',sig:''};
 const first=id=>{if(OWN[id])return OWN[id];const d=S().drivers.find(x=>x.id===id);return d?String(d.name).split(' ')[0]:'?'};

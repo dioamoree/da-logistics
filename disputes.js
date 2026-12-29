@@ -1,5 +1,5 @@
 // Dispute log (main app add-on): client claims and package issues, with evidence and a printable summary for the client.
-// Team (Konnor + Bryan) log and work disputes. Only Konnor sees or edits money: the claim amount and the deduction
+// Team (Konnor) log and work disputes. Only Konnor sees or edits money: the claim amount and the deduction
 // decision live in disputemoney/{id}, which only his account can read or write. Nothing here ever changes pay.
 // HR (hrdash.html) gets a read-only list through DA_DISPUTES.mountHR(...).
 // Data
@@ -72,12 +72,12 @@ const niceD=s=>/^\d{4}-\d\d-\d\d$/.test(s||'')?new Date(pd(s)+12*36e5).toLocaleD
 const tm=v=>{v=+v||0;return v?new Date(v).toLocaleTimeString('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit'}):''};
 const dtm=v=>{v=+v||0;return v?new Date(v).toLocaleString('en-US',{timeZone:'America/Phoenix',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''};
 const ms=v=>!v?0:typeof v==='number'?v:v.toMillis?v.toMillis():v.seconds?v.seconds*1000:+v||0;
-const me=()=>{const u=D().user,em=String(u&&u.email||'').toLowerCase();return/bryan/.test(em)?'Bryan':/konnor/.test(em)?'Konnor':em.split('@')[0]||'Team'};
+const me=()=>{const u=D().user,em=String(u&&u.email||'').toLowerCase();return/konnor/.test(em)?'Konnor':em.split('@')[0]||'Team'};
 const short=n=>{const w=String(n||'').trim().split(/\s+/);return w.length>1?w[0]+' '+w[w.length-1][0].toUpperCase()+'.':w[0]||''};
 const TRK=/^[A-Z0-9-]{4,40}$/;
 const normT=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
 const newId=()=>{const a='abcdefghijkmnpqrstuvwxyz23456789',r=new Uint32Array(8);crypto.getRandomValues(r);return'dp'+D().today().replace(/-/g,'')+[...r].map(x=>a[x%a.length]).join('')};
-function dName(id){if(!id)return'';if(/^own:/.test(id))return/bryan/.test(id)?'Bryan Corredor':'Konnor Cleveland';const d=(D().S.drivers||[]).find(x=>x.id===id);return d?d.name:'Unknown driver'}
+function dName(id){if(!id)return'';if(/^own:/.test(id))return'Konnor Cleveland';const d=(D().S.drivers||[]).find(x=>x.id===id);return d?d.name:'Unknown driver'}
 
 // ---------- data from the app ----------
 function accounts(){const c={};(D().S.deliveries||[]).forEach(x=>{const a=String(x.account||'').trim();if(a&&a!==D().OWNERS&&!(D().S.drivers||[]).some(d=>d.name===a))c[a]=(c[a]||0)+(+x.packages||0)});X.list.forEach(x=>{if(x.account&&!(x.account in c))c[x.account]=0});return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b))}
@@ -93,7 +93,7 @@ function suggest(q){q=String(q||'').trim();if(q.length<2)return[];const I=pkInde
  return Object.values(I).filter(p=>(num&&p.num===num)||(T.length>=3&&p.t.includes(T))).sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,8)}
 // Package history for the evidence summary: warehouse, assignment, driver scans, not-delivered, case changes.
 function history(t){const S=D().S,ev=[];
- (S.intake||[]).forEach(r=>{const v=r.pk&&r.pk[t];if(!v)return;const dt=r.date||r.id;const by=/konnor/i.test(v.by||'')?'Konnor':/bryan/i.test(v.by||'')?'Bryan':'the team';
+ (S.intake||[]).forEach(r=>{const v=r.pk&&r.pk[t];if(!v)return;const dt=r.date||r.id;const by=/konnor/i.test(v.by||'')?'Konnor':'the team';
   ev.push({dt,at:ms(v.at),txt:`Received at the warehouse (scanned in by ${by})`});if(v.d)ev.push({dt,at:ms(v.as)||ms(v.at),txt:`Assigned to ${short(dName(v.d))}`,drv:v.d});if(v.np)ev.push({dt,at:ms(v.at),txt:'Marked not picked up by us'})});
  (S.scans||[]).forEach(s=>(s.items||[]).forEach(i=>{if(i&&i.t===t)ev.push({dt:s.date,at:ms(i.at),txt:`Loaded and scanned by ${short(dName(s.driverId))}${i.m?' (typed in)':''}`,drv:s.driverId})}));
  (S.undelivAll||S.undeliv||[]).filter(u=>u.tracking===t).forEach(u=>{ev.push({dt:u.date,at:ms(u.at),txt:`Not delivered — ${UREASON[u.reason]||'Other'}${u.note?' · “'+u.note+'”':''}${u.img?' (photo taken)':''}`,drv:u.driverId});
@@ -236,7 +236,7 @@ async function saveForm(){readForm();const da=D(),f=X.form;X.msg='';
   if(!edit&&X.pend.length){const items=X.pend.slice(0,LIM.ev);let n=0;for(const img of items){n++;try{await da.setDoc('dispev/'+id+'_'+n,{did:id,img,cap:'Added with the dispute',by:me(),at:Date.now()});X.ev[id+'_'+n]={id:id+'_'+n,did:id,img,cap:'Added with the dispute',by:me(),at:Date.now()}}catch(e){n--}}
    if(n)await da.setDoc('disputes/'+id,{...o,evN:n})}
   X.pend=[];X.busy=false;X.form=null;X.v='detail';X.open=id;da.toast(edit?'Dispute saved':'Dispute logged');paint(1)}
- catch(e){X.busy=false;X.msg=/permission/i.test(String(e&&e.message))?'Not allowed. Only Konnor and Bryan can log disputes.':'Couldn\'t save. Check your connection and try again.';paint(1)}}
+ catch(e){X.busy=false;X.msg=/permission/i.test(String(e&&e.message))?'Not allowed. Only Konnor can log disputes.':'Couldn\'t save. Check your connection and try again.';paint(1)}}
 async function saveStatus(){const da=D(),x=X.list.find(y=>y.id===X.open);if(!x)return;const to=X.stEdit,note=(document.getElementById('dspStNote')||{}).value||'',out=(document.getElementById('dspOut')||{}).value||'';X.stNote=note;X.stOut=out;X.msg='';
  if(to==='resolved'&&!OUT[out]){X.msg='Pick the outcome.';paint(1);return}
  if(to==='note'&&!note.trim()){X.msg='Write the note first.';paint(1);return}
@@ -297,7 +297,7 @@ function mountHR(ctx){style();const H={list:[],open:'',ev:{}};const host=ctx.hos
  const nm=id=>{const d=(ctx.drivers&&ctx.drivers()||[]).find(x=>x.id===id);return d?d.name:''};
  function paintHR(){const t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}),L=H.list.slice().sort((a,b)=>(a.status==='resolved')-(b.status==='resolved')||(b.date||'').localeCompare(a.date||''));
   const act=L.filter(x=>x.status!=='resolved');
-  el.innerHTML=`<h3 style="margin:0 0 2px">Client disputes</h3><p class="note" style="margin:0 0 6px">Read-only. Konnor and Bryan handle these. ${act.length} open.</p>${L.length?L.slice(0,40).map(x=>{const age=daysSince(x.date,t),op=H.open===x.id,ev=Object.values(H.ev).filter(v=>v&&v.did===x.id);
+  el.innerHTML=`<h3 style="margin:0 0 2px">Client disputes</h3><p class="note" style="margin:0 0 6px">Read-only. Konnor handles these. ${act.length} open.</p>${L.length?L.slice(0,40).map(x=>{const age=daysSince(x.date,t),op=H.open===x.id,ev=Object.values(H.ev).filter(v=>v&&v.did===x.id);
    return`<button type="button" class="row" data-dsphr="${esc(x.id)}" aria-expanded="${op}"><div class="l1" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${esc(x.account||'')}</b><span><span class="ch">${esc(TYPES[x.type]||x.type)}</span> <span class="ch ${esc(x.status)}">${esc(x.status==='resolved'&&x.outcome?OUT[x.outcome]:STAT[x.status]||'')}</span></span></div>
    <div class="l2" style="color:var(--soft,#a8a29a);font-size:13.5px">${esc(niceD(x.date))} · ${(x.tracking||[]).length} pkg${x.num?' · #'+esc(x.num):''}${x.driverId&&nm(x.driverId)?' · '+esc(nm(x.driverId)):''}${x.status!=='resolved'&&age>3?` <span class="ch old">${age} days open</span>`:''}</div></button>
    ${op?`<div style="padding:0 2px 12px">${x.desc?`<p style="margin:4px 0;white-space:pre-wrap">${esc(x.desc)}</p>`:''}${(x.tracking||[]).length?`<p class="mono" style="margin:4px 0;font-size:13px">${x.tracking.map(esc).join(', ')}</p>`:''}${x.outcomeNote?`<p style="margin:4px 0">${esc(x.outcomeNote)}</p>`:''}

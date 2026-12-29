@@ -40,7 +40,7 @@ const css=`
 @media (prefers-reduced-motion:reduce){.eodbar i{transition:none}}`;
 function addCss(){if(document.getElementById('eodStyle'))return;const s=document.createElement('style');s.id='eodStyle';s.textContent=css;document.head.appendChild(s)}
 function phx(){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:D().PHX,hour:'2-digit',hourCycle:'h23'}).format(new Date());return +p}catch(e){return new Date().getHours()}}
-const OWN=['own:konnor','own:bryan'],GROUP_OWN='own';
+const OWN=['own:konnor'],GROUP_OWN='own';
 let pick='';
 const defDay=()=>phx()>=16?D().today():D().addDays(D().today(),-1);
 // Reconcile one day: who had which packages and what happened to them.
@@ -52,7 +52,7 @@ function reconcile(dt){const S=D().S,G={},g=id=>{const k=OWN.includes(id)?GROUP_
  return Object.values(G).map(x=>{const had=new Set([...x.asg,...x.sc]),out=[...had].filter(t=>!x.und.has(t)),need=out.length,short=Math.max(0,need-x.dl);
   const notScanned=out.filter(t=>x.asg.has(t)&&!x.sc.has(t)),suspect=short?(notScanned.length?notScanned:out).slice(0,short):[];
   return{...x,had:had.size,need,short,suspect,notScanned}}).filter(x=>x.had||x.dl).sort((a,b)=>b.short-a.short||b.had-a.had)}
-const nameOf=id=>id===GROUP_OWN?'Konnor & Bryan':((D().S.drivers.find(d=>d.id===id)||{}).name||'Unknown driver');
+const nameOf=id=>id===GROUP_OWN?'Konnor':((D().S.drivers.find(d=>d.id===id)||{}).name||'Unknown driver');
 function smsFor(x,dt){const d=D().S.drivers.find(y=>y.id===x.id);if(!d||!d.phone)return'';const day=D().parse(dt).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
  const body=`Hi ${d.name.split(' ')[0]}, D.A. Logistics here. For ${day} we can't account for ${x.short} package${x.short>1?'s':''}${x.suspect.length?': '+x.suspect.join(', '):''}. Were they delivered, or do you still have them? Please reply or mark them on your driver page. Thanks! Konnor 520-370-2162`;
  return`sms:${String(d.phone).replace(/[^0-9+]/g,'')}?&body=${encodeURIComponent(body)}`}

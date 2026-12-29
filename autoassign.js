@@ -9,7 +9,7 @@
 // window.DAAUTO = {plan, open, close, confirm, undo, state}
 (function(){'use strict';
 const A=()=>window.DA,S=()=>window.DA.S,E=s=>window.DA.esc(String(s==null?'':s));
-const OWN=new Set(['own:konnor','own:bryan']);
+const OWN=new Set(['own:konnor']);
 const NEW_CAP=50,NEW_DAYS=3,UNDO_MS=30000;
 const me=()=>{const u=A().user;return (u&&u.email)||''};
 const today=()=>A().today();

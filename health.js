@@ -1,6 +1,6 @@
 // Business health score (index.html add-on): one 0–100 number from six parts, each with its own sub-score, what's pulling it down
 // and one thing to do. Home card (after the Monday review / attention strip) + section #health with the weights shown.
-// Read-only. Money comes from DA.periodStats (the same math as the Profit page and the Monday review), so Konnor and Bryan see
+// Read-only. Money comes from DA.periodStats (the same math as the Profit page and the Monday review), so Konnor sees
 // exactly what they already see there. The score covers the 7 days ending yesterday (today isn't logged yet), compared with the
 // 7 days before. Parts with no data that week are left out and the others are re-weighted (the page says so).
 // window.DA_HEALTH = {W, score(endDate, withIssues), series(), render(), home()}
@@ -38,7 +38,7 @@ function score(T,withIssues){const D=A(),S=D.S,from=D.addDays(T,-6),pFrom=D.addD
  // success
  if(pk>0){const rate=Math.round((100-f/pk*100)*10)/10,s=cl((rate-95)/4.5*100),per={};dl.filter(x=>!own(x)&&+x.failed>0).forEach(x=>{per[x.driver]=(per[x.driver]||0)+(+x.failed||0)});
   const w=Object.entries(per).sort((a,b)=>b[1]-a[1])[0];
-  C.success={s,v:rate+'%',was:`${nf(f)} failed of ${nf(pk)}`,pull:f?(w?`${first(w[0])} had ${w[1]} of the ${f} failed.`:`${f} failed on routes Konnor & Bryan ran.`):'',act:w?`Ride along or check in with ${first(w[0])}: photo + reason on every failed package.`:'Keep photos and notes on every failed package.',go:w&&byName[w[0]]?'#driver/'+encodeURIComponent(byName[w[0]].id):'#packages'}}
+  C.success={s,v:rate+'%',was:`${nf(f)} failed of ${nf(pk)}`,pull:f?(w?`${first(w[0])} had ${w[1]} of the ${f} failed.`:`${f} failed on routes Konnor ran.`):'',act:w?`Ride along or check in with ${first(w[0])}: photo + reason on every failed package.`:'Keep photos and notes on every failed package.',go:w&&byName[w[0]]?'#driver/'+encodeURIComponent(byName[w[0]].id):'#packages'}}
  // retention
  {const b0=D.addDays(T,-20),b1=D.addDays(T,-7),names=n=>[...new Set((S.deliveries||[]).filter(x=>!own(x)&&inR(x.date||'',...n)).map(x=>x.driver))].filter(n=>{const d=byName[n];return!(d&&D.isBL(d))});
   const base=names([b0,b1]),now=new Set(names([from,T])),gone=base.filter(n=>!now.has(n));

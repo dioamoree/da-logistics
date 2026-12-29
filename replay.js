@@ -10,12 +10,12 @@ const A=()=>window.DA,S=()=>window.DA.S,E=s=>String(s==null?'':s).replace(/[&<>"
 const $=s=>document.querySelector(s);
 const REASON={address:'Address wrong',access:'Gate / access',closed:'Business closed',signature:'Needs signature',nosafe:'No safe place',refused:'Refused',damaged:'Damaged',unsafe:'Dog / unsafe',other:'Other'};
 const DTYPE={missing:'Missing package',damaged:'Damaged',address:'Wrong address',late:'Late',chargeback:'Chargeback',other:'Other'};
-const OWNN={'own:konnor':'Konnor Cleveland','own:bryan':'Bryan Corredor'};
+const OWNN={'own:konnor':'Konnor Cleveland'};
 const X={t:'',note:'',noteFor:''};
 const drv=id=>(S().drivers||[]).find(d=>d.id===id);
 function dName(id){if(!id)return'';if(OWNN[id])return OWNN[id];const d=drv(id);return d?String(d.name||''):'Unknown driver'}
 const dFirst=id=>dName(id).split(' ')[0]||'the driver';
-const byName=em=>!em?'':/bryan/i.test(em)?'Bryan':/konnor/i.test(em)?'Konnor':em==='driver'?'the driver':String(em).split('@')[0];
+const byName=em=>!em?'':/konnor/i.test(em)?'Konnor':em==='driver'?'the driver':String(em).split('@')[0];
 const ms=v=>v&&typeof v==='object'&&v.toMillis?v.toMillis():v&&typeof v==='object'&&v.seconds?v.seconds*1000:+v||0;
 const tm=x=>x?new Date(x).toLocaleTimeString('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit'}):'';
 const niceD=d=>{try{return A().nice(d)}catch(e){return d}};

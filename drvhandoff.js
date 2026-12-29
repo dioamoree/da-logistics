@@ -1,4 +1,4 @@
-// Package handoff receipt (driver.html add-on). When Konnor/Bryan hand packages over, the driver scans the QR on their phone
+// Package handoff receipt (driver.html add-on). When Konnor hands packages over, the driver scans the QR on their phone
 // (or taps "Confirm handoff" here), sees the exact list, flags anything missing, and confirms. The receipt is write-once.
 // mountHandoff(ctx) with ctx = {fs, P, key, fb:{doc,getDoc,setDoc,serverTimestamp}, today:()=>'YYYY-MM-DD', home (pane),
 //   scan:(cb)=>void  (driver page's camera in pick mode: cb(trackingLikeText)), readOnly}
@@ -48,7 +48,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const tm=ms=>ms?new Date(ms).toLocaleTimeString('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit'}):'';
 const msOf=v=>v&&typeof v==='object'&&v.toMillis?v.toMillis():v&&typeof v==='object'&&v.seconds?v.seconds*1000:+v||0;
 const pkTxt=n=>n+' '+(n===1?'package':'packages');
-const who=em=>/bryan/i.test(em||'')?'Bryan':/konnor/i.test(em||'')?'Konnor':'the team';
+const who=em=>/konnor/i.test(em||'')?'Konnor':'the team';
 function hashOf(items){const s=items.map(i=>String(i.t)).sort().join('|');let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
 const HID=/^DAHO-([A-Z]{20})$/;
 
@@ -102,7 +102,7 @@ export function mountHandoff(ctx){let P=ctx.P;const {fs,key,fb}=ctx;
    st.msg=navigator.onLine===false?'No signal. Try again when you\'re back online.':/permission/i.test(String(x&&(x.code||x.message)))?'This handoff can\'t be confirmed anymore. Ask for a new code.':'It didn\'t send. Try again.';st.bad=true;paintSheet()}}
  // A scanned QR (from the pick scanner or the load-out scanner).
  async function code(raw){const t=String(raw||'').toUpperCase().replace(/[^A-Z0-9-]/g,''),m=t.match(HID);
-  if(!m){st.msg='That isn\'t a handoff code. Scan the QR on Konnor\'s or Bryan\'s phone.';st.bad=true;paint();return false}
+  if(!m){st.msg='That isn\'t a handoff code. Scan the QR on Konnor\'s phone.';st.bad=true;paint();return false}
   const {h,r}=await load(m[1]);
   if(!h||h.driverId!==P.driverId||h.portal!==key){st.msg='That handoff is for another driver.';st.bad=true;paint();return false}
   st.h=h;st.r=r;st.msg='';st.bad=false;paint();

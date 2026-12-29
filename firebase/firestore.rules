@@ -7,8 +7,7 @@ service cloud.firestore {
     function signedIn() { return request.auth != null && request.auth.token.email != null; }
     function owner() { return signedIn() && email() == 'konnorcleveland@gmail.com'; }
     function team() { return signedIn() && email() in [
-      'konnorcleveland@gmail.com',
-      'bryandalogistics@gmail.com'
+      'konnorcleveland@gmail.com'
     ]; }
     // Recruiters: added by Konnor in roles/{email}. They only see applications, their own leads and their own results.
     function roleDoc() { return /databases/$(database)/documents/roles/$(email()); }
@@ -229,7 +228,7 @@ service cloud.firestore {
       allow delete: if manager() && resource.data.by == email();
     }
     // Who has read the activity center up to when (per signed-in team member)
-    match /seen/{em} { allow read: if team(); allow write: if team() && em == email(); }
+    match /seen/{em} { allow read: if team(); allow write: if team() && em == email(); allow delete: if owner(); }
     // Driver <-> team messages. Doc id is the driver's private page key.
     match /msgs/{k} {
       allow get: if true;
@@ -282,7 +281,7 @@ service cloud.firestore {
         && d().contact is string && d().contact.size()<=120 && d().account is string && d().account.size()<=60;
     }
 
-    // CEO tools: shared tasks between Konnor and Bryan, decision log
+    // CEO tools: tasks, decision log
     match /tasks/{id} { allow read, write: if team(); }
     match /decisions/{id} { allow read, write: if team(); }
 
@@ -460,7 +459,7 @@ service cloud.firestore {
         && id == d().portal && d().goal is int && d().goal >= 0 && d().goal <= 3000
         && d().at == request.time && drvOK());
     }
-    // Dispute log: client claims / package issues. Konnor + Bryan write, HR reads. Only Konnor deletes.
+    // Dispute log: client claims / package issues. The team writes, HR reads. Only Konnor deletes.
     function dispOK() {
       return d().keys().hasOnly(['date','account','tracking','num','driverId','type','desc','status','outcome','outcomeNote','timeline','evN','by','at','upd'])
         && d().keys().hasAll(['date','account','tracking','type','status','timeline','by','at'])
@@ -501,7 +500,7 @@ service cloud.firestore {
       allow create, update: if team() && chalOK();
       allow delete: if owner();
     }
-    // Claim amount + deduction decision: Konnor only (Bryan and HR can't even read it).
+    // Claim amount + deduction decision: Konnor only (HR can't even read it).
     match /disputemoney/{id} {
       allow read, delete: if owner();
       allow create, update: if owner() && d().keys().hasOnly(['amount','deduct','at']) && d().at is number
@@ -614,7 +613,7 @@ service cloud.firestore {
         && statD('launch') && statD('seriesEnd') && statD('bestDate')
         && (!('series' in d()) || (d().series is list && d().series.size() <= 31));
     }
-    // Team gas-price estimate for the drivers' gas helper (gasdrv.js). Konnor or Bryan; never touches pay.
+    // Team gas-price estimate for the drivers' gas helper (gasdrv.js). Team only; never touches pay.
     function gasOK() {
       return d().keys().hasOnly(['price','by','at']) && d().price is number && d().price >= 1 && d().price <= 15
         && d().by is string && d().by.size() <= 80 && d().at is number;
@@ -818,6 +817,8 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if team();
       allow write: if team() && request.auth.uid == uid;
+      // Konnor can remove a former team member's record (one-time partner cleanup).
+      allow delete: if owner();
     }
   }
 }

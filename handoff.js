@@ -1,4 +1,4 @@
-// Package handoff receipts (main app add-on). Konnor/Bryan tap "Hand off to Rudy" on the Assign page (or in the full-screen pick list):
+// Package handoff receipts (main app add-on). Konnor tap "Hand off to Rudy" on the Assign page (or in the full-screen pick list):
 // a full-screen QR code holds a one-time handoff id. Rudy scans it from his driver page (or taps "Confirm handoff" there), sees the exact
 // list "#500–540 (41 packages)", and confirms. His page writes a write-once receipt the team can't fake or edit.
 // Records:
@@ -16,7 +16,7 @@ const $=s=>document.querySelector(s);
 const X={started:false,ho:[],rc:[],ov:null,seen:null,qr:null,wl:null};
 const today=()=>A().today();
 const me=()=>{const u=A().user;return (u&&u.email)||''};
-const who=em=>/bryan/i.test(em||'')?'Bryan':/konnor/i.test(em||'')?'Konnor':'the team';
+const who=em=>/konnor/i.test(em||'')?'Konnor':'the team';
 const drv=id=>(S().drivers||[]).find(d=>d.id===id);
 const isBL=id=>{const d=drv(id);return !!(d&&d.status==='Blacklisted')};
 function dShort(id){const d=drv(id);if(!d)return 'Driver';const p=String(d.name||'').trim().split(/\s+/);return p.length>1?p[0]+' '+p[p.length-1][0].toUpperCase()+'.':p[0]}

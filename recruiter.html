@@ -385,14 +385,14 @@ onAuthStateChanged(auth,async u=>{unsub.forEach(f=>f());unsub=[];clearInterval(s
  if(!u){$('who').textContent='';showOnly('loginBox');return}
  showOnly('loading');const em=(u.email||'').toLowerCase();let r=null;
  try{const s=await getDoc(doc(fs,'roles/'+em));if(s.exists())r=s.data()}catch(x){}
- // Konnor or Bryan can open any recruiter's dashboard read-only: recruiter.html?as=<their email>
- const TEAMX=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'],asEm=(new URLSearchParams(location.search).get('as')||'').toLowerCase();
+ // Konnor can open any recruiter's dashboard read-only: recruiter.html?as=<their email>
+ const TEAMX=['konnorcleveland@gmail.com'],asEm=(new URLSearchParams(location.search).get('as')||'').toLowerCase();
  if(TEAMX.includes(em)&&asEm){let ar=null;try{const s2=await getDoc(doc(fs,'roles/'+asEm));if(s2.exists())ar=s2.data()}catch(x){}
   if(ar&&ar.role==='recruiter'){VIEWAS=true;document.body.classList.add('viewas');ROLE={m1:75,m1pk:500,m2:75,m2days:7,perPkg:.02,months:6,...ar,email:asEm};start();
    $('who').innerHTML=`<a href="./#team" style="color:#e3c25a;white-space:nowrap">← Back to app</a>`;
    if(!$('viewBar'))$('dash').insertAdjacentHTML('afterbegin',`<div id="viewBar" class="viewbar"><span>👀 You're viewing <b>${e(first(ar.name)||asEm)}</b>'s dashboard exactly as they see it. View only.</span><a href="./#team">Back to app</a></div>`);return}}
- // Konnor or Bryan opening this page: keep them signed in (the main app shares this sign-in) and point them back.
- if(['konnorcleveland@gmail.com','bryandalogistics@gmail.com'].includes(em)&&(!r||r.role!=='recruiter')){showOnly('loginBox');$('lgEmail').value=em;lgErr('');const b=$('loginBox');if(b&&!$('teamNote')){b.insertAdjacentHTML('afterbegin','<div id="teamNote" style="padding:14px;border:1px solid rgba(212,175,55,.5);border-radius:14px;margin-bottom:16px"><b>You\'re signed in as '+(em.startsWith('konnor')?'Konnor':'Bryan')+'.</b><br>This page is for recruiters. <a href="./" style="color:#e3c25a">Go back to the main app →</a><br><span style="font-size:14px;opacity:.8" id="teamRecs">To see what a recruiter sees, add a recruiter on the Team page.</span></div>')}
+ // Konnor opening this page: keep them signed in (the main app shares this sign-in) and point them back.
+ if(['konnorcleveland@gmail.com'].includes(em)&&(!r||r.role!=='recruiter')){showOnly('loginBox');$('lgEmail').value=em;lgErr('');const b=$('loginBox');if(b&&!$('teamNote')){b.insertAdjacentHTML('afterbegin','<div id="teamNote" style="padding:14px;border:1px solid rgba(212,175,55,.5);border-radius:14px;margin-bottom:16px"><b>You\'re signed in as Konnor.</b><br>This page is for recruiters. <a href="./" style="color:#e3c25a">Go back to the main app →</a><br><span style="font-size:14px;opacity:.8" id="teamRecs">To see what a recruiter sees, add a recruiter on the Team page.</span></div>')}
   try{const q=await getDocs(collection(fs,'roles'));const L=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.role==='recruiter');if(L.length)$('teamRecs').innerHTML='See a recruiter\'s dashboard: '+L.map(x=>`<a style="color:#e3c25a" href="?as=${encodeURIComponent(x.id)}">${e(x.name||x.id)}</a>`).join(' · ')}catch(x){}
   return}
  if(!r||r.role!=='recruiter'||r.active!==true){await signOut(auth);showOnly('loginBox');setMode(false);$('lgEmail').value=em;

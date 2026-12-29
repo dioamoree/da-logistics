@@ -1,16 +1,16 @@
-// Package tracker editing for the team (Konnor / Bryan). Tap any package on the Packages page (tracker rows,
+// Package tracker editing for the team (Konnor). Tap any package on the Packages page (tracker rows,
 // lookup card, morning count) → edit sheet: driver, handwritten #, date received, status, grabbed, note.
 // Data: intake/<date>.pk[tracking] (merge only — never set, or the whole day is wiped), undeliv/<id>, scans/<portal>_<date>.
 // Every save keeps a snapshot of everything it touched; the 10s Undo puts all of it back.
 // Also: "⛶ Full screen" on each open tracker list (picklist.js, shared grabbed checks pk.g).
 (function(){'use strict';
 const FS='https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-const OWN={'own:konnor':'Konnor Cleveland','own:bryan':'Bryan Corredor'};
+const OWN={'own:konnor':'Konnor Cleveland'};
 const REASON={address:'Address wrong',access:'Gate / access',closed:'Business closed',signature:'Needs signature',nosafe:'No safe place',refused:'Refused',damaged:'Damaged',unsafe:'Dog / unsafe',other:'Other'};
 const STAT=[['wh','In warehouse'],['with','With driver'],['del','Delivered'],['und','Not delivered'],['np','Not picked up by us'],['ret','Returned']];
 const A=()=>window.DA,S=()=>window.DA.S,E=s=>window.DA.esc(String(s==null?'':s)),$=s=>document.querySelector(s);
 const today=()=>A().today(),nice=d=>A().nice(d);
-const me=()=>{const u=A().user;return (u&&u.email)||''},myOwn=()=>/bryan/i.test(me())?'own:bryan':'own:konnor';
+const me=()=>{const u=A().user;return (u&&u.email)||''},myOwn=()=>'own:konnor';
 const numOK=n=>/^[0-9]{1,6}$/.test(String(n==null?'':n));
 const dateOK=d=>/^\d{4}-\d{2}-\d{2}$/.test(String(d||''));
 function dName(id){if(!id)return'Unassigned';if(OWN[id])return OWN[id];const d=S().drivers.find(x=>x.id===id);return d?d.name:'Unknown driver'}
@@ -71,7 +71,7 @@ async function removeRow(t,dt){const cur=pkOf(dt,t),undo=[];if(!cur&&!(S().scans
 // ---------- sheet UI
 let F=null;
 function drivers(cur){const w=A().working||(()=>true),L=(S().drivers||[]).filter(d=>w(d)||d.id===cur).map(d=>[d.id,d.name]).sort((a,b)=>a[1].localeCompare(b[1]));
- return [['','Unassigned'],['own:konnor','Konnor (CEO)'],['own:bryan','Bryan (CEO)'],...L]}
+ return [['','Unassigned'],['own:konnor','Konnor (CEO)'],...L]}
 function dupNum(){if(!F||!numOK(F.num))return'';const r=dayDoc(dateOK(F.date)?F.date:F.dt);if(!r||!r.pk)return'';const hit=Object.entries(r.pk).find(([x,v])=>v&&x!==F.t&&String(v.num||'')===F.num);return hit?hit[0]:''}
 function sheet(){let el=$('#trkSheet');if(!F){if(el)el.remove();document.documentElement.classList.remove('trk-lock');return}
  if(!el){el=document.createElement('div');el.id='trkSheet';el.className='trk';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Edit package');document.documentElement.appendChild(el);document.documentElement.classList.add('trk-lock')}

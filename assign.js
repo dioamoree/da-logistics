@@ -7,8 +7,8 @@
 (function(){'use strict';
 const FS='https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const A=()=>window.DA,S=()=>window.DA.S,E=s=>window.DA.esc(String(s==null?'':s));
-const OWN={'own:konnor':'Konnor Cleveland','own:bryan':'Bryan Corredor'};
-const me=()=>{const u=A().user;return (u&&u.email)||''},myOwn=()=>/bryan/i.test(me())?'own:bryan':'own:konnor';
+const OWN={'own:konnor':'Konnor Cleveland'};
+const me=()=>{const u=A().user;return (u&&u.email)||''},myOwn=()=>'own:konnor';
 const today=()=>A().today();
 const $=s=>document.querySelector(s);
 const st={started:false,sel:'',mode:'scan',src:'un',pick:new Set(),cam:null,camBusy:false,last:{t:'',at:0},undo:null,ask:null,ranges:[],split:{},q:'',pickOpen:false,shell:false,sig:'',more:false,dt:''};
@@ -28,7 +28,7 @@ const label=(t,v)=>v&&v.num?'#'+v.num:'…'+String(t).slice(-6);
 const pk12=p=>{if(!p)return'';const [h,m]=String(p).split(':').map(Number);if(isNaN(h))return'';return (h%12||12)+(m?':'+String(m).padStart(2,'0'):'')+(h<12?' AM':' PM')};
 async function merge(path,v){const D=A();if(D.merge)return D.merge(path,v);const m=await import(FS);await m.setDoc(m.doc(m.getFirestore(),path),v,{merge:true});return true}
 
-// Drivers shown as chips: everyone who said yes for today (by pickup time), anyone already holding packages today, Konnor and Bryan.
+// Drivers shown as chips: everyone who said yes for today (by pickup time), anyone already holding packages today, Konnor.
 const bl=id=>(S().drivers||[]).some(d=>d.id===id&&d.status==='Blacklisted');
 function drivers(dt){const IN=intakeOf(dt),sch=(S().schedule||[]).filter(x=>x.date===dt),yes={};
  // Blacklisted drivers are never offered work; one still holding packages today shows last so they can be moved off.
@@ -37,8 +37,7 @@ function drivers(dt){const IN=intakeOf(dt),sch=(S().schedule||[]).filter(x=>x.da
  if(st.sel&&!bl(st.sel))ids.add(st.sel);
  const L=[...ids].filter(id=>!OWN[id]&&S().drivers.some(d=>d.id===id)).map(id=>({id,pickup:yes[id]||'',yes:id in yes}));
  L.sort((a,b)=>(bl(a.id)-bl(b.id))||(b.yes-a.yes)||(a.pickup||'99').localeCompare(b.pickup||'99')||dName(a.id).localeCompare(dName(b.id)));
- const mine=myOwn(),other=mine==='own:konnor'?'own:bryan':'own:konnor';
- L.push({id:mine,pickup:'',own:1},{id:other,pickup:'',own:1});return L}
+ L.push({id:myOwn(),pickup:'',own:1});return L}
 function others(dt){const shown=new Set(drivers(dt).map(x=>x.id)),w=A().working||(()=>true);
  return S().drivers.filter(d=>w(d)&&d.status!=='Applicant'&&!shown.has(d.id)).sort((a,b)=>a.name.localeCompare(b.name))}
 // Usual load: average packages per worked day over the last 14 days (deliveries log), so the bar shows how full each driver is.
@@ -258,7 +257,7 @@ function listFor(dt){const IN=intakeOf(dt);return Object.entries(IN).filter(([t,
 // Runs of consecutive numbers: [450,451,452,460] → "#450–#452 (3) · #460 (1)".
 function runsC(nums){const n=[...new Set(nums.map(Number).filter(x=>x>0))].sort((a,b)=>a-b),R=[];n.forEach(x=>{const r=R[R.length-1];if(r&&x===r[1]+1)r[1]=x;else R.push([x,x])});return R.map(([a,b])=>(a===b?'#'+a:'#'+a+'–#'+b)+' ('+(b-a+1)+')').join(' · ')}
 // Top of a driver's list: their numbers as runs, how many are grabbed, and the next box to grab (lowest number not checked off).
-// Grabbed is shared (Konnor and Bryan see the same checks): intake/<date>.pk[t].g={at,by}, unchecked = null.
+// Grabbed is shared (Konnor and the manager see the same checks): intake/<date>.pk[t].g={at,by}, unchecked = null.
 function blockLine(id,dt){const IN=intakeOf(dt),L=Object.entries(IN).filter(([t,v])=>v.d===id&&!v.np),nums=L.map(([,v])=>v.num).filter(Boolean);if(!L.length)return'';
  const gN=L.filter(([,v])=>v.g).length,nx=L.filter(([t,v])=>v.num&&!v.g).map(([,v])=>+v.num).sort((a,b)=>a-b)[0];
  return`<div class="asblk" data-asblk><b>${E(dFirst(id))}</b>: ${nums.length?E(runsC(nums)):'no numbers yet'} · ${L.length} total${L.length>nums.length?` <span class="asnote" style="display:inline">(${L.length-nums.length} without a number)</span>`:''}<br><span data-asgrabn>${gN} of ${L.length} grabbed</span>${nums.length?` · <span data-asnext>${nx?`Next to grab: <b>#${nx}</b>`:'✓ All numbered grabbed'}</span>`:''}</div>`}

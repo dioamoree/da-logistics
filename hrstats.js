@@ -1,13 +1,13 @@
-// HR insights publisher (CEO app add-on). HR can't read deliveries, money or packages directly, so when Konnor or Bryan
+// HR insights publisher (CEO app add-on). HR can't read deliveries, money or packages directly, so when Konnor
 // has the app open this writes one summary doc, hrstats/summary, that the HR dashboard (hrdash.html) reads.
 // What goes in: operations stats, hiring funnel, recruiter leads/hires and BUSINESS money totals (revenue, payroll,
-// expenses, business profit before the owner split). What never goes in: the partner split, Konnor/Bryan shares or
+// expenses, business profit before the owner split). What never goes in: the partner split, Konnor shares or
 // payouts, transfers/owner draws, owner goals, hourly rates, receipts, phone numbers, emails, addresses.
 // Driver names are shortened to "First L.". Writes at most once every 3 minutes and only when something changed.
 // Uses window.DA (S, setDoc, user, today) and the app's own money functions (periodStats, ledger) so totals match.
 (function(){
 'use strict';
-const TEAM=['konnorcleveland@gmail.com','bryandalogistics@gmail.com'];
+const TEAM=['konnorcleveland@gmail.com'];
 const MIN_GAP=3*60*1000,POLL=60*1000;
 const D=()=>window.DA;
 const UREASON={address:'Address wrong or missing',access:'Gate, code or building access',closed:'Business closed',signature:'Needs a signature, nobody home',nosafe:'No safe place to leave it',refused:'Customer refused',damaged:'Damaged package',unsafe:'Dog or unsafe',other:'Other'};

@@ -1,5 +1,5 @@
 // Recruiter leaderboard: monthly ranking of recruiting partners with a prize for the top one.
-// Konnor's or Bryan's app works out the ranking and publishes a privacy-safe summary to the
+// Konnor's app works out the ranking and publishes a privacy-safe summary to the
 // world-readable public/recboard doc (first name + last initial and recruiter code only, no
 // emails, no earnings). recruiter.html reads it. Also shows a card on the Team page.
 (function(){
