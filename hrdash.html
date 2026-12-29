@@ -2,7 +2,8 @@
 <html lang="en" style="background:#0b0b0b;color-scheme:dark">
 <head>
 <meta charset="utf-8">
-<style>html,body{background:#0b0b0b;color:#f5f1e6;margin:0}</style>
+<style>html,body{background:#0b0b0b;color:#f5f1e6;margin:0}/* QA: bigger tap areas on touch screens (≥36px tall) without moving anything */@media (pointer:coarse){:is(#who a,.viewbar a){position:relative}#who a::after,.viewbar a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(100%,36px);transform:translateY(-50%)}}
+</style>
 <script>try{var p=JSON.parse(localStorage.getItem('uxPrefs')||'{}'),h=document.documentElement;if(p.t===1)h.classList.add('uxT1');if(p.t===2)h.classList.add('uxT2');if(p.sun)h.classList.add('uxSun')}catch(e){}</script>
 <link rel="icon" href="favicon.png?v=4"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="manifest" href="manifest.json">

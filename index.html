@@ -98,7 +98,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hr.js?v=20261222b" defer></script>
 <script src="ceo.js?v=20261228b" defer></script>
 <script src="ux.js?v=20261222c" defer></script>
-<script src="pulse.js?v=20261228a" defer></script>
+<script src="pulse.js?v=20261228q" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
 <script src="hiring.js?v=20261222a" defer></script>
 <script src="hirex.js?v=2" defer></script>
@@ -130,7 +130,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="pkgbulk.js?v=1" defer></script>
 <script src="taps.js?v=3" defer></script>
 <script src="weekly.js?v=20261228a" defer></script>
-<script src="payroll.js?v=20261228a" defer></script>
+<script src="payroll.js?v=20261228q" defer></script>
 <script src="streaks.js?v=1" defer></script>
 <script src="disputes.js?v=20261228a" defer></script>
 <script src="challenge.js?v=20261228a" defer></script>
@@ -142,7 +142,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="replay.js?v=20261228a" defer></script>
 <script src="refchain.js?v=20261228a" defer></script>
 <script src="gasdrv.js?v=20261228a" defer></script>
-<script src="dailyq.js?v=20261228a" defer></script>
+<script src="dailyq.js?v=20261228q" defer></script>
 <script src="health.js?v=20261228a" defer></script>
 <script src="da-motion.js?v=1" defer></script>
 <link rel="stylesheet" href="da-theme.css?v=2">
@@ -289,7 +289,8 @@ body{background:radial-gradient(1200px 500px at 50% -260px,rgba(212,175,55,.13),
 #nav a[aria-current=page]{box-shadow:0 0 0 1px var(--gold),0 6px 22px rgba(212,175,55,.22)}
 @media (prefers-reduced-motion:reduce){.hero2::after,#cheer.go{animation:none}}
 #hello{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 12px}
-#hello>div{display:flex;flex-direction:column;min-width:0}#hello b{font:700 22px 'Space Grotesk',sans-serif}#hello span{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hello>div{display:flex;flex-direction:column;min-width:0}#hello b{font:700 22px 'Space Grotesk',sans-serif}#hello span{font-size:13px;color:var(--soft);overflow-wrap:anywhere}
+/* QA: bigger tap areas on touch screens (≥36px tall) without moving anything */@media (pointer:coarse){:is(a.dl,a[href^="#driver/"],a[href^="tel:"],a.note,.dx-link,.linkbtn,.pl2ibx a,summary){position:relative}a.dl::after,a[href^="#driver/"]::after,a[href^="tel:"]::after,a.note::after,.dx-link::after,.linkbtn::after,.pl2ibx a::after,summary::before{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(100%,36px);transform:translateY(-50%)}}
 #hello .btn{flex:none;border-radius:999px}
 .kg{position:relative;overflow:hidden}.spark{position:absolute;right:12px;top:12px;width:40%;height:22px;opacity:.9;pointer-events:none}
 .spark .sl{fill:none;stroke:var(--gold);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.spark .sa{fill:rgba(212,175,55,.12);stroke:none}
@@ -1584,6 +1585,8 @@ function pushLayer(){try{if(!(history.state&&history.state.layer))history.pushSt
 function dropLayer(){setTimeout(()=>{if(!layerOpen()&&history.state&&history.state.layer){popSkip=true;history.back()}},0)}
 {const sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){const r=sm.apply(this,arguments);pushLayer();if(!this.__lay){this.__lay=1;this.addEventListener('close',dropLayer)}return r}}
 addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}const d=[...document.querySelectorAll('dialog[open]')].pop();if(d){d.close();if(layerOpen())pushLayer();return}if(WH.open){whClose(true);return}});
+// Escape closes the package scanner (desktop keyboards; phones use Back). Not while a dialog or the number pad has it, or a typed code is waiting.
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!WH.open||document.querySelector('dialog[open]'))return;const t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)&&t.value)return;e.preventDefault();whClose()});
 // Packages a driver couldn't deliver, sent from their page as undeliv/<portal>_<tracking>. The team sorts out each one.
 const UREASON={address:'Address wrong or doesn\'t exist',access:'Gate, code or building access',closed:'Business closed',signature:'Needs a signature, nobody home',nosafe:'No safe place to leave it',refused:'Customer refused',damaged:'Damaged package',unsafe:'Dog or unsafe',other:'Other'};
 const USTAT={open:'Open',returned:'Returned to warehouse',redelivered:'Delivered later',resolved:'Resolved'};
@@ -2156,8 +2159,8 @@ function renderDrivers(){renderPayday();renderBoard();renderHiring();$('#wkLbl')
  const rows=ledger().filter(x=>x.w===wk);
  const tot=rows.reduce((a,x)=>a+x.owed,0),left=rows.filter(x=>x.st!=='paid').reduce((a,x)=>a+x.owed,0);
  $('#paySum').innerHTML=rows.length?`<span>Total</span><b>${money(tot)}</b><span class="note">${left>0?money(left)+' still to pay · ':'All paid · '}due Friday, ${esc(nice(addDays(wk,11)))}${weekClosed(wk)?'':' · can be marked paid from Monday, '+esc(nice(addDays(wk,7)))}</span>`:'';
- $('#payTable tbody').innerHTML=rows.map(x=>{const k=x.n+'|'+wk,p=!!S.paid[k];return`<tr><td>${esc(x.n)}</td><td class="num">${x.pk}</td><td class="num">${money(x.pay)}</td><td class="num">${money(x.bonus)}</td><td class="num"><strong>${money(x.st==='paid'?x.owed:x.bal)}</strong>${x.adj||x.diff||x.st==='carried'?`<div>${payNote(x)}</div>`:''}</td><td><label class="chk"><input type="checkbox" data-paid="${esc(k)}" ${p?'checked':''} ${S.owner&&(p?!x.doc.carriedTo:canPay(x))?'':'disabled'}>${p?'Paid':'Not paid'}</label></td><td><button class="btn ghost sm" data-stub="${esc(x.n)}">Pay stub</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No pay for this week yet.</td></tr>';
- $('#payAll').disabled=!rows.some(canPay);
+ $('#payTable tbody').innerHTML=rows.map(x=>{const k=x.n+'|'+wk,p=!!S.paid[k];return`<tr><td>${esc(x.n)}</td><td class="num">${x.pk}</td><td class="num">${money(x.pay)}</td><td class="num">${money(x.bonus)}</td><td class="num"><strong>${money(x.st==='paid'?x.owed:x.bal)}</strong>${x.adj||x.diff||x.st==='carried'?`<div>${payNote(x)}</div>`:''}</td><td><label class="chk"><input type="checkbox" data-paid="${esc(k)}" ${p?'checked':''} ${S.owner&&(p?!x.doc.carriedTo:canPay(x))?'':`disabled title="${!S.owner?'Only Konnor can mark pay as paid':p?'Carried into a later week':x.st==='carried'?'Carried into a later week':!(x.owed>0)?'Nothing owed this week':'Can be marked paid once the week ends'}"`}>${p?'Paid':'Not paid'}</label></td><td><button class="btn ghost sm" data-stub="${esc(x.n)}">Pay stub</button></td></tr>`}).join('')||'<tr><td colspan="7" class="muted">No pay for this week yet.</td></tr>';
+ $('#payAll').disabled=!rows.some(canPay);$('#payAll').title=$('#payAll').disabled?(rows.length&&rows.every(x=>x.st==='paid'||x.st==='carried'||!(x.owed>0))?'Everyone is paid for this week':'Nothing is due to pay for this week yet'):'';
  // Each choice carries the driver's ID, and the same ID is selected again after a redraw. If that driver is gone, nothing is selected.
  const xd=$('#xDriver'),xid=xd.value;xd.innerHTML='<option value="">Choose a driver</option>'+blLast(S.drivers).map(d=>`<option value="${esc(d.id)}">${esc(d.name)}${isBL(d)?' (Blacklisted)':''}</option>`).join('');xd.value=S.drivers.some(d=>d.id===xid)?xid:'';
  const xs=S.extras.filter(x=>x.date>=wk&&x.date<addDays(wk,7));
@@ -2329,7 +2332,7 @@ function daSection(id,o={}){if(!/^[a-z][a-z0-9-]{1,20}$/.test(id))throw new Erro
   document.querySelector('main').appendChild(sec);XSEC[id]=1;if(!PAINT[id])PAINT[id]=()=>{};VNAME[id]=o.title||id;if(o.tile)XTILE.push({id,title:o.title,tile:o.tile});hubSig='';if(location.hash==='#'+id)route()}
  let box=sec.querySelector(`:scope>.dasec[data-owner="${o.owner||'x'}"]`);if(!box){box=document.createElement('div');box.className='dasec';box.dataset.owner=o.owner||'x';sec.appendChild(box)}return box}
 // Bridge for the add-on files (insights.js, planner.js). Read-only views of app data plus the normal save/delete helpers.
-window.DA={watch:(c,cb,er)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),e=>{try{er&&er(e)}catch(x){}}),get S(){return S},get view(){return view==='home'?'hub':view==='today'?'home':view},get route(){return view},get owner(){return S.owner},get user(){try{return user}catch(e){return window.user}},
+window.DA={payNow:l=>payNow(l),watch:(c,cb,er)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),e=>{try{er&&er(e)}catch(x){}}),get S(){return S},get view(){return view==='home'?'hub':view==='today'?'home':view},get route(){return view},get owner(){return S.owner},get user(){try{return user}catch(e){return window.user}},
  save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),
  // Partial writes (merge) and raw set/delete for add-ons. Use merge for intake/<date> — set would replace the whole day.
  merge:(p,v)=>db.doc(p).merge(v),setDoc:(p,v)=>db.doc(p).set(v),delDoc:p=>db.doc(p).delete(),undPutBack:(...a)=>undPutBack(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),

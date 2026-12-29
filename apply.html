@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="color-scheme" content="dark">
-<style>html,body{background:#0b0b0b;color:#f5f1e6}</style>
+<style>html,body{background:#0b0b0b;color:#f5f1e6}/* QA: bigger tap areas on touch screens (≥36px tall) without moving anything */@media (pointer:coarse){:is(#lbLink){position:relative}#lbLink::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(100%,36px);transform:translateY(-50%)}}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Drive with D.A. Logistics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">

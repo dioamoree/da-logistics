@@ -45,6 +45,7 @@
 .agchk{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:12px}.agchk input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:#d4af37}
 #agreeCard label,#w9Card label{display:block}
 #agreeCard input:not([type=checkbox]){width:100%;margin-top:6px;min-height:46px;border-radius:12px;border:1px solid #3a3a3a;background:#111;color:var(--ink);padding:0 12px;font-size:16px;box-sizing:border-box}
+/* QA: bigger tap areas on touch screens (≥36px tall) without moving anything */@media (pointer:coarse){:is(#who a,.viewbar a){position:relative}#who a::after,.viewbar a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(100%,36px);transform:translateY(-50%)}}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 

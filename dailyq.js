@@ -161,7 +161,7 @@ function ceo(){const A=()=>window.DA,$=s=>document.querySelector(s);
  .dqc .dq-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line,#2b2b2b)}.dqc .dq-row.off{opacity:.55}.dqc .dq-row b{overflow-wrap:anywhere}.dqc .dq-row small{grid-column:1/-1;color:var(--soft,#a8a29a)}
  .dqc .dq-row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
  .dqc .dq-form label{display:block;margin:10px 0 0}.dqc .dq-form input[type=text],.dqc .dq-form textarea,.dqc .dq-form select{width:100%;box-sizing:border-box}
- .dqc .dq-ans{display:flex;gap:8px;align-items:center;margin:6px 0 0}.dqc .dq-ans input[type=radio]{width:20px;height:20px;flex:none;accent-color:var(--gold,#d4af37)}`;
+ .dqc .dq-ans{display:flex;gap:8px;align-items:center;margin:6px 0 0}.dqc .dq-ans input[type=radio]{width:32px;height:32px;margin:0;flex:none;accent-color:var(--gold,#d4af37)}`;
  function overview(){const D=A(),s=stats(),q=s.today.q,mx=Math.max(1,s.active,...s.days.map(x=>x.n));
   return`<div class="dq-q"><span class="note">Today's question · ${esc(CATS[q&&q.c]||'')}</span>${q?`<h3>${esc(q.q)}</h3><ol type="A">${q.a.map((a,i)=>`<li class="${i===q.k?'k':''}">${esc(a)}${i===q.k?' (right answer)':''}</li>`).join('')}</ol><p class="note" style="margin:8px 0 0">${esc(q.why||'')}</p>`:'<p class="note">No questions are turned on.</p>'}
    <p class="note" style="margin:8px 0 0"><b>${s.today.n}</b> of ${s.active} working driver${s.active===1?'':'s'} answered today${s.today.n?` · ${s.today.ok} right`:''}.</p></div>

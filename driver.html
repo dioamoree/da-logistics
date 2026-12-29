@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="theme-color" content="#0b0b0b">
 <meta name="color-scheme" content="dark">
-<style>html,body{background:#0b0b0b;color:#f5f1e6}.mpgrab{margin:6px 0 0;font-size:14px;color:#f3d77a}.mprow.mpgrab1{border-color:rgba(212,175,55,.55)!important;background:rgba(212,175,55,.07)}</style>
+<style>html,body{background:#0b0b0b;color:#f5f1e6}.mpgrab{margin:6px 0 0;font-size:14px;color:#f3d77a}.mprow.mpgrab1{border-color:rgba(212,175,55,.55)!important;background:rgba(212,175,55,.07)}/* QA: bigger tap areas on touch screens (≥36px tall) without moving anything */@media (pointer:coarse){:is([data-s=type1],a[href^="tel:"],summary){position:relative}[data-s=type1]::after,a[href^="tel:"]::after,summary::before{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(100%,36px);transform:translateY(-50%)}}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>My D.A. Logistics page</title>
@@ -341,7 +342,7 @@ function renderReport(){const el=$('report');if(!P.crew){el.innerHTML='';return}
   :lg&&!repEdit?`<p class="note ok" style="margin:6px 0 0">Logged ✓ ${lg.pk} packages</p>`:'';
  const form=st&&!repEdit?'':`${r&&r.status==='rejected'?'<p class="note bad" style="margin:6px 0">Your last report for this day couldn\'t be used. Please send it again or text us.</p>':''}
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Packages delivered<input type="number" id="rPk" min="0" max="1500" inputmode="numeric" value="${r?r.packages:''}"></label><label>Failed / returned<input type="number" id="rF" min="0" max="1500" inputmode="numeric" value="${r?r.failed:'0'}"></label></div>
- <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:400"><input type="checkbox" id="rFull" ${r&&r.fullRoute?'checked':''} style="width:22px;height:22px"> I finished the whole route</label>
+ <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:400;min-height:36px"><input type="checkbox" id="rFull" ${r&&r.fullRoute?'checked':''} style="width:22px;height:22px"> I finished the whole route</label>
  <label>Note (optional)<input type="text" id="rNote" maxlength="200" value="${r?e(r.note||''):''}"></label>
  <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0" id="rPhL">${REP._img?'Scanner photo ✓ · Retake':'Photo of scanner summary'}<input type="file" accept="image/*" capture="environment" id="rPh" hidden></label><button type="button" class="btn sm" data-r="send">Send</button></div>
  <p class="note" id="rM" style="margin:8px 0 0"></p>`;
@@ -628,6 +629,8 @@ function showTab(t,push){if(!TABS.includes(t))t='home';TAB=t;document.querySelec
 // Phone back button: closes the scanner or an open lesson first, then goes back through the tabs.
 let popSkip=false;
 addEventListener('popstate',()=>{if(popSkip){popSkip=false;return}if(scanOpen){scanCloseUI(true);return}if(trOpen){trOpen='';renderTrain();return}showTab(location.hash.slice(1)||'home')});
+// Escape closes the scanner (desktop keyboards; phones use Back), unless a typed code is waiting or a dialog is open
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented||!scanOpen||document.querySelector('dialog[open]'))return;const t=e.target;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName)&&t.value)return;e.preventDefault();scanCloseUI()});
 const pushLayer=k=>{try{history.pushState({layer:k},'',location.href)}catch(x){}},dropLayer=k=>{if(history.state&&history.state.layer===k){popSkip=true;history.back()}};
 document.addEventListener('click',ev=>{const b=ev.target.closest('#dtab [data-tab],[data-go]');if(!b)return;ev.preventDefault();showTab(b.dataset.tab||b.dataset.go,true)});
 function tabsOn(){let all=false;try{all=sessionStorage.dtabAll==='1'}catch(x){}document.body.classList.toggle('all',all);$('dtab').hidden=all;showTab(location.hash.slice(1)||'home')}
@@ -752,7 +755,7 @@ let GASM=null;
 async function mountGas(){if(P&&P.gone)return;try{await import('./gasdrv.js?v=20261228a');if(GASM)return GASM.refresh(P);
  GASM=window.DA_GAS.mountDriver({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},pay:document.querySelector('.pane[data-pane="pay"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('gas',x)}}
 let DQM=null;
-async function mountDq(){if(P&&P.gone)return;try{await import('./dailyq.js?v=20261228a');if(DQM)return DQM.refresh(P);
+async function mountDq(){if(P&&P.gone)return;try{await import('./dailyq.js?v=20261228q');if(DQM)return DQM.refresh(P);
  DQM=window.DA_DQ.mountDriver({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},home:document.querySelector('.pane[data-pane="home"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('dq',x)}}
 let DXM=null;
 async function mountDX(){try{const m=await import('./drvx.js?v=3');
