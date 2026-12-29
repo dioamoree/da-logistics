@@ -26,7 +26,7 @@ For a new Claude chat picking up this project. Owner: Konnor Cleveland (CEO, sol
 ## Code conventions
 - index.html is one classic script. Add-ons are separate .js files using the `window.DA` bridge (S, save, merge, del, watch, section, toast, ledger, payPack, ...).
 - CRITICAL: the `db.doc().set()` wrapper ignores `{merge:true}`. Use `DA.merge` for partial writes.
-- On every deploy: bump `?v=` on changed scripts and `VERSION` in `sw.js` (live: `da-v30`).
+- On every deploy: bump `?v=` on changed scripts and `VERSION` in `sw.js` (live: `da-v31`).
 - Design bar for every page: black/gold theme, damask background (`da-theme.css`, `body.dx`), gold SVG icons, no emoji, large-text mode (`html.uxT2`), overlays on documentElement, no `100vw`, works at 390px.
 - Owner deliveries label: `'Konnor (CEO)'` (old rows `'Konnor & Bryan'` are read as Konnor's).
 - Money rules: only `owner()` writes money records and settings. Driver-writable docs are checked by `drvOK()` (portal key).
