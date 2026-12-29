@@ -1,0 +1,57 @@
+# D.A. Logistics app: handoff notes
+
+For a new Claude chat picking up this project. Owner: Konnor Cleveland (CEO, sole owner since Dec 28, 2026). Client: SwiftX. Phoenix, AZ.
+
+## Where things live
+- Live app: https://dioamoree.github.io/da-logistics/ (GitHub Pages, deploys ~90s after a push to `main`)
+- Repo: `dioamoree/da-logistics` (PUBLIC: never commit driver phones, backups, W-9 data or the records JSON)
+- Firebase project `da-logistics`, free Spark plan: no Cloud Functions, no paid SMS (texts are `sms:` links)
+- Tests: NOT in this repo (they contain private driver data). Konnor has a private `da-logistics-tests.zip`; ask him to attach it. Unzip next to the repo, then run one suite at a time:
+  `cd tests && timeout 580 python3 X_fb_test.py ../da-logistics ../DA_Logistics_records_2026-12-19.json`
+  (Playwright + `tests/mockfb.js`, a fake Firestore that mirrors the rules.)
+
+## Pages
+| Page | Who |
+|---|---|
+| index.html | Konnor (CEO dashboard) |
+| driver.html?k=KEY | each driver (secret portal key) |
+| apply.html | public job application |
+| client.html?c=TOKEN | client portal |
+| hrdash.html | Hailey Gibbs (HR role) |
+| recruiter.html | recruiters |
+| manager.html | Jessica (manager role, $18/hr clock in/out) |
+| mentor.html?k=KEY | Sensen (mentor, view-only, no money) |
+| leaderboard.html, stats.html | public |
+
+## Code conventions
+- index.html is one classic script. Add-ons are separate .js files using the `window.DA` bridge (S, save, merge, del, watch, section, toast, ledger, payPack, ...).
+- CRITICAL: the `db.doc().set()` wrapper ignores `{merge:true}`. Use `DA.merge` for partial writes.
+- On every deploy: bump `?v=` on changed scripts and `VERSION` in `sw.js` (live: `da-v30`).
+- Design bar for every page: black/gold theme, damask background (`da-theme.css`, `body.dx`), gold SVG icons, no emoji, large-text mode (`html.uxT2`), overlays on documentElement, no `100vw`, works at 390px.
+- Owner deliveries label: `'Konnor (CEO)'` (old rows `'Konnor & Bryan'` are read as Konnor's).
+- Money rules: only `owner()` writes money records and settings. Driver-writable docs are checked by `drvOK()` (portal key).
+
+## Publishing database rules (no Firebase CLI here)
+1. Generate stripped rules: `git show origin/main:firebase/firestore.rules | grep -v '^\s*//' | sed 's/^\s*//' | grep -v '^$'`
+2. Cloud browser (signed in as Konnor) → console.firebase.google.com/project/da-logistics/firestore/databases/-default-/security/rules, window 1040x900.
+3. Click editor, Ctrl+A, type the full text, click Publish. Confirm a new "Today" entry appears.
+Rules must be published whenever code that writes a new collection/field goes live, or saves fail ("stuck save" pop-up).
+Last published: matches commit d9ee878 (730 lines), Dec 29, 2026 04:38 UTC.
+
+## Recently shipped (Dec 2026)
+- Bryan Corredor removed (left, paid out). Konnor must tap "Finish the ownership change" on Home once: it downloads a backup first, then cleans Bryan's records. Guard: `settings/migrations.bryanRemoved`.
+- Same-address packages: client $0.40 / driver $0.05 each from 2026-12-23 (`sameClientRate`, `sameDriverRate`). Drivers don't see the discount (`sameShowDrivers` false).
+- Client payments on Payroll (`clientpay.js`, collection `clientpay`): billed / paid / left per account week, applied oldest week first. Does NOT auto-mark invoices paid (that would change driver pay).
+- Manager dashboard for Jessica (role `manager`).
+- Earlier: hiring/onboarding, public stats, mentor dashboard, efficiency and innovation batches, bulk mark delivered, damask backgrounds.
+
+## Open items
+- Konnor to do in the app: tap "Finish the ownership change"; add Jessica in Team → Manager access (dalogistics.manager@gmail.com) and link her driver record; enter $60 gas expenses for Dec 23 and Dec 26 (Money → Business expenses).
+- Konnor must turn on 2-step verification on his Google account before Jan 3, 2027, or lose Firebase console access.
+- Known failing tests (pre-existing): reply_inv "crew list shows it was answered", "payment terms 14 days". client "Clients tab open count" is flaky.
+- Saved for later: live SwiftX tracking (SwiftX Driver has no public API).
+
+## Working rules Konnor set
+- Use parallel helpers for big batches, but keep usage low. Message him when things go live instead of frequent check-ins.
+- Don't ask approval for routine work. Do confirm permanent deletions and real-records changes.
+- Never ask for or type passwords. W-9s (full SSNs) are owner-only. No fake or inflated numbers.
