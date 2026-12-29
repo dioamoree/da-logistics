@@ -54,6 +54,17 @@ service cloud.firestore {
     match /transfers/{id} { allow read: if team(); allow write: if owner(); }
     match /expenses/{id}  { allow read: if team(); allow write: if owner(); }
     match /invoices/{id}  { allow read: if team(); allow write: if owner(); }
+    // Client payments received (clientpay.js on Payroll): tracking only, never changes pay. Konnor records, edits and deletes; the team can read.
+    match /clientpay/{id} {
+      allow read: if team();
+      allow create, update: if owner() && d().keys().hasOnly(['id','date','account','amount','method','note','by','at'])
+        && d().keys().hasAll(['id','date','account','amount','method','note','by','at'])
+        && d().id == id && isDate(d().date) && d().account is string && d().account.size() >= 1 && d().account.size() <= 80
+        && d().amount is number && d().amount > 0 && d().amount <= 100000
+        && d().method in ['ach','zelle','check','other'] && d().note is string && d().note.size() <= 300
+        && d().by == email() && d().at is number;
+      allow delete: if owner();
+    }
 
     // Edit history: can be added to, never changed or deleted. Each entry must carry
     // the writer's own id and the current time. Konnor may also import old entries.

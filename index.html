@@ -104,6 +104,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hirex.js?v=2" defer></script>
 <script src="pkgs.js?v=20261228a" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
+<script src="clientpay.js?v=20261228c" defer></script>
 <script src="assign.js?v=20261228a" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=20261228a" defer></script>
@@ -1266,7 +1267,9 @@ function alerts0(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,h
   else if(c.status==='sent'&&c.sentAt&&nowMs-c.sentAt>2*864e5&&current(d))A('Drivers',`<strong>${esc(d.name)}</strong> hasn't signed the contract sent ${esc(new Date(c.sentAt).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'}))}. <a href="#driver/${encodeURIComponent(d.id)}">Text it again</a>`,false)})}
  S.uploads.filter(u=>!u.status).forEach(u=>{const d=S.drivers.find(x=>x.id===u.driverId);if(d&&!isBL(d))A('Drivers',`<strong>${esc(d.name)}</strong> sent a photo of their ${esc((UPN[u.kind]||'document').toLowerCase())}. <a href="#driver/${encodeURIComponent(d.id)}">Review it</a>`,false)});
  if(repOpen().length)A('Operations',`<strong>${repOpen().length}</strong> driver ${repOpen().length===1?'report is':'reports are'} waiting for approval. <a href="#log">Review</a>`);
- if(S.owner)invList().filter(x=>x.st==='overdue').forEach(x=>A('Money',`<strong>${esc(x.account)}</strong> owes ${money(x.total)} for ${esc(nice(x.w))}–${esc(nice(x.end))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#money" data-jump="invCard">Open invoices</a>`,true));
+ // Overdue invoices, minus client payments recorded on Payroll (clientpay.js): one alert per invoice that still has money left.
+ if(S.owner)invList().filter(x=>x.st==='overdue').forEach(x=>{const left=window.DACPAY?DACPAY.leftOf(x.id):null;if(left!=null&&left<=0.004)return;const part=left!=null&&left<x.total-0.004;
+  A('Money',`<strong>${esc(x.account)}</strong> owes ${money(part?left:x.total)}${part?' of '+money(x.total):''} for ${esc(nice(x.w))}–${esc(nice(x.end))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#payroll">Client payments</a> · <a href="#money" data-jump="invCard">Invoices</a>`,true)});
  {const AP=liveApps();if(AP.length)A('Drivers',`${AP.length===1?'<strong>'+esc(AP[0].name||'Someone')+'</strong> sent an application':AP.length+' new applications'}. Add or dismiss ${AP.length===1?'it':'them'}. <a href="#apps">Open applications</a>`,false)}
  S.drivers.filter(d=>d.status==='Applicant'&&!/^a_/.test(d.id||'')&&readyOf(d)).forEach(d=>A('Drivers',`<strong>${esc(d.name)}</strong> finished sign-up: ID, plate and agreement are done. Ready to start a trial. <a href="#driver/${esc(d.id)}">Open</a>`));
  S.drivers.forEach(d=>{const c=contractOf(d);if(!isBL(d)&&c&&c.status==='signed'&&d.legalName&&!nameSame(c.signedName,d.legalName))A('Drivers',`<strong>${esc(d.name)}</strong> signed as "${esc(c.signedName)}" but their ID says "${esc(d.legalName)}". <a href="#driver/${esc(d.id)}">Check</a>`,true)});
