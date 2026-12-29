@@ -103,7 +103,8 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hiring.js?v=20261222a" defer></script>
 <script src="hirex.js?v=2" defer></script>
 <script src="pkgs.js?v=20261223b" defer></script>
-<script src="assign.js?v=8" defer></script>
+<script src="mgrlink.js?v=1" defer></script>
+<script src="assign.js?v=9" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=2" defer></script>
 <script src="flow.js?v=1" defer></script>
@@ -122,7 +123,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="secwatch.js?v=1" defer></script>
 <script src="onbx.js?v=1" defer></script>
 <script src="offlineq.js?v=1" defer></script>
-<script src="autoassign.js?v=3" defer></script>
+<script src="autoassign.js?v=4" defer></script>
 <script src="spots.js?v=1" defer></script>
 <script src="markall.js?v=2" defer></script>
 <script src="pkgbulk.js?v=1" defer></script>
@@ -166,7 +167,7 @@ onAuthStateChanged(auth,async u=>{
  const em=(u.email||'').toLowerCase();
  try{await setDoc(doc(fs,'users/'+u.uid),{email:em,name:NAMES[em]||em},{merge:true})}catch(e){
   // Recruiters have their own side of the app
-  try{const r=await getDoc(doc(fs,'roles/'+em));if(r.exists()&&r.data().role==='recruiter'){location.replace('recruiter.html');return}if(r.exists()&&r.data().role==='hr'){location.replace('hrdash.html');return}}catch(x){}
+  try{const r=await getDoc(doc(fs,'roles/'+em));if(r.exists()&&r.data().role==='recruiter'){location.replace('recruiter.html');return}if(r.exists()&&r.data().role==='hr'){location.replace('hrdash.html');return}if(r.exists()&&r.data().role==='manager'){location.replace('manager.html');return}}catch(x){}
   show(true);L('lErr').textContent='This account doesn\'t have access yet. Ask Konnor to add '+em+'.';L('lErr').hidden=false;await signOut(auth);return}
  show(false);if(started)return;started=true;
  import('./secrec.js?v=1').then(m=>{window.DASEC=m.bind({fs,fb:{doc,getDoc,setDoc,collection,query,where,onSnapshot},uid:u.uid,email:em,signOut:()=>signOut(auth)});DASEC.record();window.DASECW&&DASECW.render()}).catch(x=>console.warn('secrec',x));

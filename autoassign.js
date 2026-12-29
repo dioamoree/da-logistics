@@ -86,7 +86,7 @@ async function undo(){const u=st.undo;if(!u||Date.now()-u.at>UNDO_MS){st.undo=nu
 const CSS=`
 .aago{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:60px;margin:0 0 12px;border-radius:18px;border:0;cursor:pointer;
  background:linear-gradient(135deg,#f3d77a,#d4af37 45%,#a8841c);color:#111;font:700 18px/1.15 'Space Grotesk',Inter,sans-serif;box-shadow:0 8px 26px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .12s}
-.aago:active{transform:scale(.98)}.aago small{font:600 14px Inter,sans-serif;opacity:.78}.aago[disabled]{background:#1a1a1a;color:#8d877b;box-shadow:none;border:1px dashed #3a3a3a;cursor:default}
+.aaic{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#111;box-shadow:inset 0 0 0 1px rgba(212,175,55,.45)}.aago:active{transform:scale(.98)}.aago small{font:600 14px Inter,sans-serif;opacity:.78}.aago[disabled]{background:#1a1a1a;color:#8d877b;box-shadow:none;border:1px dashed #3a3a3a;cursor:default}
 .aaov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;color:#f5f1e6;font:16px/1.4 Inter,-apple-system,system-ui,sans-serif}
 .aash{width:100%;max-width:560px;max-height:calc(100% - env(safe-area-inset-top) - 18px);overflow:auto;box-sizing:border-box;background:linear-gradient(180deg,#171511,#0e0e0e 160px);border:1px solid rgba(212,175,55,.35);border-bottom:0;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.6);animation:aaup .22s ease-out}
 @keyframes aaup{from{transform:translateY(24px);opacity:.4}}
@@ -143,9 +143,11 @@ function setBoundary(k,pos){const P=plan();fixCounts(P);const B=P.blocks;if(!B[k
  const pair=B[k].count+B[k+1].count,c=Math.max(0,Math.min(pair,pos-before));st.counts[B[k].id]=c;st.counts[B[k+1].id]=pair-c;render()}
 
 // Assign page: the big button above the modes.
+// Lightning icon: gold stroke on a small dark disc so it reads on the gold button (and on the dark disabled one).
+const BOLT='<span class="aaic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>';
 function mountBtn(){const root=document.getElementById('asRoot');if(!root)return;css();const modes=root.querySelector('.asmodes');if(!modes)return;let b=root.querySelector('#aaGo');
  if(!b){b=document.createElement('button');b.type='button';b.id='aaGo';b.className='aago';modes.before(b)}else if(b.nextElementSibling!==modes)modes.before(b);
- const dt=today(),n=packages(dt).length,k=crew(dt).length,h=!k?'⚡ Auto-assign <small>no drivers confirmed yet</small>':n?`⚡ Auto-assign ${n} <small>to ${k} ${k===1?'driver':'drivers'} · preview first</small>`:'⚡ Auto-assign <small>everything is assigned</small>';
+ const dt=today(),n=packages(dt).length,k=crew(dt).length,I=BOLT,h=!k?I+'Auto-assign <small>no drivers confirmed yet</small>':n?`${I}Auto-assign ${n} <small>to ${k} ${k===1?'driver':'drivers'} · preview first</small>`:I+'Auto-assign <small>everything is assigned</small>';
  if(b.innerHTML!==h)b.innerHTML=h;b.disabled=!k||!n}
 function undoBar(){let u=document.getElementById('aaUndo');const x=st.undo,live=x&&Date.now()-x.at<UNDO_MS;
  if(!live){if(u)u.remove();clearInterval(undoBar.t);return}css();

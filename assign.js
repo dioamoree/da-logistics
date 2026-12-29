@@ -227,7 +227,7 @@ function shell(box){css();
  box.innerHTML=`<div class="as" id="asRoot"><div class="asside"><p class="asstl">Drivers today</p>
  <div class="aschips" id="asChips" role="group" aria-label="Drivers"></div></div><div class="asmain">
  <div class="asflash" id="asFlash" hidden aria-live="polite"></div>
- <div class="asrow" style="margin:0 0 10px"><button type="button" class="asbtn" data-ascl="open" style="flex:1">📋 Copy list for client</button></div><div id="asCopy"></div>
+ <div class="asrow" style="margin:0 0 10px"><button type="button" class="asbtn" data-ascl="open" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px"><svg class="asic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#d4af37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg>Copy list for client</button></div><div id="asCopy"></div>
  <div class="asmodes" role="group" aria-label="How to assign"><button type="button" data-asmode="scan">Scan</button><button type="button" data-asmode="tap">Tap to assign</button><button type="button" data-asmode="split">Split in order</button><button type="button" data-asmode="ranges">By numbers</button></div>
  <div id="asAsk"></div>
  <div data-aspane="scan"><div class="ascard"><div class="ascam" id="asCam"></div><p class="asnote" id="asCamMsg" style="text-align:center"></p><button type="button" class="astorch" id="asTorch" hidden aria-label="Flashlight" aria-pressed="false">💡</button>
