@@ -1345,7 +1345,9 @@ function alerts0(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,h
  S.drivers.filter(d=>d.status==='Applicant'&&!/^a_/.test(d.id||'')&&readyOf(d)).forEach(d=>A('Drivers',`<strong>${esc(d.name)}</strong> finished sign-up: ID, plate and agreement are done. Ready to start a trial. <a href="#driver/${esc(d.id)}">Open</a>`));
  S.drivers.forEach(d=>{if(!isBL(d))infoDiffs(d).forEach(x=>A('Drivers',`<strong>${esc(d.name)}</strong> entered a different ${x.l}: "${esc(x.v)}". Yours was kept. <a href="#driver/${esc(d.id)}">Check</a>`))});
  S.drivers.forEach(d=>{const c=contractOf(d);if(!isBL(d)&&c&&c.status==='signed'&&d.legalName&&!nameSame(c.signedName,d.legalName))A('Drivers',`<strong>${esc(d.name)}</strong> signed as "${esc(c.signedName)}" but their ID says "${esc(d.legalName)}". <a href="#driver/${esc(d.id)}">Check</a>`,true)});
- S.drivers.filter(d=>d.status==='Applicant').forEach(d=>A('Drivers',d.screen==='passed'?`<strong>${esc(d.name)}</strong> passed screening and is waiting for Konnor's approval. <a href="#drivers">Review</a>`:`New application from <strong>${esc(d.name)}</strong> to screen. <a href="#drivers">Review</a>`));
+ // Someone still in the applications list already has an alert above
+ const inApps=new Set(liveApps().map(a=>'a_'+a.id));
+ S.drivers.filter(d=>d.status==='Applicant'&&(d.screen==='passed'||!inApps.has(d.id))).forEach(d=>A('Drivers',d.screen==='passed'?`<strong>${esc(d.name)}</strong> passed screening and is waiting for Konnor's approval. <a href="#drivers">Review</a>`:`New application from <strong>${esc(d.name)}</strong> to screen. <a href="#drivers">Review</a>`));
  if(S.owner&&S.loaded&&S.deliveries.length){const t0=bkAt(),dd=t0?Math.floor((Date.now()-t0)/864e5):null;if(!t0||dd>=7)A('Team',`${t0?'Your last backup on this phone was '+dd+' days ago':'You haven\'t downloaded a backup on this phone yet'}. <a href="#team">Download one</a>`,false)}
  if(S.owner){S.team.filter(x=>!/owner/i.test(x.role||'')&&!hrRate(x.name)).forEach(x=>A('Team',`<strong>${esc(x.name)}</strong>'s hourly rate isn't set. <a href="#money" data-jump="rForm">Set it</a>`));
   const wk=Date.now()-7*864e5,oth=S.history.filter(h=>h.by&&h.by!==myId&&h.at>=wk),mon=oth.filter(h=>MONEY.includes(h.col));
@@ -1397,7 +1399,11 @@ function homeTop(){const el=$('#ceoHero');if(!el||!S.loaded)return;const m=month
  if(tb._h!==b){tb._h=b;tb.innerHTML=b}}
 function homeTodo(){const at=$('#attn');if(!at||!S.loaded)return;const al=alerts();let q=[];try{q=window.DATAPS&&!DATAPS.off('strip')?DATAPS.items().filter(x=>!/^al\d/.test(x.k)):[]}catch(e){}
  // The pay count stands in for the per-driver "Overdue: Pay ..." alerts
- const pay=q.some(x=>x.k==='pay'),L=[...q.map(x=>({hot:x.hot||(x.k==='pay'&&/today/.test(x.l)),q:x})),...al.filter(a=>!(pay&&/^(<[^>]+>)?Overdue:/.test(a.html))).map(a=>({hot:a.hot,html:a.html,key:a.key}))];L.sort((a,b)=>!!b.hot-!!a.hot);
+ // Applicants get one line: the count (with the name when there's one), red when someone has waited too long for a first call
+ const ap=q.find(x=>x.k==='apps'),isAp=a=>/Contact now|sent an application|new applications\.|New application from/.test(a.html);
+ if(ap){const hot=al.some(a=>a.hot&&/Contact now/.test(a.html)),one=ap.n===1&&liveApps()[0];ap.hot=hot;ap.l=(one?'new applicant: '+(one.name||'Someone'):ap.l)+(hot?' · contact now':'')}
+ const pay=q.some(x=>x.k==='pay'),L=[...q.map(x=>({hot:x.hot||(x.k==='pay'&&/today/.test(x.l)),q:x})),...al.filter(a=>!(pay&&/^(<[^>]+>)?Overdue:/.test(a.html))&&!(ap&&isAp(a))).map(a=>({hot:a.hot,html:a.html,key:a.key}))];L.sort((a,b)=>!!b.hot-!!a.hot);
+ {const i=ap?L.findIndex(x=>x.q===ap):-1;if(i>3)L.splice(3,0,L.splice(i,1)[0])} // a new applicant always gets one of the four spots
  const N=4,h=L.length?`<div class="row" style="justify-content:space-between;align-items:center"><h3>To do</h3>${al.length||L.length>N?`<button type="button" class="btn ghost sm" data-open-alerts>See all${al.length?' '+al.length:''}</button>`:''}</div><ul class="todo">${L.slice(0,N).map(x=>x.q?`<li class="${x.hot?'hot':''}"><a class="tdq" href="${esc(x.q.go)}" data-tn="${esc(x.q.k)}"><b>${esc(String(x.q.n))}</b> ${esc(x.q.l)}<i aria-hidden="true">›</i></a></li>`:`<li class="${x.hot?'hot':''} tdr"><div>${x.html}</div>${x.key?`<button type="button" class="tdx" data-dismiss="${esc(x.key)}" aria-label="Clear for a week">×</button>`:''}</li>`).join('')}</ul>`:'';
  if(at._h!==h){at._h=h;at.innerHTML=h}at.hidden=!L.length}
 Object.assign(window,{homeTop,homeTodo});
