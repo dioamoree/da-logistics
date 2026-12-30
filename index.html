@@ -100,7 +100,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="ux.js?v=20261222c" defer></script>
 <script src="pulse.js?v=20261228q" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
-<script src="hiring.js?v=20261222a" defer></script>
+<script src="hiring.js?v=20261228f" defer></script>
 <script src="hirex.js?v=2" defer></script>
 <script src="pkgs.js?v=20261228a" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
@@ -122,7 +122,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hrlink.js?v=20261228a" defer></script>
 <script src="paystmt.js?v=20261228b" defer></script>
 <script src="secwatch.js?v=20261228a" defer></script>
-<script src="onbx.js?v=20261228a" defer></script>
+<script src="onbx.js?v=20261228f" defer></script>
 <script src="offlineq.js?v=1" defer></script>
 <script src="autoassign.js?v=20261228a" defer></script>
 <script src="spots.js?v=20261228a" defer></script>
@@ -1863,7 +1863,7 @@ async function sendContract(d){let c=S.contracts.find(x=>x.driverId===d.id&&x.st
 function viewContract(id){const c=S.contracts.find(x=>x.id===id);if(!c)return;$('#cDoc').innerHTML=renderContract(c);$('#cView').showModal();$('#cView').scrollTop=0}
 const signedSeen=new Set();
 function syncSigned(){if(!S.loaded)return;S.contracts.filter(c=>c.status==='signed'&&!signedSeen.has(c.id)).forEach(c=>{const d=S.drivers.find(x=>x.id===c.driverId);if(d&&infoBusy.has(d.id))return;signedSeen.add(c.id);
- if(d&&(!d.contract||(!d.email&&c.email)||(!d.address&&c.address))){infoBusy.add(d.id);save('drivers/'+d.id,{...d,contract:true,...(!d.email&&c.email?{email:c.email}:{}),...(!d.address&&c.address?{address:c.address}:{})}).finally(()=>infoBusy.delete(d.id))}})}
+ if(d&&(!d.contract||(!d.email&&c.email)||(!d.address&&c.address))){infoBusy.add(d.id);saveDrv(d.id,{contract:true,...(!d.email&&c.email?{email:c.email}:{}),...(!d.address&&c.address?{address:c.address}:{})}).then(ok=>{infoBusy.delete(d.id);if(ok)setTimeout(syncInfo,0)})}})}
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-csend],[data-cview],[data-ccopy],[data-ccancel]');if(!t)return;
  if(t.dataset.cview){viewContract(t.dataset.cview);return}
  if(t.dataset.ccopy){try{await navigator.clipboard.writeText(signUrl(t.dataset.ccopy));toast('Signing link copied')}catch(x){toast(signUrl(t.dataset.ccopy))}return}
@@ -1923,7 +1923,7 @@ nameSame=(a,b)=>{const t=v=>String(v||'').toLowerCase().replace(/[^a-z\s-]/g,'')
 function syncInfo(){if(!S.loaded||!db)return;S.drvinfo.forEach(i=>{const d=S.drivers.find(x=>x.id===i.driverId);if(!d||infoBusy.has(d.id))return;
  const p={};if(i.legalName&&d.legalName!==i.legalName)p.legalName=i.legalName;if(i.address&&(!d.address||d.addressFrom==='id')&&d.address!==i.address){p.address=i.address;p.addressFrom='id'}
  if(i.plateNo&&d.plate!==i.plateNo)p.plate=i.plateNo;if((i.car||'')!==(d.car||'')&&i.car)p.car=i.car;if(i.licExp&&!d.licenseExp)p.licenseExp=i.licExp;if(i.scanned&&!d.idScanned)p.idScanned=true;
- if(!Object.keys(p).length)return;infoBusy.add(d.id);save('drivers/'+d.id,{...d,...p}).finally(()=>infoBusy.delete(d.id))})}
+ if(!Object.keys(p).length)return;infoBusy.add(d.id);saveDrv(d.id,p).then(ok=>{infoBusy.delete(d.id);if(ok)setTimeout(syncSigned,0)})})}
 // The contract text a driver's page may use when it makes their agreement. Kept in step with contract.js by Konnor's app.
 let tplBusy=false;function syncTemplate(){if(!S.loaded||!db||!S.owner||tplBusy)return;const C=window.DA_CONTRACT,t=S.templates.find(x=>x.id==='contract');if(!C||(t&&t.version===C.version&&t.body===C.html&&t.title===C.title))return;
  tplBusy=true;Promise.resolve().then(()=>db.doc('templates/contract').set({id:'contract',version:C.version,title:C.title,body:C.html})).catch(()=>{}).finally(()=>tplBusy=false)}
@@ -1931,7 +1931,7 @@ let tplBusy=false;function syncTemplate(){if(!S.loaded||!db||!S.owner||tplBusy)r
 function recentAccounts(){const since=addDays(today(),-45),c={},dn=new Set(S.drivers.map(x=>x.name));S.deliveries.forEach(d=>{if(d.account&&d.date>=since&&!dn.has(d.account))c[d.account]=(c[d.account]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,12)}
 // Referral bonus: paid to the driver who referred someone, once that person is made Active (finished their trial).
 let refBusy=new Set();function syncRefs(){if(!S.loaded||!db||!S.owner||!(S.refBonus>0))return;S.drivers.filter(d=>d.referredBy&&d.status==='Active'&&!d.refBonusAt&&!refBusy.has(d.id)).forEach(d=>{const r=S.drivers.find(x=>x.id===d.referredBy);if(!r)return;refBusy.add(d.id);const id='ref_'+d.id;
- (async()=>{if(await save('extras/'+id,{id,kind:'referral',driver:r.name,date:today(),amount:S.refBonus,note:'Referral bonus: '+d.name})){await save('drivers/'+d.id,{...d,refBonusAt:Date.now()});toast('Referral bonus '+money(S.refBonus)+' added for '+r.name)}})().finally(()=>refBusy.delete(d.id))})}
+ (async()=>{if(await save('extras/'+id,{id,kind:'referral',driver:r.name,date:today(),amount:S.refBonus,note:'Referral bonus: '+d.name})){await saveDrv(d.id,{refBonusAt:Date.now()});toast('Referral bonus '+money(S.refBonus)+' added for '+r.name)}})().finally(()=>refBusy.delete(d.id))})}
 // Driver reports: a driver sends packages, failures and a photo of their scanner from their page. A team member approves it into a delivery.
 const repOpen=()=>S.reports.filter(r=>r.status==='sent').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
 function repScans(r){const s=new Set(),dt=r.date,id=r.driverId;Object.entries(intakeOf(dt)).forEach(([t,v])=>{if(v.d===id)s.add(t)});S.scans.filter(x=>x.date===dt&&x.driverId===id).forEach(x=>(x.items||[]).forEach(i=>s.add(i.t)));const nd=new Set(S.undeliv.filter(u=>u.date===dt&&u.driverId===id).map(u=>u.tracking));let n=0;s.forEach(t=>{if(!nd.has(t))n++});return{n,tot:s.size}}
@@ -2019,7 +2019,7 @@ async function shrinkImg(file){const img=await new Promise((ok,no)=>{const u=URL
  for(const [max,q] of [[1600,.72],[1400,.62],[1200,.55],[1000,.5],[800,.5]]){const k=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);if(u.length<700000)return u}throw new Error('too big')}
 async function acceptUpload(u,d){const k=u.kind,patch={};if(k==='license'||k==='insurance'){patch[k]=true;if(u.exp)patch[k+'Exp']=u.exp}else if(k==='declaration')patch.declaration=true;else if(k==='plate')patch.platePhoto=true;
- if(Object.keys(patch).length&&!await save('drivers/'+d.id,{...d,...patch}))return false;return true}
+ if(Object.keys(patch).length&&!await saveDrv(d.id,patch))return false;return true}
 // Two-tap confirms that survive a redraw in between (a background save can repaint the profile).
 let tapSure={k:'',until:0};const sure2=k=>{if(tapSure.k===k&&Date.now()<tapSure.until){tapSure={k:'',until:0};return true}tapSure={k,until:Date.now()+6000};return false};
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-pmake],[data-ptext],[data-pcopy],[data-preset],[data-uview],[data-uok],[data-unot]');if(!t)return;
@@ -2030,8 +2030,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-pmak
   if(await save('uploads/'+u.id,{...u,status:t.dataset.uok?'accepted':'rejected',reviewedAt:Date.now()}))toast(t.dataset.uok?'Accepted '+(UPN[u.kind]||'document').toLowerCase()+' for '+d.name:'Marked not usable. Their page asks for a new photo');else t.disabled=false;return}
  const d=S.drivers.find(x=>x.id===(t.dataset.pmake||t.dataset.ptext||t.dataset.pcopy||t.dataset.preset));if(!d)return;
  if(t.dataset.preset){if(!sure2('preset:'+t.dataset.preset)){t.textContent='Old link stops working. Tap again';return}const old=d.portal,k=cTok();
-  if(await save('drivers/'+d.id,{...d,portal:k})){db.doc('portal/'+old).delete().catch(()=>{});syncPortals(true);toast('New link made. Text it to '+d.name)}return}
- if(t.dataset.pmake){t.disabled=true;const k=cTok();if(!await save('drivers/'+d.id,{...d,portal:k})){t.disabled=false;return}d.portal=k;syncPortals(true)}
+  if(await saveDrv(d.id,{portal:k})){db.doc('portal/'+old).delete().catch(()=>{});syncPortals(true);toast('New link made. Text it to '+d.name)}return}
+ if(t.dataset.pmake){t.disabled=true;const k=cTok();if(!await saveDrv(d.id,{portal:k})){t.disabled=false;return}d.portal=k;syncPortals(true)}
  if(t.dataset.pcopy){try{await navigator.clipboard.writeText(portalUrl(d.portal));toast('Link copied')}catch(x){toast(portalUrl(d.portal))}return}
  const ph=String(d.phone||'').replace(/[^0-9+]/g,'');if(ph){const a=document.createElement('a');a.href=`sms:${ph}?&body=${encodeURIComponent(portText(d))}`;document.body.append(a);a.click();a.remove();toast('Driver page link ready to text')}
  else{try{await navigator.clipboard.writeText(portalUrl(d.portal));toast(d.name+' has no phone. Link copied')}catch(x){toast(portalUrl(d.portal))}}});
@@ -2335,7 +2335,7 @@ function daSection(id,o={}){if(!/^[a-z][a-z0-9-]{1,20}$/.test(id))throw new Erro
 window.DA={payNow:l=>payNow(l),watch:(c,cb,er)=>db.collection(c).onSnapshot(q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),e=>{try{er&&er(e)}catch(x){}}),get S(){return S},get view(){return view==='home'?'hub':view==='today'?'home':view},get route(){return view},get owner(){return S.owner},get user(){try{return user}catch(e){return window.user}},
  save:(...a)=>save(...a),del:(...a)=>del(...a),toast:(...a)=>toast(...a),
  // Partial writes (merge) and raw set/delete for add-ons. Use merge for intake/<date> — set would replace the whole day.
- merge:(p,v)=>db.doc(p).merge(v),setDoc:(p,v)=>db.doc(p).set(v),delDoc:p=>db.doc(p).delete(),undPutBack:(...a)=>undPutBack(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
+ merge:(p,v)=>db.doc(p).merge(v),saveDrv:(id,p)=>saveDrv(id,p),setDoc:(p,v)=>db.doc(p).set(v),delDoc:p=>db.doc(p).delete(),undPutBack:(...a)=>undPutBack(...a),paint:()=>paint(),alertsRefresh:()=>alertsRefresh(),
  today,addDays,parse,nice,money,esc,ratesOn,periodStats,ledger,paydayOf,weekDetail,payPack,lockPay,unlockPay,canPay,confirmPay,rowCalc,scoreOf,noShows,trialStats,working,isBL,blLast,schRec,smsHref,dlink,portalUrl,OWNERS,isOwnRow,revOf,drvBase,sameN,sameShow:()=>!!R().sameShowDrivers,invList:()=>invList(),PHX,R:()=>R(),section:(id,o)=>daSection(id,o),syncPortals:n=>syncPortals(n),shrinkImg:f=>shrinkImg(f)};
 
 let profId=null,payDone=null;
@@ -2402,6 +2402,11 @@ async function save(path,data,list){if(!db){status('Not connected, so this chang
  const before=oldOf(path);
  let slow=false;const wait=setTimeout(()=>{slow=true;toast('Saving…')},400);
  try{await db.doc(path).set(data);clearTimeout(wait);if(slow)hideToast();logChange(path,before?'changed':'added',before,data,list);return true}catch(e){clearTimeout(wait);if(slow)hideToast();status('That change could not be saved. You may not have permission for it.',true);return false}}
+// Driver records: write only the fields that changed. Two saves at the same moment (contract signed + ID info) can't wipe each other out.
+async function saveDrv(id,patch){if(!db){status('Not connected, so this change was not saved.',true);return false}
+ const path='drivers/'+id,before=oldOf(path);if(!before)return false;
+ let slow=false;const wait=setTimeout(()=>{slow=true;toast('Saving…')},400);
+ try{await db.doc(path).merge(patch);clearTimeout(wait);if(slow)hideToast();logChange(path,'changed',before,{...before,...patch});return true}catch(e){clearTimeout(wait);if(slow)hideToast();status('That change could not be saved. You may not have permission for it.',true);return false}}
 async function del(path){if(!db)return false;const before=oldOf(path);try{await db.doc(path).delete();logChange(path,'deleted',before,null);return true}catch(e){status('That could not be deleted. You may not have permission.',true);return false}}
 async function delUndo(col,item,label){if(!await del(col+'/'+item.id))return false;toast(label,()=>save(col+'/'+item.id,item));return true}
 
@@ -2697,10 +2702,10 @@ $('#dForm').addEventListener('submit',async e=>{e.preventDefault();const id=uid(
  if(hit&&dOk!==nm+ph){dOk=nm+ph;$('#dWarn').hidden=false;nope($('#dWarn'));$('#dWarn').textContent=`${hit.name} is ${hit.status.toLowerCase()}${hit.reason?': '+hit.reason:''}. Tap again to add anyway.`;$('#dSave').textContent='Add anyway';return}
  const stg=$('#dStage').value;if(await save('drivers/'+id,{id,name:nm,phone:ph,start:$('#dStart').value,status:stg,contract:false,license:false,insurance:false})){$('#dName').value='';$('#dPhone').value='';dOk='';$('#dWarn').hidden=true;$('#dSave').textContent='Add driver';toast('Added '+nm+' as '+stg.toLowerCase())}});
 $('#hiring').addEventListener('click',async e=>{const sc=e.target.closest('[data-screen]');if(sc){const [id,v]=sc.dataset.screen.split('|'),d=S.drivers.find(x=>x.id===id);if(!d)return;
-  if(v==='rejected'){if(sc.dataset.sure!=='1'){sc.dataset.sure='1';sc.textContent='Tap again to reject';return}if(await save('drivers/'+id,{...d,screen:'rejected',status:'Inactive',reason:'Application not approved'}))toast(d.name+' rejected',()=>save('drivers/'+id,d));return}
-  if(await save('drivers/'+id,{...d,screen:'passed'}))toast(d.name+' passed screening');return}const b=e.target.closest('[data-stage]');if(!b)return;const [id,to]=b.dataset.stage.split('|');const d=S.drivers.find(x=>x.id===id);if(!d)return;
+  if(v==='rejected'){if(sc.dataset.sure!=='1'){sc.dataset.sure='1';sc.textContent='Tap again to reject';return}if(await saveDrv(id,{screen:'rejected',status:'Inactive',reason:'Application not approved'}))toast(d.name+' rejected',()=>save('drivers/'+id,d));return}
+  if(await saveDrv(id,{screen:'passed'}))toast(d.name+' passed screening');return}const b=e.target.closest('[data-stage]');if(!b)return;const [id,to]=b.dataset.stage.split('|');const d=S.drivers.find(x=>x.id===id);if(!d)return;
  if(to==='Active'&&!(d.license&&d.insurance&&d.contract)&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Paperwork missing. Tap again';return}
- if(await save('drivers/'+id,{...d,status:to,...(to==='Trial'&&!d.start?{start:today()}:{})}))toast(d.name+' is now '+to.toLowerCase())});
+ if(await saveDrv(id,{status:to,...(to==='Trial'&&!d.start?{start:today()}:{})}))toast(d.name+' is now '+to.toLowerCase())});
 $('#lbFilter').addEventListener('click',e=>{const b=e.target.closest('[data-lb]');if(!b)return;lbRange=b.dataset.lb;renderBoard()});
 $('#eodBtn').addEventListener('click',openEod);
 $('#repBtn').addEventListener('click',()=>openReport());

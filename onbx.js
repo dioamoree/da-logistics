@@ -237,7 +237,7 @@ async function decideFwb(id,yes){if(!isOwner())return D().toast('Only Konnor can
  const paid=D().S.paid||{},date=paid[d.name+'|'+monday(b.date)]?tod():b.date;
  const rec={id:'fwb_'+id,kind:'fwb',driver:d.name,date,amount:yes?b.amount:0,note:yes?'First-week bonus':'First-week bonus (skipped)'};
  const ok=await D().save('extras/fwb_'+id,rec);busy.delete('f'+id);if(ok)D().toast(yes?`Approved ${D().money(b.amount)} first-week bonus for ${first(d.name)}`:`Skipped the first-week bonus for ${first(d.name)}`,()=>D().del('extras/fwb_'+id));refresh()}
-async function setPay(id,m){const d=drv(id);if(!d||!m)return;if(await D().save('drivers/'+id,{...d,payMethod:m}))D().toast(`Updated: ${first(d.name)} is paid by ${m}. Add where to send it on their profile.`)}
+async function setPay(id,m){const d=drv(id);if(!d||!m)return;if(await D().saveDrv(id,{payMethod:m}))D().toast(`Updated: ${first(d.name)} is paid by ${m}. Add where to send it on their profile.`)}
 document.addEventListener('change',ev=>{const s=ev.target.closest&&ev.target.closest('[data-onbpay]');if(s&&s.value)setPay(s.dataset.onbpay,s.value);
  if(ev.target.id==='onbRideTop'||ev.target.id==='onbRideDate'){const p=document.getElementById('onbRidePick'),v=schPick(document.getElementById('onbRideTop').value,document.getElementById('onbRideDate').value);if(p&&v&&!p.value)p.value=v}});
 document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-onb]');if(!b)return;const d=D();if(!d||!d.S)return;const a=b.dataset.onb,id=b.dataset.id;
