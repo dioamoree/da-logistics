@@ -175,5 +175,6 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.dataset.cpdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again to delete';return}remove(t.dataset.cpdel)}});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='cpAdd')X.open=e.target.open;if(e.target&&e.target.id==='cpWho')X.popen=e.target.open},true);
 (window.DA_RENDER=window.DA_RENDER||[]).push(paint);
-window.DACPAY={compute,homeSum,leftOf,overClients,dueFor,paint,get pays(){return X.pays},get loaded(){return X.loaded}};
+function openAdd(){X.open=true;X.edit='';render(true);const c=document.getElementById('cpCard');if(c)c.scrollIntoView({block:'start'});const f=document.getElementById('cpAmt');f&&f.focus({preventScroll:true})}
+window.DACPAY={compute,openAdd,homeSum,leftOf,overClients,dueFor,paint,get pays(){return X.pays},get loaded(){return X.loaded}};
 })();

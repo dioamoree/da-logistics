@@ -127,7 +127,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hirex.js?v=2" defer></script>
 <script src="pkgs.js?v=20261228a" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
-<script src="clientpay.js?v=20261230c" defer></script>
+<script src="clientpay.js?v=20261230d" defer></script>
 <script src="assign.js?v=20261228a" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=20261228a" defer></script>
@@ -533,10 +533,22 @@ section[data-view=hub].on{display:flex;flex-direction:column}section[data-view=h
 .ceohero .ch-s{font-size:13.5px;color:var(--soft)}
 .attn ul.todo{list-style:none;padding:0;margin:4px 0 0}.attn ul.todo li{margin:0;padding:10px 0 10px 12px;border-left:3px solid rgba(212,175,55,.45);border-bottom:1px solid var(--line)}.attn ul.todo li:last-child{border-bottom:0}.attn ul.todo li.hot{border-left-color:var(--bad)}
 .tdq{display:flex;align-items:center;gap:8px;min-height:28px;color:inherit;text-decoration:none}.tdq b{color:#f3d77a;font-size:18px}.hot .tdq b{color:var(--bad)}.tdq i{margin-left:auto;font-style:normal;color:var(--gold);font-size:20px}
-#hubTiles .htile{min-height:88px;padding:12px}#hubTiles .htile .hn{margin-top:8px;font-size:23px}
-@media(min-width:760px){section[data-view=hub].on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:stretch}section[data-view=hub]>*{grid-column:1/-1}
+section[data-view=hub]>#homeQuick{order:4}section[data-view=hub]>#attn{order:5}
+section[data-view=hub].on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px;align-items:stretch}section[data-view=hub]>*{grid-column:1/-1}
+section[data-view=hub]>#wrHome:not(:has(.wr-card)){grid-column:1}section[data-view=hub]>#bhHome{grid-column:2}section[data-view=hub]>#wrHome:has(.wr-card)~#bhHome{grid-column:1/-1}
+body.dx section[data-view=hub]>#hello{border:0;background:none;box-shadow:none;padding:4px 2px;margin:0 0 10px;border-radius:0;overflow:visible}body.dx #hello::after{display:none}body.dx #hello b{font-size:20px}
+body:has(section[data-view=hub].on) #fab{display:none!important}
+.hq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.hq a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:66px;padding:8px 4px;border-radius:16px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.07);color:var(--ink);text-decoration:none;font:600 13px/1.15 Inter,sans-serif;text-align:center;overflow-wrap:anywhere}
+.hq a:first-child{background:linear-gradient(160deg,#f3d77a,#d4af37);color:#0b0b0b;border-color:#d4af37}.hq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hq a:active{transform:scale(.97)}
+#todayBar .tb{min-width:0;padding-left:10px;padding-right:8px}#todayBar .tb b{font-size:min(1.3em,4.7vw);white-space:nowrap}@media(min-width:760px){#todayBar .tb b{font-size:22px}}
+.attn{padding:12px 14px}.tdr{display:flex;align-items:center;gap:8px}.tdr>div{flex:1;min-width:0}.tdx{flex:none;width:40px;height:40px;margin:-6px -6px -6px 0;border:0;background:none;color:var(--soft);font-size:22px;line-height:1;cursor:pointer}
+#wrHome .wr-slim{height:100%;box-sizing:border-box;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;border-radius:16px;margin:0}#bhHome .bh-card{height:100%;box-sizing:border-box;margin:0;padding:12px 14px;gap:10px;border-radius:16px}section[data-view=hub]>#wrHome,section[data-view=hub]>#bhHome{margin-bottom:14px}
+#bhHome .bh-n{width:46px;height:46px;font-size:18px}#bhHome small,#bhHome .bh-spark,#bhHome .bh-card>i{display:none}#bhHome .bh-k{font-size:12.5px;letter-spacing:0;text-transform:none}#bhHome b.bh-b{font-size:14.5px}
+#hubTiles{gap:8px}#hubTiles .htile{min-height:0;padding:11px 12px;border-radius:14px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;box-shadow:none}#hubTiles .htile .hic{width:26px;height:26px;border-radius:8px}#hubTiles .htile .hic svg{width:16px;height:16px}
+#hubTiles .htile .hn{grid-column:1/-1;margin-top:7px;font-size:20px}#hubTiles .htile .hs{margin-top:3px}
+@media(min-width:760px){section[data-view=hub].on{column-gap:14px}
  section[data-view=hub]>#ceoHero:not([hidden]){grid-column:1;justify-content:center}section[data-view=hub]>#todayBar{grid-column:2;margin-bottom:12px}section[data-view=hub]>#todayBar .tb{align-content:center}
- section[data-view=hub]>#wrHome{grid-column:1}section[data-view=hub]>#wrHome>a{height:100%;box-sizing:border-box}section[data-view=hub]>#bhHome{grid-column:2}}
+ #bhHome small{display:block}#bhHome .bh-n{width:56px;height:56px;font-size:21px}.hq a{flex-direction:row;min-height:52px;font-size:15px}}
 .who{text-decoration:none;color:inherit}#pkBtn{display:none!important}@media(max-width:720px){#teamBtn{display:none!important}}
 .meav{display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#f3d77a,#b8901f);color:#0b0b0b!important;font:800 14px/1 Inter,sans-serif;text-decoration:none}
 #meBtn.meav{width:34px;height:34px;min-width:34px;padding:0}
@@ -554,6 +566,11 @@ section[data-view=hub].on{display:flex;flex-direction:column}section[data-view=h
 <section data-view="hub">
 <a class="ceohero" id="ceoHero" href="#profit" hidden></a>
 <div class="todaybar" id="todayBar"></div>
+<div class="hq" id="homeQuick" role="group" aria-label="Quick actions">
+<a href="#log" data-jump="logPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log delivery</a>
+<a href="#assign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16zM3.5 8L12 12.5 20.5 8M12 12.5v8"/></svg>Assign</a>
+<a href="#payroll" data-hqpaid><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/></svg>Client paid</a>
+<a href="#log" data-jump="schCard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Text crew</a></div>
 <div class="attn" id="attn" hidden></div>
 
 <style>
@@ -1368,8 +1385,8 @@ function homeTop(){const el=$('#ceoHero');if(!el||!S.loaded)return;const m=month
  if(tb._h!==b){tb._h=b;tb.innerHTML=b}}
 function homeTodo(){const at=$('#attn');if(!at||!S.loaded)return;const al=alerts();let q=[];try{q=window.DATAPS&&!DATAPS.off('strip')?DATAPS.items().filter(x=>!/^al\d/.test(x.k)):[]}catch(e){}
  // The pay count stands in for the per-driver "Overdue: Pay ..." alerts
- const pay=q.some(x=>x.k==='pay'),L=[...q.map(x=>({hot:x.hot||(x.k==='pay'&&/today/.test(x.l)),q:x})),...al.filter(a=>!(pay&&/^(<[^>]+>)?Overdue:/.test(a.html))).map(a=>({hot:a.hot,html:a.html}))];L.sort((a,b)=>!!b.hot-!!a.hot);
- const N=4,h=L.length?`<div class="row" style="justify-content:space-between;align-items:center"><h3>To do</h3>${al.length||L.length>N?`<button type="button" class="btn ghost sm" data-open-alerts>See all${al.length?' '+al.length:''}</button>`:''}</div><ul class="todo">${L.slice(0,N).map(x=>x.q?`<li class="${x.hot?'hot':''}"><a class="tdq" href="${esc(x.q.go)}" data-tn="${esc(x.q.k)}"><b>${esc(String(x.q.n))}</b> ${esc(x.q.l)}<i aria-hidden="true">›</i></a></li>`:`<li class="${x.hot?'hot':''}">${x.html}</li>`).join('')}</ul>`:'';
+ const pay=q.some(x=>x.k==='pay'),L=[...q.map(x=>({hot:x.hot||(x.k==='pay'&&/today/.test(x.l)),q:x})),...al.filter(a=>!(pay&&/^(<[^>]+>)?Overdue:/.test(a.html))).map(a=>({hot:a.hot,html:a.html,key:a.key}))];L.sort((a,b)=>!!b.hot-!!a.hot);
+ const N=4,h=L.length?`<div class="row" style="justify-content:space-between;align-items:center"><h3>To do</h3>${al.length||L.length>N?`<button type="button" class="btn ghost sm" data-open-alerts>See all${al.length?' '+al.length:''}</button>`:''}</div><ul class="todo">${L.slice(0,N).map(x=>x.q?`<li class="${x.hot?'hot':''}"><a class="tdq" href="${esc(x.q.go)}" data-tn="${esc(x.q.k)}"><b>${esc(String(x.q.n))}</b> ${esc(x.q.l)}<i aria-hidden="true">›</i></a></li>`:`<li class="${x.hot?'hot':''} tdr"><div>${x.html}</div>${x.key?`<button type="button" class="tdx" data-dismiss="${esc(x.key)}" aria-label="Clear for a week">×</button>`:''}</li>`).join('')}</ul>`:'';
  if(at._h!==h){at._h=h;at.innerHTML=h}at.hidden=!L.length}
 Object.assign(window,{homeTop,homeTodo});
 function periodRange(p){const t=today(),m=t.slice(0,7),lastDay=x=>ymd(new Date(+x.slice(0,4),+x.slice(5,7),0));
@@ -2409,8 +2426,10 @@ HUBIC.inbox='<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12.5h5"/>';HUBIC.hr
 daSection('inbox',{title:'Driver messages',note:'Messages from drivers\' pages. Reply here and they see it on their page.',tile:{label:'Messages',num:()=>{const u=window.DA_OPS&&DA_OPS.unreadMsgs?DA_OPS.unreadMsgs():0;return nf(u)},sub:()=>{const u=window.DA_OPS&&DA_OPS.unreadMsgs?DA_OPS.unreadMsgs():0;return u?'unread':'driver inbox'},hot:()=>!!(window.DA_OPS&&DA_OPS.unreadMsgs&&DA_OPS.unreadMsgs())}});
 daSection('hr',{title:'HR team',note:"Hailey's hiring board, hours and notes, and who has HR access.",tile:{label:'HR',hot:()=>!!(window.DA_HRLINK&&DA_HRLINK.tile.hot()),num:()=>window.DA_HRLINK?nf(DA_HRLINK.tile.num()):nf((S.roles||[]).filter(r=>r.role==='hr'&&r.active!==false).length),sub:()=>{if(window.DA_HRLINK)return DA_HRLINK.tile.sub();const n=(S.roles||[]).filter(r=>r.role==='hr'&&r.active!==false).length;return n===1?'person on HR':'people on HR'}}});
 addEventListener('hashchange',route);route();routed=true;
-$('#alertsList').addEventListener('click',e=>{const x=e.target.closest('[data-dismiss]');if(x){DISM[x.dataset.dismiss]=Date.now();dismSave();const li=x.closest('li');li&&li.animate?li.animate([{opacity:1},{opacity:0,transform:'translateX(30px)'}],{duration:180}).onfinish=alertsRefresh:alertsRefresh();toast('Alert cleared for a week');return}
- if(e.target.closest('[data-undismiss]')){DISM={};dismSave();alertsRefresh()}});
+const clrAlert=e=>{const x=e.target.closest('[data-dismiss]');if(x){DISM[x.dataset.dismiss]=Date.now();dismSave();const li=x.closest('li');li&&li.animate?li.animate([{opacity:1},{opacity:0,transform:'translateX(30px)'}],{duration:180}).onfinish=alertsRefresh:alertsRefresh();toast('Alert cleared for a week',()=>{delete DISM[x.dataset.dismiss];dismSave();alertsRefresh()});return}
+ if(e.target.closest('[data-undismiss]')){DISM={};dismSave();alertsRefresh()}};
+$('#alertsList').addEventListener('click',clrAlert);$('#attn').addEventListener('click',clrAlert);
+document.addEventListener('click',e=>{if(e.target.closest('[data-hqpaid]')&&window.DACPAY)setTimeout(DACPAY.openAdd,80)});
 // Back from a driver's profile: to the screen you came from (Drivers, Applications, Home…), or Drivers if you opened the link directly.
 addEventListener('scroll',()=>{const b=$('#backFab');if(b)b.classList.toggle('show',['profile','apps','team','packages'].includes(view)&&scrollY>160)},{passive:true});
 $('#backFab').addEventListener('click',()=>{location.hash=view==='profile'?(profFrom&&profFrom!=='profile'?profFrom:'drivers'):pgBackHref()});
@@ -2971,6 +2990,7 @@ function hello(){let h=Q('#hello');if(!h){h=document.createElement('div');h.id='
  const hr=+new Date().toLocaleString('en-US',{timeZone:'America/Phoenix',hour:'numeric',hour12:false}),part=hr<5?'Late night':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  const t=today(),bits=[],od=ledger().filter(x=>x.st==='overdue'),odAmt=od.reduce((a,x)=>a+x.owed,0);
  const yes=S.schedule.filter(x=>x.date===addDays(t,1)&&x.reply==='yes').length;if(yes)bits.push(yes+' working tomorrow');
+ {const c=S.owner&&window.DACPAY&&DACPAY.homeSum?DACPAY.homeSum():null;if(c&&c.over>0.004)bits.push(money(c.over)+' overdue from clients')}
  if(odAmt>0)bits.push(money(odAmt)+' to pay by '+parse(nextFri()).toLocaleDateString('en-US',{weekday:'short'}));
  const top=S.drivers.map(d=>({d,b:badgesOf(d.name).find(x=>x.k.startsWith('streak'))})).filter(x=>x.b).sort((a,b)=>parseInt(b.b.l)-parseInt(a.b.l))[0];if(top)bits.push(top.d.name.split(' ')[0]+' is on a '+top.b.l);
  const reps=S.reports.filter(r=>r.status==='sent').length;if(reps)bits.push(reps+' driver report'+(reps>1?'s':'')+' to approve');
