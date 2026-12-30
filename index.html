@@ -538,7 +538,11 @@ section[data-view=hub].on{display:grid;grid-template-columns:repeat(2,minmax(0,1
 section[data-view=hub]>#wrHome:not(:has(.wr-card)){grid-column:1}section[data-view=hub]>#bhHome{grid-column:2}section[data-view=hub]>#wrHome:has(.wr-card)~#bhHome{grid-column:1/-1}
 body.dx section[data-view=hub]>#hello{border:0;background:none;box-shadow:none;padding:4px 2px;margin:0 0 10px;border-radius:0;overflow:visible}body.dx #hello::after{display:none}body.dx #hello b{font-size:20px}
 body:has(section[data-view=hub].on) #fab{display:none!important}
-.hq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}.hq a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:66px;padding:8px 4px;border-radius:16px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.07);color:var(--ink);text-decoration:none;font:600 13px/1.15 Inter,sans-serif;text-align:center;overflow-wrap:anywhere}
+.hq{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:0 0 12px}.hq a,.hq button{cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:66px;padding:8px 4px;border-radius:16px;border:1px solid rgba(212,175,55,.35);background:rgba(212,175,55,.07);color:var(--ink);text-decoration:none;font:600 13px/1.15 Inter,sans-serif;text-align:center;overflow-wrap:anywhere}
+.hq>*{grid-column:span 2}.hq>:nth-child(-n+2){grid-column:span 3;flex-direction:row;min-height:54px;font-size:15px}.hq>:nth-child(n+3){min-height:58px}
+#expDlg{width:min(440px,calc(100vw - 24px));box-sizing:border-box;border:1px solid rgba(212,175,55,.5);border-radius:20px;background:#12100b;color:var(--ink);padding:18px}#expDlg::backdrop{background:rgba(0,0,0,.7)}
+.expamt{display:flex;flex-direction:row!important;align-items:center;gap:6px;margin:12px 0;border-bottom:2px solid rgba(212,175,55,.6)}.expamt i{font:700 34px 'Space Grotesk',Inter,sans-serif;color:var(--gold)}.expamt input{flex:1;min-width:0;border:0!important;background:none!important;font:700 38px 'Space Grotesk',Inter,sans-serif;color:var(--ink);padding:4px 0;outline-offset:4px}
+#qeCat{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}#qeCat .chip{min-height:42px}.expg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.expg input{width:100%;box-sizing:border-box}#qePrev{margin:12px 0}
 .hq a:first-child{background:linear-gradient(160deg,#f3d77a,#d4af37);color:#0b0b0b;border-color:#d4af37}.hq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.hq a:active{transform:scale(.97)}
 #todayBar .tb{min-width:0;padding-left:10px;padding-right:8px}#todayBar .tb b{font-size:min(1.3em,4.7vw);white-space:nowrap}@media(min-width:760px){#todayBar .tb b{font-size:22px}}
 .attn{padding:12px 14px}.tdr{display:flex;align-items:center;gap:8px}.tdr>div{flex:1;min-width:0}.tdx{flex:none;width:40px;height:40px;margin:-6px -6px -6px 0;border:0;background:none;color:var(--soft);font-size:22px;line-height:1;cursor:pointer}
@@ -548,7 +552,7 @@ body:has(section[data-view=hub].on) #fab{display:none!important}
 #hubTiles .htile .hn{grid-column:1/-1;margin-top:7px;font-size:20px}#hubTiles .htile .hs{margin-top:3px}
 @media(min-width:760px){section[data-view=hub].on{column-gap:14px}
  section[data-view=hub]>#ceoHero:not([hidden]){grid-column:1;justify-content:center}section[data-view=hub]>#todayBar{grid-column:2;margin-bottom:12px}section[data-view=hub]>#todayBar .tb{align-content:center}
- #bhHome small{display:block}#bhHome .bh-n{width:56px;height:56px;font-size:21px}.hq a{flex-direction:row;min-height:52px;font-size:15px}}
+ #bhHome small{display:block}#bhHome .bh-n{width:56px;height:56px;font-size:21px}.hq{grid-template-columns:repeat(5,minmax(0,1fr))}.hq>*,.hq>:nth-child(n){grid-column:auto;flex-direction:row;min-height:52px;font-size:15px}}
 .who{text-decoration:none;color:inherit}#pkBtn{display:none!important}@media(max-width:720px){#teamBtn{display:none!important}}
 .meav{display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#f3d77a,#b8901f);color:#0b0b0b!important;font:800 14px/1 Inter,sans-serif;text-decoration:none}
 #meBtn.meav{width:34px;height:34px;min-width:34px;padding:0}
@@ -568,9 +572,16 @@ body:has(section[data-view=hub].on) #fab{display:none!important}
 <div class="todaybar" id="todayBar"></div>
 <div class="hq" id="homeQuick" role="group" aria-label="Quick actions">
 <a href="#log" data-jump="logPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Log delivery</a>
+<button type="button" id="hqExp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v17l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8.5h6M9 12.5h6"/></svg>Add expense</button>
 <a href="#assign"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16zM3.5 8L12 12.5 20.5 8M12 12.5v8"/></svg>Assign</a>
 <a href="#payroll" data-hqpaid><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/></svg>Client paid</a>
 <a href="#log" data-jump="schCard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>Text crew</a></div>
+<dialog id="expDlg" aria-labelledby="expT"><form id="expForm" novalidate><div class="row" style="justify-content:space-between;align-items:center"><h3 id="expT" style="margin:0">Add expense</h3><button type="button" class="tdx" data-expx aria-label="Close" style="margin:0">×</button></div>
+<label class="expamt"><span class="sr">Amount in dollars</span><i aria-hidden="true">$</i><input id="qeAmt" type="number" inputmode="decimal" step="0.01" min="0.01" max="100000" placeholder="0.00" autocomplete="off"></label>
+<div class="chips" id="qeCat" role="group" aria-label="What it was for"></div>
+<div class="expg"><label>Date<input type="date" id="qeDate"></label><label>Note (optional)<input id="qeNote" maxlength="200" placeholder="e.g. Shell, route van" autocomplete="off"></label></div>
+<p class="note" id="qePrev" aria-live="polite"></p><p class="cperr" id="qeErr" role="alert" hidden style="color:var(--bad);margin:0 0 8px"></p>
+<button class="btn" id="qeSave" style="width:100%">Save expense</button></form></dialog>
 <div class="attn" id="attn" hidden></div>
 
 <style>
@@ -1332,6 +1343,7 @@ function alerts0(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,h
   A('Money',`<strong>${esc(x.account)}</strong> owes ${money(part?left:x.total)}${part?' of '+money(x.total):''} for ${esc(nice(x.w))}–${esc(nice(x.end))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#payroll">Client payments</a> · <a href="#money" data-jump="invCard">Invoices</a>`,true)});
  {const AP=liveApps();if(AP.length)A('Drivers',`${AP.length===1?'<strong>'+esc(AP[0].name||'Someone')+'</strong> sent an application':AP.length+' new applications'}. Add or dismiss ${AP.length===1?'it':'them'}. <a href="#apps">Open applications</a>`,false)}
  S.drivers.filter(d=>d.status==='Applicant'&&!/^a_/.test(d.id||'')&&readyOf(d)).forEach(d=>A('Drivers',`<strong>${esc(d.name)}</strong> finished sign-up: ID, plate and agreement are done. Ready to start a trial. <a href="#driver/${esc(d.id)}">Open</a>`));
+ S.drivers.forEach(d=>{if(!isBL(d))infoDiffs(d).forEach(x=>A('Drivers',`<strong>${esc(d.name)}</strong> entered a different ${x.l}: "${esc(x.v)}". Yours was kept. <a href="#driver/${esc(d.id)}">Check</a>`))});
  S.drivers.forEach(d=>{const c=contractOf(d);if(!isBL(d)&&c&&c.status==='signed'&&d.legalName&&!nameSame(c.signedName,d.legalName))A('Drivers',`<strong>${esc(d.name)}</strong> signed as "${esc(c.signedName)}" but their ID says "${esc(d.legalName)}". <a href="#driver/${esc(d.id)}">Check</a>`,true)});
  S.drivers.filter(d=>d.status==='Applicant').forEach(d=>A('Drivers',d.screen==='passed'?`<strong>${esc(d.name)}</strong> passed screening and is waiting for Konnor's approval. <a href="#drivers">Review</a>`:`New application from <strong>${esc(d.name)}</strong> to screen. <a href="#drivers">Review</a>`));
  if(S.owner&&S.loaded&&S.deliveries.length){const t0=bkAt(),dd=t0?Math.floor((Date.now()-t0)/864e5):null;if(!t0||dd>=7)A('Team',`${t0?'Your last backup on this phone was '+dd+' days ago':'You haven\'t downloaded a backup on this phone yet'}. <a href="#team">Download one</a>`,false)}
@@ -1992,9 +2004,15 @@ function syncPortals(now){if(portT&&portDue&&!now)return;clearTimeout(portT);por
 const infoBusy=new Set(),nameKey2=v=>String(v||'').toLowerCase().replace(/[^a-z]/g,''),
 // Same person if the first and last names match (a missing middle name is fine)
 nameSame=(a,b)=>{const t=v=>String(v||'').toLowerCase().replace(/[^a-z\s-]/g,'').split(/[\s-]+/).filter(Boolean),x=t(a),y=t(b);return nameKey2(a)===nameKey2(b)||(x.length&&y.length&&x[0]===y[0]&&x[x.length-1]===y[y.length-1])};
+// Fields the team corrected stay as the team typed them: drivers/{id}.teamSet = {field: what the driver's own entry said at that moment}.
+// If the driver enters something else later it isn't applied; infoDiffs() feeds an alert instead. Clearing a field hands it back to the driver's entry.
+const INFO_K={legalName:['legalName','legal name'],plate:['plateNo','plate'],car:['car','car'],address:['address','home address']};
+const teamOwns=(d,k)=>!!(d.teamSet&&d.teamSet[k]!=null)||(k==='legalName'&&d.legalBy==='team'&&!!d.legalName);
+const infoOf=id=>S.drvinfo.find(x=>x.driverId===id)||{};
+const infoDiffs=d=>{const i=infoOf(d.id);return Object.keys(INFO_K).filter(k=>{const v=String(i[INFO_K[k][0]]||'');return v&&d.teamSet&&d.teamSet[k]!=null&&v!==d.teamSet[k]&&v!==String(d[k]||'')}).map(k=>({k,l:INFO_K[k][1],v:String(i[INFO_K[k][0]])}))};
 function syncInfo(){if(!S.loaded||!db)return;S.drvinfo.forEach(i=>{const d=S.drivers.find(x=>x.id===i.driverId);if(!d||infoBusy.has(d.id))return;
- const p={};if(i.legalName&&d.legalName!==i.legalName)p.legalName=i.legalName;if(i.address&&(!d.address||d.addressFrom==='id')&&d.address!==i.address){p.address=i.address;p.addressFrom='id'}
- if(i.plateNo&&d.plate!==i.plateNo)p.plate=i.plateNo;if((i.car||'')!==(d.car||'')&&i.car)p.car=i.car;if(i.licExp&&!d.licenseExp)p.licenseExp=i.licExp;if(i.scanned&&!d.idScanned)p.idScanned=true;
+ const p={};if(i.legalName&&!teamOwns(d,'legalName')&&d.legalName!==i.legalName)p.legalName=i.legalName;if(i.address&&!teamOwns(d,'address')&&(!d.address||d.addressFrom==='id')&&d.address!==i.address){p.address=i.address;p.addressFrom='id'}
+ if(i.plateNo&&!teamOwns(d,'plate')&&d.plate!==i.plateNo)p.plate=i.plateNo;if((i.car||'')!==(d.car||'')&&i.car&&!teamOwns(d,'car'))p.car=i.car;if(i.licExp&&!d.licenseExp)p.licenseExp=i.licExp;if(i.scanned&&!d.idScanned&&!teamOwns(d,'legalName'))p.idScanned=true;
  if(!Object.keys(p).length)return;infoBusy.add(d.id);saveDrv(d.id,p).then(ok=>{infoBusy.delete(d.id);if(ok)setTimeout(syncSigned,0)})})}
 // The contract text a driver's page may use when it makes their agreement. Kept in step with contract.js by Konnor's app.
 let tplBusy=false;function syncTemplate(){if(!S.loaded||!db||!S.owner||tplBusy)return;const C=window.DA_CONTRACT,t=S.templates.find(x=>x.id==='contract');if(!C||(t&&t.version===C.version&&t.body===C.html&&t.title===C.title))return;
@@ -2759,8 +2777,9 @@ $('#xForm').addEventListener('submit',async e=>{e.preventDefault();const id=uid(
 $('#xList').addEventListener('click',e=>{const b=e.target.closest('[data-delx]');if(!b)return;const x=S.extras.find(y=>y.id===b.dataset.delx);if(x)delUndo('extras',x,'Removed '+money(+x.amount||0)+' for '+x.driver)});
 $('#dFilter').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;dFilter=b.dataset.f;renderDrivers()});
 const dChange=async e=>{const c=e.target.closest('[data-dchk],[data-dstat],[data-dphone],[data-dfield]');if(!c)return;
- const [id,k]=(c.dataset.dchk||c.dataset.dstat||c.dataset.dphone||c.dataset.dfield).split('|');const d=S.drivers.find(x=>x.id===id);if(!d)return;const n={...d};
- if(c.dataset.dchk)n[k]=c.checked;else if(c.dataset.dstat){n.status=c.value;if((c.value==='Inactive'||c.value==='Blacklisted')&&!n.endDate)n.endDate=today()}else if(c.dataset.dfield){if(k==='legalName'){n.legalBy='team';n.idScanned=false}n[k]=k==='plate'?c.value.trim().toUpperCase().replace(/\s+/g,''):c.value.trim()}else n.phone=c.value.trim();if(await save('drivers/'+id,n))toast('Saved '+d.name)};
+ const [id,k]=(c.dataset.dchk||c.dataset.dstat||c.dataset.dphone||c.dataset.dfield).split('|');const d=S.drivers.find(x=>x.id===id);if(!d)return;const n={};
+ if(c.dataset.dchk)n[k]=c.checked;else if(c.dataset.dstat){n.status=c.value;if((c.value==='Inactive'||c.value==='Blacklisted')&&!d.endDate)n.endDate=today()}else if(c.dataset.dfield){if(k==='legalName'){n.legalBy='team';n.idScanned=false}n[k]=k==='plate'?c.value.trim().toUpperCase().replace(/\s+/g,''):c.value.trim();
+  if(INFO_K[k]){n.teamSet={...(d.teamSet||{}),[k]:n[k]?String(infoOf(id)[INFO_K[k][0]]||''):null};if(k==='legalName'&&!n[k])n.legalBy='';if(k==='address')n.addressFrom=n[k]?'team':'id'}}else n.phone=c.value.trim();if(await saveDrv(id,n)){toast('Saved '+d.name);if(INFO_K[k]&&!n[k])setTimeout(syncInfo,0)}};
 $('#driverCards').addEventListener('change',dChange);$('#profile').addEventListener('change',dChange);
 $('#profile').addEventListener('click',async e=>{const ex=e.target.closest('[data-excuse]');if(ex){const k=ex.dataset.excuse,r=S.schedule.find(x=>x.id===k);if(r&&await save('schedule/'+k,{...r,excused:true}))toast('Excused '+nice(r.date),()=>save('schedule/'+k,r));return}
 const st=e.target.closest('[data-pstub]');if(st){const [n,w]=st.dataset.pstub.split('|');openStub(n,w)}});
@@ -2785,6 +2804,19 @@ $('#eodBtn').addEventListener('click',openEod);
 $('#repBtn').addEventListener('click',()=>openReport());
 $('#tForm').addEventListener('submit',async e=>{e.preventDefault();const id=uid(),nm=$('#tName').value.trim();if(await save('team/'+id,{id,name:nm,role:$('#tRole').value.trim(),phone:$('#tPhone').value.trim(),start:$('#tStart').value,notes:$('#tNotes').value.trim(),order:S.team.length})){$('#tForm').reset();$('#tStart').value=today();toast('Added '+nm)}});
 $('#teamCards').addEventListener('click',e=>{const lh=e.target.closest('[data-loghr]');if(lh){$('#hrWho').value=lh.dataset.loghr;const d=$('#hrAdd');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});return}const b=e.target.closest('[data-delt]');if(!b)return;const t=S.team.find(x=>x.id===b.dataset.delt);if(t)delUndo('team',t,'Removed '+t.name)});
+// Quick expense from Home: amount, what for, save. Shows what this month's profit becomes before you save.
+const QE_CATS=['Gas','Vehicle','Supplies','Phones','Food','Other'];let qeCat='Gas',qeBusy=false;
+function qePaint(){$('#qeCat').innerHTML=QE_CATS.map(c=>`<button type="button" class="chip" data-qec="${c}" aria-pressed="${c===qeCat}">${c}</button>`).join('');
+ const a=Math.round((+$('#qeAmt').value||0)*100)/100,dt=$('#qeDate').value,m=monthStats(),now=dt.slice(0,7)===today().slice(0,7);
+ $('#qePrev').innerHTML=a>0&&!now&&dt?`Counts in ${esc(mName(dt.slice(0,7)))}, not this month.`:`Profit this month: <b>${esc(money(m.profit))}</b>${a>0?` → <b style="color:var(--gold)">${esc(money(m.profit-a))}</b>`:''}`}
+function qeOpen(){if(!S.owner){toast('Only Konnor can add expenses');return}$('#expForm').reset();qeCat='Gas';$('#qeDate').value=today();$('#qeDate').max=today();$('#qeErr').hidden=true;qePaint();$('#expDlg').showModal();$('#qeAmt').focus()}
+$('#hqExp').addEventListener('click',qeOpen);
+$('#expDlg').addEventListener('click',e=>{const c=e.target.closest('[data-qec]');if(c){qeCat=c.dataset.qec;qePaint();return}if(e.target.closest('[data-expx]')||e.target===$('#expDlg'))$('#expDlg').close()});
+$('#expForm').addEventListener('input',()=>{$('#qeErr').hidden=true;qePaint()});
+$('#expForm').addEventListener('submit',async e=>{e.preventDefault();if(qeBusy)return;const a=Math.round((+$('#qeAmt').value||0)*100)/100,date=$('#qeDate').value,er=t=>{$('#qeErr').textContent=t;$('#qeErr').hidden=false};
+ if(!(a>0&&a<=100000)){er('Type the amount you spent.');$('#qeAmt').focus();return}if(!/^\d{4}-\d\d-\d\d$/.test(date)||date>today()){er('Pick today or an earlier date.');return}
+ qeBusy=true;$('#qeSave').disabled=true;const id=uid(),ok=await save('expenses/'+id,{id,date,category:qeCat,amount:a,paidTo:'',note:$('#qeNote').value.trim()});qeBusy=false;$('#qeSave').disabled=false;
+ if(!ok){er('Not saved. Check your connection and try again.');return}$('#expDlg').close();toast(`Added ${money(a)} ${qeCat.toLowerCase()} expense`,()=>del('expenses/'+id))});
 $('#exForm').addEventListener('submit',async e=>{e.preventDefault();const id=uid(),a=+$('#exAmt').value;if(!a)return;if(await save('expenses/'+id,{id,date:$('#exDate').value,category:$('#exCat').value.trim(),amount:a,paidTo:$('#exTo').value.trim(),note:$('#exNote').value.trim()})){$('#exForm').reset();$('#exDate').value=today();toast('Added '+money(a)+' expense')}});
 $('#exTable').addEventListener('click',e=>{const b=e.target.closest('[data-delex]');if(!b)return;const x=S.expenses.find(y=>y.id===b.dataset.delex);if(x)delUndo('expenses',x,'Removed '+money(+x.amount||0)+' expense')});
 $('#rForm').addEventListener('input',e=>{const form=$('#rForm');form.dataset.dirty='1';$('#rErr').hidden=true;
