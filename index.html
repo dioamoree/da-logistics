@@ -86,11 +86,34 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="favicon.png?v=4"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <script>window.fbReady=new Promise(r=>window.fbResolve=r)</script>
+<script>
+// Startup watchdog. If the app hasn't opened after 12 seconds (some iPads get stuck opening Safari's saved copy of the database), say so and offer
+// "Fix this device": it starts without that saved copy (localStorage.daSafe). Nothing is deleted. Plain old-style code so it runs on any iPad.
+(function(){var errs=[],t0=Date.now(),box=null;
+ addEventListener('error',function(e){if(e&&e.message&&errs.length<3)errs.push(e.message+(e.filename?' ('+String(e.filename).split('/').pop().split('?')[0]+':'+e.lineno+')':''))});
+ addEventListener('unhandledrejection',function(e){var r=e&&e.reason;if(errs.length<3)errs.push(String(r&&(r.code||r.message)||r).slice(0,160))});
+ function loaded(){try{return !!(window.DA&&DA.S&&DA.S.loaded)}catch(e){return false}}
+ function safe(){try{return localStorage.daSafe==='1'}catch(e){return false}}
+ var iv=setInterval(function(){var l=document.getElementById('login'),ok=loaded();
+  if(ok||(l&&!l.hidden)||navigator.onLine===false){if(box){box.remove();box=null}if(ok)clearInterval(iv);t0=Date.now();return}
+  if(document.hidden){t0=Date.now();return}
+  if(box||Date.now()-t0<12000||!document.body)return;
+  box=document.createElement('div');box.id='daStuck';box.setAttribute('role','alert');
+  box.style.cssText='position:fixed;left:16px;right:16px;top:50%;transform:translateY(-50%);max-width:440px;margin:0 auto;z-index:9999;background:#15130d;color:#f4efe0;border:1px solid #d4af37;border-radius:18px;padding:20px;font:16px/1.45 system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.7)';
+  var h=document.createElement('b'),p=document.createElement('p'),b=document.createElement('button'),a=document.createElement('button'),d=document.createElement('p'),css='font:600 16px system-ui,sans-serif;border-radius:12px;padding:12px 18px;min-height:46px;margin:0 8px 8px 0;';
+  h.style.cssText='font-size:19px;color:#f3d77a';h.textContent='Your app is stuck loading';
+  p.textContent=safe()?'It still can\'t reach your data on this device. Check the Wi-Fi, then try again.':'Tap Fix this device. You may need to sign in again. Your records are safe.';
+  b.type=a.type='button';b.id='daFix';b.textContent='Fix this device';b.style.cssText=css+'background:#d4af37;color:#0b0b0b;border:0';
+  a.id='daRetry';a.textContent='Try again';a.style.cssText=css+'background:none;color:#f3d77a;border:1px solid #d4af37';
+  b.onclick=function(){try{localStorage.daSafe='1'}catch(e){}location.reload()};a.onclick=function(){location.reload()};
+  d.style.cssText='font-size:12px;opacity:.7;margin:6px 0 0;overflow-wrap:anywhere';d.textContent=errs.length?'Details: '+errs.join(' · '):'';
+  box.appendChild(h);box.appendChild(p);if(!safe())box.appendChild(b);box.appendChild(a);box.appendChild(d);document.body.appendChild(box)},1000)})();
+</script>
 <script src="contract.js?v=20261222a"></script>
 <script src="onboarding.js?v=20261222a"></script>
 <script src="insights.js?v=20261228b" defer></script>
 <link rel="stylesheet" href="scan.css?v=2" data-dsv>
-<script src="scanengine.js?v=20261222d"></script>
+<script src="scanengine.js?v=20261230a"></script>
 <script src="planner.js?v=20261222b" defer></script>
 <script src="eod.js?v=20261228a" defer></script>
 <script src="clients.js?v=20261223a" defer></script>
@@ -104,7 +127,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hirex.js?v=2" defer></script>
 <script src="pkgs.js?v=20261228a" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
-<script src="clientpay.js?v=20261230a" defer></script>
+<script src="clientpay.js?v=20261230b" defer></script>
 <script src="assign.js?v=20261228a" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=20261228a" defer></script>
@@ -149,10 +172,12 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script type="module">
 // Firebase: sign-in and database. The rest of the app talks to `db` and `user` exactly as before.
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,onSnapshot,setDoc,getDoc,deleteDoc,getDocs,writeBatch,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,initializeAuth,browserLocalPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,memoryLocalCache,collection,doc,onSnapshot,setDoc,getDoc,deleteDoc,getDocs,writeBatch,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCGRkutMhlGuoJM7BwE4aK6y8PDvyl0XMk",authDomain:"da-logistics.firebaseapp.com",projectId:"da-logistics",storageBucket:"da-logistics.firebasestorage.app",messagingSenderId:"707736075806",appId:"1:707736075806:web:f114301e38c8d38a57380f"});
-const auth=getAuth(app),fs=initializeFirestore(app,{ignoreUndefinedProperties:true,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+// Safe start (set by "Fix this device"): no saved copy on this device and a simpler connection, for iPads where Safari's storage hangs.
+const SAFE=(()=>{try{return localStorage.daSafe==='1'}catch(e){return false}})();
+const auth=SAFE?initializeAuth(app,{persistence:browserLocalPersistence}):getAuth(app),fs=initializeFirestore(app,SAFE?{ignoreUndefinedProperties:true,localCache:memoryLocalCache(),experimentalForceLongPolling:true}:{ignoreUndefinedProperties:true,localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 const OWNER='konnorcleveland@gmail.com';
 const NAMES={'konnorcleveland@gmail.com':'Konnor'};
 window.DA_TEAM=[OWNER,...Object.keys(NAMES)];
@@ -1270,7 +1295,7 @@ function alerts0(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,h
  if(repOpen().length)A('Operations',`<strong>${repOpen().length}</strong> driver ${repOpen().length===1?'report is':'reports are'} waiting for approval. <a href="#log">Review</a>`);
  // Overdue invoices, minus client payments recorded on Payroll (clientpay.js): one alert per invoice that still has money left.
  // With a client list (settings/payers) there is one alert per client instead.
- const ocl=S.owner&&window.DACPAY?DACPAY.overClients():null;if(ocl)ocl.forEach(x=>A('Money',`<strong>${esc(x.name)}</strong> owes ${money(x.over)} for ${esc(nice(x.from))}–${esc(nice(x.to))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#payroll">Client payments</a>`,true));
+ const ocl=S.owner&&window.DACPAY?DACPAY.overClients():null;if(ocl)ocl.forEach(x=>A('Money',`<strong>${esc(x.name)}</strong> owes ${money(x.over)} for ${esc(nice(x.from))}${x.to!==x.from?'–'+esc(nice(x.to)):''}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#payroll">Client payments</a>`,true));
  if(S.owner&&!ocl)invList().filter(x=>x.st==='overdue').forEach(x=>{const left=window.DACPAY?DACPAY.leftOf(x.id):null;if(left!=null&&left<=0.004)return;const part=left!=null&&left<x.total-0.004;
   A('Money',`<strong>${esc(x.account)}</strong> owes ${money(part?left:x.total)}${part?' of '+money(x.total):''} for ${esc(nice(x.w))}–${esc(nice(x.end))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#payroll">Client payments</a> · <a href="#money" data-jump="invCard">Invoices</a>`,true)});
  {const AP=liveApps();if(AP.length)A('Drivers',`${AP.length===1?'<strong>'+esc(AP[0].name||'Someone')+'</strong> sent an application':AP.length+' new applications'}. Add or dismiss ${AP.length===1?'it':'them'}. <a href="#apps">Open applications</a>`,false)}
@@ -2048,7 +2073,7 @@ function invList(){const R={};S.deliveries.filter(d=>d.account).forEach(d=>{cons
   if(f)x.fails.push({id:d.id,date:d.date,driver:d.driver,f,n,cbr:r.chargeback,fine:r.fine,own:isOwnRow(d)});
   const sc=r.sameClientRate,sm=sc!=null?sameN(d):0,amt=revOf(d);day.sm=(day.sm||0)+sm;day.smAmt=(day.smAmt||0)+sm*(sc||0);if(sm)day.smRate=sc;
   day.pk+=pk;day.f+=f;day.cbn+=n;day.pend+=pendN(d);day.amt+=amt;day.cb+=cb;if(pk>sm&&!day.rates.includes(rate))day.rates.push(rate);x.pk+=pk;x.f+=f;x.pend+=pendN(d);x.gross+=amt;x.cb+=cb});
- const t=today();return Object.values(R).map(x=>{const id=invPath(x.account,x.w).split('/')[1],doc=S.invoices.find(i=>i.id===id),total=cents(x.gross-x.cb),end=addDays(x.w,6),due=addDays(end,S.invDays);
+ const t=today();return Object.values(R).map(x=>{const id=invPath(x.account,x.w).split('/')[1],doc=S.invoices.find(i=>i.id===id),total=cents(x.gross-x.cb),end=addDays(x.w,6),due=(window.DACPAY&&DACPAY.dueFor(Object.keys(x.days).sort().pop(),end))||addDays(end,S.invDays);
   const st=doc&&doc.paid?'paid':t<=end?'open':t>due?'overdue':'due';return{...x,id,doc,total,gross:cents(x.gross),cb:cents(x.cb),end,due,st,days:Object.values(x.days).sort((a,b)=>a.date.localeCompare(b.date))}}).sort((a,b)=>b.w.localeCompare(a.w)||a.account.localeCompare(b.account))}
 const INVN={open:'This week',due:'Due',overdue:'Overdue',paid:'Paid'};
 function invText(x){return['D.A. Logistics LLC · Phoenix, AZ','Invoice '+x.id.replace(/_7C/,' ').replace(/_20/g,' '),'Account: '+x.account,'Week: '+nice(x.w)+' – '+nice(x.end)+', '+x.w.slice(0,4),'',

@@ -20,8 +20,8 @@ const ANDROID=/Android/i.test(navigator.userAgent);
 // Tracking number from a scanned value. 1D: the value itself. 2D: look for a known tracking pattern.
 function trackOf(raw,fmt){const s=String(raw||'');
  if(is1D(fmt)){const t=clean(s);return t.length>=6&&t.length<=40?{t}:{err:'bad'}}
- const U=s.toUpperCase(),pats=[/TBA\d{12}/,/1Z[0-9A-Z]{16}/,/(?<!\d)9\d{19,21}(?!\d)/,/(?<!\d)\d{12,15}(?!\d)/];
- for(const p of pats){const m=U.match(p);if(m)return{t:m[0]}}
+ const U=s.toUpperCase(),pats=[/TBA\d{12}/,/1Z[0-9A-Z]{16}/,/(?:^|\D)(9\d{19,21})(?!\d)/,/(?:^|\D)(\d{12,15})(?!\d)/]; // no lookbehind: iPads before iPadOS 16.4 can't run it
+ for(const p of pats){const m=U.match(p);if(m)return{t:m[1]||m[0]}}
  const t=s.trim().toUpperCase();if(/^[A-Z0-9-]{8,40}$/.test(t))return{t};
  return{err:'notrack'}}
 let lib=null;function loadLib(){return lib||(lib=window.Html5Qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/html5-qrcode.min.js?v=1';s.onload=ok;s.onerror=()=>{lib=null;no(new Error('lib'))};document.head.appendChild(s)}))}
