@@ -1,6 +1,6 @@
 // Auto-backup when someone says no. When a driver we were counting on answers "not working tomorrow", the CEO alerts show
 // "Spot open: Rudy said no" with a ranked list of backups (Active/Trial, not blacklisted, not already answering for tomorrow,
-// best tier first, then show-up rate and pace). Each backup has a one-tap prefilled text ("Route open tomorrow, pickup 8:00 AM.
+// best tier first, then show-up rate and pace). Each backup has a one-tap prefilled text ("Route open tomorrow, pickup 10:30 AM.
 // Reply YES"), and first-to-reply tracking: tapping Text marks them Offered; "Took it" marks Accepted and puts them on
 // tomorrow's crew (schedule/<date>_<id> reply 'yes', the same record the driver page's Yes ends up in); "Said no" marks Declined.
 // "Expected" = the team asked them for that day, or they work regularly (2+ days in the last 14), or said Yes in the last 7 days.
@@ -39,8 +39,8 @@ function info(dt){dt=dt||tomorrow();const O=offers(dt),sch=(S().schedule||[]).fi
  const need=usualNeed(),short=Math.max(0,need-yes.length),open=Math.max(0,no.length-acc.length);
  return{dt,yes:yes.length,no,acc,need,short,open,pickup:pickupFor(dt,no)}}
 // Pickup time in the offer: the time the driver who said no had picked, else the most common pickup on tomorrow's crew.
-function pickupFor(dt,no){for(const {r} of no||[]){const p=r.pickup||r.pickupWas;if(p)return p}
- const c={};(S().schedule||[]).filter(x=>x.date===dt&&x.reply==='yes'&&x.pickup).forEach(x=>c[x.pickup]=(c[x.pickup]||0)+1);
+function pickupFor(dt,no){for(const {r} of no||[]){const p=r.pickup||r.pickupWas;if(p&&p>='10:00')return p}
+ const c={};(S().schedule||[]).filter(x=>x.date===dt&&x.reply==='yes'&&x.pickup&&x.pickup>='10:00').forEach(x=>c[x.pickup]=(c[x.pickup]||0)+1);
  return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(x=>x[0])[0]||''}
 function offerText(dt){dt=dt||tomorrow();const p=info(dt).pickup;return`D.A. Logistics: Route open tomorrow (${dayName(dt)}), pickup ${p?pk12(p):'time flexible'}. Reply YES if you want it. First to reply gets it.`}
 const smsHref=(d,dt)=>`sms:${phone(d)}?&body=${encodeURIComponent(offerText(dt))}`;

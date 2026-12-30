@@ -6,7 +6,7 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const PHONE='520-370-2162',SMS='5203702162';
 const azDay=(add=0)=>new Date(Date.now()+add*864e5).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'});
 const niceD=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})};
-const PK_TIMES=(()=>{const o=[];for(let m=7*60;m<=15*60;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
+const PK_TIMES=(()=>{const o=[];for(let m=10*60;m<=15*60;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
 const pkNice=t=>{const[h,m]=t.split(':').map(Number);return((h+11)%12+1)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
 const calm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(x){return false}};
 const loadJs=(src,test)=>test()?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>ok();s.onerror=()=>no(new Error('load'));document.head.append(s)});
@@ -120,7 +120,7 @@ export function mountApplicant(el,ctx){
    return`<section class="apx-stat apx-hired" id="apxHired"><h3>You're hired, ${E(first)}! 🎉</h3><p style="margin:0 0 4px;color:#e8e1cf">Pick your first day and what time you'll pick up your packages.</p>
    ${saved?`<div class="apx-sum">✓ See you ${E(niceD(mem.firstDay))} at ${E(pkNice(mem.firstPk))}. You can change it below.</div>`:''}
    <b style="display:block;margin:10px 0 0;font-size:14px">First day</b><div class="apx-chips" role="group" aria-label="First day">${days.map(d=>`<button type="button" data-apday="${d}" aria-pressed="${d===st.firstDay}">${E(niceD(d))}</button>`).join('')}</div>
-   <b style="display:block;margin:8px 0 0;font-size:14px">Pickup time <small style="color:var(--sf);font-weight:500">7:00 AM – 3:00 PM</small></b><div class="apx-chips" role="group" aria-label="Pickup time">${PK_TIMES.map(t=>`<button type="button" data-appk="${t}" aria-pressed="${t===st.firstPk}">${pkNice(t)}</button>`).join('')}</div>
+   <b style="display:block;margin:8px 0 0;font-size:14px">Pickup time <small style="color:var(--sf);font-weight:500">10:00 AM – 3:00 PM</small></b><div class="apx-chips" role="group" aria-label="Pickup time">${PK_TIMES.map(t=>`<button type="button" data-appk="${t}" aria-pressed="${t===st.firstPk}">${pkNice(t)}</button>`).join('')}</div>
    <button type="button" class="b full" data-apx="first" ${st.firstDay&&st.firstPk&&st.busy!=='first'?'':'disabled'}>${st.busy==='first'?'Saving…':saved?'Update my first day':'Lock in my first day'}</button><p class="m" id="apxFirstM"></p>
    <a class="b gh full" href="driver.html?k=${encodeURIComponent(key)}&full=1">Open my full driver page →</a></section>`}
   if(n===6)return`<section class="apx-stat"><i class="dot"></i><div><b>You're all set. Konnor is reviewing your file.</b><span>Konnor reviews within 24 hours. You'll get a text, and this page will change to "You're hired!" with your first day.</span></div></section>`;

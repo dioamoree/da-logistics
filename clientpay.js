@@ -88,7 +88,6 @@ function css(){if(document.getElementById('cpCss'))return;const s=document.creat
 #cpCard .cpform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0 0}#cpCard .cpform .full{grid-column:1/-1}
 #cpCard .cpp{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 #cpCard .cpp .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#cpCard .cperr{color:var(--bad);margin:6px 0 0}
-#cpHome{display:flex;justify-content:space-between;align-items:center;gap:10px;text-decoration:none;color:inherit}#cpHome b{color:var(--gold);font-size:20px}
 `;document.head.appendChild(s)}
 const ownerOf=p=>{const L=payers();if(!L.length)return p.account;const U=[];A().invList().forEach(x=>x.days.forEach(d=>U.push({account:x.account,client:payerOn(d.date,L),first:d.date})));U.sort((a,b)=>a.first.localeCompare(b.first));return payClient(p,L,U)};
 // Who pays you: a short list of clients and the date each one started.
@@ -142,9 +141,9 @@ function render(force){const D=A(),box=D.section('payroll',{owner:'clientpay'});
   ${own?`<div class="acts"><button type="button" class="btn ghost sm" data-cpedit="${E(p.id)}">Edit</button><button type="button" class="btn ghost sm" data-cpdel="${E(p.id)}">Delete</button></div>`:''}</div>`).join(''):`<p class="note">None yet. Record each deposit, Zelle or check as it comes in; it applies to the oldest unpaid week of that ${CM?'client':'account'}.</p>`}
  <p class="note" style="margin:10px 0 0">Tracking only: driver pay and profit don't change. If you already marked an invoice paid with the amount received, don't record it again here.</p></div>`}
 // Home: one "Client owes" line.
-function renderHome(){const D=A(),box=D.section('home',{owner:'cpay'});if(!box)return;const c=compute();
- if(!c||c.owed<=0.004){box.innerHTML='';return}css();const sec=box.parentNode,first=sec&&sec.querySelector(':scope>.hubsec');if(first&&box.nextElementSibling!==first)sec.insertBefore(box,first);
- box.innerHTML=`<a class="card" id="cpHome" href="#payroll" data-cphome style="margin:0 0 12px;${c.over>0.004?'border-color:rgba(255,138,128,.45)':''}"><span><span class="dx-kicker">Client owes</span><br><span class="note">${c.mode==='client'?E(c.acc.filter(a=>a.owed>0.004).map(a=>a.account+' '+M(a.owed)).join(' · '))+'<br>':''}${c.over>0.004?M(c.over)+' overdue · ':''}${c.oldest?'oldest unpaid week '+E(N(c.oldest.from||c.oldest.w)):'this week so far'}</span></span><b>${M(c.owed)}</b></a>`}
+// Home shows this in the top row now (index.html todayBar); summary for it:
+function homeSum(){if(!X.loaded)return null;const c=compute();if(!c||c.owed<=0.004)return null;const nx=c.acc.map(a=>a.next).filter(Boolean).sort()[0];return{owed:c.owed,over:c.over,next:nx||''}}
+function renderHome(){const D=A(),box=D.section('home',{owner:'cpay'});if(!box)return;box.innerHTML='';window.homeTop&&homeTop();}
 function paint(){try{const D=A();if(!D||!D.S||!D.S.loaded)return;start();if(!X.loaded)return;const v=D.view;if(v==='payroll')render();if(v==='hub')renderHome()}catch(e){console.error('clientpay',e)}}
 
 // ---------- writes (owner only; the rules enforce it too) ----------
@@ -176,5 +175,5 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
  if(t.dataset.cpdel){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again to delete';return}remove(t.dataset.cpdel)}});
 document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='cpAdd')X.open=e.target.open;if(e.target&&e.target.id==='cpWho')X.popen=e.target.open},true);
 (window.DA_RENDER=window.DA_RENDER||[]).push(paint);
-window.DACPAY={compute,leftOf,overClients,dueFor,paint,get pays(){return X.pays},get loaded(){return X.loaded}};
+window.DACPAY={compute,homeSum,leftOf,overClients,dueFor,paint,get pays(){return X.pays},get loaded(){return X.loaded}};
 })();

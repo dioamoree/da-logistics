@@ -127,7 +127,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hirex.js?v=2" defer></script>
 <script src="pkgs.js?v=20261228a" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
-<script src="clientpay.js?v=20261230b" defer></script>
+<script src="clientpay.js?v=20261230c" defer></script>
 <script src="assign.js?v=20261228a" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=20261228a" defer></script>
@@ -145,13 +145,13 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hrlink.js?v=20261228a" defer></script>
 <script src="paystmt.js?v=20261228b" defer></script>
 <script src="secwatch.js?v=20261228a" defer></script>
-<script src="onbx.js?v=20261228f" defer></script>
+<script src="onbx.js?v=20261230c" defer></script>
 <script src="offlineq.js?v=1" defer></script>
 <script src="autoassign.js?v=20261228a" defer></script>
-<script src="spots.js?v=20261228a" defer></script>
+<script src="spots.js?v=20261230c" defer></script>
 <script src="markall.js?v=20261228a" defer></script>
 <script src="pkgbulk.js?v=1" defer></script>
-<script src="taps.js?v=3" defer></script>
+<script src="taps.js?v=20261230c" defer></script>
 <script src="weekly.js?v=20261228a" defer></script>
 <script src="payroll.js?v=20261228q" defer></script>
 <script src="streaks.js?v=1" defer></script>
@@ -159,7 +159,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="challenge.js?v=20261228a" defer></script>
 <script src="whatif.js?v=20261228a" defer></script>
 <script src="handoff.js?v=20261228a" defer></script>
-<script src="pickslot.js?v=1" defer></script>
+<script src="pickslot.js?v=20261230c" defer></script>
 <script src="carsize.js?v=20261228a" defer></script>
 <script src="baton.js?v=20261228a" defer></script>
 <script src="replay.js?v=20261228a" defer></script>
@@ -523,6 +523,20 @@ body.dx #hello b{font-size:24px}body.dx #hello::after{content:"";position:absolu
 section[data-page=today].on{display:flex;flex-direction:column}section[data-page=today]>*{min-width:0}section[data-page=today]>.back,section[data-page=today]>.mdhead,section[data-page=today]>#quick{order:-1}
 .mdhead{margin:6px 2px 14px}.mdhead h2{font:700 24px/1.15 'Space Grotesk',Inter,sans-serif;margin:4px 0 2px}.mdhead .note{margin:2px 0 0}
 section[data-view] > a.back{display:inline-block;margin:2px 0 6px}
+/* Home: profit first, one to-do list, compact dashboards */
+section[data-view=hub].on{display:flex;flex-direction:column}section[data-view=hub]>*{min-width:0;order:20}
+#hello{order:1}#migCard,#impBox{order:0}section[data-view=hub]>#ceoHero{order:2}section[data-view=hub]>#todayBar,section[data-view=hub]>#swHub{order:3}section[data-view=hub]>#attn{order:4}
+.ceohero{display:flex;flex-direction:column;gap:8px;padding:16px 18px;margin:0 0 12px;border-radius:20px;border:1px solid rgba(212,175,55,.5);background:linear-gradient(160deg,#1d170b,#0b0a07 62%);text-decoration:none;color:inherit}.ceohero[hidden]{display:none}
+.ceohero .ch-k{font:700 13px/1.2 Inter,sans-serif;color:#d9d2c3}.ceohero .ch-r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ceohero b{font:700 36px/1.05 'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#f3d77a;overflow-wrap:anywhere}.ceohero em{font:700 20px 'Space Grotesk',Inter,sans-serif;color:#f5f1e6}
+.ceohero .ch-bar{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden}.ceohero .ch-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8901f,#f3d77a)}
+.ceohero .ch-s{font-size:13.5px;color:var(--soft)}
+.attn ul.todo{list-style:none;padding:0;margin:4px 0 0}.attn ul.todo li{margin:0;padding:10px 0 10px 12px;border-left:3px solid rgba(212,175,55,.45);border-bottom:1px solid var(--line)}.attn ul.todo li:last-child{border-bottom:0}.attn ul.todo li.hot{border-left-color:var(--bad)}
+.tdq{display:flex;align-items:center;gap:8px;min-height:28px;color:inherit;text-decoration:none}.tdq b{color:#f3d77a;font-size:18px}.hot .tdq b{color:var(--bad)}.tdq i{margin-left:auto;font-style:normal;color:var(--gold);font-size:20px}
+#hubTiles .htile{min-height:88px;padding:12px}#hubTiles .htile .hn{margin-top:8px;font-size:23px}
+@media(min-width:760px){section[data-view=hub].on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:stretch}section[data-view=hub]>*{grid-column:1/-1}
+ section[data-view=hub]>#ceoHero:not([hidden]){grid-column:1;justify-content:center}section[data-view=hub]>#todayBar{grid-column:2;margin-bottom:12px}section[data-view=hub]>#todayBar .tb{align-content:center}
+ section[data-view=hub]>#wrHome{grid-column:1}section[data-view=hub]>#wrHome>a{height:100%;box-sizing:border-box}section[data-view=hub]>#bhHome{grid-column:2}}
 .who{text-decoration:none;color:inherit}#pkBtn{display:none!important}@media(max-width:720px){#teamBtn{display:none!important}}
 .meav{display:grid;place-items:center;border-radius:50%;background:linear-gradient(140deg,#f3d77a,#b8901f);color:#0b0b0b!important;font:800 14px/1 Inter,sans-serif;text-decoration:none}
 #meBtn.meav{width:34px;height:34px;min-width:34px;padding:0}
@@ -538,6 +552,7 @@ section[data-view] > a.back{display:inline-block;margin:2px 0 6px}
 <div class="status" id="status">Loading your data…</div>
 
 <section data-view="hub">
+<a class="ceohero" id="ceoHero" href="#profit" hidden></a>
 <div class="todaybar" id="todayBar"></div>
 <div class="attn" id="attn" hidden></div>
 
@@ -1343,7 +1358,20 @@ const liveApps=()=>S.applications.filter(a=>!(window.DA_HRREJ&&DA_HRREJ(a.id)));
 function renderAlerts(al){{const n=liveApps().length,b=$('#appsN'),l=$('#appLinkN'),c=$('#appCount');if(b){b.hidden=!n;b.textContent=n>9?'9+':n}$('#appsBtn')&&$('#appsBtn').setAttribute('aria-label',n?`Applications, ${n} new`:'Applications');if(l)l.textContent=n?`${n} new ${n===1?'application':'applications'} waiting`:'No new applications';if(c)c.textContent=n?`New applications (${n})`:'New applications';$('#appLink')&&$('#appLink').style.setProperty('border-color',n?'var(--goldl)':'')}const n=$('#bellN');if(bellWas!==null&&al.length>bellWas&&!calm.matches)$('#bell svg').animate?.({rotate:['0deg','14deg','-12deg','8deg','-4deg','0deg']},{duration:480,easing:'ease-in-out'});bellWas=al.length;n.hidden=!al.length;n.textContent=al.length;n.classList.toggle('hot',al.some(a=>a.hot));
  const cats=['Payroll','Money','Operations','Packages','Drivers','Team','Activity'];$('#alertsList').innerHTML=al.length?cats.filter(c=>al.some(a=>a.cat===c)).map(c=>`<h4 class="acat">${c} <span>${al.filter(a=>a.cat===c).length}</span></h4><ul class="alist">${al.filter(a=>a.cat===c).map(a=>`<li class="${a.hot?'hot':''}"><div class="atext">${a.html}</div><button type="button" class="aclr" data-dismiss="${a.key}" aria-label="Clear this alert" title="Clear">×</button></li>`).join('')}</ul>`).join(''):'<p class="muted">Nothing needs attention right now.</p>';
  if(al.cleared)$('#alertsList').insertAdjacentHTML('beforeend',`<p class="note" style="margin:14px 0 0">${al.cleared} cleared ${al.cleared===1?'alert':'alerts'} hidden for now. <button type="button" class="linkbtn" data-undismiss>Show them again</button></p>`)}
-let homeP='month',chartM='profit';
+let homeP='month',chartM='profit',homeBar='',homeAtt='';
+// ---------- Top of Home: this month's profit, then today / to pay / clients owe, then one to-do list ----------
+function homeTop(){const el=$('#ceoHero');if(!el||!S.loaded)return;const m=monthStats(),g=+R().goal||0,t=today(),dim=new Date(+t.slice(0,4),+t.slice(5,7),0).getDate(),left=dim-(+t.slice(8)),pct=g?Math.max(0,Math.round(m.profit/g*100)):0,gap=g-m.profit,mar=m.rev?Math.round(m.profit/m.rev*100):0;
+ const h=`<span class="ch-k">Profit this month</span><span class="ch-r"><b>${esc(money(m.profit))}</b>${g?`<em>${pct}%</em>`:''}</span>${g?`<span class="ch-bar" role="img" aria-label="${pct}% of the monthly goal"><i style="width:${Math.min(100,pct)}%"></i></span>`:''}<span class="ch-s">${g?(gap>0?`${esc(money(gap).replace('.00',''))} to your ${esc(money(g).replace('.00',''))} goal · ${left?left+(left===1?' day':' days')+' left':'last day'}`:'Monthly goal reached'):''}${m.rev?`${g?' · ':''}${mar}% margin`:''}</span>`;
+ if(el._h!==h){el._h=h;el.innerHTML=h}el.hidden=false;
+ const c=S.owner&&window.DACPAY&&DACPAY.homeSum?DACPAY.homeSum():null;
+ const b=homeBar+(c?`<a class="tb${c.over>0.004?' hot':' gold'}" href="#payroll" data-cphome><span>Clients owe</span><b>${esc(money(c.owed).replace(/\.\d\d$/,''))}</b><small>${c.over>0.004?esc(money(c.over).replace('.00',''))+' overdue':c.next?'due '+esc(nice(c.next)):'this week so far'}</small></a>`:homeAtt),tb=$('#todayBar');
+ if(tb._h!==b){tb._h=b;tb.innerHTML=b}}
+function homeTodo(){const at=$('#attn');if(!at||!S.loaded)return;const al=alerts();let q=[];try{q=window.DATAPS&&!DATAPS.off('strip')?DATAPS.items().filter(x=>!/^al\d/.test(x.k)):[]}catch(e){}
+ // The pay count stands in for the per-driver "Overdue: Pay ..." alerts
+ const pay=q.some(x=>x.k==='pay'),L=[...q.map(x=>({hot:x.hot||(x.k==='pay'&&/today/.test(x.l)),q:x})),...al.filter(a=>!(pay&&/^(<[^>]+>)?Overdue:/.test(a.html))).map(a=>({hot:a.hot,html:a.html}))];L.sort((a,b)=>!!b.hot-!!a.hot);
+ const N=4,h=L.length?`<div class="row" style="justify-content:space-between;align-items:center"><h3>To do</h3>${al.length||L.length>N?`<button type="button" class="btn ghost sm" data-open-alerts>See all${al.length?' '+al.length:''}</button>`:''}</div><ul class="todo">${L.slice(0,N).map(x=>x.q?`<li class="${x.hot?'hot':''}"><a class="tdq" href="${esc(x.q.go)}" data-tn="${esc(x.q.k)}"><b>${esc(String(x.q.n))}</b> ${esc(x.q.l)}<i aria-hidden="true">›</i></a></li>`:`<li class="${x.hot?'hot':''}">${x.html}</li>`).join('')}</ul>`:'';
+ if(at._h!==h){at._h=h;at.innerHTML=h}at.hidden=!L.length}
+Object.assign(window,{homeTop,homeTodo});
 function periodRange(p){const t=today(),m=t.slice(0,7),lastDay=x=>ymd(new Date(+x.slice(0,4),+x.slice(5,7),0));
  const prevM=x=>{const d=parse(x+'-01');d.setMonth(d.getMonth()-1);return ymd(d).slice(0,7)};
  if(p==='today')return{from:t,to:t,label:'Today',prevFrom:addDays(t,-1),prevTo:addDays(t,-1),vs:'yesterday',cFrom:addDays(t,-13),cTo:t};
@@ -1386,8 +1414,8 @@ function renderHome(){const t=today(),P=periodRange(homeP),st=periodStats(P.from
  const tot=parts.reduce((a,p)=>a+Math.max(0,p[1]),0);
  $('#mix').innerHTML=`<h3>Where the money went</h3><p class="note" style="margin:2px 0 0">${esc(P.label)} · out of ${money(st.rev)} revenue</p>${tot?`<div class="mixbar">${parts.map(p=>p[1]>0?`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${esc(p[0])}"></i>`:'').join('')}</div><div class="mixleg">${parts.map(p=>`<div><i style="background:${p[2]}"></i>${esc(p[0])}<b>${money(p[1])}</b></div>`).join('')}</div>`:'<p class="muted">No revenue in this period yet.</p>'}`;
  const al=alerts();{const td=S.deliveries.filter(d=>d.date===t),tpk=td.reduce((a,d)=>a+(+d.packages||0),0),out=new Set(td.filter(d=>!isOwnRow(d)).map(d=>d.driver)).size,due=up.filter(x=>addDays(x.w,7)<=t),dueT=due.reduce((a,x)=>a+x.owed,0),hot=al.filter(a=>a.hot).length,lateN=due.filter(x=>addDays(x.w,11)<t).length;
- $('#todayBar').innerHTML=`<a class="tb" href="#log"><span>Today</span><b>${tpk.toLocaleString()}</b><small>${tpk?'packages · '+out+(out===1?' driver':' drivers'):'none logged'}</small></a><a class="tb${lateN?' hot':dueT>0?' gold':''}" href="#payroll"><span>To pay</span><b>${esc(money(dueT).replace('.00',''))}</b><small>${lateN?lateN+' overdue':due.length?due.length+(due.length===1?' payment':' payments'):'all paid'}</small></a><button type="button" class="tb${hot?' hot':''}" data-open-alerts><span>Attention</span><b>${al.length}</b><small>${hot?hot+' urgent':al.length?'to check':'all clear'}</small></button>`}renderAlerts(al);
- const at=$('#attn');at.hidden=!al.length;at.innerHTML=al.length?`<div class="row" style="justify-content:space-between"><h3>Needs attention</h3>${al.length>3?`<button type="button" class="btn ghost sm" data-open-alerts>See all ${al.length}</button>`:''}</div><ul>${al.slice(0,3).map(a=>`<li class="${a.hot?'hot':''}">${a.html}</li>`).join('')}</ul>`:'';
+ homeBar=`<a class="tb" href="#log"><span>Today</span><b>${tpk.toLocaleString()}</b><small>${tpk?'packages · '+out+(out===1?' driver':' drivers'):'none logged'}</small></a><a class="tb${lateN?' hot':dueT>0?' gold':''}" href="#payroll"><span>To pay</span><b>${esc(money(dueT).replace('.00',''))}</b><small>${lateN?lateN+' overdue':due.length?due.length+(due.length===1?' payment':' payments'):'all paid'}</small></a>`,homeAtt=`<button type="button" class="tb${hot?' hot':''}" data-open-alerts><span>Attention</span><b>${al.length}</b><small>${hot?hot+' urgent':al.length?'to check':'all clear'}</small></button>`}renderAlerts(al);
+ homeTop();homeTodo();
  const D={};S.deliveries.filter(d=>!isOwnRow(d)&&d.date>=P.from&&d.date<=P.to).forEach(d=>{const c=rowCalc(d),x=D[d.driver]||(D[d.driver]={pk:0,f:0,earn:0});x.pk+=+d.packages||0;x.f+=+d.failed||0;x.earn+=c.pay+c.show});
  const top=Object.entries(D).sort((a,b)=>b[1].pk-a[1].pk).slice(0,5),tmax=top.length?top[0][1].pk:1;
  $('#topDrv').innerHTML=top.length?top.map(([n,x],i)=>`<div class="tdrow"><span class="${i<3?'medal':'muted'}">${i+1}</span><div><strong>${dlink(n)}</strong><div class="tdbar"><i style="width:${x.pk/tmax*100}%"></i></div></div><div style="text-align:right"><strong>${x.pk.toLocaleString()}</strong><div class="note">${money(x.earn)}${x.f?` · ${x.f} failed`:''}</div></div></div>`).join(''):`<p class="muted" style="margin:8px 0 0">No driver deliveries ${esc(P.label.toLowerCase())}.</p>`}
@@ -2024,7 +2052,7 @@ function syncReplies(){if(!S.loaded||!db)return;S.replies.forEach(r=>{const d=S.
  const rec=S.schedule.find(x=>x.id===k),pk=r.reply==='yes'&&r.pickup?r.pickup:'';if(rec&&((rec.reply===r.reply&&(rec.pickup||'')===pk)||(rec.repliedAt||0)>=(r.at||0)))return;repBusy.add(k);
  const pkChanged=pk&&(!rec||(rec.pickup||'')!==pk);
  save('schedule/'+k,{asked:null,reply:'',...(rec||{}),id:k,date:r.date,driverId:d.id,name:d.name,reply:r.reply,pickup:pk,...(pkChanged?{pickupAt:Date.now(),pickupWas:(rec&&rec.pickup)||''}:{}),repliedAt:r.at||Date.now(),via:'page'}).finally(()=>repBusy.delete(k))})}
-// Pickup times drivers choose (7:00 AM – 3:00 PM)
+// Pickup times drivers choose (10:00 AM – 3:00 PM)
 const pkNice=v=>{if(!v)return'';const[h,m]=String(v).split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
 function renderPickups(){const el=$('#pkupCard');if(!el)return;const t=today(),tm=addDays(t,1),nw=new Date(),hm=String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0');
  const day=dt=>{const L=S.schedule.filter(x=>x.date===dt&&x.reply==='yes'&&x.pickup&&x.driverId&&(dt!==t||x.pickup>=hm)).sort((a,b)=>a.pickup.localeCompare(b.pickup)),g={};L.forEach(x=>{const d=S.drivers.find(y=>y.id===x.driverId);if(d)(g[x.pickup]=g[x.pickup]||[]).push(d.name.split(' ')[0])});return g};
@@ -2332,7 +2360,7 @@ function hubTiles(){const t=today(),td=S.deliveries.filter(d=>d.date===t),tpk=td
  ...XTILE.map(x=>{let n='',s='',c='';try{n=x.tile.num?x.tile.num():'';s=x.tile.sub?x.tile.sub():'';c=x.tile.hot&&x.tile.hot()?'bad':''}catch(e){}return{k:x.id,h:'#'+x.id,l:x.tile.label||x.title,n,s,c,ic:x.tile.icon}})]}
 const tileHtml=x=>`<a class="htile${x.big?' big':''}" href="${x.h}"${x.j?` data-jump="${x.j}"`:''}><span class="hic">${x.ic||hubSvg(x.k)}</span><span class="hl">${esc(x.l)}</span><b class="hn"${x.cmp&&x.cmp!==String(x.n)?` data-cmp="${esc(x.cmp)}"`:''} title="${esc(String(x.n))}">${esc(String(x.n))}</b><small class="hs ${x.c||''}">${esc(x.s||'')}</small></a>`;
 let hubSig='';
-function renderHub(){const main=hubTiles().filter(x=>['log','packages','drivers','payroll','profit','today','apps','money','team'].includes(x.k)),sig=JSON.stringify(main);if(sig===hubSig)return;hubSig=sig;
+function renderHub(){const main=hubTiles().filter(x=>['log','packages','drivers','payroll','today','apps','money','team'].includes(x.k)),sig=JSON.stringify(main);if(sig===hubSig)return;hubSig=sig;
  $('#hubTiles').innerHTML=main.map(tileHtml).join('');fitTiles()}
 // Tile numbers must fit their tile (390px phone + large text): shrink the font a little, then fall back to a short money format ($2.6k).
 function fitTiles(){document.querySelectorAll('.hubtiles .htile .hn').forEach(el=>{if(!el.clientWidth)return;const full=el.getAttribute('title')||el.textContent;

@@ -39,6 +39,10 @@ Rules must be published whenever code that writes a new collection/field goes li
 Last published: matches commit d9ee878 (730 lines), Dec 29, 2026 04:38 UTC.
 
 ## Recently shipped (Dec 2026)
+- Dec 30: Home redesign (index.html `homeTop` / `homeTodo`): profit hero, Today / To pay / Clients owe, one to-do list (taps.js items + alerts, 4 max). The old "Needs action now" strip and "Client owes" card are gone.
+- Dec 30: Pickup times are 10:00 AM-3:00 PM everywhere (applicant.js, driver.html, onbx.js, pickslot.js, hrdash.html, spots.js).
+- Dec 30: Clients list `settings/payers` {list:[{name,from,day,next}]} drives client balances, due dates and alerts (clientpay.js). No list = per account.
+- Dec 30: Stuck-start card + "Fix this device" (localStorage.daSafe: memory cache, long polling). Driver saves use `DA.saveDrv(id, patch)`, never a whole-record rewrite.
 - Bryan Corredor removed (left, paid out). Konnor must tap "Finish the ownership change" on Home once: it downloads a backup first, then cleans Bryan's records. Guard: `settings/migrations.bryanRemoved`.
 - Same-address packages: client $0.40 / driver $0.05 each from 2026-12-23 (`sameClientRate`, `sameDriverRate`). Drivers don't see the discount (`sameShowDrivers` false).
 - Client payments on Payroll (`clientpay.js`, collection `clientpay`): billed / paid / left per account week, applied oldest week first. Does NOT auto-mark invoices paid (that would change driver pay).
@@ -46,7 +50,7 @@ Last published: matches commit d9ee878 (730 lines), Dec 29, 2026 04:38 UTC.
 - Earlier: hiring/onboarding, public stats, mentor dashboard, efficiency and innovation batches, bulk mark delivered, damask backgrounds.
 
 ## Open items
-- Konnor to do in the app: tap "Finish the ownership change"; add Jessica in Team → Manager access (dalogistics.manager@gmail.com) and link her driver record; enter $60 gas expenses for Dec 23 and Dec 26 (Money → Business expenses).
+- Konnor to do in the app: add Jessica in Team → Manager access (dalogistics.manager@gmail.com) and link her driver record.
 - Konnor must turn on 2-step verification on his Google account before Jan 3, 2027, or lose Firebase console access.
 - Known failing tests (pre-existing): reply_inv "crew list shows it was answered", "payment terms 14 days". client "Clients tab open count" is flaky.
 - Saved for later: live SwiftX tracking (SwiftX Driver has no public API).

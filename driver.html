@@ -386,8 +386,8 @@ function renderBadges(){const b=P.badges||[],n=P.next,el=$('badges');if(!b.lengt
 function confetti(){const c=document.createElement('canvas'),k=devicePixelRatio;c.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:99';document.body.append(c);c.width=innerWidth*k;c.height=innerHeight*k;const x=c.getContext('2d');
  let p=Array.from({length:120},(_,i)=>{const a=Math.random()*6.28,v=(4+Math.random()*9)*k;return{x:c.width/2,y:c.height*.3,vx:Math.cos(a)*v,vy:Math.sin(a)*v-7*k,r:(3+Math.random()*5)*k,c:['#d4af37','#f3d77a','#fff3c4','#b8901f'][i%4],t:0,o:Math.random()*6}});
  (function f(){x.clearRect(0,0,c.width,c.height);p=p.filter(q=>q.t<150);p.forEach(q=>{q.t++;q.vy+=.28*k;q.x+=q.vx;q.y+=q.vy;q.o+=.2;x.globalAlpha=1-q.t/150;x.fillStyle=q.c;x.save();x.translate(q.x,q.y);x.rotate(q.o);x.fillRect(-q.r,-q.r*.45,q.r*2,q.r*.9);x.restore()});if(p.length)requestAnimationFrame(f);else c.remove()})()}
-// Working tomorrow? Yes/No, then a pickup time (7:00 AM – 3:00 PM, every 30 minutes). Saved on replies/<date>_<driverId>.
-const PK_TIMES=(()=>{const o=[];for(let m=7*60;m<=15*60;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
+// Working tomorrow? Yes/No, then a pickup time (10:00 AM – 3:00 PM, every 30 minutes). Saved on replies/<date>_<driverId>.
+const PK_TIMES=(()=>{const o=[];for(let m=10*60;m<=15*60;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
 const pkNice=v=>{if(!v)return'';const[h,m]=v.split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')};
 let pku={};
 function renderWork(){const el=$('work');if(!P.crew){el.innerHTML='';return}const dt=azDay(1),sc=(P.sched||[]).find(x=>x.date===dt)||{},r=ans[dt]!=null?ans[dt]:sc.reply||'',pk=pku[dt]!=null?pku[dt]:(sc.pickup||'');
@@ -395,7 +395,7 @@ function renderWork(){const el=$('work');if(!P.crew){el.innerHTML='';return}cons
  el.innerHTML=`<div class="card"${r&&!(r==='yes'&&!pk)?'':' style="border-color:var(--gold)"'}><b>Can you work tomorrow, ${e(day)}?</b>
  <p class="note" id="wmsg" style="margin:4px 0 10px">${r==='yes'?(pk?`You said <b>yes</b> · pickup at <b>${e(pkNice(pk))}</b>. Thanks! You can change it until tonight.`:'You said <b>yes</b>. Now pick what time you\'ll pick up your packages.'):r==='no'?'You said <b>no</b>. Tap Yes if that changes.':'Tap one so we can plan the routes.'}</p>
  <div style="display:flex;gap:8px"><button type="button" class="btn${r==='yes'?'':' ghost'}" data-work="yes" style="flex:1" aria-pressed="${r==='yes'}">Yes, I can work</button><button type="button" class="btn${r==='no'?'':' ghost'}" data-work="no" style="flex:1" aria-pressed="${r==='no'}">No</button></div>
- ${r==='yes'?`<div class="pktime"><span class="pkl2">Pickup time <small>7:00 AM – 3:00 PM</small></span><div class="pkchips" role="group" aria-label="Pickup time">${PK_TIMES.map(t=>`<button type="button" class="pkc${t===pk?' on':''}" data-pickup="${t}" aria-pressed="${t===pk}">${pkNice(t)}</button>`).join('')}</div></div>`:''}</div>`;
+ ${r==='yes'?`<div class="pktime"><span class="pkl2">Pickup time <small>10:00 AM – 3:00 PM</small></span><div class="pkchips" role="group" aria-label="Pickup time">${PK_TIMES.map(t=>`<button type="button" class="pkc${t===pk?' on':''}" data-pickup="${t}" aria-pressed="${t===pk}">${pkNice(t)}</button>`).join('')}</div></div>`:''}</div>`;
  const on=el.querySelector('.pkc.on');if(on&&on.scrollIntoView&&!renderWork.did){renderWork.did=1;const box=on.parentElement;box.scrollLeft=on.offsetLeft-box.clientWidth/2+on.clientWidth/2}}
 async function sendReply(dt,v,pk){const d={date:dt,driverId:P.driverId,portal:key,reply:v,at:serverTimestamp()};if(v==='yes'&&pk)d.pickup=pk;await setDoc(doc(fs,'replies/'+dt+'_'+P.driverId),d)}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-work],[data-pickup]');if(!b)return;const dt=azDay(1),sc=(P.sched||[]).find(x=>x.date===dt)||{};
@@ -701,7 +701,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  try{const r=s.data();P={...JSON.parse(r.json),driverId:r.driverId,updatedAt:r.updatedAt&&r.updatedAt.toMillis?r.updatedAt.toMillis():r.updatedAt}}catch(x){return fail('Your page couldn\'t be read. Ask D.A. Logistics to send a new link.')}
  try{const i=await getDoc(doc(fs,'drvinfo/'+key));if(i.exists())INFO=i.data()}catch(x){}
  if(P.applicant||(P.hired&&!new URLSearchParams(location.search).has('full'))){
-  try{const A=await import('./applicant.js?v=20261222a');$('app').hidden=false;
+  try{const A=await import('./applicant.js?v=20261230c');$('app').hidden=false;
    A.mountApplicant($('app'),{fs,key,P,INFO,doc,getDoc,setDoc,addDoc,collection,serverTimestamp})}
   catch(x){fail('Your page couldn\'t load. Check your connection and open the link again.')}
   return}

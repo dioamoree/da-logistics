@@ -13,7 +13,7 @@ const ready=()=>{const D=A();return!!(D&&D.S&&D.S.loaded)};
 const email=()=>{try{const u=A().user;return(u&&u.email||'').toLowerCase()}catch(e){return''}};
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // ---------- settings ----------
-const FEAT=[['strip','“Needs action now” on Home','Only things to do right now, one tap each.'],['remember','Remember my last choices','Driver, account, filters. Dates are never carried to another day.'],['repeat','“Same crew as yesterday” button','On the crew card in Deliveries.'],['weekly','Weekly review on Home','Big card on Mondays, a one-line link the rest of the week.']];
+const FEAT=[['strip','Quick counts in your To do list','Packages to assign, drivers to pay, applicants waiting.'],['remember','Remember my last choices','Driver, account, filters. Dates are never carried to another day.'],['repeat','“Same crew as yesterday” button','On the crew card in Deliveries.'],['weekly','Weekly review on Home','Big card on Mondays, a one-line link the rest of the week.']];
 const cfgKey=()=>'taps:cfg:'+(email()||'me');
 const cfg=()=>LS.get(cfgKey(),{});
 const off=k=>cfg()[k]===false;
@@ -63,12 +63,8 @@ const STY=`#tapsNow{display:block;position:static;margin:0 0 12px;min-width:0;ma
 .tn-sw{flex:none;width:28px;height:28px;accent-color:#d4af37}.tn-btns{display:flex;gap:8px;margin-top:14px}.tn-btns button{flex:1;min-height:52px;border-radius:14px;border:1px solid #555;background:#1a1a1a;color:#eee;font:700 16px inherit;font-family:inherit;cursor:pointer}.tn-btns .go{background:#d4af37;border-color:#d4af37;color:#111}
 .tn-names{margin:0 0 6px;padding:10px 12px;border-radius:12px;background:#151515;border:1px solid #2b2b2b}`;
 function css(){if($('#tn-css'))return;const s=document.createElement('style');s.id='tn-css';s.textContent=STY;document.head.appendChild(s)}
-let sig='';
-function strip(){const hub=$('section[data-view="hub"]');if(!hub)return;let el=$('#tapsNow');
- const L=off('strip')?[]:items();if(!L.length){if(el){el.hidden=true;el.innerHTML=''}sig='';return}
- css();if(!el){el=document.createElement('div');el.id='tapsNow';el.setAttribute('role','region');el.setAttribute('aria-label','Needs action now');hub.prepend(el)}
- const s=JSON.stringify(L);if(s===sig&&!el.hidden)return;sig=s;el.hidden=false;
- el.innerHTML=`<h3>Needs action now</h3><div class="tn-l">${L.map(x=>`<a class="tn-i${x.hot?' hot':''}" href="${esc(x.go)}" data-tn="${esc(x.k)}"><b aria-hidden="true">${esc(String(x.n))}</b><span>${x.n==='!'?'':`<span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${esc(String(x.n))} </span>`}${esc(x.l)}</span></a>`).join('')}</div>`}
+// Home now has one to-do list (index.html homeTodo): these items plus the alerts you haven't cleared.
+function strip(){const el=$('#tapsNow');if(el)el.remove();window.homeTodo&&homeTodo()}
 // ---------- (c) Same crew as yesterday ----------
 function schDay(){const b=$('#schSel [data-sd][aria-pressed="true"]'),D=A();return b&&b.dataset.sd==='today'?D.today():D.addDays(D.today(),1)}
 function crewPlan(dt){const D=A(),S=D.S,prev=D.addDays(dt,-1);const yes=(S.schedule||[]).filter(x=>x.date===prev&&x.reply==='yes'&&x.driverId);

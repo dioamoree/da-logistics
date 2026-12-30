@@ -1,17 +1,17 @@
 // Staggered pickup times (main app add-on, section #pickslot "Pickup times").
 // From tomorrow's confirmed drivers, the pickup time each one asked for (replies → schedule.pickup) and how many packages they're
-// expected to carry (route plan → today's assignments → their usual load), it proposes pickup slots 7:00 AM–3:00 PM so the warehouse
+// expected to carry (route plan → today's assignments → their usual load), it proposes pickup slots 10:00 AM–3:00 PM so the warehouse
 // never has more than N drivers in a 15-minute window (setting, default 2). Bigger routes go earlier; drivers' own times are kept
 // when there's room, and every move away from what a driver asked for is shown as a conflict.
 // Saves the chosen time next to the driver's own request: schedule/<date>_<driverId>.slot = 'HH:MM' (+ slotBy, slotAt, slotSent),
-// written with DA.merge so the reply sync keeps it. The driver page shows "Your pickup: 7:30 AM" (portal JSON sched[].slot).
+// written with DA.merge so the reply sync keeps it. The driver page shows "Your pickup: 10:30 AM" (portal JSON sched[].slot).
 // "Send times" = one prefilled text per driver (sms: link, no paid SMS). Warehouse tab: today's arrivals timeline.
 // Blacklisted drivers are never listed or texted.
 (function(){'use strict';
 if(window.DAPICKSLOT)return;
 const A=()=>window.DA,S=()=>window.DA.S,E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
-const FIRST=7*60,LAST=15*60,STEP=15;
+const FIRST=10*60,LAST=15*60,STEP=15;
 const SLOTS=(()=>{const o=[];for(let m=FIRST;m<=LAST;m+=STEP)o.push(m);return o})();
 const toM=v=>{const m=String(v||'').match(/^(\d{1,2}):(\d{2})$/);return m?+m[1]*60+ +m[2]:null};
 const toS=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -145,7 +145,7 @@ const onView=()=>A()&&A().view==='pickslot';
 function planHtml(dt){const P=planOf(dt),C=P.C;
  if(!C.length)return`<div class="pscard"><div class="pshd"><div><h3>Pickups for ${E(dayName(dt))}</h3><p>Nobody has said yes for ${E(dayName(dt))} yet. Drivers who say yes and pick a time on their page show up here.</p></div></div></div>`;
  const cf=C.filter(c=>c.conflict),unsaved=C.filter(c=>c.slot!==c.eff).length,unsent=C.filter(c=>c.slot&&c.slot===c.eff&&!c.sent).length;
- const lastM=Math.max(...C.map(c=>toM(c.eff))),end=st.all?LAST:Math.min(LAST,Math.max(lastM+60,10*60));
+ const lastM=Math.max(...C.map(c=>toM(c.eff))),end=st.all?LAST:Math.min(LAST,Math.max(lastM+60,13*60));
  const rows=SLOTS.filter(m=>m<=end).map(m=>{const L=(P.per[m]||[]).slice().sort((a,b)=>b.exp-a.exp),n=L.length,cls=(n>st.cap?' over':n===st.cap?' full':'')+(m%60===0?' hr':'');
   return`<div class="psrow${cls}" data-pst="${toS(m)}"><span class="pst">${E(nice(m))}</span><div class="psl" data-psl="${toS(m)}">${L.map(c=>`<button type="button" class="pschip${c.conflict?' cf':''}${c.changed||c.slot!==c.eff?' ch':''}" data-psd="${E(c.id)}" aria-pressed="${st.sel===c.id}" aria-label="${E(c.name)}, ${E(nice(c.eff))}${c.req?', asked '+E(nice(c.req)):''}. Use arrow keys to move 15 minutes.">${SV('grip',14).replace('<svg','<svg class="grip"')}<b>${E(c.short)}</b>${c.exp?`<small>${c.exp}</small>`:''}${c.conflict?`<span class="ask">asked ${E(nice(c.req))}</span>`:''}</button>`).join('')}${n?`<span class="pscnt">${n}/${st.cap}</span>`:''}</div></div>`}).join('');
  return`<div class="psgrid"><div class="pscard ps-tl"><div class="pshd"><div><h3>Pickups for ${E(dayName(dt))}</h3><p>${C.length} ${C.length===1?'driver':'drivers'} · bigger routes earlier · drag a name to change a time${st.sel?'':' (or tap a name, then a time)'}</p></div>

@@ -28,7 +28,7 @@ const isOwner=()=>{try{return !!D().owner}catch(e){return false}};
 const digits=p=>String(p||'').replace(/[^0-9+]/g,'');
 const sms=(p,b)=>`sms:${digits(p)}?&body=${encodeURIComponent(b)}`;
 const pk12=v=>{const m=/^(\d\d):(\d\d)$/.exec(v||'');if(!m)return'';const h=+m[1];return(h%12||12)+':'+m[2]+(h<12?' AM':' PM')};
-const PICKS=(()=>{const o=[];for(let m=7*60;m<=15*60;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
+const PICKS=(()=>{const o=[];for(let m=10*60;m<=15*60;m+=30)o.push(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));return o})();
 const dayWord=dt=>dt===tod()?'today':dt===add(tod(),1)?'tomorrow':D().nice(dt);
 const hrName=()=>{const r=(D().S.roles||[]).find(x=>x.role==='hr'&&x.active!==false&&x.name);return r?first(r.name):'Hailey'};
 const drv=id=>(D().S.drivers||[]).find(x=>x.id===id);
