@@ -104,7 +104,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hirex.js?v=2" defer></script>
 <script src="pkgs.js?v=20261228a" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
-<script src="clientpay.js?v=20261228c" defer></script>
+<script src="clientpay.js?v=20261230a" defer></script>
 <script src="assign.js?v=20261228a" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=20261228a" defer></script>
@@ -1269,7 +1269,9 @@ function alerts0(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,h
  S.uploads.filter(u=>!u.status).forEach(u=>{const d=S.drivers.find(x=>x.id===u.driverId);if(d&&!isBL(d))A('Drivers',`<strong>${esc(d.name)}</strong> sent a photo of their ${esc((UPN[u.kind]||'document').toLowerCase())}. <a href="#driver/${encodeURIComponent(d.id)}">Review it</a>`,false)});
  if(repOpen().length)A('Operations',`<strong>${repOpen().length}</strong> driver ${repOpen().length===1?'report is':'reports are'} waiting for approval. <a href="#log">Review</a>`);
  // Overdue invoices, minus client payments recorded on Payroll (clientpay.js): one alert per invoice that still has money left.
- if(S.owner)invList().filter(x=>x.st==='overdue').forEach(x=>{const left=window.DACPAY?DACPAY.leftOf(x.id):null;if(left!=null&&left<=0.004)return;const part=left!=null&&left<x.total-0.004;
+ // With a client list (settings/payers) there is one alert per client instead.
+ const ocl=S.owner&&window.DACPAY?DACPAY.overClients():null;if(ocl)ocl.forEach(x=>A('Money',`<strong>${esc(x.name)}</strong> owes ${money(x.over)} for ${esc(nice(x.from))}–${esc(nice(x.to))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#payroll">Client payments</a>`,true));
+ if(S.owner&&!ocl)invList().filter(x=>x.st==='overdue').forEach(x=>{const left=window.DACPAY?DACPAY.leftOf(x.id):null;if(left!=null&&left<=0.004)return;const part=left!=null&&left<x.total-0.004;
   A('Money',`<strong>${esc(x.account)}</strong> owes ${money(part?left:x.total)}${part?' of '+money(x.total):''} for ${esc(nice(x.w))}–${esc(nice(x.end))}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#payroll">Client payments</a> · <a href="#money" data-jump="invCard">Invoices</a>`,true)});
  {const AP=liveApps();if(AP.length)A('Drivers',`${AP.length===1?'<strong>'+esc(AP[0].name||'Someone')+'</strong> sent an application':AP.length+' new applications'}. Add or dismiss ${AP.length===1?'it':'them'}. <a href="#apps">Open applications</a>`,false)}
  S.drivers.filter(d=>d.status==='Applicant'&&!/^a_/.test(d.id||'')&&readyOf(d)).forEach(d=>A('Drivers',`<strong>${esc(d.name)}</strong> finished sign-up: ID, plate and agreement are done. Ready to start a trial. <a href="#driver/${esc(d.id)}">Open</a>`));
@@ -2746,7 +2748,7 @@ function importCheck(){if(!S.owner||S.deliveries.length||S.drivers.length||$('#i
   // Deliveries saved under the old owners label are Konnor's (the one-time cleanup rewrites them; until then they're read the same way).
   if(c==='deliveries')docs.forEach(v=>{if(v.driver===OLD_OWNERS)v.driver=OWNERS});
   if(c==='paid'){S.paidDocs=docs;S.paid={};docs.forEach(d=>{if(d.paid)S.paid[d.driver+'|'+d.week]=true})}
-  else if(c==='settings'){S.migr=docs.find(d=>d.id==='migrations')||null;S.migrLoaded=true;const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF};const iv=docs.find(d=>d.id==='invoice');S.invDays=iv&&+iv.days>=0?+iv.days:7;const rf=docs.find(d=>d.id==='referral');S.refBonus=rf&&+rf.amount>=0?+rf.amount:50}
+  else if(c==='settings'){S.migr=docs.find(d=>d.id==='migrations')||null;S.migrLoaded=true;const r=docs.find(d=>d.id==='rates');S.settings=r?{...DEF,...r}:{...DEF};const iv=docs.find(d=>d.id==='invoice');S.invDays=iv&&+iv.days>=0?+iv.days:7;const pyr=docs.find(d=>d.id==='payers');S.payers=pyr&&Array.isArray(pyr.list)?pyr.list:[];const rf=docs.find(d=>d.id==='referral');S.refBonus=rf&&+rf.amount>=0?+rf.amount:50}
   else if(c==='public')S.pub=docs;
   else if(c==='recstats')S.recstats=docs;
   // Packages put back on a driver's list by mistake (status 'mistake') stay in undelivAll for history, but every count, chart, alert and driver page uses S.undeliv without them.
