@@ -127,6 +127,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hiring.js?v=20261231d" defer></script>
 <script src="crew.js?v=20261231b" defer></script>
 <script src="closeday.js?v=1" defer></script>
+<script src="trials.js?v=1" defer></script>
 <script src="hirex.js?v=20261231a" defer></script>
 <script src="pkgs.js?v=20261231b" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
@@ -148,7 +149,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="hrlink.js?v=20261228a" defer></script>
 <script src="paystmt.js?v=20261228b" defer></script>
 <script src="secwatch.js?v=20261228a" defer></script>
-<script src="onbx.js?v=20261231b" defer></script>
+<script src="onbx.js?v=20261231c" defer></script>
 <script src="offlineq.js?v=1" defer></script>
 <script src="autoassign.js?v=20261228a" defer></script>
 <script src="spots.js?v=20261231b" defer></script>
@@ -1330,7 +1331,7 @@ function alerts0(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,h
  S.drivers.filter(current).forEach(d=>{const ts=trainSt(d);ts.missed.forEach(r=>A('Drivers',`<strong>${esc(d.name)}</strong> missed the “${esc(r.l.title)}” quiz (${r.got} of ${r.l.quiz.length} right)${r.resets?` on retry ${r.resets}`:''}. It's locked until you allow a retry. <button type="button" class="btn sm" data-retry="${esc(ts.t.id)}|${esc(r.l.id)}">Allow retry</button> <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`))});
  S.drivers.filter(current).forEach(d=>{if(d.status==='Applicant'&&/^a_/.test(d.id||''))return;if(newDrv(d)){const L=onboardLeft(d);if(!L.length)return;const st=trainSt(d),since=d.start?Math.round((parse(today())-parse(d.start))/864e5):0,sms=onboardSms(d);A('Drivers',`<strong>${esc(d.name)}</strong> ${since>=2?`hasn't finished getting ready (day ${since})`:'is still getting ready'}: training ${st.n} of ${st.N}${st.hb?', handbook signed':''}. Left: ${esc(L.join(', '))}. ${sms?`<a href="${esc(sms)}">Text ${esc(d.name.split(' ')[0])} what's left</a> · `:''}<a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`);return}
  const miss=[!d.contract&&'contract',!d.insurance&&'insurance',!d.license&&'license',!d.platePhoto&&'plate photo',!d.phone&&'phone number'].filter(Boolean);if(miss.length)A('Drivers',`<strong>${esc(d.name)}</strong> is missing: ${esc(miss.join(', '))}. <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`)});
- S.drivers.filter(d=>d.status==='Trial'&&trialStart(d)&&addDays(trialStart(d),7)<=t).forEach(d=>{const n=new Set(S.deliveries.filter(x=>x.driver===d.name).map(x=>x.date)).size;A('Drivers',`Review <strong>${esc(d.name)}</strong>'s trial: ${Math.round((parse(t)-parse(trialStart(d)))/864e5)} days since their first day, ${n} ${n===1?'day':'days'} worked. <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`)});
+ if(!(S.owner&&window.DA_TRIALS))S.drivers.filter(d=>d.status==='Trial'&&trialStart(d)&&addDays(trialStart(d),7)<=t).forEach(d=>{const n=new Set(S.deliveries.filter(x=>x.driver===d.name).map(x=>x.date)).size;A('Drivers',`Review <strong>${esc(d.name)}</strong>'s trial: ${Math.round((parse(t)-parse(trialStart(d)))/864e5)} days since their first day, ${n} ${n===1?'day':'days'} worked. <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`)});
  {const seen={};S.drivers.forEach(d=>{const k=nameKey(d.name);(seen[k]=seen[k]||[]).push(d)});Object.values(seen).filter(g=>g.length>1).forEach(g=>A('Drivers',`<b class="late">${g.length} drivers are named ${esc(g[0].name)}.</b> Their pay is being combined. Rename one with a middle or last initial.`,true))}
  S.drivers.filter(current).forEach(d=>docDates(d).forEach(x=>{if(x.days<=30)A('Drivers',`<strong>${esc(d.name)}</strong>'s ${x.label} ${x.days<0?'<b class="late">expired '+esc(nice(x.date))+'</b>':x.days===0?'<b class="late">expires today</b>':'expires '+esc(nice(x.date))+' ('+x.days+(x.days===1?' day':' days')+')'}. <a href="#driver/${encodeURIComponent(d.id)}">Open profile</a>`,x.days<=7)}));
  {const wk=addDays(t,-7);S.drivers.filter(d=>!isBL(d)).forEach(d=>noShows(d,wk).forEach(dt=>A('Drivers',`<strong>${esc(d.name)}</strong> said Yes for ${esc(nice(dt))} but no delivery is logged. <a href="#log" data-day="${esc(dt)}">Log it</a> or <a href="#driver/${encodeURIComponent(d.id)}">excuse it</a>`)))}
