@@ -300,7 +300,7 @@ function ceoIO(){const DA=window.DA,b=p=>Promise.resolve(p).then(r=>r!==false,()
 function ceoRender(view){try{const DA=window.DA;if(!DA||!DA.S||!DA.S.loaded||!DA.watch)return;if(!M)mount(ceoIO());publish();if(view==='apps')paint()}catch(e){console.error('hirex',e)}}
 if(!/hrdash\.html$/.test(location.pathname)){(window.DA_RENDER=window.DA_RENDER||[]).push(ceoRender);(window.DA_ALERTS=window.DA_ALERTS||[]).push(alerts)}
 
-window.DA_HIREX={mount,alerts,people,funnel,sources,elig,bizMin,srcLabel,icsHref,smsHref,paint,ceoWork,_X:X,
+window.DA_HIREX={contacted,mergeH,mount,alerts,people,funnel,sources,elig,bizMin,srcLabel,icsHref,smsHref,paint,ceoWork,_X:X,
  // per-source apply links for flyers/ads (?src= ≤20 chars, a-z 0-9 -)
  urls:(base)=>Object.keys(SRC).filter(k=>!['story','instagram','tiktok','qr'].includes(k)).map(k=>({src:k,label:SRC[k],url:(base||'https://dioamoree.github.io/da-logistics/apply.html')+'?src='+k}))};
 })();

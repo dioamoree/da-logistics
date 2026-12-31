@@ -105,7 +105,7 @@ export function mountApplicant(el,ctx){
   contract:()=>st.cst==='signed'||!!(P.onFile&&P.onFile.contract),
   training:()=>OB.lessons.every(trDone)&&hbOk(),
   w9:()=>!!(st.w9&&st.w9.submitted)};
- const STEPS=[['license','Scan your driver\'s license','Barcode on the back, then a photo of the front'],['plate','Your car and plate','Plate number, car, and a photo of the plate'],['insurance','Proof of insurance','A photo of your insurance card'],['contract','Sign your agreement','Filled in from your license · about 5 min'],['training','Training and handbook',(OB.lessons.length||0)+' short lessons with quick quizzes'],['w9','Tax form (W-9)','So we can pay you · about 2 min']];
+ const STEPS=[['license','Scan your driver\'s license','Barcode on the back, then a photo of the front'],['plate','Your car and plate','Plate number and car now, photo when you\'re near it'],['insurance','Proof of insurance','A photo or a screenshot from your insurance app'],['contract','Sign your agreement','Filled in from your license · about 5 min'],['training','Training and handbook',(OB.lessons.length||0)+' short lessons with quick quizzes'],['w9','Tax form (W-9)','So we can pay you · about 2 min']];
  const nDone=()=>STEPS.filter(s=>S[s[0]]()).length;
  let prevDone=null;
  function toast(t){let x=document.querySelector('.apx-toast');if(!x){x=document.createElement('div');x.className='apx-toast';x.setAttribute('role','status');document.body.append(x)}x.textContent=t;x.classList.add('show');clearTimeout(x._t);x._t=setTimeout(()=>x.classList.remove('show'),2600)}
@@ -141,10 +141,10 @@ export function mountApplicant(el,ctx){
    if(S.plate()&&!st.edit3)return`<div class="apx-sum">✓ ${E(inf.plateNo)}${inf.car?' · '+E(inf.car):''}</div><a href="#" class="lk" data-apx="edit3" style="font-size:13px">Change</a>`;
    return`<label class="f">Plate number<input id="apxPlate" maxlength="12" value="${E(st.pd.p!=null?st.pd.p:inf.plateNo||'')}" style="text-transform:uppercase" autocomplete="off"></label>
    <label class="f">Car (year, make, model, color)<input id="apxCar" maxlength="80" value="${E(st.pd.c!=null?st.pd.c:inf.car||'')}" placeholder="2018 Toyota Camry, silver"></label>
-   <label class="b gh">${busy==='plate'?'Sending…':ph?'Photo sent ✓ · Retake':'Photo of the plate'}<input type="file" accept="image/*" capture="environment" data-apf="plate" hidden></label><button type="button" class="b" data-apx="save3">Save</button><p class="m" id="apxM3"></p>`}
+   <label class="b gh">${busy==='plate'?'Sending…':ph?'Photo sent ✓ · Retake':'Add a photo of the plate'}<input type="file" accept="image/*" data-apf="plate" hidden></label><button type="button" class="b" data-apx="save3">Save</button><p class="m" id="apxM3"></p>`}
   if(k==='insurance'){if(S.insurance())return`<div class="apx-sum">✓ Insurance card sent. We'll check it soon.</div>`;
-   return`<p>A photo of your current insurance card, with your name and the dates showing.</p><label class="f">Policy ends (optional)<input type="date" id="apxInsExp" value="${E(st.pd.i||'')}"></label>
-   <label class="b">${busy==='insurance'?'Sending…':'Take a photo of my insurance card'}<input type="file" accept="image/*" capture="environment" data-apf="insurance" hidden></label><p class="m" id="apxMi"></p>`}
+   return`<p>Your current insurance card, with your name and the dates showing. <b>A screenshot from your insurance app is fine.</b></p><label class="f">Policy ends (optional)<input type="date" id="apxInsExp" value="${E(st.pd.i||'')}"></label>
+   <label class="b">${busy==='insurance'?'Sending…':'Add my insurance card'}<input type="file" accept="image/*" data-apf="insurance" hidden></label><p class="m" id="apxMi"></p>`}
   if(k==='contract'){if(S.contract())return`<div class="apx-sum">✓ Signed</div>`;const ready=!!(st.info&&st.info.legalName&&st.info.address);
    return`<p>${ready?'Your independent contractor agreement, filled in with your name and address.':'Do step 1 first, so the agreement has your name and address.'}</p><button type="button" class="b" data-apx="sign" ${ready&&busy!=='sign'?'':'disabled'}>${busy==='sign'?'Opening…':'Read and sign'}</button><p class="m bad" id="apxMs"></p>`}
   if(k==='training'){if(!OB.lessons.length)return`<p>Training isn't ready yet. We'll walk you through it on day one.</p>`;
@@ -185,9 +185,11 @@ export function mountApplicant(el,ctx){
    try{await loadJs('idscan.js?v=20261222a',()=>!!window.IDScan);r=await window.IDScan.read(f)}catch(x){err=x.message==='notid'?'That barcode isn\'t from a driver\'s license. Scan the barcode on the back.':x.message==='load'?'The scanner didn\'t load. Check your connection, or type it in.':'We couldn\'t read the barcode. Try again in good light, holding the phone flat and close, or type it in.'}
    st.busy='';st.scan=r?{legalName:r.name,address:r.address,licExp:r.exp,scanned:true}:(st.scan||{legalName:'',address:'',licExp:''});if(!r)st.edit=true;render();msg('apxM1',r?'Got it. Check that everything is right, then tap Save.':err,r?'ok':'bad');return}
   const mid={license:'apxMl',plate:'apxM3',insurance:'apxMi'}[kind],exp=kind==='license'?((st.info&&st.info.licExp)||''):kind==='insurance'?((el.querySelector('#apxInsExp')||{}).value||''):'';
+  // Adding the plate photo also saves the number and car they typed, so nothing is lost when the step closes
+  const typed={};if(kind==='plate'){const pl=((el.querySelector('#apxPlate')||{}).value||'').trim().toUpperCase().replace(/[^A-Z0-9 -]/g,''),car=((el.querySelector('#apxCar')||{}).value||'').trim().slice(0,80);if(pl.length>1)typed.plateNo=pl;if(car)typed.car=car}
   st.busy=kind;render();let err='';
   try{const img=await shrink(f);await addDoc(collection(fs,'uploads'),{driverId:P.driverId,portal:key,kind,img,exp,at:serverTimestamp(),by:'driver'});mem.sent={...(mem.sent||{}),[kind]:1};remember();
-   if(kind!=='insurance'){try{await saveInfo(kind==='license'?{licPhoto:true}:{platePhoto:true})}catch(x){}}}
+   if(kind!=='insurance'){try{await saveInfo(kind==='license'?{licPhoto:true}:{platePhoto:true,...typed})}catch(x){}}}
   catch(x){err=x.message==='too big'?'That photo is too large. Try a closer, simpler photo.':'It didn\'t send. Check your connection and try again.'}
   st.busy='';render();
   if(err)msg(mid,err);else after()}
@@ -215,8 +217,9 @@ export function mountApplicant(el,ctx){
    t.disabled=true;try{await saveInfo({legalName:nm,address:ad,licExp:ex,scanned:!!(st.scan&&st.scan.scanned&&st.scan.legalName===nm)});st.edit=false;st.scan=null;after()}catch(x){t.disabled=false;msg('apxM1','It didn\'t save. Check your connection and try again.')}return}
   if(a==='save3'){const pl=el.querySelector('#apxPlate').value.trim().toUpperCase().replace(/[^A-Z0-9 -]/g,''),car=el.querySelector('#apxCar').value.trim().slice(0,80),d3=docs.plate||{};
    if(pl.length<2)return msg('apxM3','Enter your plate number.');
-   if(!(d3.onFile||d3.pending||sent('plate')||(st.info&&st.info.platePhoto)))return msg('apxM3','Add a photo of the plate too.');
-   t.disabled=true;try{await saveInfo({plateNo:pl,car});st.edit3=false;st.pd={};after()}catch(x){t.disabled=false;msg('apxM3','It didn\'t save. Check your connection and try again.')}return}
+   // The number and car save on their own; the photo can come later
+   const hasPh=!!(d3.onFile||d3.pending||sent('plate')||(st.info&&st.info.platePhoto));
+   t.disabled=true;try{await saveInfo({plateNo:pl,car});st.edit3=false;st.pd={};after();if(!hasPh)msg('apxM3','Saved ✓ Now add a photo of the plate. You can come back and do it later.','ok')}catch(x){t.disabled=false;msg('apxM3','It didn\'t save. Check your connection and try again.')}return}
   if(a==='hbsign'){const nm=el.querySelector('#apxHbName').value.trim().replace(/\s+/g,' ');if(nm.length<3)return msg('apxMh','Type your full name to sign.');st.busy='hb';render();
    try{const r=await getDoc(doc(fs,'training/'+key)),v=r.exists()?r.data():{};const at=v.attempts&&typeof v.attempts==='object'?v.attempts:st.tr.attempts;
     st.tr={...st.tr,attempts:at,hbName:nm.slice(0,80),hbVer:OB.handbook.version,hbDate:azDay(0)};

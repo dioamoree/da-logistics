@@ -40,6 +40,7 @@ Last published: matches commit d9ee878 (730 lines), Dec 29, 2026 04:38 UTC.
 
 ## Recently shipped (Dec 2026)
 - Dec 30: Home redesign (index.html `homeTop` / `homeTodo`): profit hero, Today / To pay / Clients owe, one to-do list (taps.js items + alerts, 4 max). The old "Needs action now" strip and "Client owes" card are gone.
+- Dec 31: Applicants list (hiring.js): grouped in progress / not started, texts name the missing steps and include the page link, texting is logged to hiring/{appId} with Undo, Text next button, Hire anyway under More. Applicant page: plate and insurance photos can come from the gallery, plate number saves without the photo.
 - Dec 30: Pickup times are 10:00 AM-3:00 PM everywhere (applicant.js, driver.html, onbx.js, pickslot.js, hrdash.html, spots.js).
 - Dec 30: Clients list `settings/payers` {list:[{name,from,day,next}]} drives client balances, due dates and alerts (clientpay.js). No list = per account.
 - Dec 30: Stuck-start card + "Fix this device" (localStorage.daSafe: memory cache, long polling). Driver saves use `DA.saveDrv(id, patch)`, never a whole-record rewrite.

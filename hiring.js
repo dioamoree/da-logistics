@@ -30,7 +30,9 @@ const css=`
 .hiChips span.y{border-color:#2e5b3d;background:#132318;color:#9fe0b2}
 .hiBtns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .hiBtns .btn{margin:0;text-decoration:none}
-.hiStall{color:#f0c674;font-size:12.5px;margin:6px 0 0}
+.hiStall{color:#f0c674;font-size:12.5px;margin:6px 0 0}.hiTx{color:#9fe0b2;font-weight:600}
+.hiNext{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;margin:12px 0 4px;min-height:50px;font-size:16px;text-decoration:none}.hiNext small{font-weight:600;opacity:.75}
+.hiSub{margin:18px 0 0;font-size:14px;color:var(--soft)}.hiTw{margin:12px 0 0}
 `;
 function addCss(){if(document.getElementById('hiCss'))return;const s=document.createElement('style');s.id='hiCss';s.textContent=css;document.head.appendChild(s)}
 function startWatch(){if(watching)return;const d=D();if(!d||!d.watch)return;watching=true;
@@ -73,23 +75,49 @@ function prog(dr){const S=D().S,info=(S.drvinfo||[]).find(i=>i.driverId===dr.id|
  return{st,n,all:n===ITEMS.length,last,stalled:n<ITEMS.length&&!!last&&Date.now()-last>3*864e5}}
 const applicants=()=>{const S=D().S;return (S.drivers||[]).filter(x=>x.status==='Applicant'&&x.appId&&x.portal)};
 
-// 2. Ready-to-approve card on the Applications page.
+// What we know about contact: hiring/{appId} (hirex.js). Phoenix day, same as the rest of the app.
+const hx=dr=>{const X=window.DA_HIREX&&DA_HIREX._X;return(X&&X.hiring&&X.hiring[dr.appId])||null};
+const phx=t=>new Date(t-7*36e5).toISOString().slice(0,10);
+const txtToday=h=>!!(h&&h.contactedAt&&phx(ms(h.contactedAt))===D().today());
+function quizOf(dr){const OB=window.DA_ONBOARD||{lessons:[]},t=(D().S.training||[]).find(x=>x.driverId===dr.id)||{},at=t.attempts||{};const ok=l=>at[l.id]&&l.quiz.every((q,i)=>(at[l.id].picks||[])[i]===q.a);
+ return{N:OB.lessons.length,pass:OB.lessons.filter(ok).length,miss:OB.lessons.filter(l=>at[l.id]&&!ok(l))}}
+const NEED={license:"your driver's license",plate:'your plate number and a photo of it',insurance:'your insurance card (a screenshot is fine)',contract:'your signed agreement',training:'the short training lessons',w9:'your W-9'};
+const pageOf=dr=>new URL('driver.html?k='+encodeURIComponent(dr.portal),location.href.split('#')[0].split('?')[0]).href;
+function msgFor(dr,p){const f=first(dr.name),L=ITEMS.filter(i=>!p.st[i[0]]).map(i=>NEED[i[0]]),list=L.length>1?L.slice(0,-1).join(', ')+' and '+L[L.length-1]:L[0];
+ if(p.all)return`Hi ${f}, you're all set! We'll text you shortly.`;
+ if(!p.n)return`Hi ${f}, it's Konnor from D.A. Logistics. Thanks for applying! Your next step is your sign-up page. You can stop and come back anytime: ${pageOf(dr)}`;
+ return`Hi ${f}, it's Konnor from D.A. Logistics. You're ${p.n} of 6 steps done! Still needed: ${list}. Pick up where you left off: ${pageOf(dr)}`}
+const smsFor=(dr,p)=>'sms:'+dig(dr.phone)+'?&body='+encodeURIComponent(msgFor(dr,p));
+const hireBtn=(dr,p,tap)=>`<button type="button" class="btn sm${p.all?'':' ghost'}" data-hihire="${esc(dr.id)}">${tap?(p.all?'Tap again to hire':'Not finished · tap again to hire anyway'):p.all?'Approve & hire':'Hire anyway'}</button>`;
+// Opening the text logs it (so nobody gets texted twice), with Undo if it wasn't sent.
+document.addEventListener('click',e=>{const m=e.target.closest('[data-himore]');if(m){openId=openId===m.dataset.himore?'':m.dataset.himore;paintCard();return}
+ const a=e.target.closest('[data-hitext]');if(!a)return;const dr=(D().S.drivers||[]).find(x=>x.id===a.dataset.hitext),H=window.DA_HIREX;if(!dr||!dr.appId||!H||!H.mergeH)return;
+ const o=hx(dr)||{},now=Date.now(),who={hid:dr.appId,name:dr.name},log=(Array.isArray(o.contacts)?o.contacts:[]).slice(-19).concat([{at:now,via:'text',by:'Konnor'}]);
+ setTimeout(async()=>{const v={contactedAt:now,contactVia:'text',contacts:log};if(!o.stage||o.stage==='applied')v.stage='called';
+  if(await H.mergeH(who,v)){paintCard();D().toast('Marked '+first(dr.name)+' as texted',async()=>{await H.mergeH(who,{contactedAt:o.contactedAt||null,contactVia:o.contactVia||'',contacts:o.contacts||[],stage:o.stage||'applied'});paintCard()})}},300)});
+
+// 2. Applicants card on the Applications page.
 function paintCard(){const sec=document.querySelector('section[data-view="apps"]');if(!sec)return;const L=applicants(),sk=Object.values(skipped);
  let el=document.getElementById('hiReady');
  if(!L.length&&!sk.length){if(el)el.remove();return}
  if(!el){el=document.createElement('div');el.id='hiReady';el.className='card hiR'}
  const anchor=document.getElementById('hrBoard')||document.getElementById('appBox');if(anchor&&anchor.parentNode===sec){if(el.nextSibling!==anchor)sec.insertBefore(el,anchor)}else if(el.parentNode!==sec)sec.appendChild(el);
- const rows=L.map(dr=>({dr,p:prog(dr)})).sort((a,b)=>(b.p.all-a.p.all)||(b.p.n-a.p.n)||(b.p.last-a.p.last)),ready=rows.filter(r=>r.p.all).length;
- const html=`<h3>Ready to approve ${ready?`<b>${ready} ready</b>`:''}</h3><p class="sub">Applicants fill these in on their own page. Approve when everything is green.</p>
- ${rows.map(({dr,p})=>{const tap=sure===dr.id,ago=p.last?Math.floor((Date.now()-p.last)/864e5):null;
-  return`<div class="hiA${p.all?' ready':''}" data-hiid="${esc(dr.id)}"><div class="hiTop"><div class="hiRing" style="--p:${Math.round(p.n/6*100)}"><span>${p.n}/6</span></div><div><strong>${esc(dr.name)}</strong><small>${p.all?'Finished everything':p.n+' of 6 done'}${ago!=null?' · last active '+(ago===0?'today':ago===1?'yesterday':ago+' days ago'):''}</small></div></div>
-  <div class="hiChips">${ITEMS.map(([k,l])=>`<span class="${p.st[k]?'y':''}">${p.st[k]?'✓ ':''}${l}</span>`).join('')}</div>
-  ${p.stalled?`<p class="hiStall">Stalled ${ago} days. A quick text usually gets them moving.</p>`:''}
-  <div class="hiBtns"><button type="button" class="btn sm${p.all?'':' ghost'}" data-hihire="${esc(dr.id)}">${tap?(p.all?'Tap again to hire':'Not finished · tap again to hire anyway'):'Approve & hire'}</button>
-  <a class="btn ghost sm" href="driver.html?k=${encodeURIComponent(dr.portal)}&from=app&d=${encodeURIComponent(dr.id)}" target="_blank" rel="noopener">See their page</a>
-  ${dr.phone?`<a class="btn ghost sm" href="sms:${dig(dr.phone)}?&body=${encodeURIComponent(p.all?'Hi '+first(dr.name)+', you\'re all set! We\'ll text you shortly.':'Hi '+first(dr.name)+', it\'s Konnor from D.A. Logistics. You\'re '+p.n+' of 6 steps done on your applicant page. Finish the rest so we can get you on the road!')}">Text</a>`:''}
-  <a class="btn ghost sm" href="#driver/${encodeURIComponent(dr.id)}">Profile</a></div></div>`}).join('')}
- ${sk.map(s=>`<div class="hiA"><div class="hiTop"><div class="hiRing" style="--p:0"><span>!</span></div><div><strong>${esc(s.name)}</strong><small>Applied again. Same phone as ${esc(s.twin.name)} (${esc(String(s.twin.status||'').toLowerCase())}), so no new record was made.</small></div></div><div class="hiBtns"><a class="btn ghost sm" href="#driver/${encodeURIComponent(s.twin.id)}">Open ${esc(first(s.twin.name))}'s profile</a></div></div>`).join('')}`;
+// One card per applicant with one clear next move: text them what's missing (with their link), or hire when everything is green.
+ const rows=L.map(dr=>({dr,p:prog(dr),h:hx(dr)})).sort((a,b)=>(b.p.all-a.p.all)||(b.p.n-a.p.n)||(b.p.last-a.p.last)),ready=rows.filter(r=>r.p.all).length,none=rows.filter(r=>!r.p.n).length,mid=rows.length-ready-none;
+ const queue=rows.filter(r=>!r.p.all&&r.dr.phone&&!txtToday(r.h)),nx=queue[0];
+ const need=ITEMS.map(([k,l])=>[l,rows.filter(r=>!r.p.st[k]).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,2);
+ const card=({dr,p,h})=>{const tap=sure===dr.id,ago=p.last?Math.floor((Date.now()-p.last)/864e5):null,q=quizOf(dr),tx=txtToday(h),lt=h&&h.contactedAt?Math.floor((Date.now()-h.contactedAt)/864e5):null,open=openId===dr.id||tap,F=esc(first(dr.name));
+  return`<div class="hiA${p.all?' ready':''}" data-hiid="${esc(dr.id)}"><div class="hiTop"><div class="hiRing" style="--p:${Math.round(p.n/6*100)}"><span>${p.n}/6</span></div><div><strong>${esc(dr.name)}</strong><small>${p.all?'Finished everything':p.n+' of 6 done'}${ago!=null&&p.n?' · last active '+(ago<=0?'today':ago===1?'yesterday':ago+' days ago'):''}${tx?' · <b class="hiTx">texted today ✓</b>':lt!=null?' · texted '+(lt<=1?'yesterday':lt+' days ago'):''}</small></div></div>
+  <div class="hiChips">${ITEMS.map(([k,l])=>`<span class="${p.st[k]?'y':''}">${p.st[k]?'✓ ':''}${l}${k==='training'&&!p.st[k]&&q.pass?' '+q.pass+'/'+q.N:''}</span>`).join('')}</div>
+  ${q.miss.map(m=>`<p class="hiStall">Missed the “${esc(m.title)}” quiz, so it's locked. <button type="button" class="btn sm ghost" data-retry="${esc(dr.portal)}|${esc(m.id)}">Allow retry</button></p>`).join('')}
+  ${p.stalled?`<p class="hiStall">Stalled ${ago} days${tx?'':'. A quick text usually gets them moving'}.</p>`:''}
+  <div class="hiBtns">${p.all?hireBtn(dr,p,tap):dr.phone?`<a class="btn sm${tx?' ghost':''}" data-hitext="${esc(dr.id)}" href="${esc(smsFor(dr,p))}">${tx?'Text again':'Text '+F+' what\'s left'}</a>`:'<span class="note">No phone number</span>'}
+  <button type="button" class="btn ghost sm" data-himore="${esc(dr.id)}" aria-expanded="${open}">More</button></div>
+  ${open?`<div class="hiBtns">${p.all?(dr.phone?`<a class="btn ghost sm" data-hitext="${esc(dr.id)}" href="${esc(smsFor(dr,p))}">Text</a>`:''):hireBtn(dr,p,tap)}<a class="btn ghost sm" href="driver.html?k=${encodeURIComponent(dr.portal)}&from=app&d=${encodeURIComponent(dr.id)}" target="_blank" rel="noopener">See their page</a><a class="btn ghost sm" href="#driver/${encodeURIComponent(dr.id)}">Profile</a>${dr.phone?`<a class="btn ghost sm" href="tel:${dig(dr.phone)}">Call</a>`:''}</div>`:''}</div>`};
+ const html=`<h3>Applicants ${ready?`<b>${ready} ready</b>`:''}</h3><p class="sub">${ready} ready to approve · ${mid} in progress · ${none} not started${need.length&&rows.length>1?`<br>Most still need: ${need.map(x=>esc(x[0].toLowerCase())+' ('+x[1]+')').join(', ')}`:''}</p>
+ ${queue.length>1?`<a class="btn hiNext" data-hitext="${esc(nx.dr.id)}" href="${esc(smsFor(nx.dr,nx.p))}">Text next: ${esc(first(nx.dr.name))} <small>${queue.length} left today</small></a>`:''}
+ ${rows.filter(r=>r.p.n).map(card).join('')}${none?`<h4 class="hiSub">Not started (${none})</h4>`:''}${rows.filter(r=>!r.p.n).map(card).join('')}
+ ${sk.length?`<p class="note hiTw">${sk.map(s=>`${esc(s.name)} applied again (same phone as <a href="#driver/${encodeURIComponent(s.twin.id)}">${esc(s.twin.name)}</a>), so no new record was made.`).join('<br>')}</p>`:''}`;
  if(el._h!==html){el.innerHTML=html;el._h=html}}
 
 async function hire(id){const d=D(),dr=(d.S.drivers||[]).find(x=>x.id===id);if(!dr)return;
@@ -102,7 +130,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-hihire]');
 // 3. Alerts
 function alertsFn(){try{const d=D(),S=d.S,out=[];if(!S||!S.loaded)return out;
  applicants().forEach(dr=>{const p=prog(dr);
-  if(p.all)out.push({cat:'Drivers',hot:true,html:`<strong>${esc(first(dr.name))} finished everything</strong> (license, plate, insurance, contract, training, W-9). Approve? <a href="#apps">Ready to approve</a>`});
+  if(p.all)out.push({cat:'Drivers',hot:true,html:`<strong>${esc(first(dr.name))} finished everything</strong> (license, plate, insurance, contract, training, W-9). Approve? <a href="#apps">Review and hire</a>`});
   else if(p.stalled)out.push({cat:'Drivers',html:`<strong>${esc(dr.name)}</strong> stalled 3+ days at ${p.n} of 6 steps. <a href="#apps">Nudge them</a>`})});
  return out}catch(e){console.error('hiring',e);return[]}}
 

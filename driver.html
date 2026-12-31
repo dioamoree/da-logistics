@@ -295,7 +295,7 @@ function renderStart(){if(P.gone){$('start').innerHTML='';return}const el=$('sta
  const s3=done3()?`<p class="note" style="margin:2px 0 0">${e(INFO.plateNo)}${INFO.car?' · '+e(INFO.car):''} <a href="#" data-s="edit3" style="color:var(--gold)">Change</a></p>`
   :`<label>Plate number<input type="text" id="iPlate" maxlength="12" value="${e((INFO&&INFO.plateNo)||P.plateNo||'')}" style="text-transform:uppercase" autocomplete="off"></label>
   <label>Car (year, make, model, color)<input type="text" id="iCar" maxlength="80" value="${e((INFO&&INFO.car)||'')}" placeholder="2018 Toyota Camry, silver"></label>
-  <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0">${busy==='plate'?'Sending…':hasPh?'Photo sent ✓ · Retake':'Photo of the plate'}<input type="file" accept="image/*" capture="environment" id="plF" hidden></label><button type="button" class="btn sm" data-s="save3">Save</button></div><p class="note" id="plM" style="margin:8px 0 0"></p>`;
+  <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0">${busy==='plate'?'Sending…':hasPh?'Photo sent ✓ · Retake':'Photo of the plate'}<input type="file" accept="image/*" id="plF" hidden></label><button type="button" class="btn sm" data-s="save3">Save</button></div><p class="note" id="plM" style="margin:8px 0 0"></p>`;
  const s4=done4()?'<p class="note" style="margin:2px 0 0">Signed</p>':`<p class="note" style="margin:2px 0 8px">${done1()?'Filled in with your name and address. About 5 minutes.':'Do step 1 first, so it has your name and address.'}</p><button type="button" class="btn sm" data-s="sign" ${done1()&&busy!=='sign'?'':'disabled'}>${busy==='sign'?'Opening…':'Read and sign'}</button><p class="note bad" id="sgM" style="margin:8px 0 0"></p>`;
  el.innerHTML=`<div class="card" style="border-color:var(--gold)"><b style="font-size:18px">Get ready to start · ${n} of 4 done</b>
  <div class="step">${num(1,done1()&&!edit1)}<div><b>Scan your driver's license</b>${s1}</div></div>
@@ -701,7 +701,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  try{const r=s.data();P={...JSON.parse(r.json),driverId:r.driverId,updatedAt:r.updatedAt&&r.updatedAt.toMillis?r.updatedAt.toMillis():r.updatedAt}}catch(x){return fail('Your page couldn\'t be read. Ask D.A. Logistics to send a new link.')}
  try{const i=await getDoc(doc(fs,'drvinfo/'+key));if(i.exists())INFO=i.data()}catch(x){}
  if(P.applicant||(P.hired&&!new URLSearchParams(location.search).has('full'))){
-  try{const A=await import('./applicant.js?v=20261230c');$('app').hidden=false;
+  try{const A=await import('./applicant.js?v=20261231a');$('app').hidden=false;
    A.mountApplicant($('app'),{fs,key,P,INFO,doc,getDoc,setDoc,addDoc,collection,serverTimestamp})}
   catch(x){fail('Your page couldn\'t load. Check your connection and open the link again.')}
   return}
