@@ -128,6 +128,8 @@ body.all .dtab{display:none}
 .pback{display:inline-flex;align-items:center;gap:4px;margin:0 0 12px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.35);color:var(--gold);text-decoration:none;font-weight:600;font-size:14px;background:rgba(212,175,55,.06)}body.all .pback{display:none}
 .lsback{position:static;display:inline-flex;align-items:center;gap:4px;margin:4px 0 10px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.45);background:rgba(17,15,12,.92);color:var(--gold);font:600 14px/1 inherit;cursor:pointer;backdrop-filter:blur(8px)}
 
+/* Trial progress */
+.tpb{margin-top:12px}.tpb div{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}.tpb i{display:block;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.tpb u{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#b8901f,#f3d77a)}.tpc ul{list-style:none;margin:12px 0 0;padding:0;font-size:14.5px;line-height:1.45}.tpc li{display:flex;gap:9px;margin:6px 0;color:#f0c674}.tpc li.ok{color:#9fe0b2}
 /* Pickup code */
 #tabScan span{font-size:11.5px;letter-spacing:-.02em}.mycd2 summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center;justify-content:space-between}.mycd2 summary:after{content:"Show";color:var(--gold);font-weight:600}.mycd2[open] summary:after{content:"Hide"}
 .mycd{text-align:center}.mycd .q{width:min(100%,250px);aspect-ratio:1;margin:12px auto 8px;border-radius:18px;background:#fff;padding:6px;box-sizing:border-box;display:grid;place-items:center;color:#111;font-size:14px}.mycd .q svg{width:100%;height:100%;display:block}.mycd b.nm{display:block;font-size:18px}
@@ -208,6 +210,7 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <div id="app" hidden>
  <div class="pane" data-pane="home">
  <section id="today"></section>
+ <section id="trial"></section>
  <section id="week"></section>
  <section id="route"></section>
  <section id="start"></section>
@@ -254,13 +257,13 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 </nav>
 </div></main>
 <script src="contract.js?v=20261222a"></script>
-<script src="onboarding.js?v=20261222a"></script>
+<script src="onboarding.js?v=20261231a"></script>
 <script src="idscan.js?v=20261222a"></script>
 <link rel="stylesheet" href="scan.css?v=2" data-dsv>
 <script src="scanengine.js?v=20261230a"></script>
 <script src="drvcode.js?v=1"></script>
 <script src="offlineq.js?v=1"></script>
-<script src="paystmt.js?v=20261228b" defer></script>
+<script src="paystmt.js?v=20261231g" defer></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {initializeFirestore,persistentLocalCache,doc,getDoc,setDoc as _setDoc,collection,addDoc as _addDoc,deleteDoc as _deleteDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -408,6 +411,12 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-wo
  document.querySelectorAll('[data-work],[data-pickup]').forEach(x=>x.disabled=true);$('wmsg').textContent='Sending…';
  try{await sendReply(dt,v,pk);ans[dt]=v;pku[dt]=v==='yes'?pk:'';renderWork()}
  catch(x){renderWork();$('wmsg').className='note bad';$('wmsg').textContent='It didn\'t send. Check your connection and try again, or text us.'}});
+// ---------- Trial progress (P.trial from trials.js): what it takes to finish the trial, and how far along they are ----------
+function renderTrial(){const el=$('trial'),t=P.trial;if(!el)return;if(!t||!P.crew){el.innerHTML='';return}
+ const fr=t.p?t.f/t.p*100:0,bar=(l,a,b)=>`<div class="tpb"><div><span>${l}</span><b>${a.toLocaleString()} of ${b.toLocaleString()}</b></div><i role="progressbar" aria-label="${l}" aria-valuemin="0" aria-valuemax="${b}" aria-valuenow="${Math.min(a,b)}"><u style="width:${Math.min(100,a/b*100)}%"></u></i></div>`;
+ const L=[[fr<=t.fm,t.f?`${t.f} failed of ${t.p.toLocaleString()}. Goal: ${t.fm}% or less`:'No failed packages'],[!t.ms,t.ms?`${t.ms} missed day${t.ms>1?'s':''} in the last ${t.md} days. Is that wrong? Text us`:'No missed days'],[!t.need.length,t.need.length?'Still needed: '+t.need.join(', '):'All paperwork done']];
+ const all=t.d>=t.dn&&t.p>=t.pn&&L.every(x=>x[0]);
+ el.innerHTML=`<div class="card tpc"><b>${all?'You hit every trial goal! 🎉':'Your trial progress'}</b><p class="note" style="margin:4px 0 0">${all?`Your trial wraps up by itself.${t.gr?` Your pay goes to <b>${money(t.gr)}</b> a package.`:''}`:`Reach all of these and your trial is done.${t.gr?` Your pay goes up to <b>${money(t.gr)}</b> a package the next day.`:''}`}</p>${bar('Days worked',t.d,t.dn)}${bar('Packages delivered',t.p,t.pn)}<ul>${L.map(([ok,x])=>`<li class="${ok?'ok':''}"><span aria-hidden="true">${ok?'✓':'•'}</span>${e(x)}</li>`).join('')}</ul></div>`}
 // ---------- Pickup code: the driver shows it, Konnor scans it and assigns their packages. Drivers never scan packages. ----------
 const gotPk=()=>{try{return localStorage.getItem('gotpk:'+key)===azDay(0)}catch(x){return false}};
 let cdFail=false;
@@ -474,7 +483,7 @@ function render(){window.DAPAYSTMT&&DAPAYSTMT.mountDriver(document.querySelector
  <div class="tile"><span>Paid so far</span><b>${money(t.paid)}</b><small>${t.paidWeeks} ${t.paidWeeks===1?'week':'weeks'}</small></div>
  <div class="tile"><span>Packages</span><b>${(t.pk||0).toLocaleString()}</b><small>${t.days} ${t.days===1?'day':'days'} worked</small></div>
  <div class="tile"><span>Failed</span><b>${(t.f||0).toLocaleString()}</b><small>${t.pk?((t.f/t.pk)*100).toFixed(1)+'% of packages':'—'}</small></div>`;
- renderBadges();renderStart();renderTrain();renderWork();renderReport();renderToday();renderRefer();renderWeek();renderRoute();renderCalc();renderUnd();renderScanCard();renderMyPk();tabDots();
+ renderBadges();renderStart();renderTrain();renderWork();renderReport();renderToday();renderTrial();renderRefer();renderWeek();renderRoute();renderCalc();renderUnd();renderScanCard();renderMyPk();tabDots();
  const c=P.contract;$('todo').innerHTML=false&&c?`<div class="card" style="border-color:var(--gold)"><b>Please sign your contractor agreement</b><p class="note" style="margin:4px 0 10px">It takes about 5 minutes.</p><a class="btn" href="sign.html?c=${encodeURIComponent(c.id)}">Read and sign</a></div>`:'';
  renderHelp();
  if(P.gone){$('docs').innerHTML='<p class="note">Nothing needed from you. Your pay history is on the Pay tab.</p>'}else{$('docs').innerHTML=[['license','Driver\'s license'],['insurance','Car insurance']].map(([k,l])=>{const d=P.docs[k]||{},pend=d.pending||sent[k];
@@ -728,7 +737,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  await scanLoad();
- $('app').hidden=false;tabsOn();render();pkWatch();if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb();mountStrk();mountChal();mountWif();mountHO();mountSlot();mountHF();mountBaton();mountGas();mountDq();[1500,4000].forEach(t=>setTimeout(()=>{try{renderToday()}catch(x){}},t))}})();
+ $('app').hidden=false;tabsOn();render();pkWatch();if(!P.gone&&!P.applicant)GFXP=import('./gradfx.js?v=2').then(m=>{const o={P,key,home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas'),today:()=>azDay(0)},g=m.mountGrad(o);m.mountRecap({...o,skip:!!(g&&g.played),fetchP:async()=>{const s=await getDoc(doc(fs,'portal/'+key));return s.exists()?JSON.parse(s.data().json):null}})}).catch(x=>console.error('grad',x));if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb();mountStrk();mountChal();mountWif();mountHO();mountSlot();mountHF();mountBaton();mountGas();mountDq();[1500,4000].forEach(t=>setTimeout(()=>{try{renderToday()}catch(x){}},t))}})();
 let DO=null;
 async function mountDO(){try{const m=await import('./drvops.js?v=20261228a');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DO)return DO.refresh(P);
@@ -741,17 +750,17 @@ let ONBM=null;
 async function mountOnb(){if(P&&P.gone)return;try{const m=await import('./onbdrv.js?v=1');if(ONBM)return ONBM.refresh(P);
  ONBM=m.mountOnb({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),
   go:t=>showTab(t,true),OB,office:'5203702162',readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('onb',x)}}
-let STK=null;
-async function mountStrk(){if(P&&P.gone)return;try{const m=await import('./drvstreak.js?v=4');if(STK)return STK.refresh(P);
+let STK=null,GFXP=null;
+async function mountStrk(){if(P&&P.gone)return;try{const m=await import('./drvstreak.js?v=5');await GFXP;if(STK)return STK.refresh(P);
  STK=m.mountStreaks({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('strk',x)}}
 let PLM=null;
 async function mountPulseDrv(){if(P&&P.gone)return;try{const m=await import('./pulsedrv.js?v=1');if(PLM)return PLM.refresh(P);
  PLM=m.mountPulse({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('pulse',x)}}
 let CHM=null;
-async function mountChal(){if(P&&P.gone)return;try{const m=await import('./drvchallenge.js?v=20261228a');if(CHM)return CHM.refresh(P);
+async function mountChal(){if(P&&P.gone)return;try{const m=await import('./drvchallenge.js?v=20261231a');if(CHM)return CHM.refresh(P);
  CHM=m.mountChallenge({P,home:document.querySelector('.pane[data-pane="home"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('chal',x)}}
 let WIFM=null;
-async function mountWif(){if(P&&P.gone)return;try{await import('./whatif.js?v=20261231b');if(WIFM)return WIFM.refresh(P);
+async function mountWif(){if(P&&P.gone)return;try{await import('./whatif.js?v=20261231g');if(WIFM)return WIFM.refresh(P);
  WIFM=window.DA_WIF.mount({P,pay:document.querySelector('.pane[data-pane="pay"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('wif',x)}}
 let HOM=null;
 async function mountHO(){if(P&&P.gone)return;try{const m=await import('./drvhandoff.js?v=20261228a');if(HOM)return HOM.refresh(P);

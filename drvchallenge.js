@@ -77,7 +77,7 @@ export function mountChallenge(ctx){
  let celT=null;
  // Waits for any other celebration on the page (streak milestones) to close first, so two never stack.
  function celebrate(A){if(RO||celT)return;const c=A.find(x=>x.st==='won');if(!c)return;const k='dch:cel:'+c.id;try{if(localStorage.getItem(k))return}catch(e){return}
-  let n=0;const tick=()=>{celT=null;if(document.querySelector('.dchcel'))return;if(document.querySelector('.dskcel,dialog[open]')&&n++<150){celT=setTimeout(tick,700);return}show(c,k)};celT=setTimeout(tick,1200)}
+  let n=0;const tick=()=>{celT=null;if(document.querySelector('.dchcel'))return;if(document.querySelector('.dskcel,.gfx,dialog[open]')&&n++<150){celT=setTimeout(tick,700);return}show(c,k)};celT=setTimeout(tick,1200)}
  function show(c,k){try{localStorage.setItem(k,'1')}catch(e){return}
   const red=matchMedia('(prefers-reduced-motion:reduce)').matches,o=document.createElement('div');o.className='dchcel';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','dchCelT');
   o.innerHTML=`<div class="cc">${red?'':Array.from({length:22},(_,i)=>`<i class="cf" style="background:${['#d4af37','#f4dc8a','#fff3c4','#b8902a'][i%4]};--x:${Math.round(Math.cos(i/22*6.283)*(120+i*3))}px;--y:${Math.round(Math.sin(i/22*6.283)*(140+i*2))}px;--r:${i*37}deg;animation-delay:${i*18}ms"></i>`).join('')}

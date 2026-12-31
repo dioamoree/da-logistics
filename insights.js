@@ -34,7 +34,7 @@ function rowCalc(d){const A=D();if(typeof A.rowCalc==='function')return A.rowCal
  const cb=!f||!inv||!inv.paid?0:Math.max(0,Math.min(f,inv.cb&&inv.cb[d.id]!=null?num(inv.cb[d.id]):f));
  if(d.driver===A.OWNERS)return{pay:0,show:0,profit:pk*cr-cb*r.chargeback,cb};
  const fine=inv&&inv.late&&inv.late.includes(d.id)?0:cb;
- const pay=pk*((d.dRate!=null&&d.dRate!=='')?+d.dRate:r.driverRate)-fine*r.fine;
+ const pay=pk*((d.dRate!=null&&d.dRate!=='')?+d.dRate:A.drvRateFor?A.drvRateFor(d.driver,d.date):r.driverRate)-fine*r.fine;
  const show=(d.onTime&&d.fullRoute&&pk>=r.showUpMin&&f===0)?r.showUp:0;
  return{pay,show,profit:pk*cr-pay-cb*r.chargeback,cb}}
 function revOf(d){if(typeof D().revOf==='function')return D().revOf(d);const r=D().ratesOn(d.date);return num(d.packages)*((d.rate!=null&&d.rate!=='')?+d.rate:r.clientRate)}

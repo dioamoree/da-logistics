@@ -33,7 +33,7 @@ function build(name,w){if(!bridged())return null;const D=A(),x=D.ledger().find(r
  const byKey={},fines=[],xs=[];
  (s.rows||[]).forEach(r=>{const d=r.d||{},date=d.date,pk=+d.packages||0,f=+d.failed||0,pay=cents(r.pay);
   let own=d.dRate;if(own==null&&!d.id){const m=dels.find(y=>y.driver===name&&y.date===date&&(+y.packages||0)===pk);if(m)own=m.dRate}
-  let rate=(own!=null&&own!=='')?+own:+D.ratesOn(date).driverRate||0,gross=cents(pk*rate),fine=cents(gross-pay);
+  let rate=(own!=null&&own!=='')?+own:+(D.drvRateFor?D.drvRateFor(name,date):D.ratesOn(date).driverRate)||0,gross=cents(pk*rate),fine=cents(gross-pay);
   // Same-address packages: merged into this day's package pay (average rate) unless Konnor shows them to drivers, then their own line.
   {let sm=d.same;if(sm==null&&!d.id){const m=dels.find(y=>y.driver===name&&y.date===date&&(+y.packages||0)===pk);if(m)sm=m.same}
    const n=Math.min(pk,Math.max(0,Math.floor(+sm||0))),sd=(D.ratesOn(date)||{}).sameDriverRate;

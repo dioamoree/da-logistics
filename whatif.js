@@ -33,13 +33,13 @@ function tierPart(da,d){const S=da.S,pub=(S.pub||S.public||[]).find(p=>p.id==='t
  return{cur:cur.k,curN:cur.n,up:ups}}
 const eligible=(da,d)=>!!d&&!da.isBL(d)&&d.status!=='Applicant'&&da.working(d);
 function portalPart(d){try{const da=window.DA;if(!da||!eligible(da,d))return null;const S=da.S,T=da.today(),w=mon(T),tom=plus(T,1),wT=mon(tom);
- const rN=da.ratesOn(T),rT=da.ratesOn(tom),rate=+rN.driverRate||0;if(!(rate>0))return null;
+ const rN=da.ratesOn(T),rT=da.ratesOn(tom),dr=dt=>+(da.drvRateFor?da.drvRateFor(d.name,dt):da.ratesOn(dt).driverRate)||0,gb=dt=>da.gradBonusOn?da.gradBonusOn(d.name,dt):true,rate=dr(T);if(!(rate>0))return null;
  const rows=(S.deliveries||[]).filter(x=>x.driver===d.name&&isD(x.date)&&x.date>=w&&x.date<=T);
  const pk=rows.reduce((a,x)=>a+(+x.packages||0),0),f=rows.reduce((a,x)=>a+(+x.failed||0),0);
- const o={v:1,w,pk,f,rate,tiers:tiersOf(da.ratesOn(w)),clean:cleanOf(da.ratesOn(w)),show:showOf(rT)};
- if(+rT.driverRate>0&&+rT.driverRate!==rate)o.rateT=+rT.driverRate;
- if(wT!==w){const r2=da.ratesOn(wT);o.nw={w:wT,tiers:tiersOf(r2),clean:cleanOf(r2)}}
- if(rows.some(x=>x.dRate!=null&&x.dRate!==''&&+x.dRate!==+da.ratesOn(x.date).driverRate))o.cr=1;
+ const o={v:1,w,pk,f,rate,tiers:tiersOf(da.ratesOn(w)),clean:gb(w)?cleanOf(da.ratesOn(w)):null,show:gb(tom)?showOf(rT):null};
+ if(dr(tom)>0&&dr(tom)!==rate)o.rateT=dr(tom);
+ if(wT!==w){const r2=da.ratesOn(wT);o.nw={w:wT,tiers:tiersOf(r2),clean:gb(wT)?cleanOf(r2):null}}
+ if(rows.some(x=>x.dRate!=null&&x.dRate!==''&&+x.dRate!==dr(x.date)))o.cr=1;
  const p=(S.schedule||[]).find(x=>x.id==='plan_'+tom),a=p&&p.assign&&p.assign[d.id];
  if(a&&!a.noShow&&+a.pk>0)o.tom={pk:Math.round(+a.pk),plan:1};else if(da.scoreOf){const s=da.scoreOf(d,plus(T,-29));if(s.days)o.tom={pk:Math.max(5,Math.round(s.avg/5)*5),avg:1}}
  const tp=tierPart(da,d);if(tp)o.tier=tp;

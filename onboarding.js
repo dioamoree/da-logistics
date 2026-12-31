@@ -16,7 +16,7 @@ lessons:[
 {id:'week',art:'pay',title:'How your week works',mins:3,body:`
 <p>You pick up packages at the pickup location we assign and deliver them to the addresses in the delivery app. New drivers usually start with <b>50–100 packages a day</b>. Volume changes day to day and isn't guaranteed.</p>
 <p><b>Who gets packages first:</b> drivers who work full time (5–6 days a week) get packages first, and drivers with a better scorecard (more packages a day, fewer failed) get more packages.</p>
-<p><b>Pay:</b> $0.80 for every package <b>successfully delivered</b>, with proof in the app. Attempted or returned packages are not paid.</p>
+<p><b>Pay:</b> $0.80 for every package <b>successfully delivered</b> to start, with proof in the app. <b>After your trial, $1.00 a package.</b> Your trial ends after 10 days, 500 packages and 1% or less failed, with no missed days and your paperwork done. Extra packages left at the same address pay less. Attempted or returned packages are not paid.</p>
 <p><b>Pay week:</b> Monday through Sunday. <b>Payday:</b> every Friday, for the week before. You choose direct deposit, Zelle or check.</p>
 <p><b>Your driver page</b> (this page) shows your packages, pay stubs and bonuses. Each evening, tap <b>Yes or No</b> for "Working tomorrow?" so we can plan routes. If you see a mistake on a pay stub, text us within 14 days.</p>
 <p>You're an independent contractor: no taxes are taken out, and you get a 1099 if you earn $600+ in a year. We need a W-9 before your first payment.</p>`,
@@ -120,7 +120,7 @@ ${DA_POD}
 
 faq:[
 {q:'When do I get paid?',a:'Every Friday, for the Monday–Sunday week before. Your pay stubs are on this page under Weekly pay.',t:'pay payday friday money'},
-{q:'How much do I make per package?',a:'$0.80 for each package successfully delivered with proof in the app. Returned or attempted packages are not paid. Bonuses are announced by text when we offer them.',t:'pay rate per package bonus'},
+{q:'How much do I make per package?',a:'$0.80 for each package successfully delivered with proof in the app, and $1.00 after your trial (10 days, 500 packages and 1% or less failed). Extra packages left at the same address pay less. Returned or attempted packages are not paid. Bonuses are announced by text when we offer them.',t:'pay rate per package bonus'},
 {q:'How do I change how I get paid?',a:'Text 520-370-2162 with direct deposit, Zelle or check, and where to send it.',t:'zelle direct deposit check payment method'},
 {q:'My pay stub looks wrong.',a:'Text us within 14 days with the week and what looks off. Confirmed mistakes are fixed in your next payment.',t:'pay stub wrong mistake error'},
 {q:'What makes a good delivery photo?',a:'At least 3 clear photos for every package: 1) the shipping label with a readable tracking number, barcode or QR code, 2) the house number or address sign, 3) the whole package where you left it. A photo that doesn\'t prove the delivery means that package isn\'t paid.',t:'photo picture proof pod house number'},
