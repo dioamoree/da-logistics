@@ -1,4 +1,5 @@
 // Close the day (CEO app, Deliveries page + a Home reminder from 4 PM). One card that logs everybody at once.
+// Drivers who logged their own day wait in approve.js instead and are left out here.
 // Each row is filled in from what the app already knows: packages handed out (intake), not-delivered reports (undeliv), the driver's own
 // report (reports) and the route plan / last account used. Konnor fixes anything off, adds same-address counts, taps once.
 // Writes: deliveries/cd_<date>_<driverId> with the same fields as "Log a delivery" (fixed id = the same day can't be logged twice),
@@ -32,11 +33,11 @@ function val(dt,x){const v=X.v[key(dt,x.id)]||{},pk=v.pk!=null?int(v.pk):x.pk,f=
  return{pk,f,same,account:v.account!=null?v.account:x.account,on:!!v.on,full:v.full!=null?v.full:x.full,skip:!!v.skip,touched:v}}
 function check(x,o){if(o.skip)return'';if(o.pk==null)return x.off&&o.touched.pk==null?'pick':(x.scan==null&&x.rp==null&&o.touched.pk==null)?'blank':'Type the packages as a whole number';if(o.pk===0)return'blank';
  if(o.f==null||o.f>o.pk)return'Failed can\'t be more than packages';if(o.same==null||o.same>o.pk)return'Same-address can\'t be more than packages';if(!o.account)return'Choose an account';return''}
-const defDay=()=>{const t=T(),y=D().addDays(t,-1);return hour()<11&&rows(y).some(x=>!x.done.length&&(x.scan||x.rp))?y:t};
+const defDay=()=>{const t=T(),y=D().addDays(t,-1);return hour()<11&&rows(y).some(x=>!x.done.length&&!x.rep&&x.scan)?y:t};
 const day=()=>X.dt||defDay();
-function plan(dt){const R=rows(dt).filter(x=>!x.done.length).map(x=>({x,o:val(dt,x)})).map(z=>({...z,e:check(z.x,z.o)}));
+function plan(dt){const R=rows(dt).filter(x=>!x.done.length&&!x.rep).map(x=>({x,o:val(dt,x)})).map(z=>({...z,e:check(z.x,z.o)}));
  const rk=z=>z.e==='pick'?0:z.x.scan!=null||z.x.rp!=null?1:2;R.sort((a,b)=>rk(a)-rk(b));
- return{R,go:R.filter(z=>!z.e&&!z.o.skip),bad:R.filter(z=>z.e&&z.e!=='blank')}}
+ return{R,wait:rows(dt).filter(x=>!x.done.length&&x.rep),go:R.filter(z=>!z.e&&!z.o.skip),bad:R.filter(z=>z.e&&z.e!=='blank')}}
 const doc=(dt,x,o)=>({id:'cd_'+dt+'_'+x.id.replace(/[^A-Za-z0-9_]/g,'_'),date:dt,driver:x.name,packages:o.pk,failed:o.f,same:o.same,account:o.account,note:x.rep&&x.rep.note?'Driver: '+x.rep.note:'',onTime:o.on,fullRoute:o.full,...(x.rep?{fromReport:x.rep.id}:{})});
 
 const css=`.cld{margin:0 0 14px;border-color:rgba(212,175,55,.55)}.cld h3{margin:0}.cldR{padding:14px 0;border-top:1px solid var(--line)}.cldR.off{opacity:.55}.cldT{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.cldT>div:first-child{min-width:0;flex:1}.cldT strong{font-size:16px}.cldS:disabled{opacity:.5}.cldQ{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--soft)}.cldQ input{width:92px;min-height:46px;text-align:center;font:700 18px 'Space Grotesk',sans-serif;margin:0}.cldT small{display:block;color:var(--soft);font-size:13px;line-height:1.4}
@@ -64,10 +65,11 @@ function paintCard(force){const sec=document.querySelector('section[data-view="l
  if(!force&&document.activeElement&&el.contains(document.activeElement)&&/^(INPUT|SELECT)$/.test(document.activeElement.tagName)){return}
  const dt=day(),P=plan(dt),dn=rows(dt).filter(x=>x.done.length),t=T(),y=D().addDays(t,-1),lab=dt===t?'today':dt===y?'yesterday':D().nice(dt);
  const h=`<div class="cldT"><div><h3>Close the day</h3><small>${E(D().parse(dt).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</small></div><div class="seg sm" role="group" aria-label="Day to close"><button type="button" data-cldday="${y}" aria-pressed="${dt===y}">Yesterday</button><button type="button" data-cldday="${t}" aria-pressed="${dt===t}">Today</button></div></div>
- ${P.R.length?`<p class="note" style="margin:8px 0 10px">Filled in from your scans and the drivers' reports. Fix anything that's off, then log everyone at once.</p>${P.R.map(z=>row(dt,z)).join('')}<div id="cldFoot">${foot(P,dt)}</div>`:`<p class="note" style="margin:8px 0 0">${dn.length?'Everyone is logged for '+lab+' ✓':'Nobody to log for '+lab+' yet. Drivers show up here when you scan packages to them, or when they say they\'re working.'}</p>`}
+ ${P.R.length?`<p class="note" style="margin:8px 0 10px">Filled in from what you handed out. Fix anything that's off, then log everyone at once.</p>${P.R.map(z=>row(dt,z)).join('')}<div id="cldFoot">${foot(P,dt)}</div>`:`<p class="note" style="margin:8px 0 0">${P.wait.length?'Nobody else to log for '+lab+'.':dn.length?'Everyone is logged for '+lab+' ✓':'Nobody to log for '+lab+' yet. Drivers show up here when you scan packages to them, or when they say they\'re working.'}</p>`}
+ ${P.wait.length?`<p class="note" style="margin:10px 0 0">${E(P.wait.map(x=>first(x.name)).join(', '))} logged their own. <a href="#log" data-jump="repCard" style="color:var(--gold)">Approve above</a></p>`:''}
  ${dn.length?`<ul class="cldD">${dn.map(x=>`<li>✓ ${E(x.own?'Konnor':x.name)} · ${x.done.reduce((a,d)=>a+(+d.packages||0),0)} logged</li>`).join('')}</ul>`:''}`;
  if(force||el._h!==h){el._h=h;el.innerHTML=h}}
-const waiting=dt=>rows(dt).filter(x=>!x.done.length&&(x.scan||x.rp));
+const waiting=dt=>rows(dt).filter(x=>!x.done.length&&!x.rep&&x.scan);
 function paintHome(){const L=hour()>=16||hour()<11?waiting(defDay()):[];let el=document.getElementById('cldHome');if(!L.length){if(el)el.remove();return}
  if(!el){const a=document.getElementById('homeQuick');if(!a)return;el=document.createElement('a');el.id='cldHome';el.className='card cldH';el.href='#log';el.dataset.jump='closeDay';a.after(el)}
  const h=`<span><b>Close the day</b><small>${L.length} driver${L.length>1?'s':''} to log · ${E(L.slice(0,3).map(x=>x.own?'you':first(x.name)).join(', '))}${L.length>3?'…':''}</small></span><span class="pkgo">Open ›</span>`;if(el._h!==h){el._h=h;el.innerHTML=h}}

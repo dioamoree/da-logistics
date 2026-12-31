@@ -34,7 +34,7 @@ quiz:[
 <li><b>Follow the shipper's instructions</b>, including safe-drop and signature rules.</li>
 <li><b>Can't deliver a package?</b> Bring it back the same day. Never keep it overnight.</li>
 <li><b>Check out</b> when your route is done and returns are dropped off.</li>
-<li><b>Report your day</b> on your driver page: packages delivered and any failed, with a photo of the scanner summary.</li>
+<li><b>Log your deliveries</b> on your driver page: packages delivered and any failed, with a photo of the scanner summary. Konnor approves it, then it counts toward your pay.</li>
 </ol>
 <p>Running late, had an accident, lost a package or hit a problem? <b>Text us right away</b> at 520-370-2162.</p>`,
 quiz:[

@@ -110,7 +110,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
   box.appendChild(h);box.appendChild(p);if(!safe())box.appendChild(b);box.appendChild(a);box.appendChild(d);document.body.appendChild(box)},1000)})();
 </script>
 <script src="contract.js?v=20261222a"></script>
-<script src="onboarding.js?v=20261231a"></script>
+<script src="onboarding.js?v=20261231b"></script>
 <script src="insights.js?v=20261231g" defer></script>
 <link rel="stylesheet" href="scan.css?v=2" data-dsv>
 <script src="scanengine.js?v=20261230a"></script>
@@ -126,7 +126,8 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="w9.js?v=20261222a" defer></script>
 <script src="hiring.js?v=20261231d" defer></script>
 <script src="crew.js?v=20261231b" defer></script>
-<script src="closeday.js?v=1" defer></script>
+<script src="closeday.js?v=2" defer></script>
+<script src="approve.js?v=1" defer></script>
 <script src="trials.js?v=1" defer></script>
 <script src="hirex.js?v=20261231a" defer></script>
 <script src="pkgs.js?v=20261231b" defer></script>
@@ -1345,7 +1346,7 @@ function alerts0(){const t=today(),out=[],A=(cat,html,hot)=>out.push({cat,html,h
   if(c.status==='signed'&&c.signedAt&&nowMs-c.signedAt<3*864e5&&!isBL(d))A('Drivers',`<strong>${esc(c.signedName||d.name)}</strong> signed the contractor agreement. <a href="#driver/${encodeURIComponent(d.id)}">View it</a>`,false);
   else if(c.status==='sent'&&c.sentAt&&nowMs-c.sentAt>2*864e5&&current(d))A('Drivers',`<strong>${esc(d.name)}</strong> hasn't signed the contract sent ${esc(new Date(c.sentAt).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'}))}. <a href="#driver/${encodeURIComponent(d.id)}">Text it again</a>`,false)})}
  S.uploads.filter(u=>!u.status).forEach(u=>{const d=S.drivers.find(x=>x.id===u.driverId);if(d&&!isBL(d))A('Drivers',`<strong>${esc(d.name)}</strong> sent a photo of their ${esc((UPN[u.kind]||'document').toLowerCase())}. <a href="#driver/${encodeURIComponent(d.id)}">Review it</a>`,false)});
- if(repOpen().length)A('Operations',`<strong>${repOpen().length}</strong> driver ${repOpen().length===1?'report is':'reports are'} waiting for approval. <a href="#log">Review</a>`);
+ if(repOpen().length)A('Operations',`<strong>${repOpen().length}</strong> deliver${repOpen().length===1?'y a driver logged is':'ies your drivers logged are'} waiting for your approval. <a href="#log" data-jump="repCard">Review</a>`);
  // Overdue invoices, minus client payments recorded on Payroll (clientpay.js): one alert per invoice that still has money left.
  // With a client list (settings/payers) there is one alert per client instead.
  const ocl=S.owner&&window.DACPAY?DACPAY.overClients():null;if(ocl)ocl.forEach(x=>A('Money',`<strong>${esc(x.name)}</strong> owes ${money(x.over)} for ${esc(nice(x.from))}${x.to!==x.from?'–'+esc(nice(x.to)):''}, <b class="late">due ${esc(nice(x.due))}</b>. <a href="#payroll">Client payments</a>`,true));
@@ -1783,7 +1784,7 @@ function renderSched(){const el=$('#schCard');if(!el)return;const dt=schDate(),L
  ${next?`<a class="btn" style="text-decoration:none;display:flex;justify-content:center;align-items:center;margin-bottom:10px" href="${esc(smsHref(next.d,dt))}" data-schask="${esc(next.d.id)}">Text next driver: ${esc(next.d.name.split(' ')[0])}</a>`:R.length&&!todo.length&&!wait.length?'':''}${R.length?`<button type="button" class="btn ghost sm" data-bcopen style="margin-bottom:10px">Text the crew…</button>`:''}
  ${R.map(({d,r})=>`<div class="schrow"><div><strong>${dlink(d.name)}</strong><div class="note">${r.reply==='yes'?'<span style="color:var(--gold)">Working</span>'+(r.pickup?' · <b class="pkt2">pickup '+esc(pkNice(r.pickup))+'</b>':'')+(r.via==='page'?' · answered on their page':''):r.reply==='no'?'Off'+(r.via==='page'?' · answered on their page':''):r.asked?'Asked '+esc(tm(r.asked))+', waiting':d.phone?'Not asked yet':'<span style="color:var(--bad)">No phone number</span>'}</div></div>
   <div class="schact">${d.phone?`<a class="btn ghost sm" href="${esc(smsHref(d,dt))}" data-schask="${esc(d.id)}" aria-label="Text ${esc(d.name)}">Text</a>`:''}<button type="button" class="btn sm ${r.reply==='yes'?'':'ghost'}" data-schrep="${esc(d.id)}|yes" aria-pressed="${r.reply==='yes'}">Yes</button><button type="button" class="btn sm ${r.reply==='no'?'':'ghost'}" data-schrep="${esc(d.id)}|no" aria-pressed="${r.reply==='no'}">No</button></div></div>`).join('')||'<p class="muted">No active or trial drivers.</p>'}`}
-function renderLog(){renderReports();renderSched();renderOps();const opts=[OWNERS,...S.drivers.filter(working).map(d=>d.name)];if(!document.activeElement?.closest('#bRows'))renderBulk();
+function renderLog(){renderSched();renderOps();const opts=[OWNERS,...S.drivers.filter(working).map(d=>d.name)];if(!document.activeElement?.closest('#bRows'))renderBulk();
  let cur=$('#fDriver').value;if(!cur||(!opts.includes(cur)&&!editId))cur=opts[1]||OWNERS;
  const all=opts.includes(cur)?opts:[...opts,cur];
  $('#fDriver').innerHTML=all.map(o=>`<option>${esc(o)}</option>`).join('');$('#fDriver').value=cur;
@@ -2063,19 +2064,7 @@ let refBusy=new Set();function syncRefs(){if(!S.loaded||!db||!S.owner||!(S.refBo
  (async()=>{if(await save('extras/'+id,{id,kind:'referral',driver:r.name,date:today(),amount:S.refBonus,note:'Referral bonus: '+d.name})){await saveDrv(d.id,{refBonusAt:Date.now()});toast('Referral bonus '+money(S.refBonus)+' added for '+r.name)}})().finally(()=>refBusy.delete(d.id))})}
 // Driver reports: a driver sends packages, failures and a photo of their scanner from their page. A team member approves it into a delivery.
 const repOpen=()=>S.reports.filter(r=>r.status==='sent').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.at||0)-(b.at||0));
-function repScans(r){const s=new Set(),dt=r.date,id=r.driverId;Object.entries(intakeOf(dt)).forEach(([t,v])=>{if(v.d===id)s.add(t)});S.scans.filter(x=>x.date===dt&&x.driverId===id).forEach(x=>(x.items||[]).forEach(i=>s.add(i.t)));const nd=new Set(S.undeliv.filter(u=>u.date===dt&&u.driverId===id).map(u=>u.tracking));let n=0;s.forEach(t=>{if(!nd.has(t))n++});return{n,tot:s.size}}
-function renderReports(){const el=$('#repCard');if(!el)return;if(document.activeElement&&document.activeElement.matches('[data-reppk]')&&el.contains(document.activeElement))return;const L=repOpen();el.hidden=!L.length;if(!L.length){el.innerHTML='';return}
- el.innerHTML=`<h3>Driver reports <span class="note">${L.length} waiting</span></h3>${L.map(r=>{const d=S.drivers.find(x=>x.id===r.driverId),dup=d&&S.deliveries.some(x=>x.driver===d.name&&x.date===r.date);
-  return`<div class="schrow" style="align-items:flex-start;flex-wrap:wrap;gap:8px"><div style="display:flex;gap:10px;align-items:flex-start;min-width:0;flex:1 1 220px">${String(r.img||'').startsWith('data:image/jpeg;base64,')?`<button type="button" data-repimg="${esc(r.id)}" style="flex:none;padding:0;border:0;background:none;cursor:pointer" aria-label="See scanner photo"><img src="${esc(r.img)}" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"></button>`:''}
-  <div><strong>${esc(d?d.name:'Unknown driver')}</strong><div class="note">${esc(nice(r.date))}${r.account?' · '+esc(r.account):''} · <b>${+r.packages||0} packages</b>${+r.failed?` · <span style="color:var(--bad)">${+r.failed} failed</span>`:''}${r.onTime?' · on time':''}${r.fullRoute?' · full route':''}</div>${r.note?`<div class="note">"${esc(r.note)}"</div>`:''}${(()=>{if(!d)return'';const sc=repScans(r);if(!sc.tot)return'';return`<div class="repsc"><div class="note" style="margin:0">Scans say <b>${sc.n}</b> delivered${sc.n!==(+r.packages||0)?` · report says ${+r.packages||0}`:''}</div><div class="repscr"><label class="note">Log <input type="number" inputmode="numeric" min="0" max="999" data-reppk="${esc(r.id)}" value="${+r.packages||0}" aria-label="Packages to log"> packages</label>${sc.n!==(+r.packages||0)?`<button type="button" class="btn ghost sm" data-repuse="${esc(r.id)}|${sc.n}">Use scans</button>`:''}</div></div>`})()}${dup?`<div class="note" style="color:var(--bad)">There's already a delivery for ${esc(d.name.split(' ')[0])} on ${esc(nice(r.date))}. Approving adds another.</div>`:''}</div></div>
-  <div class="schact">${d?`<label class="note" style="display:flex;gap:6px;align-items:center;margin:0 4px 0 0;cursor:pointer"><input type="checkbox" data-repon="${esc(r.id)}" ${r.onTime?'checked':''} style="width:18px;height:18px;margin:0">On time</label><button type="button" class="btn sm" data-repok="${esc(r.id)}">Approve</button>`:''}<button type="button" class="btn ghost sm" data-repno="${esc(r.id)}">Can't use</button></div></div>`}).join('')}`}
-document.addEventListener('click',e=>{const u=e.target.closest('[data-repuse]');if(!u)return;const[id,n]=u.dataset.repuse.split('|');const i=document.querySelector(`[data-reppk="${CSS.escape(id)}"]`);if(i){i.value=n;i.dataset.fromScans=n}});
-document.addEventListener('click',async e=>{const t=e.target.closest('[data-repimg],[data-repok],[data-repno]');if(!t)return;const r=S.reports.find(x=>x.id===(t.dataset.repimg||t.dataset.repok||t.dataset.repno));if(!r)return;
- if(t.dataset.repimg){$('#imgViewI').src=r.img;$('#imgViewT').textContent='Scanner photo · '+nice(r.date);$('#imgView').showModal();return}
- if(t.dataset.repno){if(t.dataset.sure!=='1'){t.dataset.sure='1';t.textContent='Tap again';return}if(await save('reports/'+r.id,{...r,status:'rejected',decidedAt:Date.now()}))toast('Report not used');return}
- const d=S.drivers.find(x=>x.id===r.driverId);if(!d)return;t.disabled=true;const id=uid(),orig=Math.max(0,Math.round(+r.packages||0)),ov=document.querySelector(`[data-reppk="${CSS.escape(r.id)}"]`),ovn=ov&&ov.value!==''?Math.round(+ov.value):NaN,pk=Number.isFinite(ovn)&&ovn>=0?Math.min(ovn,9999):orig,f=Math.max(0,Math.min(pk,Math.round(+r.failed||0)));
- const adj=pk!==orig?'Adjusted from '+orig+(ov&&ov.dataset.fromScans===String(pk)?' using scans':''):'',note=[r.note?'Driver: '+r.note:'',adj].filter(Boolean).join(' · ');
- if(await save('deliveries/'+id,{id,date:r.date,driver:d.name,packages:pk,failed:f,account:r.account||'',note,onTime:!!(document.querySelector(`[data-repon="${CSS.escape(r.id)}"]`)||{}).checked,fullRoute:!!r.fullRoute,fromReport:r.id})){await save('reports/'+r.id,{...r,status:'approved',deliveryId:id,decidedAt:Date.now()});toast('Logged '+pk+' packages for '+d.name)}else t.disabled=false});
+// The approval card itself is approve.js.
 // Text the crew: one message, sent person by person (each gets their own page link) or as one group text.
 let bc={who:'yes',msg:'',link:true,sent:new Set()};
 function bcList(){const dt=schDate();return S.drivers.filter(working).filter(d=>d.phone&&(bc.who==='all'||schRec(dt,d).reply==='yes')).sort((a,b)=>a.name.localeCompare(b.name))}
@@ -3067,7 +3056,7 @@ function hello(){let h=Q('#hello');if(!h){h=document.createElement('div');h.id='
  {const c=S.owner&&window.DACPAY&&DACPAY.homeSum?DACPAY.homeSum():null;if(c&&c.over>0.004)bits.push(money(c.over)+' overdue from clients')}
  if(odAmt>0)bits.push(money(odAmt)+' to pay by '+parse(nextFri()).toLocaleDateString('en-US',{weekday:'short'}));
  const top=S.drivers.map(d=>({d,b:badgesOf(d.name).find(x=>x.k.startsWith('streak'))})).filter(x=>x.b).sort((a,b)=>parseInt(b.b.l)-parseInt(a.b.l))[0];if(top)bits.push(top.d.name.split(' ')[0]+' is on a '+top.b.l);
- const reps=S.reports.filter(r=>r.status==='sent').length;if(reps)bits.push(reps+' driver report'+(reps>1?'s':'')+' to approve');
+ const reps=S.reports.filter(r=>r.status==='sent').length;if(reps)bits.push(reps+' deliver'+(reps>1?'ies':'y')+' to approve');
  const hh=`<div><b>${part}, ${esc(myName())}</b><span>${esc(bits.slice(0,2).join(' · ')||'All caught up.')}</span></div><button type="button" class="btn sm" data-story>Your week ▶</button>`;if(h.dataset.h!==hh){h.dataset.h=hh;h.innerHTML=hh}}
 // Bars grow up when the dashboard opens
 let grown=false;function growBars(force){if(quiet())return;if(grown&&!force)return;grown=true;const bars=[...document.querySelectorAll('#chart rect.bar')];

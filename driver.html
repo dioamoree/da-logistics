@@ -5,6 +5,10 @@
 <meta name="theme-color" content="#0b0b0b">
 <meta name="color-scheme" content="dark">
 <style>html,body{background:#0b0b0b;color:#f5f1e6}.mpgrab{margin:6px 0 0;font-size:14px;color:#f3d77a}.mprow.mpgrab1{border-color:rgba(212,175,55,.55)!important;background:rgba(212,175,55,.07)}/* QA: bigger tap areas on touch screens (≥36px tall) without moving anything */@media (pointer:coarse){:is([data-s=type1],a[href^="tel:"],summary){position:relative}[data-s=type1]::after,a[href^="tel:"]::after,summary::before{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(100%,36px);transform:translateY(-50%)}}
+.lgh{font-size:18px}.lgc select{width:100%;min-height:46px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px}.lg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.lg2 input{min-height:56px;text-align:center;font:700 26px 'Space Grotesk',sans-serif}
+.lgph{display:flex;align-items:center;gap:12px;min-height:64px;margin:12px 0 0;padding:10px 14px;border:1.5px dashed rgba(212,175,55,.6);border-radius:14px;cursor:pointer;position:relative}.lgph.on{border-style:solid}.lgph span{font-weight:600;color:var(--ink)}.lgph small{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:2px}.lgph img{width:52px;height:52px;object-fit:cover;border-radius:10px}.lgph input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.lgph:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+.lgfull{display:flex;gap:10px;align-items:center;margin:10px 0 0;font-weight:400;min-height:44px}.lgfull input{width:22px;height:22px}.lgsend{width:100%;min-height:54px;font-size:17px;margin-top:12px}
+.lgst{margin:12px 0 0;padding:12px 14px;border-radius:14px;border:1px solid rgba(212,175,55,.5);background:rgba(212,175,55,.08)}.lgst b,.lgst span{display:block}.lgst span{font-size:14px;color:var(--soft);margin-top:3px}.lgst.ok{border-color:rgba(120,200,140,.5);background:rgba(120,200,140,.08)}.lgst.bad{border-color:rgba(240,120,110,.55);background:rgba(240,120,110,.08)}.lgst .btn{margin-top:10px}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -257,7 +261,7 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 </nav>
 </div></main>
 <script src="contract.js?v=20261222a"></script>
-<script src="onboarding.js?v=20261231a"></script>
+<script src="onboarding.js?v=20261231b"></script>
 <script src="idscan.js?v=20261222a"></script>
 <link rel="stylesheet" href="scan.css?v=2" data-dsv>
 <script src="scanengine.js?v=20261230a"></script>
@@ -339,24 +343,27 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-s]
     await saveInfo({contractId:id});CID=id;CST='sent'}
    location.href='sign.html?c='+encodeURIComponent(id)+'#'+new URLSearchParams({n:INFO.legalName,a:INFO.address,k:key}).toString()}
   catch(x){busy='';renderStart();const m=$('sgM');if(m)m.textContent='It didn\'t open. Check your connection and try again.'}return}});
-// Report your day: packages, failures and a photo of the scanner summary. The team approves it.
+// Log your deliveries: packages, failures and a photo of the scanner summary. It counts toward pay only after Konnor approves it (approve.js).
 const repDay=()=>{const h=+new Date().toLocaleString('en-US',{timeZone:'America/Phoenix',hour:'numeric',hour12:false});return h<5?azDay(-1):azDay(0)};
 function logged(dt){for(const w of P.weeks||[])for(const r of w.rows||[])if(r.date===dt)return r;return null}
-function renderReport(){const el=$('report');if(!P.crew){el.innerHTML='';return}const dt=$('rDay')?$('rDay').value:repDay(),r=REP[dt],lg=logged(dt);
- const days=[azDay(0),azDay(-1)],nm=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
- const st=r&&r.status==='sent'&&!repEdit?`<p class="note ok" style="margin:6px 0 0">Sent: ${r.packages} packages${r.failed?', '+r.failed+' failed':''}. Waiting for approval. <a href="#" data-r="edit" style="color:var(--gold)">Change</a></p>`
-  :r&&r.status==='approved'?`<p class="note ok" style="margin:6px 0 0">Approved ✓ ${r.packages} packages</p>`
-  :lg&&!repEdit?`<p class="note ok" style="margin:6px 0 0">Logged ✓ ${lg.pk} packages</p>`:'';
- const aN=dt===azDay(0)?(P.pkgs||[]).length:0,uN=new Set([...UNDsent,...(P.undeliv||[])].filter(x=>x.date===dt).map(x=>x.tracking)).size;
- const form=st&&!repEdit?'':`${r&&r.status==='rejected'?'<p class="note bad" style="margin:6px 0">Your last report for this day couldn\'t be used. Please send it again or text us.</p>':''}
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Packages delivered<input type="number" id="rPk" min="0" max="1500" inputmode="numeric" value="${r?r.packages:aN?Math.max(0,aN-uN):''}"></label><label>Failed / returned<input type="number" id="rF" min="0" max="1500" inputmode="numeric" value="${r?r.failed:aN?uN:'0'}"></label></div>
- <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:400;min-height:36px"><input type="checkbox" id="rFull" ${r&&r.fullRoute?'checked':''} style="width:22px;height:22px"> I finished the whole route</label>
- <label>Note (optional)<input type="text" id="rNote" maxlength="200" value="${r?e(r.note||''):''}"></label>
- <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0" id="rPhL">${REP._img?'Scanner photo ✓ · Retake':'Photo of scanner summary'}<input type="file" accept="image/*" capture="environment" id="rPh" hidden></label><button type="button" class="btn sm" data-r="send">Send</button></div>
- <p class="note" id="rM" style="margin:8px 0 0"></p>`;
- const sn=dt===azDay(0)?(P.pkgs||[]).length:0,un=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===dt).length;
- el.innerHTML=`<div class="card"><b>Report your day</b>${sn&&!st?`<p class="note" style="margin:4px 0 0">You had <b>${sn}</b> packages today${un?` and reported <b>${un}</b> you couldn't deliver`:''}. We filled in the numbers. Change them if they're not right.</p>`:''}<label style="margin-top:6px">Day<select id="rDay" style="width:100%;min-height:46px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px">${days.map(x=>`<option value="${x}" ${x===dt?'selected':''}>${nm(x)}</option>`).join('')}</select></label>${st}${form}</div>`;
- $('rDay').onchange=()=>{repEdit=false;REP._img='';renderReport()};const ph=$('rPh');if(ph)ph.onchange=async()=>{const f=ph.files[0];if(!f)return;$('rPhL').firstChild.textContent='Getting photo ready…';try{REP._img=await shrink(f)}catch(x){REP._img='';$('rM').className='note bad';$('rM').textContent=x.message==='too big'?'That photo is too large. Try a closer photo.':'That photo didn\'t work. Try again.'}keepForm(()=>renderReport())};try{renderToday()}catch(x){}}
+function renderReport(){const el=$('report');if(!P.crew){el.innerHTML='';return}const dt=$('rDay')?$('rDay').value:repDay(),r=REP[dt],lg=logged(dt),open=!!(r&&r.status==='sent'),t0=azDay(0);
+ const days=[t0,azDay(-1),azDay(-2)],nm=x=>(x===t0?'Today, ':x===days[1]?'Yesterday, ':'')+new Date(x+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),pl=n=>n+' package'+(+n===1?'':'s');
+ const st=open&&!repEdit?`<div class="lgst wait"><b>Waiting for Konnor's approval</b><span>You sent ${pl(r.packages)}${r.failed?', '+r.failed+' failed':''}.</span><button type="button" class="btn sm ghost" data-r="edit"${RO?' disabled':''}>Change it</button></div>`
+  :lg&&!repEdit?`<div class="lgst ok"><b>Approved ✓ ${pl(lg.pk)}</b><span>${r&&r.status==='approved'&&+r.packages!==+lg.pk?`You sent ${r.packages}. Konnor changed it to ${lg.pk}. Text him if that's not right.`:'It\'s in your pay for this week.'}</span></div>`
+  :r&&r.status==='approved'?`<div class="lgst ok"><b>Approved ✓</b><span>Your pay updates in a few minutes.</span></div>`:'';
+ const own=dt===t0?(P.pkgs||[]).length:0,uN=new Set([...UNDsent,...(P.undeliv||[])].filter(x=>x.date===dt).map(x=>x.tracking)).size,img=REP._img||(r&&r.status!=='approved'&&r.status!=='rejected'&&r.img)||'';
+ const form=st?'':`${r&&r.status==='rejected'?`<div class="lgst bad"><b>Konnor sent this back${r.why?': '+e(r.why):''}</b><span>Fix it and send it again.</span></div>`:''}
+ ${own&&!open?`<p class="note" style="margin:8px 0 0">You had <b>${own}</b> packages${uN?` and marked <b>${uN}</b> not delivered`:''}, so the numbers are filled in. Change them if they're not right.</p>`:''}
+ <div class="lg2"><label>Delivered<input type="number" id="rPk" min="0" max="1500" inputmode="numeric" placeholder="0" value="${r?r.packages:own?Math.max(0,own-uN):''}"></label><label>Failed / returned<input type="number" id="rF" min="0" max="1500" inputmode="numeric" value="${r?r.failed:own?uN:'0'}"></label></div>
+ <p class="note" id="rEst" aria-live="polite" style="margin:8px 0 0"></p>
+ <label class="lgph${img?' on':''}" id="rPhL">${img?`<img src="${e(img)}" alt=""><span>Photo added ✓<small>Tap to retake</small></span>`:'<span>📷 Add a photo of your scanner summary<small>Konnor checks it before he approves</small></span>'}<input type="file" accept="image/*" capture="environment" id="rPh"></label>
+ <label class="lgfull"><input type="checkbox" id="rFull" ${r&&r.fullRoute?'checked':''}> I finished the whole route</label>
+ <label>Note for Konnor (optional)<input type="text" id="rNote" maxlength="200" value="${r?e(r.note||''):''}"></label>
+ <button type="button" class="btn lgsend" data-r="send"${RO?' disabled':''}>Send for approval</button>
+ <p class="note" id="rM" role="status" style="margin:8px 0 0"></p>`;
+ el.innerHTML=`<div class="card lgc"><b class="lgh">Log your deliveries</b><label style="margin-top:8px">Day<select id="rDay">${days.map(x=>`<option value="${x}" ${x===dt?'selected':''}>${nm(x)}</option>`).join('')}</select></label>${st}${form}</div>`;
+ const est=()=>{const m=$('rEst');if(!m)return;const n=Math.round(+$('rPk').value||0),rt=P.wk&&+P.wk.rate;m.innerHTML=n>0&&n<=1500&&rt?`About <b>${money(n*rt)}</b> before bonuses, fines and same-address packages. Final once approved.`:''};est();if($('rPk'))$('rPk').oninput=est;
+ $('rDay').onchange=()=>{repEdit=false;REP._img='';renderReport()};const ph=$('rPh');if(ph)ph.onchange=async()=>{const f=ph.files[0];if(!f)return;$('rPhL').querySelector('span').textContent='Getting photo ready…';let bad='';try{REP._img=await shrink(f)}catch(x){REP._img='';bad=x.message==='too big'?'That photo is too large. Try a closer photo.':'That photo didn\'t work. Try again.'}keepForm(()=>renderReport());if(bad){$('rM').className='note bad';$('rM').textContent=bad}};try{renderToday()}catch(x){}}
 function keepForm(fn){const v={};['rPk','rF','rAcct','rNote'].forEach(k=>{if($(k))v[k]=$(k).value});const c={};['rOn','rFull'].forEach(k=>{if($(k))c[k]=$(k).checked});fn();Object.entries(v).forEach(([k,x])=>{if($(k))$(k).value=x});Object.entries(c).forEach(([k,x])=>{if($(k))$(k).checked=x})}
 // Refer a driver
 // Copy that also works where the clipboard API is blocked (older phones, in-app browsers)
@@ -381,10 +388,10 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-r]
  if(a==='send'){const dt=$('rDay').value,pk=Math.round(+$('rPk').value),f=Math.round(+$('rF').value||0),m=$('rM');m.className='note bad';
   if(!($('rPk').value!==''&&pk>=0&&pk<=1500)){m.textContent='Enter how many packages you delivered.';return}
   if(!(f>=0&&f<=pk)){m.textContent='Failed can\'t be more than packages.';return}
-  const img=REP._img||(REP[dt]&&REP[dt].img);if(!img){m.textContent='Add a photo of your scanner summary.';return}
-  b.disabled=true;m.className='note';m.textContent='Sending…';
+  const img=REP._img||(REP[dt]&&REP[dt].status==='sent'&&REP[dt].img);if(pk===0&&f===0){m.textContent='Enter how many packages you delivered.';return}if(!img){m.textContent='Add a photo of your scanner summary.';return}
+  if(navigator.onLine===false){m.textContent='You\'re offline. Send it when you have signal.';return}b.disabled=true;m.className='note';m.textContent='Sending…';
   const v={driverId:P.driverId,portal:key,date:dt,account:(P.plan||[]).find(x=>x.date===dt)?.account||'',packages:pk,failed:f,onTime:false,fullRoute:$('rFull').checked,img,note:$('rNote').value.trim().slice(0,200),at:serverTimestamp(),status:'sent'};
-  try{await setDoc(doc(fs,'reports/'+key+'_'+dt),v);REP[dt]={...v,at:Date.now()};REP._img='';repEdit=false;renderReport();const n=$('report').querySelector('.ok');if(n)n.textContent='Sent ✓ '+pk+' packages. We\'ll approve it soon.'}
+  try{await setDoc(doc(fs,'reports/'+key+'_'+dt),v);REP[dt]={...v,at:Date.now()};REP._img='';repEdit=false;renderReport();try{window.DX&&DX.toast&&DX.toast('Sent ✓ Konnor will check it')}catch(x){}}
   catch(x){b.disabled=false;m.className='note bad';m.textContent='It didn\'t send. Check your connection and try again.'}}});
 function renderBadges(){const b=P.badges||[],n=P.next,el=$('badges');if(!b.length&&!n){el.innerHTML='';return}
  el.innerHTML=`<div class="card" style="padding:14px 16px"><b>Your badges</b>${b.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${b.map(x=>`<span class="bdg" title="${e(x.d)}">★ ${e(x.l)}</span>`).join('')}</div>`:'<p class="note" style="margin:4px 0 0">Earn your first one below.</p>'}
@@ -450,7 +457,7 @@ function renderToday(){const el=$('today');if(!el||!P)return;const home=el.paren
    d:a?'They\'re listed under Packages.':gotPk()?'':'Show this code at pickup. Konnor scans it and hands you your packages.',b:a?'':'I have my packages'},
   {id:'start',ok:started,t:started?'Route started':'Start your route',d:started?(st==='done'?'':'The office can see you\'re on route.'):'One tap tells the office you\'re on the road.',b:'Start route'},
   {id:'done',ok:fin,t:fin?'Route finished':'Finish your route',d:fin?'Nice work.':st==='issue'?'You asked for help. The office will reach out.':'Tap when your last package is delivered.',b:'I\'m done'},
-  {id:'rep',ok:repOk,t:repOk?'Report sent':'Send today\'s report',d:repOk?(D.rep&&D.rep.status==='approved'?'Approved ✓':D.lg&&!D.rep?'Logged ✓':'Waiting for approval.'):'Packages delivered, failed, and a photo of your scanner summary.',b:'Send report'}];
+  {id:'rep',ok:repOk,t:repOk?'Deliveries logged':'Log your deliveries',d:repOk?(D.lg||D.rep&&D.rep.status==='approved'?'Approved ✓':'Waiting for Konnor\'s approval.'):D.rep&&D.rep.status==='rejected'?'Konnor sent it back. Fix it and send it again.':'How many you delivered, plus a photo of your scanner summary.',b:'Log deliveries'}];
  let last=-1;S.forEach((x,i)=>{if(x.ok)last=i});let nx=S.findIndex((x,i)=>!x.ok&&i>last);const n=S.filter(x=>x.ok).length,all=n===S.length;
  const col=tdCollapsed(),nxt=nx>=0?S[nx]:null;
  const row=(x,i)=>{const now=i===nx,skip=!x.ok&&i<last;
@@ -735,7 +742,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  if(CID){try{const c=await getDoc(doc(fs,'contracts/'+CID));if(c.exists())CST=c.data().status;else{CST='';CID=''}}catch(x){}}
  if(!CID&&P.contract&&P.contract.status==='signed')CST='signed';
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
- for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
+ for(const dt of [azDay(0),azDay(-1),azDay(-2)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  await scanLoad();
  $('app').hidden=false;tabsOn();render();pkWatch();if(!P.gone&&!P.applicant)GFXP=import('./gradfx.js?v=2').then(m=>{const o={P,key,home:document.querySelector('.pane[data-pane="home"]'),readOnly:RO||document.body.classList.contains('viewas'),today:()=>azDay(0)},g=m.mountGrad(o);m.mountRecap({...o,skip:!!(g&&g.played),fetchP:async()=>{const s=await getDoc(doc(fs,'portal/'+key));return s.exists()?JSON.parse(s.data().json):null}})}).catch(x=>console.error('grad',x));if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb();mountStrk();mountChal();mountWif();mountHO();mountSlot();mountHF();mountBaton();mountGas();mountDq();[1500,4000].forEach(t=>setTimeout(()=>{try{renderToday()}catch(x){}},t))}})();
 let DO=null;
