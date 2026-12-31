@@ -128,6 +128,9 @@ body.all .dtab{display:none}
 .pback{display:inline-flex;align-items:center;gap:4px;margin:0 0 12px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.35);color:var(--gold);text-decoration:none;font-weight:600;font-size:14px;background:rgba(212,175,55,.06)}body.all .pback{display:none}
 .lsback{position:static;display:inline-flex;align-items:center;gap:4px;margin:4px 0 10px;padding:8px 12px 8px 8px;border-radius:99px;border:1px solid rgba(212,175,55,.45);background:rgba(17,15,12,.92);color:var(--gold);font:600 14px/1 inherit;cursor:pointer;backdrop-filter:blur(8px)}
 
+/* Pickup code */
+#tabScan span{font-size:11.5px;letter-spacing:-.02em}.mycd2 summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center;justify-content:space-between}.mycd2 summary:after{content:"Show";color:var(--gold);font-weight:600}.mycd2[open] summary:after{content:"Hide"}
+.mycd{text-align:center}.mycd .q{width:min(100%,250px);aspect-ratio:1;margin:12px auto 8px;border-radius:18px;background:#fff;padding:6px;box-sizing:border-box;display:grid;place-items:center;color:#111;font-size:14px}.mycd .q svg{width:100%;height:100%;display:block}.mycd b.nm{display:block;font-size:18px}
 /* Scan tab */
 .schow ol{margin:8px 0 0;padding-left:20px}.schow li{margin:4px 0;line-height:1.45;font-size:14px}
 .stepk{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;color:#e3c25a;margin-bottom:2px}
@@ -216,9 +219,9 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
  </div>
  <div class="pane" data-pane="scan">
  <a href="#" class="pback" data-go="home" aria-label="Back to Home"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Home</a>
- <div class="card schow" id="scHow"><b>How package scanning works</b><ol><li><b>Load up:</b> scan every package as you put it in your car.</li><li><b>On your route:</b> if you can't deliver one, tap <b>Not delivered</b> on it below, or scan it.</li><li><b>Bring back</b> anything not delivered to the warehouse.</li></ol></div>
- <section id="scan"></section>
+ 
  <section id="mypk"></section>
+ <section id="mycode"></section>
  <section id="und"></section>
  </div>
  <div class="pane" data-pane="pay">
@@ -243,7 +246,7 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 </div>
 <nav class="dtab" id="dtab" hidden aria-label="Sections">
  <button type="button" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
- <button type="button" data-tab="scan" id="tabScan"><svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg><span>Scan</span></button>
+ <button type="button" data-tab="scan" id="tabScan"><svg viewBox="0 0 24 24"><path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16zM3.5 8L12 12.5 20.5 8M12 12.5v8"/></svg><span>Packages</span></button>
  <button type="button" data-tab="pay"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Pay</span></button>
  <button type="button" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5h11a4 4 0 0 1 4 4v11H8a4 4 0 0 1-4-4z"/><path d="M8 10h7"/></svg><span>Training</span><i class="dot" id="dotLearn" hidden></i></button>
  <button type="button" data-tab="refer"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M18 8v6M15 11h6"/></svg><span>Refer</span></button>
@@ -255,6 +258,7 @@ body.scanning{overflow:hidden}body.scanning .dtab{display:none}
 <script src="idscan.js?v=20261222a"></script>
 <link rel="stylesheet" href="scan.css?v=2" data-dsv>
 <script src="scanengine.js?v=20261230a"></script>
+<script src="drvcode.js?v=1"></script>
 <script src="offlineq.js?v=1"></script>
 <script src="paystmt.js?v=20261228b" defer></script>
 <script type="module">
@@ -340,14 +344,15 @@ function renderReport(){const el=$('report');if(!P.crew){el.innerHTML='';return}
  const st=r&&r.status==='sent'&&!repEdit?`<p class="note ok" style="margin:6px 0 0">Sent: ${r.packages} packages${r.failed?', '+r.failed+' failed':''}. Waiting for approval. <a href="#" data-r="edit" style="color:var(--gold)">Change</a></p>`
   :r&&r.status==='approved'?`<p class="note ok" style="margin:6px 0 0">Approved ✓ ${r.packages} packages</p>`
   :lg&&!repEdit?`<p class="note ok" style="margin:6px 0 0">Logged ✓ ${lg.pk} packages</p>`:'';
+ const aN=dt===azDay(0)?(P.pkgs||[]).length:0,uN=new Set([...UNDsent,...(P.undeliv||[])].filter(x=>x.date===dt).map(x=>x.tracking)).size;
  const form=st&&!repEdit?'':`${r&&r.status==='rejected'?'<p class="note bad" style="margin:6px 0">Your last report for this day couldn\'t be used. Please send it again or text us.</p>':''}
- <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Packages delivered<input type="number" id="rPk" min="0" max="1500" inputmode="numeric" value="${r?r.packages:''}"></label><label>Failed / returned<input type="number" id="rF" min="0" max="1500" inputmode="numeric" value="${r?r.failed:'0'}"></label></div>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Packages delivered<input type="number" id="rPk" min="0" max="1500" inputmode="numeric" value="${r?r.packages:aN?Math.max(0,aN-uN):''}"></label><label>Failed / returned<input type="number" id="rF" min="0" max="1500" inputmode="numeric" value="${r?r.failed:aN?uN:'0'}"></label></div>
  <label style="display:flex;gap:8px;align-items:center;margin:8px 0 0;font-weight:400;min-height:36px"><input type="checkbox" id="rFull" ${r&&r.fullRoute?'checked':''} style="width:22px;height:22px"> I finished the whole route</label>
  <label>Note (optional)<input type="text" id="rNote" maxlength="200" value="${r?e(r.note||''):''}"></label>
  <div class="btnrow"><label class="btn sm ghost" style="display:inline-flex;cursor:pointer;margin:0" id="rPhL">${REP._img?'Scanner photo ✓ · Retake':'Photo of scanner summary'}<input type="file" accept="image/*" capture="environment" id="rPh" hidden></label><button type="button" class="btn sm" data-r="send">Send</button></div>
  <p class="note" id="rM" style="margin:8px 0 0"></p>`;
- const sn=dt===azDay(0)?scanned().length:0,un=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===dt).length;
- el.innerHTML=`<div class="card"><b>Report your day</b>${sn&&!st?`<p class="note" style="margin:4px 0 0">You scanned <b>${sn}</b> packages today${un?` and reported <b>${un}</b> you couldn't deliver`:''}.</p>`:''}<label style="margin-top:6px">Day<select id="rDay" style="width:100%;min-height:46px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px">${days.map(x=>`<option value="${x}" ${x===dt?'selected':''}>${nm(x)}</option>`).join('')}</select></label>${st}${form}</div>`;
+ const sn=dt===azDay(0)?(P.pkgs||[]).length:0,un=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===dt).length;
+ el.innerHTML=`<div class="card"><b>Report your day</b>${sn&&!st?`<p class="note" style="margin:4px 0 0">You had <b>${sn}</b> packages today${un?` and reported <b>${un}</b> you couldn't deliver`:''}. We filled in the numbers. Change them if they're not right.</p>`:''}<label style="margin-top:6px">Day<select id="rDay" style="width:100%;min-height:46px;border-radius:12px;background:#111;color:var(--ink);border:1px solid #3a3a3a;padding:0 12px;font-size:16px">${days.map(x=>`<option value="${x}" ${x===dt?'selected':''}>${nm(x)}</option>`).join('')}</select></label>${st}${form}</div>`;
  $('rDay').onchange=()=>{repEdit=false;REP._img='';renderReport()};const ph=$('rPh');if(ph)ph.onchange=async()=>{const f=ph.files[0];if(!f)return;$('rPhL').firstChild.textContent='Getting photo ready…';try{REP._img=await shrink(f)}catch(x){REP._img='';$('rM').className='note bad';$('rM').textContent=x.message==='too big'?'That photo is too large. Try a closer photo.':'That photo didn\'t work. Try again.'}keepForm(()=>renderReport())};try{renderToday()}catch(x){}}
 function keepForm(fn){const v={};['rPk','rF','rAcct','rNote'].forEach(k=>{if($(k))v[k]=$(k).value});const c={};['rOn','rFull'].forEach(k=>{if($(k))c[k]=$(k).checked});fn();Object.entries(v).forEach(([k,x])=>{if($(k))$(k).value=x});Object.entries(c).forEach(([k,x])=>{if($(k))$(k).checked=x})}
 // Refer a driver
@@ -403,6 +408,19 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-wo
  document.querySelectorAll('[data-work],[data-pickup]').forEach(x=>x.disabled=true);$('wmsg').textContent='Sending…';
  try{await sendReply(dt,v,pk);ans[dt]=v;pku[dt]=v==='yes'?pk:'';renderWork()}
  catch(x){renderWork();$('wmsg').className='note bad';$('wmsg').textContent='It didn\'t send. Check your connection and try again, or text us.'}});
+// ---------- Pickup code: the driver shows it, Konnor scans it and assigns their packages. Drivers never scan packages. ----------
+const gotPk=()=>{try{return localStorage.getItem('gotpk:'+key)===azDay(0)}catch(x){return false}};
+let cdFail=false;
+function codeHtml(){const C=window.DA_DRVCODE;if(!C)return'';if(!window.qrcode&&!cdFail)C.load().then(()=>{renderToday();renderCode()},()=>{cdFail=true;renderToday();renderCode()});
+ return`<div class="mycd"><div class="q">${window.qrcode?C.svg(C.of(P.driverId)):cdFail?'Your code didn\'t load. Tell Konnor your name instead.':'Loading your code…'}</div><b class="nm">${e(P.name||P.first)}</b></div>`}
+function renderCode(){const el=$('mycode');if(!el)return;if(!P.crew){el.innerHTML='';return}const a=(P.pkgs||[]).length;
+ const op=el.querySelector('details');
+ el.innerHTML=a?`<details class="card mycd2"${op&&op.open?' open':''}><summary>Your pickup code</summary><p class="note" style="margin:4px 0 0">Getting more packages? Show this again.</p>${codeHtml()}</details>`:`<div class="card"><b>Your pickup code</b><p class="note" style="margin:4px 0 0">${'Show this to Konnor at pickup. He scans it, then your packages show up here. You don\'t need to scan anything.'}</p>${codeHtml()}</div>`}
+// While waiting at pickup, look for newly assigned packages (page open, no packages yet, up to 45 minutes)
+let pkPoll=0;const pkT0=Date.now();
+function pkWatch(){if(pkPoll||RO)return;pkPoll=setInterval(async()=>{if(document.hidden||!P||!P.crew||(P.pkgs||[]).length||Date.now()-pkT0>27e5)return;let w=false;try{w=tdData().working}catch(x){}if(!w)return;
+ try{const s=await getDoc(doc(fs,'portal/'+key));if(!s.exists())return;const r=s.data(),N=JSON.parse(r.json);if(!(N.pkgs||[]).length)return;P={...N,driverId:r.driverId,updatedAt:r.updatedAt&&r.updatedAt.toMillis?r.updatedAt.toMillis():r.updatedAt};
+  const f=document.activeElement;if(!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)))renderReport();renderToday();renderPkSum();renderCode();renderMyPk();renderUnd();try{window.DX&&DX.toast&&DX.toast(P.pkgs.length+' packages are yours ✓')}catch(x){}}catch(x){}},8000)}
 // ---------- Today checklist: one card that walks the driver through today, each step checks itself from real data ----------
 let tdPick=false;
 const tdKey=()=>'tdc:'+key,tdCollapsed=()=>{try{return localStorage.getItem(tdKey())===azDay(0)}catch(x){return false}};
@@ -413,14 +431,14 @@ function tdData(){const td=azDay(0),sc=(P.sched||[]).find(x=>x.date===td)||{},r=
  return{td,r,pk,A,n,I,plan,L,rep,lg,working}}
 function renderToday(){const el=$('today');if(!el||!P)return;const home=el.parentElement;if(home&&home.firstElementChild!==el)home.prepend(el);
  if(!P.crew){el.innerHTML='';return}const D=tdData();
- if(!D.working){el.innerHTML=`<p class="tdoff">Not on today's crew.${D.r==='no'?' You said you\'re off today.':''} <a href="#work" data-tdgo="work">Working tomorrow? ›</a></p>`;return}
+ if(!D.working){el.innerHTML=`<p class="tdoff">Not on today's crew.${D.r==='no'?' You said you\'re off today.':''} <a href="#work" data-tdgo="work">Working tomorrow? ›</a></p>`;const w=$('work');if(w&&el.nextElementSibling!==w)el.after(w);return}
  const st=D.L&&D.L.status||'',started=['out','half','last','done'].includes(st),fin=st==='done',repOk=!!(D.rep&&(D.rep.status==='sent'||D.rep.status==='approved'))||!!D.lg;
- const a=D.A.length,ld=D.I.loaded;
+ const a=D.A.length;
  const S=[
   {id:'pick',ok:D.r==='yes'&&!!D.pk,t:D.r==='yes'&&D.pk?`Working today · pickup ${pkNice(D.pk)}`:D.r==='yes'?'Pick your pickup time':'Confirm you\'re working today',
    d:D.r==='yes'&&D.pk?'You\'re on today\'s crew.':'So the team has your packages ready when you arrive.',b:tdPick?'':'Pick pickup time'},
-  {id:'load',ok:a?ld>=a:D.n>0,t:a?`Loaded ${ld} of ${a}`:D.n?`${D.n} packages scanned`:'Load and scan your packages',
-   d:a?(ld>=a?'Every package is in your car.':D.I.next?`Next to load: <b>#${D.I.next}</b>`:`${a-ld} still to scan.`):'Scan each package as it goes in your car.',b:D.n?'Keep scanning':'Start scanning'},
+  {id:'load',ok:a>0||gotPk(),t:a?`${a} package${a===1?' is':'s are'} yours`:gotPk()?'Packages picked up':'Get your packages',
+   d:a?'They\'re listed under Packages.':gotPk()?'':'Show this code at pickup. Konnor scans it and hands you your packages.',b:a?'':'I have my packages'},
   {id:'start',ok:started,t:started?'Route started':'Start your route',d:started?(st==='done'?'':'The office can see you\'re on route.'):'One tap tells the office you\'re on the road.',b:'Start route'},
   {id:'done',ok:fin,t:fin?'Route finished':'Finish your route',d:fin?'Nice work.':st==='issue'?'You asked for help. The office will reach out.':'Tap when your last package is delivered.',b:'I\'m done'},
   {id:'rep',ok:repOk,t:repOk?'Report sent':'Send today\'s report',d:repOk?(D.rep&&D.rep.status==='approved'?'Approved ✓':D.lg&&!D.rep?'Logged ✓':'Waiting for approval.'):'Packages delivered, failed, and a photo of your scanner summary.',b:'Send report'}];
@@ -428,8 +446,9 @@ function renderToday(){const el=$('today');if(!el||!P)return;const home=el.paren
  const col=tdCollapsed(),nxt=nx>=0?S[nx]:null;
  const row=(x,i)=>{const now=i===nx,skip=!x.ok&&i<last;
   const extra=now&&x.id==='pick'&&tdPick?`<div class="tdpk"><div class="pkchips" role="group" aria-label="Pickup time today">${PK_TIMES.map(t=>`<button type="button" class="pkc${t===D.pk?' on':''}" data-tdpk="${t}" aria-pressed="${t===D.pk}"${RO?' disabled':''}>${pkNice(t)}</button>`).join('')}</div><p class="note" id="tdpM" style="margin:4px 0 0"></p></div>`:'';
+  const cd=now&&x.id==='load'?codeHtml():'';
   const lk=(x.id==='start'||x.id==='done')&&document.getElementById('dxLive')?`<button type="button" class="tdlk" data-tdgo="live">Route status card ›</button>`:'';
-  return`<li class="tds${x.ok?' ok':''}${now?' now':''}${skip?' skip':''}" data-tds="${x.id}"${now?' aria-current="step"':''}><span class="n" aria-hidden="true">${x.ok?'✓':i+1}</span><div class="tt"><b>${e(x.t)}</b>${x.d?`<small>${x.d}</small>`:''}${skip?'<small>Skipped</small>':''}${now&&x.b?`<button type="button" class="btn tdgo" data-tdo="${x.id}"${RO?' disabled':''}>${e(x.b)}</button>`:''}${extra}${now||x.ok?lk:''}</div><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${x.ok?'done':now?'next step':'not done'}</span></li>`};
+  return`<li class="tds${x.ok?' ok':''}${now?' now':''}${skip?' skip':''}" data-tds="${x.id}"${now?' aria-current="step"':''}><span class="n" aria-hidden="true">${x.ok?'✓':i+1}</span><div class="tt"><b>${e(x.t)}</b>${x.d?`<small>${x.d}</small>`:''}${cd}${skip?'<small>Skipped</small>':''}${now&&x.b?`<button type="button" class="btn tdgo" data-tdo="${x.id}"${RO?' disabled':''}>${e(x.b)}</button>`:''}${extra}${now||x.ok?lk:''}</div><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${x.ok?'done':now?'next step':'not done'}</span></li>`};
  el.innerHTML=`<div class="tdc" id="tdCard"><button type="button" class="tdh" data-tdtog aria-expanded="${!col}" aria-controls="tdBody"><span><span class="k">TODAY · ${e(new Date(D.td+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}).toUpperCase())}</span><b>${all?'All done for today ✓':nxt?'Next: '+e(nxt.t):n+' of 5 done'}</b><small>${n} of 5 done${D.plan?' · '+e(D.plan.account):''}</small></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button>
  <div class="tdbar" aria-hidden="true"><i style="width:${n*20}%"></i></div>
  <div id="tdBody"${col?' hidden':''}><ol class="tdl">${S.map(row).join('')}</ol>${RO?'<p class="tdro">View only. Buttons are off so nothing is saved as the driver.</p>':''}</div></div>`}
@@ -445,7 +464,7 @@ document.addEventListener('click',async ev=>{if(ev.target.closest('[data-dx="liv
   try{await sendReply(td,'yes',t);ans[td]='yes';pku[td]=t;tdPick=false;renderToday()}catch(x){renderToday();const m2=$('tdpM');if(m2){m2.className='note bad';m2.textContent='It didn\'t send. Check your connection and try again.'}}return}
  const a=b.dataset.tdo;
  if(a==='pick'){tdPick=true;renderToday();const c=$('today').querySelector('.tdpk .pkc');c&&c.focus();return}
- if(a==='load'){showTab('scan',true);return}
+ if(a==='load'){try{localStorage.setItem('gotpk:'+key,azDay(0))}catch(x){}renderToday();return}
  if(a==='start'||a==='done'){const c=document.querySelector(`#dxLive [data-dx="live"][data-v="${a==='start'?'out':'done'}"]`);if(c&&!c.disabled){c.click();tdLater()}else tdFlash($('dxLive'));return}
  if(a==='rep'){const s=$('rDay');if(s&&s.value!==azDay(0)){s.value=azDay(0);s.dispatchEvent(new Event('change'))}const r=$('report');tdFlash(r);const i=$('rPk');if(i)setTimeout(()=>i.focus({preventScroll:true}),350)}});
 function render(){window.DAPAYSTMT&&DAPAYSTMT.mountDriver(document.querySelector('.pane[data-pane="pay"]'),P);const t=P.totals;
@@ -563,13 +582,10 @@ function scanFlash(kind,t){const f=$('scFlash');if(!f)return;f.className='scflas
 function onCode(txt){if(PICK){const t=trk(txt);if(t.length<6)return;const f=PICK;PICK=null;beep(true);scanCloseUI().then(()=>f(t));return}if(/^DAHO-[A-Z]{20}$/.test(trk(txt))&&window.DRVHO){beep(true);const h=trk(txt);scanCloseUI().then(()=>window.DRVHO.code(h));return}const t=trk(txt),now=Date.now();if(t===lastHit.t&&now-lastHit.at<2500)return;lastHit={t,at:now};const r=scanAdd(txt,'cam');beep(r==='ok');scanFlash(r==='ok'&&(P.pkgs||[]).length&&!(P.pkgs||[]).includes(t)?'warn':r,t);scanList()}
 function scanList(){const n=scanned().length,c=$('scN');if(c)c.textContent=n;const l=$('scL');if(l){const N=P.pkn||{},nb=t=>N[t]?+N[t]:null,hasN=Object.keys(N).length>0;l.innerHTML=scanned().slice(0,60).sort((a,b)=>{const x=nb(a.t),y=nb(b.t);return x!=null&&y!=null?x-y:x!=null?-1:y!=null?1:0}).map(x=>`<div class="scrow"><span>${hasN?`<b class="mpn sc${N[x.t]?'':' none'}">${N[x.t]?'#'+e(N[x.t]):'—'}</b> `:''}${e(x.t)}${x.m?' <small>typed</small>':''}</span><button type="button" data-scrm="${e(x.t)}" aria-label="Remove ${e(x.t)}">×</button></div>`).join('')||'<p class="note" style="text-align:center;margin:14px 0">Point the camera at a package barcode.</p>'}renderScanCard()}
 function renderPkSum(){const el=$('pkSum'),t=$('tabScan');if(t)t.hidden=!P.crew;try{renderToday()}catch(x){}if(!el)return;if(!P.crew){el.innerHTML='';return}
- const n=scanned().length,a=(P.pkgs||[]).length,nd=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===azDay(0)).length;
- el.innerHTML=`<div class="card pksum"><a href="#" class="pkl" data-go="scan"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 8v8M11 8v8M14 8v8M17 8v8"/></svg></span><span class="pkt"><b>Packages today</b><small>${n} scanned${a?' of '+a+' assigned':''}${nd?` · <span style="color:#ff8a80">${nd} not delivered</span>`:''}</small></span></a><button type="button" class="btn sm" data-scopen>Scan</button></div>`}
-function renderScanCard(){renderPkSum();const el=$('scan');if(!el)return;if(!P.crew){el.innerHTML='';return}const L=scanned(),n=L.length,plan=(P.plan||[]).find(x=>x.date===azDay(0));
- el.innerHTML=`<div class="card scard"><div class="row2"><div><span class="stepk">STEP 1 · LOAD UP</span><b>Scan your packages</b><p class="note" style="margin:2px 0 0">Scan every package as it goes in your car, so we know which packages are with you.</p></div><div class="scbig"><b>${n}</b><span>${(P.pkgs||[]).length?'of '+(P.pkgs||[]).length+' assigned':'today'+(plan?' / '+plan.pk:'')}</span></div></div>
- ${(()=>{const I=loadInfo();return I.has?`<p class="mpnext" data-scnext>${I.next?`Next to load: <b>#${I.next}</b>`:'✓ All numbered packages loaded'} · ${I.loaded} of ${I.total} loaded</p>`:''})()}
- <button type="button" class="btn" data-scopen style="width:100%;margin-top:12px;display:flex;justify-content:center;align-items:center;gap:8px"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M7 9v6M10 9v6M13 9v6M16 9v6"/></svg>${n?'Keep scanning':'Start scanning'}</button>
- ${n?`<p class="note" style="margin:8px 0 0">Last: ${e(L[0].t)} · <a href="#" data-scopen style="color:var(--gold)">See all ${n}</a></p>`:''}</div>`}
+ const a=(P.pkgs||[]).length,nd=[...UNDsent,...(P.undeliv||[])].filter(x=>x.date===azDay(0)).length;
+ if(!a&&!nd){el.innerHTML='';return}
+ el.innerHTML=`<div class="card pksum"><a href="#" class="pkl" data-go="scan"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8L12 3.5 20.5 8v8L12 20.5 3.5 16zM3.5 8L12 12.5 20.5 8M12 12.5v8"/></svg></span><span class="pkt"><b>My packages today</b><small>${a} on your list${nd?` · <span style="color:#ff8a80">${nd} not delivered</span>`:''}</small></span></a></div>`}
+function renderScanCard(){renderPkSum();renderCode()}
 // Camera scanning goes through scanengine.js (fast built-in reader when the phone has one; barcodes + QR codes).
 async function scanStart(){const box=$('scCam');if(!box)return;const msg=$('scCamMsg');
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='This phone can\'t open the camera here. Type the numbers below.';return}
@@ -605,10 +621,9 @@ function loadInfo(){const N=P.pkn||{},Sx=new Set(scanned().map(x=>x.t)),A=(P.pkg
  return{has:nums.length>0,loaded:A.filter(t=>Sx.has(t)).length,total:A.length,next:left[0]||null}}
 function renderMyPk(){const el=$('mypk');if(!el)return;if(!P.crew){el.innerHTML='';return}const L=myPkgs();if(!L.length){el.innerHTML='';return}
  const qn=String(MP.q||'').replace(/[\s#]/g,''),q=trk(MP.q),F=/^[0-9]{1,6}$/.test(qn)?L.filter(x=>x.n===qn||(qn.length>=4&&x.t.endsWith(qn))):q?L.filter(x=>x.t.includes(q)):L,show=MP.all||q?F:F.slice(0,15),bad=L.filter(x=>x.u).length,notMine=(P.pkgs||[]).length?L.filter(x=>x.s&&!x.a).length:0,missing=L.filter(x=>x.a&&!x.s).length;
- el.innerHTML=`<div class="card"><div class="row2" style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><span class="stepk">STEP 2 · ON YOUR ROUTE</span><b>My packages today</b><p class="note" style="margin:2px 0 0">Tap <b>Not delivered</b> on any package you couldn't drop off, or scan it.</p><button type="button" class="btn sm" data-mpscan style="margin-top:8px">Scan a package I couldn't deliver</button></div><div class="scbig"><b>${L.length}</b><span>${bad?bad+' not delivered':'packages'}</span></div></div>
- ${(P.pkgs||[]).length?`<p class="note" style="margin:8px 0 0">${(P.pkgs||[]).length} assigned to you${missing?` · <span style="color:#f3d77a">${missing} not scanned yet</span>`:' · all scanned ✓'}${notMine?` · <span style="color:var(--bad)">${notMine} scanned that aren't assigned to you. Check with Konnor.</span>`:''}</p>`:''}
+ el.innerHTML=`<div class="card"><div class="row2" style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><span class="stepk">ON YOUR ROUTE</span><b>My packages today</b><p class="note" style="margin:2px 0 0">Tap <b>Not delivered</b> on any package you couldn't drop off. Bring it back to the warehouse.</p></div><div class="scbig"><b>${L.length}</b><span>${bad?bad+' not delivered':'packages'}</span></div></div>
  ${L.length>15?`<input type="search" id="mpQ" placeholder="Search your packages" value="${e(MP.q)}" style="margin:10px 0 0">`:''}
- ${(()=>{const I=loadInfo();return I.has?`<p class="mpnext" data-mpnext>${I.next?`Next to load: <b>#${I.next}</b>`:'✓ All numbered packages loaded'} · ${I.loaded} of ${I.total} loaded</p>`:''})()}${(()=>{const g=L.filter(x=>x.g&&x.a).length,a=(P.pkgs||[]).length;return g?`<p class="mpgrab">✓ <b>${g} of ${a}</b> pulled and ready for you at the warehouse</p>`:''})()}<div class="mplist${L.some(x=>x.n)?' mpnums':''}">${show.map(x=>{const st=x.u?(UST[x.u.status]||UST.open):null;return`<div class="mprow${x.s&&!x.u?' mpdone':''}${x.g&&!x.s?' mpgrab1':''}">${L.some(y=>y.n)?`<b class="mpn${x.n?'':' none'}">${x.n?'#'+e(x.n):'—'}</b>`:''}<div class="mpt"><span>${e(x.t)}</span><small>${x.u?`<span style="color:var(--bad)">Not delivered · ${e(URN[x.u.reason]||'Other')}</span>`:[x.g&&!x.s?'<span style="color:#f3d77a">✓ pulled for you</span>':'',x.a?'assigned':'',x.s?'scanned ✓':'not scanned'].filter(Boolean).join(' · ')}</small></div>
+ ${(()=>{const g=L.filter(x=>x.g&&x.a).length,a=(P.pkgs||[]).length;return g?`<p class="mpgrab">✓ <b>${g} of ${a}</b> pulled and ready for you at the warehouse</p>`:''})()}<div class="mplist${L.some(x=>x.n)?' mpnums':''}">${show.map(x=>{const st=x.u?(UST[x.u.status]||UST.open):null;return`<div class="mprow${x.s&&!x.u?' mpdone':''}${x.g&&!x.s?' mpgrab1':''}">${L.some(y=>y.n)?`<b class="mpn${x.n?'':' none'}">${x.n?'#'+e(x.n):'—'}</b>`:''}<div class="mpt"><span>${e(x.t)}</span><small>${x.u?`<span style="color:var(--bad)">Not delivered · ${e(URN[x.u.reason]||'Other')}</span>`:[x.g&&!x.s?'<span style="color:#f3d77a">✓ pulled for you</span>':'',x.a?'assigned':'',x.s?'scanned ✓':''].filter(Boolean).join(' · ')}</small></div>
   ${x.u?`<span class="pill ${st[1]}" style="white-space:nowrap;flex:none">${st[0]}</span>`:MP.open===x.t?`<button type="button" class="btn sm ghost" data-mpx>Cancel</button>`:`<button type="button" class="btn sm ghost mpnd" data-mpnd="${e(x.t)}">Not delivered</button>`}
   ${MP.open===x.t&&!x.u?`<div class="mpwhy"><span class="note">Why? Tap one:</span><div>${QR.map(([k,l])=>`<button type="button" class="chipq" data-mpr="${k}" data-mpt="${e(x.t)}">${l}</button>`).join('')}</div></div>`:''}</div>`}).join('')}</div>
  ${!q&&F.length>15?`<button type="button" class="btn ghost sm" data-mpall style="margin-top:8px">${MP.all?'Show less':'Show all '+F.length}</button>`:''}</div>`;
@@ -700,8 +715,10 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  if(!s.exists())return fail('This link is no longer active. Ask D.A. Logistics to text you a new one.');
  try{const r=s.data();P={...JSON.parse(r.json),driverId:r.driverId,updatedAt:r.updatedAt&&r.updatedAt.toMillis?r.updatedAt.toMillis():r.updatedAt}}catch(x){return fail('Your page couldn\'t be read. Ask D.A. Logistics to send a new link.')}
  try{const i=await getDoc(doc(fs,'drvinfo/'+key));if(i.exists())INFO=i.data()}catch(x){}
- if(P.applicant||(P.hired&&!new URLSearchParams(location.search).has('full'))){
-  try{const A=await import('./applicant.js?v=20261231a');$('app').hidden=false;
+ // Hired: from their first day on (or once packages are theirs) the page opens on Today with the pickup code
+ const dayOne=P.hired&&((P.pkgs||[]).length>0||(P.sched||[]).some(x=>x.reply==='yes'&&x.date<=azDay(0)));
+ if(P.applicant||(P.hired&&!dayOne&&!new URLSearchParams(location.search).has('full'))){
+  try{const A=await import('./applicant.js?v=20261231b');$('app').hidden=false;
    A.mountApplicant($('app'),{fs,key,P,INFO,doc,getDoc,setDoc,addDoc,collection,serverTimestamp})}
   catch(x){fail('Your page couldn\'t load. Check your connection and open the link again.')}
   return}
@@ -711,7 +728,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-un
  try{const t=await getDoc(doc(fs,'training/'+key));if(t.exists())TR=trRead(t.data())}catch(x){}
  for(const dt of [azDay(0),azDay(-1)]){try{const r=await getDoc(doc(fs,'reports/'+key+'_'+dt));if(r.exists())REP[dt]=r.data()}catch(x){}}
  await scanLoad();
- $('app').hidden=false;tabsOn();render();if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb();mountStrk();mountChal();mountWif();mountHO();mountSlot();mountHF();mountBaton();mountGas();mountDq()}})();
+ $('app').hidden=false;tabsOn();render();pkWatch();if(!P.gone){mountDX();mountDO();mountB4();mountPulseDrv();mountOnb();mountStrk();mountChal();mountWif();mountHO();mountSlot();mountHF();mountBaton();mountGas();mountDq();[1500,4000].forEach(t=>setTimeout(()=>{try{renderToday()}catch(x){}},t))}})();
 let DO=null;
 async function mountDO(){try{const m=await import('./drvops.js?v=20261228a');const pane=n=>document.querySelector('.pane[data-pane="'+n+'"]');
  if(DO)return DO.refresh(P);
@@ -734,11 +751,11 @@ let CHM=null;
 async function mountChal(){if(P&&P.gone)return;try{const m=await import('./drvchallenge.js?v=20261228a');if(CHM)return CHM.refresh(P);
  CHM=m.mountChallenge({P,home:document.querySelector('.pane[data-pane="home"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('chal',x)}}
 let WIFM=null;
-async function mountWif(){if(P&&P.gone)return;try{await import('./whatif.js?v=20261228a');if(WIFM)return WIFM.refresh(P);
+async function mountWif(){if(P&&P.gone)return;try{await import('./whatif.js?v=20261231b');if(WIFM)return WIFM.refresh(P);
  WIFM=window.DA_WIF.mount({P,pay:document.querySelector('.pane[data-pane="pay"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('wif',x)}}
 let HOM=null;
 async function mountHO(){if(P&&P.gone)return;try{const m=await import('./drvhandoff.js?v=20261228a');if(HOM)return HOM.refresh(P);
- HOM=m.mountHandoff({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),scan:cb=>pickOpen(cb),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('handoff',x)}}
+ HOM=m.mountHandoff({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),scan:null,readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('handoff',x)}}
 let SLM=null;
 async function mountSlot(){try{const m=await import('./drvslot.js?v=1');if(SLM)return SLM.refresh(P);
  SLM=m.mountSlot({P,today:()=>azDay(0),home:document.querySelector('.pane[data-pane="home"]'),office:'5203702162'})}catch(x){console.error('slot',x)}}
@@ -755,7 +772,7 @@ let GASM=null;
 async function mountGas(){if(P&&P.gone)return;try{await import('./gasdrv.js?v=20261228a');if(GASM)return GASM.refresh(P);
  GASM=window.DA_GAS.mountDriver({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},pay:document.querySelector('.pane[data-pane="pay"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('gas',x)}}
 let DQM=null;
-async function mountDq(){if(P&&P.gone)return;try{await import('./dailyq.js?v=20261228q');if(DQM)return DQM.refresh(P);
+async function mountDq(){if(P&&P.gone)return;try{await import('./dailyq.js?v=20261231b');if(DQM)return DQM.refresh(P);
  DQM=window.DA_DQ.mountDriver({fs,P,key,fb:{doc,getDoc,setDoc,serverTimestamp},home:document.querySelector('.pane[data-pane="home"]'),today:()=>azDay(0),readOnly:RO||document.body.classList.contains('viewas')})}catch(x){console.error('dq',x)}}
 let DXM=null;
 async function mountDX(){try{const m=await import('./drvx.js?v=3');

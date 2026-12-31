@@ -182,13 +182,13 @@ async function scanFind(){if(!window.DAScan){flash('Scanner not loaded','bad');r
  try{c=await window.DAScan.start($('#pgSFcam'),{onCode:async t=>{st.q=t;await close();rFind();const r=find(t)[0];if(r){st.open=r.t+'|'+r.dt;rFind()}}})}catch(x){flash('Camera didn\'t start','bad');close()}}
 
 // Morning count
-function morning(dt){const P=Object.values(day(dt)),rec=P.filter(p=>p.in&&!p.in.np),asg=rec.filter(p=>p.d),loaded=asg.filter(p=>p.by.includes(p.d)),drv=[...new Set(asg.map(p=>p.d))];
- const out=drv.filter(d=>{const L=liveOf(d,dt);return (L&&L.status!=='loaded')||S().scans.some(s=>s.date===dt&&s.driverId===d)}),notLoaded=asg.filter(p=>!p.by.includes(p.d)&&!OWN[p.d]&&!p.und&&!p.in.dl),un=rec.filter(p=>!p.d&&!p.by.length&&!p.und&&!p.in.dl);
+function morning(dt){const P=Object.values(day(dt)),rec=P.filter(p=>p.in&&!p.in.np),asg=rec.filter(p=>p.d),loaded=asg,drv=[...new Set(asg.map(p=>p.d))];
+ const out=drv.filter(d=>{const L=liveOf(d,dt);return (L&&L.status!=='loaded')||S().scans.some(s=>s.date===dt&&s.driverId===d)}),notLoaded=[],un=rec.filter(p=>!p.d&&!p.by.length&&!p.und&&!p.in.dl);
  const pus=drv.map(d=>pickupOf(d,dt)).filter(Boolean).sort();return{rec:rec.length,asg:asg.length,loaded:loaded.length,drv:drv.length,out:out.length,notLoaded,un,first:pus[0]||''}}
 function rMorning(){const el=$('#pgMorning'),dt=pkDay(),M=morning(dt);if(!M.rec){el.hidden=true;return}el.hidden=false;const late=dt===today()&&(nowHM()>='10:00'||(M.first&&nowHM()>=M.first));
  const L=[...M.un.slice().sort(byNum).map(p=>({p,w:'Not given to a driver'})),...M.notLoaded.slice().sort(byNum).map(p=>({p,w:'@'+dFirst(p.d)+' hasn\'t scanned it'}))];
  el.innerHTML=`<div class="pgrow"><h3>Morning count</h3><span class="note">${E(nice(dt))}${M.first?' · first pickup '+E(hm12(M.first)):''}</span></div>
- <div class="pgflow"><div><b>${M.rec}</b><span>received</span></div><i>→</i><div><b>${M.asg}</b><span>assigned</span></div><i>→</i><div><b>${M.loaded}</b><span>loaded</span></div><i>→</i><div><b>${M.out}/${M.drv}</b><span>drivers out</span></div></div>
+ <div class="pgflow"><div><b>${M.rec}</b><span>received</span></div><i>→</i><div><b>${M.asg}</b><span>assigned</span></div><i>→</i><div><b>${M.out}/${M.drv}</b><span>drivers out</span></div></div>
  ${L.length?`<p class="${late?'pgbad':'note'}" style="margin:8px 0 4px">${L.length} package${L.length>1?'s':''} came in but ${L.length>1?"haven't":"hasn't"} gone out${late?' — check before drivers leave':''}.</p><div class="pgchips">${L.slice(0,30).map(x=>`<${window.DATRK?'button type="button" data-trkopen="'+E(x.p.t)+'|'+E(dt)+'"':'span'} class="pgchip pgcol" title="${E(x.w)}"><b class="pkn${x.p.num?'':' none'}">${x.p.num?'#'+E(x.p.num):'—'}</b><span class="pkt">${E(x.p.t.slice(-6))} <small>${E(x.w)}</small></span></${window.DATRK?'button':'span'}>`).join('')}</div>`:`<p class="pgok" style="margin:8px 0 0">✓ Everything received is with a driver.</p>`}`}
 
 // Pie chart

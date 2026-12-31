@@ -47,7 +47,7 @@ const smsHref=(d,dt)=>`sms:${phone(d)}?&body=${encodeURIComponent(offerText(dt))
 
 // Ranked backups: Active/Trial, not blacklisted, not an applicant, has a phone, hasn't answered for that day yet.
 function backups(dt){dt=dt||tomorrow();const O=offers(dt),w=A().working||(d=>d.status==='Active'||d.status==='Trial'),from=A().addDays(A().today(),-29);
- return (S().drivers||[]).filter(d=>w(d)&&!isBL(d)&&!OWN.has(d.id)&&!/^a_/.test(d.id||'')&&d.status!=='Applicant'&&phone(d)).filter(d=>{const r=rec(dt,d.id);return !(r&&(r.reply==='yes'||r.reply==='no'))||(O[d.id]&&O[d.id].st==='accepted')})
+ return (S().drivers||[]).filter(d=>w(d)&&!isBL(d)&&!OWN.has(d.id)&&d.status!=='Applicant'&&phone(d)).filter(d=>{const r=rec(dt,d.id);return !(r&&(r.reply==='yes'||r.reply==='no'))||(O[d.id]&&O[d.id].st==='accepted')})
   .map(d=>{let s={};try{s=A().scoreOf?A().scoreOf(d,from):{}}catch(e){}const t=tierOf(d.id),show=s.showRate==null?null:Math.round(s.showRate);
    return{d,tier:t,show,avg:Math.round(s.avg||0),days:s.days||0,o:O[d.id]||null,rank:[TIER[t]!=null?TIER[t]:3,-(show==null?75:show),-(s.avg||0),-(s.days||0)]}})
   .sort((a,b)=>{for(let i=0;i<a.rank.length;i++)if(a.rank[i]!==b.rank[i])return a.rank[i]-b.rank[i];return a.d.name.localeCompare(b.d.name)})}

@@ -75,7 +75,7 @@ function compute(d){if(!d||!d.name)return null;const da=D(),S=da.S,t=da.today();
   ms:ms.sort((a,b)=>a.d.localeCompare(b.d)),next:nx?{k:'p'+nx,l:msLabel(nx),need:nx-tot,pct:Math.floor(tot/nx*100)}:null,
   ...(pb<4?{pw4:{have:pwCur,need:4}}:{})};
  memo.set(mk,out);return out}
-const eligible=d=>!!d&&!D().isBL(d)&&!/^a_/.test(d.id||'')&&d.status!=='Applicant';
+const eligible=d=>!!d&&!D().isBL(d)&&d.status!=='Applicant';
 // What goes on the driver's page. Blacklisted drivers and applicants get nothing (null), so no streak UI shows.
 function portalPart(d){try{return eligible(d)?compute(d):null}catch(e){return null}}
 function list(){return (D().S.drivers||[]).filter(d=>eligible(d)&&D().working(d)).map(d=>({d,s:compute(d)})).filter(x=>x.s)}

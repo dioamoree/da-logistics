@@ -53,7 +53,7 @@ function tierOf(d){const da=D(),from=da.addDays(da.today(),-29),s=da.scoreOf(d,f
  const score=!s.days?0:Math.round(40*Math.min(s.avg/150,1)+30*Math.max(0,1-s.failRate/5)+20*(s.yes<3||s.showRate==null?1:s.showRate/100)+10*Math.min(s.days/12,1));
  const need=nx?[s.days<nx.days&&`Work ${nx.days}+ days in 30 (now ${s.days})`,s.avg<nx.avg&&`Average ${nx.avg}+ packages a day (now ${Math.round(s.avg)})`,s.failRate>nx.fail&&`Keep returns at ${nx.fail}% or less (now ${Math.round(s.failRate*10)/10}%)`,s.yes>=3&&s.showRate!=null&&s.showRate<nx.show&&`Show up ${nx.show}% of the days you say Yes (now ${Math.round(s.showRate)}%)`].filter(Boolean):[];
  return{tier:T.k,score,next:nx?nx.k:'',need,streak:st,days:s.days,avg:Math.round(s.avg),fail:Math.round(s.failRate*10)/10,show:s.showRate==null?null:Math.round(s.showRate)}}
-const tierDrivers=()=>(D().S.drivers||[]).filter(d=>D().working(d)&&!/^a_/.test(d.id||''));
+const tierDrivers=()=>(D().S.drivers||[]).filter(d=>D().working(d));
 function tierMap(){const o={};tierDrivers().forEach(d=>{try{o[d.id]=tierOf(d)}catch(e){}});return o}
 const chip=k=>{const T=TIERS.find(t=>t.k===k)||TIERS[3];return`<span class="b4chip ${T.k}">${T.k==='gold'?'★ ':''}${T.n}</span>`};
 // Publishes only what each driver's page needs, keyed by driver id (no names).

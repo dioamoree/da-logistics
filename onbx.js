@@ -44,7 +44,7 @@ function worked(d){const by={};(D().S.deliveries||[]).forEach(x=>{if(x.driver!==
 const firstDay=d=>{const w=worked(d);return w.length?w[0].date:''};
 // Day number for today: days worked before today + 1 (day 1 = their first day).
 const dayN=d=>worked(d).filter(x=>x.date<tod()).length+1;
-const inScope=d=>!!d&&D().working(d)&&!D().isBL(d)&&!/^a_/.test(d.id||'');
+const inScope=d=>!!d&&D().working(d)&&!D().isBL(d);
 function isNew(d){if(!inScope(d))return false;const f=firstDay(d);return !f||f>=add(tod(),-NEW_WINDOW)}
 const newHires=()=>D().blLast((D().S.drivers||[]).filter(isNew)).sort((a,b)=>(firstDay(b)||'9999').localeCompare(firstDay(a)||'9999')||a.name.localeCompare(b.name));
 function capInfo(id){const d=drv(id);if(!d||!inScope(d))return null;const c=cfg(),n=dayN(d),f=firstDay(d);if(f&&f<add(tod(),-NEW_WINDOW))return null;return n<=c.days?{day:n,cap:c.cap,days:c.days}:null}

@@ -97,7 +97,7 @@ function trends(t,dayList){const S=D().S,DL=S.deliveries.filter(x=>x&&x.date&&x.
  return{daily,weeks,months,pkgDays,reasons30:Object.entries(rs).map(([k,n])=>({k,label:REASON[k],n})).sort((a,b)=>b.n-a.n)}}
 
 function alerts(t,d0,y,N,drv){const A=[],add=(lvl,cat,text)=>A.push({lvl,cat,text:String(text).slice(0,240)}),S=D().S,f=d0.flow;
- if(f&&f.rec){const n=f.notLoaded+f.unassigned,late=nowHM()>='10:00'||(f.first&&nowHM()>=f.first);if(n)add(late?'hot':'info','Packages',`${n} package${n>1?'s':''} came in today but ${n>1?"haven't":"hasn't"} gone out with a driver${late?' yet':''} (${f.unassigned} not given to a driver, ${f.notLoaded} not scanned by their driver).`)}
+ if(f&&f.rec){const n=f.notLoaded+f.unassigned,late=nowHM()>='10:00'||(f.first&&nowHM()>=f.first);if(n)add(late?'hot':'info','Packages',`${n} package${n>1?'s':''} came in today but ${n>1?"haven't":"hasn't"} gone out with a driver${late?' yet':''}.`)}
  (d0.gaps||[]).filter(g=>g.n).forEach(g=>add('warn','Missing numbers',`${g.d}'s batch is missing ${g.n} number${g.n>1?'s':''}: ${g.g.slice(0,8).map(n=>'#'+n).join(', ')}${g.n>8?'…':''}`));
  if(d0.k.wrong)add('warn','Packages',`${d0.k.wrong} package${d0.k.wrong>1?'s were':' was'} scanned by a different driver than the one assigned.`);
  const und=(S.undeliv||[]).filter(u=>(u.status||'open')==='open'&&u.date>=addD(t,-6));if(und.length)add(und.some(u=>u.date===t)?'warn':'info','Not delivered',`${und.length} not-delivered package${und.length>1?'s':''} still open this week (${und.filter(u=>u.date===t).length} today).`);

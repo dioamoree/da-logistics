@@ -121,7 +121,7 @@ function paintCard(){const sec=document.querySelector('section[data-view="apps"]
  if(el._h!==html){el.innerHTML=html;el._h=html}}
 
 async function hire(id){const d=D(),dr=(d.S.drivers||[]).find(x=>x.id===id);if(!dr)return;
- if(await d.saveDrv(id,{status:'Trial'})){sure='';d.toast(first(dr.name)+' is hired! Their page now asks them to pick a first day and pickup time.');try{window.syncPortals&&window.syncPortals(true)}catch(e){}}
+ if(await d.saveDrv(id,{status:'Trial',hiredAt:Date.now()})){sure='';d.toast(first(dr.name)+' is hired! Their page now asks them to pick a first day and pickup time.');try{window.syncPortals&&window.syncPortals(true)}catch(e){}}
  paintCard()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hihire]');if(!b)return;e.preventDefault();const id=b.dataset.hihire;
  if(sure!==id){sure=id;paintCard();setTimeout(()=>{if(sure===id){sure='';paintCard()}},4000);return}

@@ -126,9 +126,13 @@ function copyHtml(){const c=st.cl,dt=c.dt||today(),r=clientList(c.scope,dt),more
 
 // ---------- scan to driver
 async function code(t){t=String(t||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');const now=Date.now();
+ // The driver's own QR code (drvcode.js): pick that driver, then every package scanned goes to them
+ if(window.DA_DRVCODE&&DA_DRVCODE.is(t)){if(t===st.last.t&&now-st.last.at<2500)return;st.last={t,at:now};const d=DA_DRVCODE.find(t,S().drivers);
+  if(!d||!A().working(d)||bl(d.id)){beep(false);flash('bad',d?dFirst(d.id)+' isn\'t an active driver':'That driver code isn\'t in your team');return}
+  st.sel=d.id;st.ask=null;try{localStorage.setItem('as:drv',d.id)}catch(x){}beep(true);render(true);flash('ok',dFirst(d.id)+' is ready. Now scan their packages');return}
  if(t.length<6||t.length>40){beep(false);flash('bad','That didn\'t look like a tracking number');return}
  if(t===st.last.t&&now-st.last.at<2500)return;st.last={t,at:now};
- if(!st.sel){beep(false);flash('bad','Tap a driver at the top first');return}
+ if(!st.sel){beep(false);flash('bad','Scan the driver\'s code first, or tap their name');return}
  const cur=intakeOf(today())[t];
  if(cur&&cur.d===st.sel&&!cur.np){beep(false);flash('dup','Already '+dFirst(st.sel)+'\'s: '+label(t,cur));return}
  if(cur&&cur.d&&!cur.np){beep(false);st.ask={t,from:cur.d,to:st.sel,at:now};flash('dup',label(t,cur)+' is '+dFirst(cur.d)+'\'s');render(true);return}
@@ -301,7 +305,7 @@ function render(force){if(!onView())return;const box=A().section('assign',{title
  document.querySelectorAll('[data-asmode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.asmode===st.mode)));
  document.querySelectorAll('[data-aspane]').forEach(p=>p.hidden=p.dataset.aspane!==st.mode);
  const a=st.ask;$('#asAsk').innerHTML=a?`<div class="ascard asask"><p><b>${E(label(a.t,IN[a.t]))}</b> is <b>${E(dFirst(a.from))}</b>'s. Move it to <b>${E(dFirst(a.to))}</b>?</p><div class="asrow"><button type="button" class="asbtn gold" data-asmove style="flex:1">Move to ${E(dFirst(a.to))}</button><button type="button" class="asbtn" data-askeep>Keep</button></div></div>`:'';
- if(st.mode==='scan'){$('#asScanHelp').textContent=st.sel?`Every package you scan goes to ${dFirst(st.sel)}. Tap another driver at the top to switch.`:'Tap a driver at the top, then scan each package you hand them.';if(!st.cam)startCam()}else stopCam();
+ if(st.mode==='scan'){$('#asScanHelp').textContent=st.sel?`Every package you scan goes to ${dFirst(st.sel)}. Scan another driver's code to switch.`:'Scan the driver\'s code (or tap their name), then scan their packages.';if(!st.cam)startCam()}else stopCam();
  if(st.mode==='tap'){const all=Object.values(IN),npn=all.filter(v=>v.np).length+Object.keys(npNums(dt)).length,
   srcs=[['un','Unassigned',all.filter(isUn).length],...drivers(dt).concat(others(dt).map(d=>({id:d.id}))).map(x=>[x.id,dFirst(x.id)+'\'s',all.filter(v=>v.d===x.id&&!v.np).length]).filter(x=>x[2]),...(npn?[['np','Not picked up by us',npn]]:[])];
   if(!srcs.some(x=>x[0]===st.src))st.src='un';

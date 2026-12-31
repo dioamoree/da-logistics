@@ -151,7 +151,7 @@ function listHtml(){const t=D().today(),A=active(),O=old(),inv=X.list.filter(x=>
 function rowHtml(x){const t=D().today(),age=daysSince(x.date,t),n=(x.tracking||[]).length;
  return`<button type="button" class="row" data-dspopen="${esc(x.id)}"><div class="l1"><b>${esc(x.account||'No client')}</b><span><span class="ch">${esc(TYPES[x.type]||x.type)}</span> <span class="ch ${esc(x.status)}">${esc(x.status==='resolved'&&x.outcome?OUT[x.outcome]:STAT[x.status]||x.status)}</span></span></div>
  <div class="l2">${esc(niceD(x.date))} · ${n} ${n===1?'package':'packages'}${x.num?' · #'+esc(x.num):''}${x.driverId?' · '+esc(dName(x.driverId)):''}${x.status!=='resolved'&&age>3?` <span class="ch old">${age} days open</span>`:''}</div></button>`}
-function formHtml(){const f=X.form,da=D(),acc=accounts(),drv=da.blLast((da.S.drivers||[]).filter(d=>d.status!=='Applicant'&&!/^a_/.test(d.id||'')).sort((a,b)=>a.name.localeCompare(b.name))),other=f.account&&!acc.includes(f.account);
+function formHtml(){const f=X.form,da=D(),acc=accounts(),drv=da.blLast((da.S.drivers||[]).filter(d=>d.status!=='Applicant').sort((a,b)=>a.name.localeCompare(b.name))),other=f.account&&!acc.includes(f.account);
  const sug=suggest(X.tq).filter(p=>!f.tracking.includes(p.t)),qT=normT(X.tq),typed=TRK.test(qT)&&!f.tracking.includes(qT)&&!pkIndex()[qT];
  return`<button type="button" class="back" data-dsp="list">← ${X.v==='edit'?'Back to dispute':'All disputes'}</button><div class="card"><h3 style="margin:0">${X.v==='edit'?'Edit dispute':'Log a dispute'}</h3>
  <div class="g2"><label>Date of the claim<input type="date" id="dspDate" value="${esc(f.date)}" max="${esc(da.today())}"></label>

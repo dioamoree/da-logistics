@@ -50,7 +50,7 @@ function reconcile(dt){const S=D().S,G={},g=id=>{const k=OWN.includes(id)?GROUP_
  (S.undeliv||[]).filter(u=>u.date===dt).forEach(u=>{const a=r&&r.pk&&r.pk[u.tracking],who=(a&&a.d)||u.driverId;g(who).und.add(u.tracking)});
  (S.deliveries||[]).filter(x=>x.date===dt).forEach(x=>{const pk=+x.packages||0;if(x.driver===D().OWNERS){g(GROUP_OWN).dl+=pk;return}const d=S.drivers.find(y=>y.name===x.driver);if(d)g(d.id).dl+=pk});
  return Object.values(G).map(x=>{const had=new Set([...x.asg,...x.sc]),out=[...had].filter(t=>!x.und.has(t)),need=out.length,short=Math.max(0,need-x.dl);
-  const notScanned=out.filter(t=>x.asg.has(t)&&!x.sc.has(t)),suspect=short?(notScanned.length?notScanned:out).slice(0,short):[];
+  const notScanned=x.sc.size?out.filter(t=>x.asg.has(t)&&!x.sc.has(t)):[],suspect=short?(notScanned.length?notScanned:out).slice(0,short):[];
   return{...x,had:had.size,need,short,suspect,notScanned}}).filter(x=>x.had||x.dl).sort((a,b)=>b.short-a.short||b.had-a.had)}
 const nameOf=id=>id===GROUP_OWN?'Konnor':((D().S.drivers.find(d=>d.id===id)||{}).name||'Unknown driver');
 function smsFor(x,dt){const d=D().S.drivers.find(y=>y.id===x.id);if(!d||!d.phone)return'';const day=D().parse(dt).toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});

@@ -114,24 +114,26 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="insights.js?v=20261228b" defer></script>
 <link rel="stylesheet" href="scan.css?v=2" data-dsv>
 <script src="scanengine.js?v=20261230a"></script>
+<script src="drvcode.js?v=1"></script>
 <script src="planner.js?v=20261222b" defer></script>
-<script src="eod.js?v=20261228a" defer></script>
+<script src="eod.js?v=20261231b" defer></script>
 <script src="clients.js?v=20261223a" defer></script>
 <script src="recboard.js?v=20261228a" defer></script>
 <script src="hr.js?v=20261222b" defer></script>
 <script src="ceo.js?v=20261228b" defer></script>
 <script src="ux.js?v=20261222c" defer></script>
-<script src="pulse.js?v=20261228q" defer></script>
+<script src="pulse.js?v=20261231b" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
-<script src="hiring.js?v=20261231a" defer></script>
+<script src="hiring.js?v=20261231b" defer></script>
+<script src="crew.js?v=20261231a" defer></script>
 <script src="hirex.js?v=20261231a" defer></script>
-<script src="pkgs.js?v=20261228a" defer></script>
+<script src="pkgs.js?v=20261231b" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
 <script src="clientpay.js?v=20261230d" defer></script>
-<script src="assign.js?v=20261228a" defer></script>
+<script src="assign.js?v=20261231b" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=20261228a" defer></script>
-<script src="flow.js?v=20261228a" defer></script>
+<script src="flow.js?v=20261231b" defer></script>
 <script src="voice.js?v=2" defer></script>
 <script src="snapbox.js?v=20261228a" defer></script>
 <script src="dlvceo.js?v=1" defer></script>
@@ -139,25 +141,25 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="homecfg.js?v=2" defer></script>
 <script src="cmdk.js?v=1" defer></script>
 <script src="assistant.js?v=20261228a" defer></script>
-<script src="b4.js?v=1" defer></script>
+<script src="b4.js?v=20261231b" defer></script>
 <script src="ops.js?v=20261228a" defer></script>
 <script src="drvx-admin.js?v=20261228a" defer></script>
 <script src="hrlink.js?v=20261228a" defer></script>
 <script src="paystmt.js?v=20261228b" defer></script>
 <script src="secwatch.js?v=20261228a" defer></script>
-<script src="onbx.js?v=20261230c" defer></script>
+<script src="onbx.js?v=20261231b" defer></script>
 <script src="offlineq.js?v=1" defer></script>
 <script src="autoassign.js?v=20261228a" defer></script>
-<script src="spots.js?v=20261230c" defer></script>
+<script src="spots.js?v=20261231b" defer></script>
 <script src="markall.js?v=20261228a" defer></script>
 <script src="pkgbulk.js?v=1" defer></script>
 <script src="taps.js?v=20261230c" defer></script>
 <script src="weekly.js?v=20261228a" defer></script>
 <script src="payroll.js?v=20261228q" defer></script>
-<script src="streaks.js?v=1" defer></script>
-<script src="disputes.js?v=20261228a" defer></script>
-<script src="challenge.js?v=20261228a" defer></script>
-<script src="whatif.js?v=20261228a" defer></script>
+<script src="streaks.js?v=20261231b" defer></script>
+<script src="disputes.js?v=20261231b" defer></script>
+<script src="challenge.js?v=20261231b" defer></script>
+<script src="whatif.js?v=20261231b" defer></script>
 <script src="handoff.js?v=20261228a" defer></script>
 <script src="pickslot.js?v=20261230c" defer></script>
 <script src="carsize.js?v=20261228a" defer></script>
@@ -165,7 +167,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="replay.js?v=20261228a" defer></script>
 <script src="refchain.js?v=20261228a" defer></script>
 <script src="gasdrv.js?v=20261228a" defer></script>
-<script src="dailyq.js?v=20261228q" defer></script>
+<script src="dailyq.js?v=20261231b" defer></script>
 <script src="health.js?v=20261228a" defer></script>
 <script src="da-motion.js?v=1" defer></script>
 <link rel="stylesheet" href="da-theme.css?v=2">
@@ -896,7 +898,7 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <div class="pkcols"><div class="pkcol pkL">
 <div class="pksteps">
 <button type="button" class="pkstep" data-whopen="in"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span><b>1 · Receive from warehouse</b><small>Scan every package when the warehouse delivery arrives.</small></span></button>
-<button type="button" class="pkstep" onclick="location.hash='#assign'"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.7-3.6 3.4-5.6 6.5-5.6S14.8 16.4 15.5 20M16 11l2 2 4-4"/></svg></span><span><b>2 · Assign to a driver</b><small>Pick a driver (or yourself), then scan each package you hand them.</small></span></button>
+<button type="button" class="pkstep" onclick="location.hash='#assign'"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.7-3.6 3.4-5.6 6.5-5.6S14.8 16.4 15.5 20M16 11l2 2 4-4"/></svg></span><span><b>2 · Assign to a driver</b><small>Scan the driver's code, then scan their packages.</small></span></button>
 <button type="button" class="pkstep bad" data-whopen="nd"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M8 10l8 6M16 10l-8 6"/></svg></span><span><b>Not delivered</b><small>Scan a package that came back and pick the reason.</small></span></button>
 </div>
 <div class="row" style="margin:0 0 12px"><button type="button" class="btn" onclick="window.DAASSIGN&&DAASSIGN.copyList('onhand')">📋 Copy list for client</button></div>
@@ -1402,7 +1404,7 @@ function homeTodo(){const at=$('#attn');if(!at||!S.loaded)return;const al=alerts
  // Applicants get one line: the count (with the name when there's one), red when someone has waited too long for a first call
  const ap=q.find(x=>x.k==='apps'),isAp=a=>/Contact now|sent an application|new applications\.|New application from/.test(a.html);
  if(ap){const hot=al.some(a=>a.hot&&/Contact now/.test(a.html)),one=ap.n===1&&liveApps()[0];ap.hot=hot;ap.l=(one?'new applicant: '+(one.name||'Someone'):ap.l)+(hot?' · contact now':'')}
- const pay=q.some(x=>x.k==='pay'),L=[...q.map(x=>({hot:x.hot||(x.k==='pay'&&/today/.test(x.l)),q:x})),...al.filter(a=>!(pay&&/^(<[^>]+>)?Overdue:/.test(a.html))&&!(ap&&isAp(a))).map(a=>({hot:a.hot,html:a.html,key:a.key}))];L.sort((a,b)=>!!b.hot-!!a.hot);
+ const pay=q.some(x=>x.k==='pay'),L=[...q.map(x=>({hot:x.hot||(x.k==='pay'&&/today/.test(x.l)),q:x})),...al.filter(a=>!/data-bell/.test(a.html)&&!(pay&&/^(<[^>]+>)?Overdue:/.test(a.html))&&!(ap&&isAp(a))).map(a=>({hot:a.hot,html:a.html,key:a.key}))];L.sort((a,b)=>!!b.hot-!!a.hot);
  {const i=ap?L.findIndex(x=>x.q===ap):-1;if(i>3)L.splice(3,0,L.splice(i,1)[0])} // a new applicant always gets one of the four spots
  const N=4,h=L.length?`<div class="row" style="justify-content:space-between;align-items:center"><h3>To do</h3>${al.length||L.length>N?`<button type="button" class="btn ghost sm" data-open-alerts>See all${al.length?' '+al.length:''}</button>`:''}</div><ul class="todo">${L.slice(0,N).map(x=>x.q?`<li class="${x.hot?'hot':''}"><a class="tdq" href="${esc(x.q.go)}" data-tn="${esc(x.q.k)}"><b>${esc(String(x.q.n))}</b> ${esc(x.q.l)}<i aria-hidden="true">›</i></a></li>`:`<li class="${x.hot?'hot':''} tdr"><div>${x.html}</div>${x.key?`<button type="button" class="tdx" data-dismiss="${esc(x.key)}" aria-label="Clear for a week">×</button>`:''}</li>`).join('')}</ul>`:'';
  if(at._h!==h){at._h=h;at.innerHTML=h}at.hidden=!L.length}
@@ -1527,7 +1529,7 @@ function renderAccts(){const{all,out}=acctLists(),av=$('#fAcct').value.trim(),dr
  const show=acctMore||list.length<8?[...list]:list.slice(0,6),left=list.length-show.length;if(all.includes(av)&&!show.includes(av))show.push(av);
  $('#acctChips').innerHTML=show.map(a=>`<button type="button" class="chip" data-acct="${esc(a)}" aria-pressed="${a===av}">${esc(a)}</button>`).join('')+(left?`<button type="button" class="chip" data-more style="border-style:dashed">+ ${left} more</button>`:'')}
 // Package tracker. Konnor scans packages in from the warehouse (intake/<date>.pk[tracking] = {at,by,d}) and assign each to a driver by scanning.
-// Drivers scan their own packages too (scans/…). Undeliverable reports come from the driver page (undeliv/…).
+// Drivers don't scan packages (since Dec 31, 2026): assigned = handed over. Older days may still have driver scans (scans/…). Undeliverable reports come from the driver page (undeliv/…).
 function intakeOf(dt){const r=S.intake.find(x=>x.id===dt);const o={};if(r&&r.pk)for(const [t,v] of Object.entries(r.pk))if(v)o[t]=v;return o}
 // Konnor delivers too: in the package tracker he is 'own:konnor'.
 const OWNP={'own:konnor':'Konnor Cleveland'},myOwn=()=>'own:konnor';
@@ -1535,9 +1537,9 @@ const dName=id=>{if(OWNP[id])return OWNP[id];const d=S.drivers.find(x=>x.id===id
 function pkgDay(dt){const IN=intakeOf(dt),DS={},P={};S.scans.filter(x=>x.date===dt).forEach(s=>(s.items||[]).forEach(i=>{(DS[s.driverId]=DS[s.driverId]||new Set()).add(i.t);const p=P[i.t]=P[i.t]||{t:i.t,by:[]};p.by.push(s.driverId);p.sat=p.sat||i.at}));
  Object.entries(IN).forEach(([t,v])=>{const p=P[t]=P[t]||{t,by:[]};p.in=v;p.d=v.d||''});
  S.undeliv.forEach(u=>{if(P[u.tracking]&&(u.date===dt||P[u.tracking].in))P[u.tracking].und=u;else if(u.date===dt)P[u.tracking]={t:u.tracking,by:[u.driverId],und:u}});
- Object.values(P).forEach(p=>{p.st=p.in&&p.in.np?'np':p.und?'und':p.in&&p.in.dl?'del':p.d?(p.by.includes(p.d)?'with':(p.by.length?'wrong':'assigned')):p.by.length?(p.in?'self':'self'):'unassigned'});
+ Object.values(P).forEach(p=>{p.st=p.in&&p.in.np?'np':p.und?'und':p.in&&p.in.dl?'del':p.d?(p.by.length&&!p.by.includes(p.d)?'wrong':'with'):p.by.length?(p.in?'self':'self'):'unassigned'});
  const R={};Object.entries(IN).forEach(([t,v])=>{if(!v.np)R[t]=v});return{IN:R,DS,P:Object.values(P)}}
-const PST={und:['Not delivered','bad'],del:['Delivered','ok'],with:['With driver','ok'],assigned:['Assigned, not scanned by driver','due'],wrong:['Scanned by a different driver','bad'],self:['Driver scanned, not assigned','due'],unassigned:['Not assigned yet','due'],np:['Not picked up by us','np']};
+const PST={und:['Not delivered','bad'],del:['Delivered','ok'],with:['With driver','ok'],assigned:['Assigned','ok'],wrong:['Scanned by a different driver','bad'],self:['Driver scanned, not assigned','due'],unassigned:['Not assigned yet','due'],np:['Not picked up by us','np']};
 // Lists go in handwritten-number order (580, 581, 582…), then packages without a number, then by tracking, so boxes are grabbed in order.
 const pkNum=p=>{const n=p&&p.in&&p.in.num;return /^[0-9]{1,6}$/.test(String(n||''))?+n:null},byPkNum=(a,b)=>{const x=pkNum(a),y=pkNum(b);return x!=null&&y!=null?(x-y)||a.t.localeCompare(b.t):x!=null?-1:y!=null?1:a.t.localeCompare(b.t)};
 let scanQ='',scanOpenId='',pkPick='';
@@ -1570,7 +1572,7 @@ function renderScans(){if(WH.open)try{whPaint()}catch(e){}const el=$('#scanCard'
  <div class="pktiles"><div><b>${rec}</b><span>received</span></div><div><b>${asg}</b><span>assigned</span></div><div><b>${n('with')+n('del')}</b><span>with drivers</span></div><div class="${un.length?'warn':''}"><b>${un.length}</b><span>unassigned</span></div><div class="${n('und')?'bad':''}"><b>${n('und')}</b><span>not delivered</span></div></div>
  <input type="search" id="scanQ" placeholder="Find a package: type the tracking number" value="${esc(scanQ)}" style="margin:10px 0 8px">${res}
  ${n('wrong')?`<p class="note" style="color:var(--bad);margin:6px 0">${n('wrong')} package${n('wrong')>1?'s were':' was'} scanned by a driver it isn't assigned to.</p>`:''}
- ${rows.map(r=>`<div class="scdrv"><button type="button" class="scdh" data-scanopen="${esc(r.id)}" aria-expanded="${scanOpenId===r.id}"><span><strong>${esc(dName(r.id))}</strong><span class="note">${r.asg} assigned · ${r.sc} scanned by them${r.pl?` · planned ${r.pl.pk}`:''}${r.miss?` · <span style="color:var(--warn,#f3d77a)">${r.miss} not scanned yet</span>`:''}${r.extra?` · <span style="color:var(--bad)">${r.extra} not theirs</span>`:''}${r.und?` · <span style="color:var(--bad)">${r.und} not delivered</span>`:''}</span></span><b>${r.asg||r.sc}</b></button>${list(r.mine,r.id)}</div>`).join('')}
+ ${rows.map(r=>`<div class="scdrv"><button type="button" class="scdh" data-scanopen="${esc(r.id)}" aria-expanded="${scanOpenId===r.id}"><span><strong>${esc(dName(r.id))}</strong><span class="note">${r.asg} assigned${r.pl?` · planned ${r.pl.pk}`:''}${r.extra?` · <span style="color:var(--bad)">${r.extra} not theirs</span>`:''}${r.und?` · <span style="color:var(--bad)">${r.und} not delivered</span>`:''}</span></span><b>${r.asg||r.sc}</b></button>${list(r.mine,r.id)}</div>`).join('')}
  ${un.length?`<div class="scdrv"><button type="button" class="scdh" data-scanopen="_un" aria-expanded="${scanOpenId==='_un'}"><span><strong>Not assigned yet</strong><span class="note">Received but not given to a driver</span></span><b style="color:var(--warn,#f3d77a)">${un.length}</b></button>${list(un,'_un')}</div>`:''}
  ${!P.length?'<p class="muted" style="margin:6px 0 0">No packages for this day yet. Tap <b>1 · Receive from warehouse</b> when the delivery arrives.</p>':''}
  ${P.length?`<p class="note pklegend"><span class="pk ok">With driver</span><span class="pk due">Waiting</span><span class="pk bad">Problem</span></p>`:''}`;
@@ -1591,12 +1593,18 @@ function whBeep(ok){try{navigator.vibrate&&navigator.vibrate(ok?50:[40,60,40])}c
 function whFlash(kind,txt){const f=$('#whFlash');if(!f)return;f.className='scflash '+kind;f.textContent=txt;clearTimeout(whFlash.t);whFlash.t=setTimeout(()=>{f.className='scflash'},1700)}
 async function whWrite(dt,t,v){try{await db.doc('intake/'+dt).merge({date:dt,pk:{[t]:v}});return true}catch(x){whFlash('bad','Not saved. Check your connection.');return false}}
 async function whQ(kind,dt,t,v){if(!window.DAOQ)return whWrite(dt,t,v);try{const r=await DAOQ.write(kind,{date:dt,t,v});if(r.ok||r.queued)return true;}catch(x){}whFlash('bad','Not saved. Check your connection.');return false}
-async function whCode(raw,typed){const t=whTrk(raw),now=Date.now();if(t.length<6||t.length>40){whBeep(false);whFlash('bad','That didn\'t look like a tracking number');return}
+async function whCode(raw,typed){const t=whTrk(raw),now=Date.now();
+ // A driver's own QR code (drvcode.js): switch to handing packages to them
+ if(window.DA_DRVCODE&&DA_DRVCODE.is(t)){if(t===WH.last.t&&now-WH.last.at<2500)return;WH.last={t,at:now};const d=DA_DRVCODE.find(t,S.drivers);
+  if(!d||!working(d)){whBeep(false);whFlash('bad',d?dFirst(d.id)+' isn\'t an active driver':'That driver code isn\'t in your team');return}
+  WH.mode='as';WH.drv=d.id;WH.pend='';try{localStorage.setItem('wh:drv',d.id)}catch(x){}const sl=$('#whDrv');if(sl){if(![...sl.options].some(o=>o.value===d.id)){const o=document.createElement('option');o.value=d.id;o.textContent=dName(d.id);sl.appendChild(o)}sl.value=d.id}
+  whBeep(true);whPaint();whFlash('ok',dFirst(d.id)+' is ready. Now scan their packages');return}
+if(t.length<6||t.length>40){whBeep(false);whFlash('bad','That didn\'t look like a tracking number');return}
  if(!typed&&t===WH.last.t&&now-WH.last.at<2500)return;WH.last={t,at:now};const dt=today(),cur=intakeOf(dt)[t];
  if(WH.mode==='nd'){const u=S.undeliv.find(x=>x.tracking===t&&(x.status||'open')==='open');if(u){whBeep(false);whFlash('dup','Already marked not delivered: '+t);return}WH.pend=t;whBeep(true);whFlash('dup','Why wasn\'t '+t+' delivered?');whPaint();return}
  if(WH.mode==='in'){if(cur){whBeep(false);whFlash('dup','Already received'+(cur.d?' · '+dFirst(cur.d):'')+': '+t);return}
   const v={at:now,by:user.email,d:''},en={t,mode:'in',prev:null};whBeep(true);whFlash('ok','✓ Received '+t);WH.sess.unshift(en);whPaint();if(!await whQ('in',dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}else if(window.DAPKG)DAPKG.afterScan(t,{mode:WH.mode})}
- else{if(!WH.drv){whBeep(false);whFlash('bad','Pick a driver first');return}if(cur&&cur.d===WH.drv){whBeep(false);whFlash('dup','Already '+dFirst(WH.drv)+'\'s: '+t);return}
+ else{if(!WH.drv){whBeep(false);whFlash('bad','Scan the driver\'s code first, or pick their name');return}if(cur&&cur.d===WH.drv){whBeep(false);whFlash('dup','Already '+dFirst(WH.drv)+'\'s: '+t);return}
   if(WH.sweep){if(!WH.grp.items.some(x=>x.t===t)){WH.grp.items.push({t});whBeep(true);whFlash('ok','+ '+t)}else{whBeep(false);whFlash('dup','Already in the group: '+t)}grpPaint();return}
   const v={...(cur||{at:now,by:user.email}),d:WH.drv,as:now,aby:user.email},en={t,mode:'as',prev:cur||null};whBeep(true);whFlash(cur&&cur.d?'dup':'ok',cur&&cur.d?'Moved from '+dFirst(cur.d)+' to '+dFirst(WH.drv)+': '+t:'✓ '+dFirst(WH.drv)+': '+t);WH.sess.unshift(en);whPaint();if(!await whQ('as',dt,t,v)){whBeep(false);WH.sess=WH.sess.filter(x=>x!==en)}else if(window.DAPKG)DAPKG.afterScan(t,{mode:WH.mode})}
  whPaint()}
@@ -1616,7 +1624,7 @@ function whSide(IN){const el=$('#whSide');if(!el)return;if(!matchMedia('(min-wid
  const row=(id,L,lbl)=>{L=(L||[]).slice().sort(byPkNum);const nums=L.map(x=>pkNum(x)).filter(n=>n!=null);return`<div class="whsd${id&&id===WH.drv&&WH.mode==='as'?' on':''}">${id&&WH.mode==='as'?`<button type="button" class="whsdh" data-whside="${esc(id)}" aria-pressed="${id===WH.drv}">`:'<div class="whsdh">'}<b>${esc(lbl)}</b><span>${L.length}</span>${id&&WH.mode==='as'?'</button>':'</div>'}${L.length?`<p>${nums.length?nums.slice(0,80).map(n=>'#'+n).join(' '):''}${L.length-nums.length?`${nums.length?' · ':''}${L.length-nums.length} without #`:''}</p>`:''}</div>`};
  const h=`<p class="whst">Today by driver · ${all.length} received</p>${G['']?row('',G[''],'Not assigned yet'):''}${ids.map(id=>row(id,G[id],dName(id))).join('')||'<p class="note">Nothing assigned yet today.</p>'}`;
  if(el._h!==h){el.innerHTML=h;el._h=h}}
-const WHM={in:['Receive','Scan every package that comes in from the warehouse. Nothing is assigned yet.','<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>'],as:['Assign','Pick who gets the packages, then scan each one you hand them. Scanning again moves it.','<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.7-3.6 3.4-5.6 6.5-5.6S14.8 16.4 15.5 20M16 11l2 2 4-4"/>'],nd:['Not delivered','Scan a package that came back, then tap why it wasn\'t delivered.','<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M8 10l8 6M16 10l-8 6"/>']};
+const WHM={in:['Receive','Scan every package that comes in from the warehouse. Nothing is assigned yet.','<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>'],as:['Assign','Scan the driver\'s code (or pick a name), then scan each package you hand them. Scanning again moves it.','<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.7-3.6 3.4-5.6 6.5-5.6S14.8 16.4 15.5 20M16 11l2 2 4-4"/>'],nd:['Not delivered','Scan a package that came back, then tap why it wasn\'t delivered.','<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M8 10l8 6M16 10l-8 6"/>']};
 async function whOpen(mode){if(WH.open)return;try{if(!WH.drv)WH.drv=localStorage.getItem('wh:drv')||'';if(!mode)mode=localStorage.getItem('wh:mode')||''}catch(x){}if(WHM[mode])WH.mode=mode;WH.pend='';WH.open=true;pushLayer();WH.sess=[];const d=document.createElement('div');d.id='whUI';d.className='scui';d.setAttribute('role','dialog');d.setAttribute('aria-label','Scan packages');
  d.innerHTML=`<div class="schead"><div><span class="k" id="whK"></span><b id="whN">0</b><small id="whSub"></small></div><button type="button" class="btn sm" data-whclose>Done</button></div>
  <div class="whsteps">${Object.entries(WHM).map(([k,[l,,ic]],i)=>`<button type="button" data-whmode="${k}" class="${k==='nd'?'bad':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${k==='nd'?'':(i+1)+' · '}${l}</span></button>`).join('')}</div>
@@ -1646,7 +1654,7 @@ function grpPaint(){const box=$('#whGrp');if(!box)return;const sw=document.query
 async function grpPhoto(f){if(!f)return;WH.sweep=false;grpReset();WH.grp.busy='0%';WH.grp.img=URL.createObjectURL(f);grpPaint();
  try{const r=await window.DAScan.detectImage(f,p=>{WH.grp.busy=Math.round(p*100)+'%';grpPaint()});WH.grp.items=r.map(x=>({t:x.t,box:x.box}))}catch(x){whFlash('bad','Couldn\'t read that photo. Try again.')}
  delete WH.grp.busy;if(!WH.grp.items.length)whFlash('bad','No codes found. Get closer, with labels facing up.');else whBeep(true);grpPaint()}
-async function grpGo(){if(!WH.drv){whFlash('bad','Pick a driver first');return}const dt=today(),IN=intakeOf(dt),now=Date.now(),pk={},prev={},seen=new Set();
+async function grpGo(){if(!WH.drv){whFlash('bad','Scan the driver\'s code first, or pick their name');return}const dt=today(),IN=intakeOf(dt),now=Date.now(),pk={},prev={},seen=new Set();
  WH.grp.items.filter(x=>!x.off).forEach(x=>{const t=x.t;if(seen.has(t))return;seen.add(t);const cur=IN[t];if(cur&&cur.d===WH.drv)return;prev[t]=cur||null;pk[t]={...(cur||{at:now,by:user.email}),d:WH.drv,as:now,aby:user.email}});
  const n=Object.keys(pk).length;if(!n){whFlash('dup','All of these are already '+dFirst(WH.drv)+'\'s');return}
  const b=document.querySelector('[data-grpgo]');if(b)b.disabled=true;
@@ -3144,7 +3152,7 @@ body:has(#toast:not([hidden])) #backFab,body:has(#toast:not([hidden])) #fab,body
 </style>
 <script>
 // Add-ons that only one page needs load the first time that page opens; background ones load once the app is idle.
-(function(){const PAGE={apps:['apps.js?v=20261222a']},IDLE=['hrstats.js?v=2','pubstats.js?v=2','mentorpub.js?v=3'],done={};
+(function(){const PAGE={apps:['apps.js?v=20261222a']},IDLE=['hrstats.js?v=2','pubstats.js?v=2','mentorpub.js?v=20261231b'],done={};
  function add(src){if(done[src])return;done[src]=1;const s=document.createElement('script');s.src=src;s.async=false;document.head.appendChild(s)}
  function onView(){const v=(location.hash.slice(1).split(/[/?]/)[0])||'home';(PAGE[v]||[]).forEach(add)}
  addEventListener('hashchange',onView);onView();

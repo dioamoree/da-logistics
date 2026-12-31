@@ -76,7 +76,7 @@ function compute(c){if(!c||!TYPES[c.type]||!isD(c.from)||!isD(c.to))return null;
  const s=sig();if(!(memoSig&&s.every((x,i)=>x===memoSig[i]))){memo=new Map();memoSig=s}
  const mk=c.id+'|'+c.upd+'|'+c.type+'|'+c.target+'|'+c.from+'|'+c.to+'|'+!!c.own+'|'+!!c.off;if(memo.has(mk))return memo.get(mk);
  const end=c.to<T?c.to:T,byName={};(S.drivers||[]).forEach(d=>{if(d&&d.name)byName[d.name]=d});
- const named=d=>!!d&&!da.isBL(d)&&!/^a_/.test(d.id||'')&&d.status!=='Applicant';
+ const named=d=>!!d&&!da.isBL(d)&&d.status!=='Applicant';
  const rows=(S.deliveries||[]).filter(x=>isD(x.date)&&x.date>=c.from&&x.date<=end&&(x.driver===da.OWNERS?(!!c.own&&c.type!=='show'):true));
  let v=null,PK=0,F=0,days=0,good=0,yes=0,came=0;const per={};
  const add=(key,lab,n,y)=>{const o=per[key]=per[key]||{lab,n:0,y:0};o.n+=n;o.y+=y||0};
@@ -100,7 +100,7 @@ function compute(c){if(!c||!TYPES[c.type]||!isD(c.from)||!isD(c.to))return null;
 const all=()=>X.list.map(c=>({c,r:compute(c)})).filter(x=>x.r);
 
 // What each active driver's page gets. Null for blacklisted drivers, applicants and drivers not working (Trial/Active only).
-const eligible=d=>{const da=D();return !!d&&!da.isBL(d)&&!/^a_/.test(d.id||'')&&d.status!=='Applicant'&&da.working(d)};
+const eligible=d=>{const da=D();return !!d&&!da.isBL(d)&&d.status!=='Applicant'&&da.working(d)};
 function portalPart(d){try{if(!eligible(d)||!X.started)return null;const T=D().today(),S=D().S;
   const L=all().filter(({r})=>r.st!=='off'&&(r.st==='soon'||!r.ended||plus(r.to,3)>=T)).sort((a,b)=>(a.r.st==='soon')-(b.r.st==='soon')||a.r.to.localeCompare(b.r.to)||a.r.from.localeCompare(b.r.from)).slice(0,3);
   if(!L.length)return null;

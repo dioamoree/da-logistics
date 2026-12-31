@@ -77,7 +77,6 @@ function routine(){const S=D().S,t=D().today(),IN=intakeOf(t),vals=Object.values
   {k:'in',l:'Receive packages',sub:rec?rec+' scanned in':'Scan every package from the warehouse',ok:rec>0,href:'#packages'},
   {k:'as',l:'Assign by scanning',sub:rec?(asg+' of '+rec+' assigned'):'After receiving',ok:rec>0&&asg===rec,href:'#packages'},
   {k:'tx',l:'Text routes',sub:pa.length?(pa.filter(([id])=>sent[id]).length+' of '+pa.length+' texted'):'Plan routes on Ops',ok:pa.length>0&&pa.every(([id])=>sent[id]),href:'#log'},
-  {k:'so',l:'Drivers scan out',sub:drv.length?(drv.filter(id=>scanned.has(id)).length+' of '+drv.length+' drivers scanned'):'Once packages are assigned',ok:drv.length>0&&drv.every(id=>scanned.has(id)),href:'#packages'},
   {k:'eod',l:'End-of-day check',sub:late?(unacc?unacc+' packages unaccounted':'Everything accounted for'):'After 6 PM',ok:late&&rec>0&&unacc===0,href:'#packages'}];
  return steps}
 function renderRoutine(host){const st=routine(),done=st.filter(s=>s.ok).length,next=st.find(s=>!s.ok),all=done===st.length;

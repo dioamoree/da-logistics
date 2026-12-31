@@ -31,7 +31,7 @@ function tierPart(da,d){const S=da.S,pub=(S.pub||S.public||[]).find(p=>p.id==='t
   const na=Math.ceil(+R.avg*d1-s.pk-1e-9),nfl=+R.fail>0?Math.ceil(s.f*100/+R.fail-s.pk-1e-9):(s.f>0?null:0);
   if(nfl===null)return{...o,fail:+R.fail};const n=Math.max(1,na,nfl);return n>600?{...o,avg:+R.avg}:{...o,pk:n}});
  return{cur:cur.k,curN:cur.n,up:ups}}
-const eligible=(da,d)=>!!d&&!da.isBL(d)&&!/^a_/.test(d.id||'')&&d.status!=='Applicant'&&da.working(d);
+const eligible=(da,d)=>!!d&&!da.isBL(d)&&d.status!=='Applicant'&&da.working(d);
 function portalPart(d){try{const da=window.DA;if(!da||!eligible(da,d))return null;const S=da.S,T=da.today(),w=mon(T),tom=plus(T,1),wT=mon(tom);
  const rN=da.ratesOn(T),rT=da.ratesOn(tom),rate=+rN.driverRate||0;if(!(rate>0))return null;
  const rows=(S.deliveries||[]).filter(x=>x.driver===d.name&&isD(x.date)&&x.date>=w&&x.date<=T);
