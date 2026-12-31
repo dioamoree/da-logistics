@@ -46,6 +46,7 @@
 #agreeCard label,#w9Card label{display:block}
 #agreeCard input:not([type=checkbox]){width:100%;margin-top:6px;min-height:46px;border-radius:12px;border:1px solid #3a3a3a;background:#111;color:var(--ink);padding:0 12px;font-size:16px;box-sizing:border-box}
 /* QA: bigger tap areas on touch screens (≥36px tall) without moving anything */@media (pointer:coarse){:is(#who a,.viewbar a){position:relative}#who a::after,.viewbar a::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:max(100%,36px);transform:translateY(-50%)}}
+.mnd{margin-top:10px;border-top:1px solid rgba(255,255,255,.07)}.mnd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--gold2,#e3c25a);font-size:14px;list-style:none}.mnd summary::-webkit-details-marker{display:none}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
@@ -355,7 +356,7 @@ const KONNOR='5203702162',ms=v=>!v?0:typeof v==='number'?v:v.toMillis?v.toMillis
 const nice=d=>{if(!d)return'';const x=new Date(String(d).length===10?d+'T12:00':d);return isNaN(x)?String(d):x.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Phoenix'})};
 const ago=t=>{if(!t)return'';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago'};
 const phoneDigits=p=>String(p||'').replace(/[^0-9+]/g,'');
-let U=null,ROLE=null,APPS=[],LEADS={},STATS=null,tab='new',creating=false,unsub=[],statsT=null,openFit=null;
+let U=null,ROLE=null,APPS=[],LEADS={},STATS=null,tab='new',tabSet=false,creating=false,unsub=[],statsT=null,openFit=null;
 
 // ---------- Applications: same text format the apply page sends ----------
 function parseApp(r){const o={},k={'name':'name','phone':'phone','email':'email','zip':'zip','18 or older':'age',"driver's license":'lic','car insurance':'ins','vehicle':'car','days available':'days','can start':'canStart','experience':'exp','heard about us':'heard'};
@@ -586,7 +587,7 @@ const fuNice=s=>{const x=fuDate(s);if(!x)return'';const t=new Date(),tm=new Date
  return(same(x,t)?'Today':same(x,tm)?'Tomorrow':x.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}))+' '+x.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
 // Follow-ups due now or earlier (overdue), and the rest of today
 function followUps(){const now=Date.now(),end=new Date();end.setHours(23,59,59,999);
- return myLeads().filter(l=>l.followUp&&!['notfit'].includes(l.stage)).map(l=>({l,a:APPS.find(x=>x.id===l.appId),t:(fuDate(l.followUp)||new Date(0)).getTime()})).filter(x=>x.a&&x.t<=end.getTime()).map(x=>({...x,over:x.t<now})).sort((a,b)=>a.t-b.t)}
+ return myLeads().filter(l=>l.followUp&&!['notfit'].includes(l.stage)).map(l=>({l,a:APPS.find(x=>x.id===l.appId)||mine().find(p=>p.id===l.appId),t:(fuDate(l.followUp)||new Date(0)).getTime()})).filter(x=>x.a&&x.t<=end.getTime()).map(x=>({...x,over:x.t<now})).sort((a,b)=>a.t-b.t)}
 function leadExtras(a,l,mine){if(!l||!mine)return l&&l.source?`<p class="meta">Source: ${e(SRCN[l.source]||l.source)}</p>`:'';
  const fu=l.followUp,ov=fu&&fuDate(fu)&&fuDate(fu).getTime()<Date.now();
  return`<div class="rxsrc" role="group" aria-label="Where did this lead come from?"><span class="note">Source</span>${SRC.map(([k,n])=>`<button type="button" class="rxchip" data-src="${e(a.id)}|${k}" aria-pressed="${l.source===k}">${e(n)}</button>`).join('')}</div>
@@ -725,7 +726,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest&&ev.target.clos
 setInterval(()=>{if(!ROLE||examOK())return;const w=examWait();if(w||QZT){QZT=w;renderExamBan();if(!EXS.open)renderTrain()}},15000);
 function renderExtras(T,S){let F=[];try{F=renderFU(T)}catch(x){console.error(x)}try{renderSources(S)}catch(x){console.error(x)}try{renderStmt(S)}catch(x){console.error(x)}try{renderQR()}catch(x){console.error(x)}try{renderTrain()}catch(x){console.error(x)}return F}
 document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-src],[data-rem],[data-remset],[data-remclear],[data-remcancel],[data-fugo],[data-qr]');if(!t||!ROLE)return;ev.preventDefault();
- if(t.dataset.fugo){const id=t.dataset.fugo,l=LEADS[id];tab=l&&l.stage==='recommended'?'rec':'working';render();setTimeout(()=>{const c=document.querySelector(`.lead[data-id="${CSS.escape(id)}"]`);if(c){c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('rxflash');setTimeout(()=>c.classList.remove('rxflash'),1600)}},60);return}
+ if(t.dataset.fugo){const id=t.dataset.fugo,l=LEADS[id];tabSet=true;tab=mine().some(p=>p.id===id)?'mine':l&&l.stage==='recommended'?'rec':'working';render();setTimeout(()=>{const c=document.querySelector(`.lead[data-id="${CSS.escape(id)}"]`);if(c){c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('rxflash');setTimeout(()=>c.classList.remove('rxflash'),1600)}},60);return}
  if(t.dataset.qr){qrAction(t.dataset.qr);return}
  if(VIEWAS){toastMsg('View only. '+(first(ROLE.name)||'The recruiter')+' makes these changes from their own sign-in.');return}
  if(t.dataset.src){const [id,k]=t.dataset.src.split('|'),cur=LEADS[id]&&LEADS[id].source;const notes=$('notes_'+id);if(await saveLead(id,{source:cur===k?'':k,...(notes?{notes:notes.value}:{})}))toastMsg(cur===k?'Source cleared.':'Source saved: '+SRCN[k]);return}
@@ -738,21 +739,49 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-sr
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a="stmt"]');if(!t||!ROLE)return;ev.preventDefault();
  $('stmt').innerHTML=stmtHtml(stmtData(STATS||{},stmtMonth));document.body.classList.add('pstmt');const done=()=>{document.body.classList.remove('pstmt');removeEventListener('afterprint',done)};addEventListener('afterprint',done);window.print();setTimeout(done,1500)},true);
 setInterval(()=>{if(ROLE&&document.visibilityState==='visible'&&followUps().length)render()},60000);
+// ---------- My recruits: everyone this recruiter brought in who isn't settled yet, with what's missing and one-tap contact ----------
+// Steps, phone and first day come from Konnor's app (recstats → hires[].fu). Contact is kept on this recruiter's own lead: a "Texted …" line in the notes.
+const STEPN=[['license','License'],['plate','Plate'],['insurance','Insurance'],['contract','Contract'],['training','Training'],['w9','W-9']];
+const STEPT={license:"your driver's license",plate:'your plate number and a photo of it',insurance:'your insurance card (a screenshot is fine)',contract:'your signed agreement',training:'the short training lessons',w9:'your W-9'};
+const azD=t=>new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}),stampNow=()=>'Texted '+new Date().toLocaleDateString('en-US',{timeZone:'America/Phoenix',month:'numeric',day:'numeric',year:'2-digit'})+' '+new Date().toLocaleTimeString('en-US',{timeZone:'America/Phoenix',hour:'numeric',minute:'2-digit'});
+const lastTx=id=>{const m=[...String((LEADS[id]||{}).notes||'').matchAll(/Texted (\d{1,2})\/(\d{1,2})\/(\d\d) /g)].pop();return m?'20'+m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0'):''};
+const pk12=v=>{const[h,m]=String(v||'').split(':').map(Number);return v?(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM'):''},dayN=s=>new Date(s+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+function mine(){const t=azD(Date.now());return((STATS||{}).hires||[]).filter(h=>h.fu&&!h.fu.self).map(h=>{const f=h.fu,app=h.stage==='Applicant',k=(+h.pk||0)>0?'drive':app?(f.n===6?'done':f.n?'part':'none'):f.next?'set':'ready';
+  return{h,f,k,id:f.id,name:h.n,phone:f.ph,me:lastTx(f.id)===t,off:f.tx&&azD(f.tx.at)===t?f.tx.by||'The office':''}}).sort((a,b)=>'ready part none set done drive'.split(' ').indexOf(a.k)-'ready part none set done drive'.split(' ').indexOf(b.k)||(b.f.n||0)-(a.f.n||0)||a.name.localeCompare(b.name))}
+const todo=p=>['ready','part','none'].includes(p.k)&&!!phoneDigits(p.phone)&&!p.me&&!p.off;
+function mineMsg(p){const hi=`Hi ${first(p.name)}, it's ${first(ROLE.name)||'your recruiter'} with D.A. Logistics.`,need=STEPN.filter(([k])=>!(p.f.st||[]).includes(k)).map(([k])=>STEPT[k]),list=need.length>1?need.slice(0,-1).join(', ')+' and '+need[need.length-1]:need[0],back=` Open ${link()} on the phone you applied with and tap Continue.`;
+ return p.k==='none'?`${hi} Thanks for applying! Your next step is your sign-up page, about 20 minutes on your phone.${back} Need help? Just reply here.`:p.k==='part'?`${hi} You're ${p.f.n} of 6 steps done! Still needed: ${list}.${back} Need help? Just reply here.`:p.k==='done'?`${hi} You finished everything, great job! Konnor is reviewing your file.`:p.k==='ready'?`${hi} You're hired and ready to go! Which day works for your first route? Reply here and I'll let Konnor know.`:p.k==='set'?`${hi} Your first day is ${dayN(p.f.next.d)}${p.f.next.p?', pickup at '+pk12(p.f.next.p):''}. Any questions before then?`:`${hi} How are your routes going? Anything I can help with?`}
+function mineCard(p){const f=p.f,l=LEADS[p.id],ok=!l||l.recruiter===ROLE.email,ph=phoneDigits(p.phone),d=f.last?Math.max(0,Math.floor((Date.now()-f.last)/864e5)):null;
+ const st={none:'Applied, hasn\'t started the steps',part:`${f.n} of 6 steps done`,done:'All 6 steps done. Waiting on Konnor',ready:'Hired, no first day set yet',set:'First day '+(f.next?dayN(f.next.d)+(f.next.p?' · '+pk12(f.next.p):''):''),drive:`Driving · ${(+p.h.pk||0).toLocaleString()} packages`}[p.k];
+ return`<article class="lead mine" data-id="${e(p.id)}"><div class="lh"><div><b>${e(p.name)}</b><small>${e(st)}${p.k==='part'&&d!=null?' · last active '+(d?d+' day'+(d>1?'s':'')+' ago':'today'):''}</small></div><div class="chips"><span class="pill ${p.k==='ready'?'g':'st'}">${{none:'Not started',part:'In progress',done:'Ready to approve',ready:'Needs a first day',set:'Starting soon',drive:'Driving'}[p.k]}</span></div></div>
+ ${p.h.stage==='Applicant'?`<div class="pills">${STEPN.map(([k,n])=>`<span class="pill ${(f.st||[]).includes(k)?'y':''}">${(f.st||[]).includes(k)?'✓ ':''}${n}</span>`).join('')}</div>`:''}
+ ${p.me?`<p class="meta">You texted today ✓ · <button type="button" class="linkbtn" data-mundo="${e(p.id)}">Not sent? Undo</button></p>`:p.off?`<p class="meta">${e(p.off)} already texted today ✓</p>`:''}
+ ${ph?`<div class="row" style="margin:10px 0"><a class="btn sm${todo(p)?'':' ghost'}" data-mtx="${e(p.id)}" href="${e('sms:'+ph+'?&body='+encodeURIComponent(mineMsg(p)))}">${p.me?'Text again':'Text '+e(first(p.name))}</a><a class="btn sm ghost" href="tel:${e(ph)}">Call</a></div>`:'<p class="meta">No phone number on file</p>'}
+ ${ok?`<details class="mnd" data-mnd="${e(p.id)}"${mOpen.has(p.id)?' open':''}><summary>Notes and reminder${(l||{}).followUp?' · ⏰ '+e(fuNice(l.followUp)):''}${String((l||{}).notes||'').replace(/^Texted .*$/gm,'').trim()?' · '+e(String(l.notes).replace(/^Texted .*$/gm,'').trim().slice(0,40)):''}</summary><label style="margin:10px 0 2px">Your notes<textarea id="notes_${e(p.id)}" data-notes="${e(p.id)}" maxlength="2000" placeholder="Best time to call, what they said…">${e((l||{}).notes||'')}</textarea></label><div class="saved" id="sv_${e(p.id)}">${e(svState[p.id]||'')}</div>${leadExtras({id:p.id},l||{},true)}</details>`:''}</article>`}
+const mOpen=new Set();document.addEventListener('toggle',ev=>{const t=ev.target,id=t.dataset&&t.dataset.mnd;if(id&&t.isConnected){t.open?mOpen.add(id):mOpen.delete(id)}},true);
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-mtx],[data-mundo]');if(!t||!ROLE)return;const id=t.dataset.mtx||t.dataset.mundo,el=$('notes_'+id),cur=el?el.value:(LEADS[id]||{}).notes||'';
+ if(VIEWAS){ev.preventDefault();toastMsg('View only. '+(first(ROLE.name)||'The recruiter')+' does this from their own sign-in.');return}
+ if(LEADS[id]&&LEADS[id].recruiter!==ROLE.email)return;const put=n=>{if(el)el.value=n;return saveLead(id,{notes:n})};
+ if(t.dataset.mundo){const L=cur.split('\n'),i=L.map(x=>/^Texted \d/.test(x)).lastIndexOf(true);if(i>=0){L.splice(i,1);put(L.join('\n'))}return}
+ const s=stampNow();setTimeout(()=>put((cur?cur.trimEnd().slice(-1900)+'\n':'')+s),300)});
 function myLeads(st){return Object.values(LEADS).filter(l=>l.recruiter===ROLE.email&&(!st||st.includes(l.stage)))}
 function render(){if(!ROLE)return;const keep=keepUI();
- const fresh=APPS.filter(a=>!LEADS[a.id]).sort((a,b)=>(b.ref===ROLE.code)-(a.ref===ROLE.code)||b.at-a.at);
- const byStage=s=>APPS.filter(a=>{const l=LEADS[a.id];return l&&l.recruiter===ROLE.email&&s.includes(l.stage)}).sort((a,b)=>ms(LEADS[b.id].updatedAt)-ms(LEADS[a.id].updatedAt));
+ const MN=mine(),MI=new Set(MN.map(p=>p.id)),MT=MN.filter(todo);
+ const fresh=APPS.filter(a=>!LEADS[a.id]&&!MI.has(a.id)).sort((a,b)=>(b.ref===ROLE.code)-(a.ref===ROLE.code)||b.at-a.at);
+ const byStage=s=>APPS.filter(a=>{const l=LEADS[a.id];return l&&!MI.has(a.id)&&l.recruiter===ROLE.email&&s.includes(l.stage)}).sort((a,b)=>ms(LEADS[b.id].updatedAt)-ms(LEADS[a.id].updatedAt));
  const T={new:fresh,working:byStage(['contacted','interview']),rec:byStage(['recommended']),notfit:byStage(['notfit'])};
- const S=STATS||{},hires=S.hires||[],pipe=T.working.length+T.rec.length+fresh.filter(a=>a.ref===ROLE.code).length;
+ const S=STATS||{},hires=S.hires||[],pipe=T.working.length+T.rec.length+fresh.filter(a=>a.ref===ROLE.code).length+MN.filter(p=>p.k!=='drive').length;
+ if(MN.length&&!tabSet)tab='mine';if(tab==='mine'&&!MN.length)tab='new';
  $('hiSub').textContent=`${T.new.length} new ${T.new.length===1?'application':'applications'} to work · ${T.working.length} in progress`;
  $('tiles').innerHTML=`<div class="tile hot"><span>Owed to you</span><b>${money(S.owed)}</b></div><div class="tile"><span>Earned all time</span><b>${money(S.earned)}</b></div><div class="tile"><span>Drivers placed</span><b>${hires.length}</b></div><div class="tile"><span>In your pipeline</span><b>${pipe}</b></div>`;
- const tabs=[['new','New'],['working','Working'],['rec','Recommended'],['notfit','Not a fit']];
+ T.mine=MN;const tabs=[...(MN.length?[['mine','My recruits']]:[]),['new','New'],['working','Working'],['rec','Recommended'],['notfit','Not a fit']];
  $('tabs').innerHTML=tabs.map(([k,l])=>`<button type="button" data-tab="${k}" aria-pressed="${tab===k}">${l}<span class="n">${T[k].length}</span></button>`).join('');
- const L=T[tab];$('leads').innerHTML=L.length?L.map(card).join(''):`<div class="card empty">${{new:'No new applications right now. Share your link to bring some in.',working:'Nothing in progress. Start working a lead from New.',rec:"No one recommended yet. When a candidate passes your pre-screen, tap Recommend to Konnor.",notfit:'No one marked as not a fit.'}[tab]}</div>`;
+ const L=T[tab];$('leads').innerHTML=tab==='mine'?`${MT.length?`<a class="btn" style="width:100%;box-sizing:border-box;justify-content:center;min-height:52px;margin:0 0 12px" data-mtx="${e(MT[0].id)}" href="${e('sms:'+phoneDigits(MT[0].phone)+'?&body='+encodeURIComponent(mineMsg(MT[0])))}">Text next: ${e(first(MT[0].name))} (${MT.length} left today)</a>`:''}${MN.map(mineCard).join('')}<p class="note">Updates when Konnor's app is open.${(STATS||{}).updatedAt?' Last update '+new Date(STATS.updatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':''}</p>`:L.length?L.map(card).join(''):`<div class="card empty">${{new:'No new applications right now. Share your link to bring some in.',working:'Nothing in progress. Start working a lead from New.',rec:"No one recommended yet. When a candidate passes your pre-screen, tap Recommend to Konnor.",notfit:'No one marked as not a fit.'}[tab]}</div>`;
  const FU=renderExtras(T,S),fuOver=FU.filter(x=>x.over).length;
- $('dotPipe').hidden=!(T.new.length||FU.length);
+ $('dotPipe').hidden=!(T.new.length||FU.length||MT.length);
  $('today').innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3>Today</h3><span class="note">${esc2(new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}))}</span></div>
  <div class="tdy"><button type="button" data-go="pipeline" class="${T.new.length?'hot':''}"><b>${T.new.length}</b><span>new ${T.new.length===1?'application':'applications'} waiting</span></button><button type="button" data-go="pipeline"><b>${T.working.length}</b><span>in progress</span></button><button type="button" data-go="earnings"><b>${money(S.owed)}</b><span>owed to you</span></button></div>
+ ${MT.length?`<button type="button" class="rxtodayfu" data-go="pipeline" data-gomine>💬 <b>${MT.length}</b> of your recruits need${MT.length>1?'':'s'} a text · ${e(MT.slice(0,3).map(p=>first(p.name)).join(', '))}${MT.length>3?'…':''}</button>`:''}
  ${FU.length?`<button type="button" class="rxtodayfu ${fuOver?'over':''}" data-go="pipeline">⏰ <b>${FU.length}</b> follow-up${FU.length>1?'s':''} due today${fuOver?` · <span class="rxred">${fuOver} overdue</span>`:''}</button>`:''}
  ${examOK()?`<p class="note" style="margin:8px 0 0">🎓 Certified recruiter · exam ${QZ.score}/${QZ.total}</p>`:`<button type="button" class="rxtodayfu" data-ex="go">🔒 ${VIEWAS?'Recruiter exam not passed yet':'Pass the recruiter exam to unlock recruiting'}</button>`}
  <div class="row" style="margin-top:10px"><button type="button" class="btn sm" data-go="pipeline">Open pipeline</button><button type="button" class="btn sm ghost" data-go="earnings">See earnings</button></div>`;
@@ -798,13 +827,13 @@ let B4R=null;import('./b4rec.js?v=1').then(m=>{B4R=m.mountRecFollow({state:()=>(
 const noteT={},svState={};const setSv=(n,t)=>{svState[n]=t;const s=$('sv_'+n);if(s)s.textContent=t};
 document.addEventListener('input',ev=>{const n=ev.target.dataset&&ev.target.dataset.notes;if(!n)return;setSv(n,'Typing…');clearTimeout(noteT[n]);noteT[n]=setTimeout(()=>saveNotes(n),1200)});
 document.addEventListener('focusout',ev=>{const n=ev.target.dataset&&ev.target.dataset.notes;if(n){clearTimeout(noteT[n]);saveNotes(n)}});
-async function saveNotes(n){const el=$('notes_'+n);if(!el||!LEADS[n])return;if((LEADS[n].notes||'')===el.value){if(svState[n]==='Typing…')setSv(n,'Saved ✓');return}
+async function saveNotes(n){const el=$('notes_'+n);if(!el)return;if(((LEADS[n]||{}).notes||'')===el.value){if(svState[n]==='Typing…')setSv(n,'Saved ✓');return}
  setSv(n,'Saving…');const ok=await saveLead(n,{notes:el.value});setSv(n,ok?'Saved ✓':'Not saved. Check your connection.')}
 async function copyText(t){try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(t);return true}}catch(x){}
  try{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}
 document.addEventListener('click',async ev=>{const t=ev.target.closest('button');if(!t||!ROLE)return;
  if(VIEWAS&&(t.dataset.claim||t.dataset.stage||t.dataset.fit||t.dataset.fitok)){ev.preventDefault();toastMsg('View only. '+(first(ROLE.name)||'The recruiter')+' makes these changes from their own sign-in.');return}
- if(t.dataset.tab){tab=t.dataset.tab;openFit=null;render();return}
+ if(t.dataset.tab){tabSet=true;tab=t.dataset.tab;openFit=null;render();return}
  if(t.dataset.a==='share'||t.dataset.a==='copy'){const u=link(),txt='Looking for delivery work in Phoenix? D.A. Logistics pays $0.80 a package, every Friday. Apply here: '+u;
   if(t.dataset.a==='share'&&navigator.share){try{await navigator.share({text:txt});return}catch(x){if(x.name==='AbortError')return}}
   const ok=await copyText(u);toastMsg(ok?'Link copied. Paste it anywhere.':'Press and hold the link above to copy it.');return}

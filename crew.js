@@ -40,8 +40,8 @@ function addCss(){if(document.getElementById('crwCss'))return;const s=document.c
 function box(id,after){let el=document.getElementById(id);if(!el){const a=document.getElementById(after);if(!a)return null;el=document.createElement('div');el.id=id;el.className='card crw';a.after(el)}return el}
 const put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h}};
 
-function row(f){const d=f.d,o=X.open===d.id,t=tod(),tx=d.startTxt?Math.floor((Date.now()-ms(d.startTxt))/DAY):-1,sent=d.startTxt?(tx<1?'texted today ✓':tx===1?'texted yesterday':'texted '+tx+' days ago'):'';
- const info=[f.days?'Can work '+daysNice(f.days):'',f.from>t?'from '+D().nice(f.from):'',sent].filter(Boolean).join(' · ');
+function row(f){const d=f.d,o=X.open===d.id,t=tod(),tx=d.startTxt?Math.floor((Date.now()-ms(d.startTxt))/DAY):-1,sent=d.startTxt?(tx<1?'texted today ✓':tx===1?'texted yesterday':'texted '+tx+' days ago'):'',rt=tx>=0&&tx<1?'':(()=>{try{return window.DA_HIRING&&DA_HIRING.leadToday(d.appId||d.id)}catch(e){return''}})();
+ const info=[f.days?'Can work '+daysNice(f.days):'',f.from>t?'from '+D().nice(f.from):'',rt?rt+' texted today ✓':sent].filter(Boolean).join(' · ');
  return`<div class="crwR" data-crw="${esc(d.id)}"><strong><a href="#driver/${encodeURIComponent(d.id)}" style="color:inherit">${esc(nm(d.name))}</a></strong>${info?`<small>${esc(info)}</small>`:''}${f.missed?`<small class="w">Was set for ${esc(dn(f.missed.date))}, but no packages are logged</small>`:''}${f.miss.length?`<small class="w">Still needs: ${esc(f.miss.join(', '))}</small>`:''}
  ${o?`<div class="crwD" role="group" aria-label="First day">${[0,1,2,3,4,5,6,7].map(n=>{const dt=add(t,n),no=(f.days&&!f.days.includes(WD(dt)))||f.from>dt;return`<button type="button" data-crwday="${dt}" aria-pressed="${X.day===dt}"${no?' class="off"':''}>${n?WD(dt):'Today'}<br><small>${esc(D().nice(dt))}</small></button>`}).join('')}</div>${f.days?'<small>Faded days are ones they didn\'t pick when they applied.</small>':''}
  <label class="note" style="display:block;margin-top:10px">Pickup time<select data-crwpk>${PICKS.map(p=>`<option value="${p}"${p===X.pk?' selected':''}>${pk12(p)}</option>`).join('')}</select></label>

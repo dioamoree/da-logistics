@@ -36,7 +36,7 @@ const css=`
 `;
 function addCss(){if(document.getElementById('hiCss'))return;const s=document.createElement('style');s.id='hiCss';s.textContent=css;document.head.appendChild(s)}
 function startWatch(){if(watching)return;const d=D();if(!d||!d.watch)return;watching=true;
- try{d.watch('hiring',()=>setTimeout(refresh,120))}catch(e){} // Hailey texted someone: show it here right away
+ try{d.watch('hiring',()=>setTimeout(()=>{refresh();try{window.syncRecstats&&syncRecstats()}catch(e){}},120))}catch(e){} // Hailey texted someone: show it here right away
  try{d.watch('w9status',L=>{Object.keys(W9).forEach(k=>delete W9[k]);(L||[]).forEach(x=>{if(x&&x.id)W9[x.id]=x});refresh()})}catch(e){console.error('hiring watch',e)}}
 function refresh(){try{const d=D();if(d.view==='apps')paintCard();d.alertsRefresh&&d.alertsRefresh()}catch(e){}}
 
@@ -79,6 +79,9 @@ const applicants=()=>{const S=D().S;return (S.drivers||[]).filter(x=>x.status===
 // What we know about contact: hiring/{appId} (hirex.js). Phoenix day, same as the rest of the app.
 const hx=dr=>{const X=window.DA_HIREX&&DA_HIREX._X;return(X&&X.hiring&&X.hiring[dr.appId])||null};
 const phx=t=>new Date(t-7*36e5).toISOString().slice(0,10);
+// Their recruiter texted them today (recruiter.html adds a "Texted 12/31/26 1:40 PM" line to the lead's notes).
+function leadToday(appId){const l=appId&&(D().S.leads||[]).find(x=>x.id===appId);if(!l)return'';const m=[...String(l.notes||'').matchAll(/Texted (\d{1,2})\/(\d{1,2})\/(\d\d) /g)].pop();
+ return m&&'20'+m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')===D().today()?first(l.recruiterName||'Recruiter'):''}
 const txtToday=h=>!!(h&&h.contactedAt&&phx(ms(h.contactedAt))===D().today());
 function quizOf(dr){const OB=window.DA_ONBOARD||{lessons:[]},t=(D().S.training||[]).find(x=>x.driverId===dr.id)||{},at=t.attempts||{};const ok=l=>at[l.id]&&l.quiz.every((q,i)=>(at[l.id].picks||[])[i]===q.a);
  return{N:OB.lessons.length,pass:OB.lessons.filter(ok).length,miss:OB.lessons.filter(l=>at[l.id]&&!ok(l))}}
@@ -91,7 +94,7 @@ function msgFor(dr,p){const f=first(dr.name),L=ITEMS.filter(i=>!p.st[i[0]]).map(
 // The same list for Hailey's Hiring page (hrapps.js). HR can't read uploads, training or driver pages, so the steps are published here.
 let hrT=0,hrLast='',hrAt=0;
 function pubHR(){if(hrT)return;hrT=setTimeout(async()=>{hrT=0;const d=D();if(!d||!d.S||!d.S.loaded||!d.owner||!d.user)return;
- const js=JSON.stringify({v:1,list:applicants().map(dr=>{const p=prog(dr);return{id:dr.appId,name:dr.name,phone:dr.phone||'',p:dr.portal,n:p.n,st:p.st,last:p.last,need:ITEMS.filter(i=>!p.st[i[0]]).map(i=>NEED[i[0]])}})});
+ const js=JSON.stringify({v:1,list:applicants().map(dr=>{const p=prog(dr);return{id:dr.appId,name:dr.name,phone:dr.phone||'',p:dr.portal,n:p.n,st:p.st,last:p.last,rt:leadToday(dr.appId),need:ITEMS.filter(i=>!p.st[i[0]]).map(i=>NEED[i[0]])}})});
  if(js===hrLast)return;if(Date.now()-hrAt<60000){hrT=setTimeout(pubHR,60000-(Date.now()-hrAt));return}
  hrAt=Date.now();try{await d.setDoc('hrstats/applicants',{json:js,at:Date.now()});hrLast=js}catch(e){console.warn('hiring hrstats',e)}},4000)}
 const smsFor=(dr,p)=>'sms:'+dig(dr.phone)+'?&body='+encodeURIComponent(msgFor(dr,p));
@@ -111,14 +114,14 @@ function paintCard(){const sec=document.querySelector('section[data-view="apps"]
  const anchor=document.getElementById('hrBoard')||document.getElementById('appBox');if(anchor&&anchor.parentNode===sec){if(el.nextSibling!==anchor)sec.insertBefore(el,anchor)}else if(el.parentNode!==sec)sec.appendChild(el);
 // One card per applicant with one clear next move: text them what's missing (with their link), or hire when everything is green.
  const rows=L.map(dr=>({dr,p:prog(dr),h:hx(dr)})).sort((a,b)=>(b.p.all-a.p.all)||(b.p.n-a.p.n)||(b.p.last-a.p.last)),ready=rows.filter(r=>r.p.all).length,none=rows.filter(r=>!r.p.n).length,mid=rows.length-ready-none;
- const queue=rows.filter(r=>!r.p.all&&r.dr.phone&&!txtToday(r.h)),nx=queue[0];
+ const queue=rows.filter(r=>!r.p.all&&r.dr.phone&&!txtToday(r.h)&&!leadToday(r.dr.appId)),nx=queue[0];
  const need=ITEMS.map(([k,l])=>[l,rows.filter(r=>!r.p.st[k]).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,2);
- const card=({dr,p,h})=>{const tap=sure===dr.id,ago=p.last?Math.floor((Date.now()-p.last)/864e5):null,q=quizOf(dr),tx=txtToday(h),lt=h&&h.contactedAt?Math.floor((Date.now()-h.contactedAt)/864e5):null,open=openId===dr.id||tap,F=esc(first(dr.name));
-  return`<div class="hiA${p.all?' ready':''}" data-hiid="${esc(dr.id)}"><div class="hiTop"><div class="hiRing" style="--p:${Math.round(p.n/6*100)}"><span>${p.n}/6</span></div><div><strong>${esc(dr.name)}</strong><small>${p.all?'Finished everything':p.n+' of 6 done'}${ago!=null&&p.n?' · last active '+(ago<=0?'today':ago===1?'yesterday':ago+' days ago'):''}${tx?' · <b class="hiTx">texted today ✓</b>':lt!=null?' · texted '+(lt<=1?'yesterday':lt+' days ago'):''}</small></div></div>
+ const card=({dr,p,h})=>{const tap=sure===dr.id,ago=p.last?Math.floor((Date.now()-p.last)/864e5):null,q=quizOf(dr),tx=txtToday(h),rt=tx?'':leadToday(dr.appId),lt=h&&h.contactedAt?Math.floor((Date.now()-h.contactedAt)/864e5):null,open=openId===dr.id||tap,F=esc(first(dr.name));
+  return`<div class="hiA${p.all?' ready':''}" data-hiid="${esc(dr.id)}"><div class="hiTop"><div class="hiRing" style="--p:${Math.round(p.n/6*100)}"><span>${p.n}/6</span></div><div><strong>${esc(dr.name)}</strong><small>${p.all?'Finished everything':p.n+' of 6 done'}${ago!=null&&p.n?' · last active '+(ago<=0?'today':ago===1?'yesterday':ago+' days ago'):''}${tx?' · <b class="hiTx">texted today ✓</b>':rt?' · <b class="hiTx">'+esc(rt)+' texted today ✓</b>':lt!=null?' · texted '+(lt<=1?'yesterday':lt+' days ago'):''}</small></div></div>
   <div class="hiChips">${ITEMS.map(([k,l])=>`<span class="${p.st[k]?'y':''}">${p.st[k]?'✓ ':''}${l}${k==='training'&&!p.st[k]&&q.pass?' '+q.pass+'/'+q.N:''}</span>`).join('')}</div>
   ${q.miss.map(m=>`<p class="hiStall">Missed the “${esc(m.title)}” quiz, so it's locked. <button type="button" class="btn sm ghost" data-retry="${esc(dr.portal)}|${esc(m.id)}">Allow retry</button></p>`).join('')}
   ${p.stalled?`<p class="hiStall">Stalled ${ago} days${tx?'':'. A quick text usually gets them moving'}.</p>`:''}
-  <div class="hiBtns">${p.all?hireBtn(dr,p,tap):dr.phone?`<a class="btn sm${tx?' ghost':''}" data-hitext="${esc(dr.id)}" href="${esc(smsFor(dr,p))}">${tx?'Text again':'Text '+F+' what\'s left'}</a>`:'<span class="note">No phone number</span>'}
+  <div class="hiBtns">${p.all?hireBtn(dr,p,tap):dr.phone?`<a class="btn sm${tx||rt?' ghost':''}" data-hitext="${esc(dr.id)}" href="${esc(smsFor(dr,p))}">${tx||rt?'Text again':'Text '+F+' what\'s left'}</a>`:'<span class="note">No phone number</span>'}
   <button type="button" class="btn ghost sm" data-himore="${esc(dr.id)}" aria-expanded="${open}">More</button></div>
   ${open?`<div class="hiBtns">${p.all?(dr.phone?`<a class="btn ghost sm" data-hitext="${esc(dr.id)}" href="${esc(smsFor(dr,p))}">Text</a>`:''):hireBtn(dr,p,tap)}<a class="btn ghost sm" href="driver.html?k=${encodeURIComponent(dr.portal)}&from=app&d=${encodeURIComponent(dr.id)}" target="_blank" rel="noopener">See their page</a><a class="btn ghost sm" href="#driver/${encodeURIComponent(dr.id)}">Profile</a>${dr.phone?`<a class="btn ghost sm" href="tel:${dig(dr.phone)}">Call</a>`:''}</div>`:''}</div>`};
  const html=`<h3>Applicants ${ready?`<b>${ready} ready</b>`:''}</h3><p class="sub">${ready} ready to approve · ${mid} in progress · ${none} not started${need.length&&rows.length>1?`<br>Most still need: ${need.map(x=>esc(x[0].toLowerCase())+' ('+x[1]+')').join(', ')}`:''}</p>
@@ -143,5 +146,5 @@ function alertsFn(){try{const d=D(),S=d.S,out=[];if(!S||!S.loaded)return out;
 
 function render(view){try{const d=D();if(!d||!d.S||!d.S.loaded)return;addCss();startWatch();autoCreate();pubHR();if(view==='apps')paintCard()}catch(e){console.error('hiring render',e)}}
 (window.DA_RENDER=window.DA_RENDER||[]).push(render);(window.DA_ALERTS=window.DA_ALERTS||[]).push(alertsFn);
-window.DA_HIRING={prog,autoCreate,paintCard};
+window.DA_HIRING={leadToday,prog,autoCreate,paintCard};
 })();

@@ -124,8 +124,8 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="ux.js?v=20261222c" defer></script>
 <script src="pulse.js?v=20261231c" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
-<script src="hiring.js?v=20261231c" defer></script>
-<script src="crew.js?v=20261231a" defer></script>
+<script src="hiring.js?v=20261231d" defer></script>
+<script src="crew.js?v=20261231b" defer></script>
 <script src="closeday.js?v=1" defer></script>
 <script src="hirex.js?v=20261231a" defer></script>
 <script src="pkgs.js?v=20261231b" defer></script>
@@ -1856,7 +1856,14 @@ function recHire(d,p){const t=today(),per={};S.deliveries.filter(x=>x.driver===d
  if(m2At&&p.m2>0)earn.push({date:m2At,label:`${n} still active ${p.m2days} days later`,amount:cents(p.m2),kind:'m2'});
  if(pk6&&p.perPkg>0)earn.push({date:win[win.length-1],label:`${n}: ${pk6.toLocaleString()} packages × ${+(p.perPkg*100).toFixed(2)}¢`,amount:cents(pk6*p.perPkg),kind:'pkg'});
  return{hire:{n,stage:d.status,first,pk:cum,pk6,m1At,m2At,m2Due,until:end},earn}}
-function recEarn(r){const em=r.id,p=recPlan(r),hs=S.drivers.filter(d=>d.recruitedBy===em).map(d=>recHire(d,p));
+// What a recruiter needs to follow up with their own recruit until they're driving: phone, which steps are missing (never the documents),
+// first day, and whether the office already texted them today. Nothing about pay, address or the private page link.
+function recFollow(d,r){if(!current(d)||isBL(d)||!['Applicant','Trial','Active'].includes(d.status))return null;const o={id:d.appId||d.id,ph:d.phone||''};
+ if(String(d.email||'').trim().toLowerCase()===String(r.id).toLowerCase())return{...o,self:1};
+ const t=today(),nx=S.schedule.filter(x=>x.driverId===d.id&&x.reply==='yes'&&x.date>=t).sort((a,b)=>a.date.localeCompare(b.date))[0];if(nx)o.next={d:nx.date,p:nx.pickup||''};
+ try{const h=d.appId&&window.DA_HIREX&&DA_HIREX._X.hiring[d.appId],c=h&&Array.isArray(h.contacts)&&h.contacts[h.contacts.length-1];let at=0,by='';if(h&&h.contactedAt&&c){at=+c.at||0;by=String(c.by||'').split('@')[0].split(' ')[0]}if((+d.startTxt||0)>at){at=+d.startTxt;by='Konnor'}if(at)o.tx={at,by:by.slice(0,20)}}catch(e){}
+ if(d.status==='Applicant'&&window.DA_HIRING){try{const p=DA_HIRING.prog(d);o.n=p.n;o.st=Object.keys(p.st).filter(k=>p.st[k]);o.last=p.last||0}catch(e){}}return o}
+function recEarn(r){const em=r.id,p=recPlan(r),hs=S.drivers.filter(d=>d.recruitedBy===em).map(d=>{const x=recHire(d,p),f=recFollow(d,r);if(f)x.hire.fu=f;return x});
  const earnings=hs.flatMap(h=>h.earn).sort((a,b)=>b.date.localeCompare(a.date)),earned=cents(earnings.reduce((a,x)=>a+x.amount,0)),paid=cents((Array.isArray(r.paid)?r.paid:[]).reduce((a,x)=>a+(+x.amount||0),0));
  return{name:r.name,code:r.code||'',plan:p,hires:hs.map(h=>h.hire),earnings,earned,paid,owed:cents(Math.max(0,earned-paid)),payments:(Array.isArray(r.paid)?r.paid:[]).map(x=>({at:x.at,amount:cents(+x.amount||0),note:x.note||''}))}}
 // Each recruiter's results doc: first names with last initial, progress and pay only. Written by Konnor's app when something changes.
