@@ -74,8 +74,7 @@ function routine(){const S=D().S,t=D().today(),IN=intakeOf(t),vals=Object.values
  const unacc=drv.reduce((a,id)=>{const d=(S.drivers||[]).find(x=>x.id===id);const n=vals.filter(v=>v.d===id).length,u=und.filter(x=>x.driverId===id).length,del=d?(S.deliveries||[]).filter(x=>x.driver===d.name&&x.date===t).reduce((s,x)=>s+(+x.packages||0),0):0;return a+Math.max(0,n-u-del)},0);
  const late=phx().h>=18;
  const steps=[
-  {k:'in',l:'Receive packages',sub:rec?rec+' scanned in':'Scan every package from the warehouse',ok:rec>0,href:'#packages'},
-  {k:'as',l:'Assign by scanning',sub:rec?(asg+' of '+rec+' assigned'):'After receiving',ok:rec>0&&asg===rec,href:'#packages'},
+  {k:'as',l:'Hand out packages',sub:rec?(asg+' handed out'+(rec>asg?', '+(rec-asg)+' with no driver yet':'')):'Scan the driver\'s code, then their packages',ok:rec>0&&asg===rec,href:'#assign'},
   {k:'tx',l:'Text routes',sub:pa.length?(pa.filter(([id])=>sent[id]).length+' of '+pa.length+' texted'):'Plan routes on Ops',ok:pa.length>0&&pa.every(([id])=>sent[id]),href:'#log'},
   {k:'eod',l:'End-of-day check',sub:late?(unacc?unacc+' packages unaccounted':'Everything accounted for'):'After 6 PM',ok:late&&rec>0&&unacc===0,href:'#packages'}];
  return steps}

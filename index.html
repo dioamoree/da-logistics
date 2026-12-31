@@ -116,16 +116,17 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="scanengine.js?v=20261230a"></script>
 <script src="drvcode.js?v=1"></script>
 <script src="planner.js?v=20261222b" defer></script>
-<script src="eod.js?v=20261231b" defer></script>
+<script src="eod.js?v=20261231c" defer></script>
 <script src="clients.js?v=20261223a" defer></script>
 <script src="recboard.js?v=20261228a" defer></script>
 <script src="hr.js?v=20261222b" defer></script>
 <script src="ceo.js?v=20261228b" defer></script>
 <script src="ux.js?v=20261222c" defer></script>
-<script src="pulse.js?v=20261231b" defer></script>
+<script src="pulse.js?v=20261231c" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
-<script src="hiring.js?v=20261231b" defer></script>
+<script src="hiring.js?v=20261231c" defer></script>
 <script src="crew.js?v=20261231a" defer></script>
+<script src="closeday.js?v=1" defer></script>
 <script src="hirex.js?v=20261231a" defer></script>
 <script src="pkgs.js?v=20261231b" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
@@ -133,13 +134,13 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="assign.js?v=20261231b" defer></script>
 <script src="picklist.js?v=2" defer></script>
 <script src="trackedit.js?v=20261228a" defer></script>
-<script src="flow.js?v=20261231b" defer></script>
+<script src="flow.js?v=20261231c" defer></script>
 <script src="voice.js?v=2" defer></script>
 <script src="snapbox.js?v=20261228a" defer></script>
 <script src="dlvceo.js?v=1" defer></script>
 <script src="syncbadge.js?v=2" defer></script>
 <script src="homecfg.js?v=2" defer></script>
-<script src="cmdk.js?v=1" defer></script>
+<script src="cmdk.js?v=20261231c" defer></script>
 <script src="assistant.js?v=20261228a" defer></script>
 <script src="b4.js?v=20261231b" defer></script>
 <script src="ops.js?v=20261228a" defer></script>
@@ -897,8 +898,8 @@ a.dl{color:inherit;text-decoration:none;border-bottom:1px dotted var(--goldl)}a.
 <div class="pkdate"><button type="button" class="btn ghost sm" data-pkday="-1" aria-label="Previous day">‹</button><input type="date" id="pkDate" aria-label="Day"><button type="button" class="btn ghost sm" data-pkday="1" aria-label="Next day">›</button><button type="button" class="btn ghost sm" data-pkday="0">Today</button></div></div>
 <div class="pkcols"><div class="pkcol pkL">
 <div class="pksteps">
-<button type="button" class="pkstep" data-whopen="in"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span><b>1 · Receive from warehouse</b><small>Scan every package when the warehouse delivery arrives.</small></span></button>
-<button type="button" class="pkstep" onclick="location.hash='#assign'"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.7-3.6 3.4-5.6 6.5-5.6S14.8 16.4 15.5 20M16 11l2 2 4-4"/></svg></span><span><b>2 · Assign to a driver</b><small>Scan the driver's code, then scan their packages.</small></span></button>
+<button type="button" class="pkstep" onclick="location.hash='#assign'"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.7-3.6 3.4-5.6 6.5-5.6S14.8 16.4 15.5 20M16 11l2 2 4-4"/></svg></span><span><b>Hand out packages</b><small>Scan the driver's code, then their packages. That's it.</small></span></button>
+<button type="button" class="pkstep" data-whopen="in"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><span><b>Count in first <span class="note">(optional)</span></b><small>Scan everything that arrives, if you want to see what nobody took yet.</small></span></button>
 <button type="button" class="pkstep bad" data-whopen="nd"><span class="pkic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M8 10l8 6M16 10l-8 6"/></svg></span><span><b>Not delivered</b><small>Scan a package that came back and pick the reason.</small></span></button>
 </div>
 <div class="row" style="margin:0 0 12px"><button type="button" class="btn" onclick="window.DAASSIGN&&DAASSIGN.copyList('onhand')">📋 Copy list for client</button></div>
@@ -1574,7 +1575,7 @@ function renderScans(){if(WH.open)try{whPaint()}catch(e){}const el=$('#scanCard'
  ${n('wrong')?`<p class="note" style="color:var(--bad);margin:6px 0">${n('wrong')} package${n('wrong')>1?'s were':' was'} scanned by a driver it isn't assigned to.</p>`:''}
  ${rows.map(r=>`<div class="scdrv"><button type="button" class="scdh" data-scanopen="${esc(r.id)}" aria-expanded="${scanOpenId===r.id}"><span><strong>${esc(dName(r.id))}</strong><span class="note">${r.asg} assigned${r.pl?` · planned ${r.pl.pk}`:''}${r.extra?` · <span style="color:var(--bad)">${r.extra} not theirs</span>`:''}${r.und?` · <span style="color:var(--bad)">${r.und} not delivered</span>`:''}</span></span><b>${r.asg||r.sc}</b></button>${list(r.mine,r.id)}</div>`).join('')}
  ${un.length?`<div class="scdrv"><button type="button" class="scdh" data-scanopen="_un" aria-expanded="${scanOpenId==='_un'}"><span><strong>Not assigned yet</strong><span class="note">Received but not given to a driver</span></span><b style="color:var(--warn,#f3d77a)">${un.length}</b></button>${list(un,'_un')}</div>`:''}
- ${!P.length?'<p class="muted" style="margin:6px 0 0">No packages for this day yet. Tap <b>1 · Receive from warehouse</b> when the delivery arrives.</p>':''}
+ ${!P.length?'<p class="muted" style="margin:6px 0 0">No packages for this day yet. Tap <b>Hand out packages</b> to start.</p>':''}
  ${P.length?`<p class="note pklegend"><span class="pk ok">With driver</span><span class="pk due">Waiting</span><span class="pk bad">Problem</span></p>`:''}`;
  const qi=$('#scanQ');qi.oninput=()=>{scanQ=qi.value;const p=qi.selectionStart;qi.blur();renderScans();const n2=$('#scanQ');if(n2){n2.focus();n2.setSelectionRange(p,p)}}
  try{window.DAPKBULK&&DAPKBULK.deco()}catch(x){}}
@@ -1586,7 +1587,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-scan
  const dt=scanDay(),{P}=pkgDay(dt),k=t.dataset.scancsv,L=k==='_un'?P.filter(p=>p.st==='unassigned'):P.filter(p=>p.d===k||p.by.includes(k));
  try{await navigator.clipboard.writeText(L.map(p=>p.t).join('\n'));toast('Copied '+L.length+' tracking numbers')}catch(x){toast('Copy didn\'t work on this device')}});
 // ---------- Warehouse scanner (team) ----------
-let WH={open:false,mode:'in',drv:'',sess:[],cam:null,last:{t:'',at:0},sweep:false,grp:{items:[],img:''}};
+let WH={open:false,mode:'as',drv:'',sess:[],cam:null,last:{t:'',at:0},sweep:false,grp:{items:[],img:''}};
 const whTrk=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');
 function whDrivers(){const dt=today(),yes=new Set(S.schedule.filter(x=>x.date===dt&&x.reply==='yes').map(x=>x.driverId));return S.drivers.filter(working).sort((a,b)=>(yes.has(b.id)-yes.has(a.id))||a.name.localeCompare(b.name))}
 function whBeep(ok){try{navigator.vibrate&&navigator.vibrate(ok?50:[40,60,40])}catch(x){}try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=whBeep.c||(whBeep.c=new A()),o=c.createOscillator(),g=c.createGain();o.frequency.value=ok?1320:330;g.gain.value=.08;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+(ok?.09:.18))}catch(x){}}
@@ -1597,7 +1598,7 @@ async function whCode(raw,typed){const t=whTrk(raw),now=Date.now();
  // A driver's own QR code (drvcode.js): switch to handing packages to them
  if(window.DA_DRVCODE&&DA_DRVCODE.is(t)){if(t===WH.last.t&&now-WH.last.at<2500)return;WH.last={t,at:now};const d=DA_DRVCODE.find(t,S.drivers);
   if(!d||!working(d)){whBeep(false);whFlash('bad',d?dFirst(d.id)+' isn\'t an active driver':'That driver code isn\'t in your team');return}
-  WH.mode='as';WH.drv=d.id;WH.pend='';try{localStorage.setItem('wh:drv',d.id)}catch(x){}const sl=$('#whDrv');if(sl){if(![...sl.options].some(o=>o.value===d.id)){const o=document.createElement('option');o.value=d.id;o.textContent=dName(d.id);sl.appendChild(o)}sl.value=d.id}
+  WH.mode='as';WH.drv=d.id;WH.pend='';try{(localStorage.setItem('wh:drv',d.id),localStorage.setItem('wh:drvAt',Date.now()))}catch(x){}const sl=$('#whDrv');if(sl){if(![...sl.options].some(o=>o.value===d.id)){const o=document.createElement('option');o.value=d.id;o.textContent=dName(d.id);sl.appendChild(o)}sl.value=d.id}
   whBeep(true);whPaint();whFlash('ok',dFirst(d.id)+' is ready. Now scan their packages');return}
 if(t.length<6||t.length>40){whBeep(false);whFlash('bad','That didn\'t look like a tracking number');return}
  if(!typed&&t===WH.last.t&&now-WH.last.at<2500)return;WH.last={t,at:now};const dt=today(),cur=intakeOf(dt)[t];
@@ -1625,7 +1626,7 @@ function whSide(IN){const el=$('#whSide');if(!el)return;if(!matchMedia('(min-wid
  const h=`<p class="whst">Today by driver · ${all.length} received</p>${G['']?row('',G[''],'Not assigned yet'):''}${ids.map(id=>row(id,G[id],dName(id))).join('')||'<p class="note">Nothing assigned yet today.</p>'}`;
  if(el._h!==h){el.innerHTML=h;el._h=h}}
 const WHM={in:['Receive','Scan every package that comes in from the warehouse. Nothing is assigned yet.','<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>'],as:['Assign','Scan the driver\'s code (or pick a name), then scan each package you hand them. Scanning again moves it.','<circle cx="9" cy="7" r="3.5"/><path d="M2.5 20c.7-3.6 3.4-5.6 6.5-5.6S14.8 16.4 15.5 20M16 11l2 2 4-4"/>'],nd:['Not delivered','Scan a package that came back, then tap why it wasn\'t delivered.','<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M8 10l8 6M16 10l-8 6"/>']};
-async function whOpen(mode){if(WH.open)return;try{if(!WH.drv)WH.drv=localStorage.getItem('wh:drv')||'';if(!mode)mode=localStorage.getItem('wh:mode')||''}catch(x){}if(WHM[mode])WH.mode=mode;WH.pend='';WH.open=true;pushLayer();WH.sess=[];const d=document.createElement('div');d.id='whUI';d.className='scui';d.setAttribute('role','dialog');d.setAttribute('aria-label','Scan packages');
+async function whOpen(mode){if(WH.open)return;try{const old=Date.now()-(+localStorage.getItem('wh:drvAt')||0)>18e5;if(old)WH.drv='';else if(!WH.drv)WH.drv=localStorage.getItem('wh:drv')||'';if(!mode)mode='as'}catch(x){}if(WHM[mode])WH.mode=mode;WH.pend='';WH.open=true;pushLayer();WH.sess=[];const d=document.createElement('div');d.id='whUI';d.className='scui';d.setAttribute('role','dialog');d.setAttribute('aria-label','Scan packages');
  d.innerHTML=`<div class="schead"><div><span class="k" id="whK"></span><b id="whN">0</b><small id="whSub"></small></div><button type="button" class="btn sm" data-whclose>Done</button></div>
  <div class="whsteps">${Object.entries(WHM).map(([k,[l,,ic]],i)=>`<button type="button" data-whmode="${k}" class="${k==='nd'?'bad':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${k==='nd'?'':(i+1)+' · '}${l}</span></button>`).join('')}</div>
  <p class="whhelp" id="whHelp"></p>
@@ -1636,7 +1637,7 @@ async function whOpen(mode){if(WH.open)return;try{if(!WH.drv)WH.drv=localStorage
  <div class="sccam"><div id="whCam"></div><p id="whCamMsg" class="note"></p><div id="whFlash" class="scflash"></div><button type="button" class="sctorch" id="whTorch" hidden aria-label="Flashlight" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10v4l-3 5v11h-4V11L7 6z"/><path d="M12 14v2"/></svg></button></div>
  <div class="sctype"><input type="text" id="whT" placeholder="Or type a tracking number" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" enterkeyhint="done"><button type="button" class="btn sm" data-whadd>Add</button></div>
  <div class="sclist" id="whL"></div><aside class="whside" id="whSide" aria-label="Today's packages by driver"></aside>`;document.body.appendChild(d);document.body.classList.add('scanning');
- $('#whDrv').onchange=e=>{WH.drv=e.target.value;try{localStorage.setItem('wh:drv',WH.drv)}catch(x){}whPaint()};$('#whT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();whTyped()}});whPaint();
+ $('#whDrv').onchange=e=>{WH.drv=e.target.value;try{(localStorage.setItem('wh:drv',WH.drv),localStorage.setItem('wh:drvAt',Date.now()))}catch(x){}whPaint()};$('#whT').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();whTyped()}});whPaint();
  const msg=$('#whCamMsg');if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg.textContent='The camera isn\'t available here. Type the numbers below.';return}
  msg.textContent='Starting camera…';try{WH.cam=await window.DAScan.start($('#whCam'),{onCode:t=>{if(window.DASNAP&&DASNAP.take(t))return;whCode(t,false)},onNoTrack:()=>{whBeep(false);whFlash('bad','No tracking number in that code. Try the barcode.')}});msg.textContent='';
   const tb=$('#whTorch');if(tb&&WH.cam.hasTorch){tb.hidden=false;tb.onclick=async()=>{const on=await WH.cam.torch();tb.classList.toggle('on',on);tb.setAttribute('aria-pressed',String(on))}}}
@@ -1670,7 +1671,7 @@ function whTyped(){const i=$('#whT');whCode(i.value,true);i.value='';i.focus()}
 async function whClose(){try{if(WH.cam)await WH.cam.stop()}catch(x){}WH.cam=null;WH.sweep=false;grpReset();const d=$('#whUI');if(d)d.remove();document.body.classList.remove('scanning');WH.open=false;dropLayer();renderScans()}
 async function markUnd(t,reason,who){const dt=today(),c=intakeOf(dt)[t],id='team_'+t,drv=who||(c&&c.d)||myOwn();return save('undeliv/'+id,{id,driverId:drv,date:dt,tracking:t,reason,note:'',status:'open',at:Date.now(),by:user.email})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-whopen],[data-whclose],[data-whmode],[data-whadd],[data-whundo],[data-whwhy],[data-whside]');if(!b)return;e.preventDefault();
- if(b.dataset.whside){WH.drv=b.dataset.whside;try{localStorage.setItem('wh:drv',WH.drv)}catch(x){}const sel=$('#whDrv');if(sel){if(![...sel.options].some(o=>o.value===WH.drv)){const o=document.createElement('option');o.value=WH.drv;o.textContent=dName(WH.drv);sel.appendChild(o)}sel.value=WH.drv}whPaint();return}
+ if(b.dataset.whside){WH.drv=b.dataset.whside;try{(localStorage.setItem('wh:drv',WH.drv),localStorage.setItem('wh:drvAt',Date.now()))}catch(x){}const sel=$('#whDrv');if(sel){if(![...sel.options].some(o=>o.value===WH.drv)){const o=document.createElement('option');o.value=WH.drv;o.textContent=dName(WH.drv);sel.appendChild(o)}sel.value=WH.drv}whPaint();return}
  if(b.dataset.whwhy!=null){const t=WH.pend;WH.pend='';if(t&&b.dataset.whwhy){if(await markUnd(t,b.dataset.whwhy)){whFlash('ok','✓ Marked not delivered: '+t);WH.sess.unshift({t,mode:'nd'})}}whPaint();return}
  if(b.dataset.whopen!=null)return whOpen(b.dataset.whopen||'');if(b.dataset.whclose!=null)return whClose();if(b.dataset.whadd!=null)return whTyped();
  if(b.dataset.whmode){WH.mode=b.dataset.whmode;WH.pend='';try{localStorage.setItem('wh:mode',WH.mode)}catch(x){}whPaint();return}

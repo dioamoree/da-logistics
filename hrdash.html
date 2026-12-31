@@ -302,6 +302,7 @@ details.nums .tw{overflow-x:auto}
  <button type="button" data-page="clock"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>My time</span></button>
 </nav>
 <script src="hirex.js?v=20261231a"></script>
+<script src="hrapps.js?v=1"></script>
 <script src="disputes.js?v=20261231b" defer></script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -381,6 +382,8 @@ function start(){showOnly('dash');showPage(location.hash.slice(1)||'home');rende
  if(hq)on('hours',L=>S.hours=L,hq);else READY.hours=1;
  clearInterval(tick);tick=setInterval(render,20000)
 ;window.DA_HIREX&&DA_HIREX.mount({side:'hr',watch:(c,cb,er)=>onSnapshot(collection(fs,c),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),er),merge:(p,v)=>setDoc(doc(fs,p),v,{merge:true}).then(()=>true,()=>false),set:(p,v)=>setDoc(doc(fs,p),v).then(()=>true,()=>false),del:p=>deleteDoc(doc(fs,p)).then(()=>true,()=>false),toast,who:()=>ME,ro:()=>VIEWAS,host:()=>document.querySelector('.pane[data-pane="hiring"]')})
+ 
+ ;window.DA_HRAPPS&&DA_HRAPPS.mount({watch:(c,cb,er)=>onSnapshot(collection(fs,c),q=>cb(q.docs.map(d=>({id:d.id,...d.data()}))),er),merge:(p,v)=>setDoc(doc(fs,p),v,{merge:true}).then(()=>true,()=>false),toast,name:()=>ROLE&&(ROLE.clockName||ROLE.name),ro:()=>VIEWAS,host:()=>document.querySelector('.pane[data-pane="hiring"]')})
  ;import('./onbhr.js?v=20261228a').then(m=>{ONBH=m.mountOnbHR({fs,fb:{doc,setDoc},state:()=>({onb:S.onb,drv:S.drv,checks:S.checks,ROLE,VIEWAS,ME}),
   home:document.querySelector('#dash .pane[data-pane="home"]'),toast,base:location.href});ONBH&&ONBH.render&&ONBH.render()}).catch(x=>console.error('onbhr',x))
  ;if(!DSPH&&!document.getElementById('dspHR'))DSPH=window.DA_DISPUTES&&DA_DISPUTES.mountHR({fs,fb:{collection,onSnapshot,doc,getDoc},host:document.querySelector('#dash .pane[data-pane="home"]'),drivers:()=>S.drv||[]})}

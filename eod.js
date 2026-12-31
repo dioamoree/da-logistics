@@ -14,7 +14,7 @@ const css=`
 .eodrow{padding:12px 0;border-top:1px solid var(--line)}.eodrow:first-of-type{border-top:0}
 .eodtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .eodtop strong{display:block}
-.eodnums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.eodnums{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:8px}
 .eodnums div{padding:6px 4px;border-radius:10px;border:1px solid var(--line);text-align:center;background:rgba(255,255,255,.02)}
 .eodnums b{display:block;font:700 17px/1.1 'Space Grotesk',sans-serif;color:var(--gold)}
 .eodnums span{font-size:10.5px;color:var(--soft)}
@@ -61,7 +61,7 @@ function eodHtml(){const E=D().esc,dt=pick||defDay(),L=reconcile(dt),bad=L.filte
  <p class="note" style="margin:4px 0 0">Every package a driver had should be delivered or marked not delivered. Delivered counts come from the deliveries you log.</p>
  <div class="eodsum">${!L.length?'<span class="eodchip soft">No packages for this day</span>':bad.length?`<span class="eodchip bad">${tot} unaccounted</span><span class="eodchip soft">${bad.length} of ${L.length} driver${L.length>1?'s':''} to check</span>`:'<span class="eodchip ok">All accounted ✓</span>'}</div>`;
  h+=L.map(x=>{const sms=x.short?smsFor(x,dt):'';return`<div class="eodrow"><div class="eodtop"><div><strong>${x.id===GROUP_OWN?E(nameOf(x.id)):D().dlink(nameOf(x.id))}</strong></div>${x.short?`<span class="eodchip bad">${x.short} unaccounted</span>`:'<span class="eodchip ok">Accounted ✓</span>'}</div>
-  <div class="eodnums"><div><b>${x.had}</b><span>had</span></div><div><b>${x.sc.size}</b><span>they scanned</span></div><div><b>${x.und.size}</b><span>not delivered</span></div><div><b>${x.dl}</b><span>delivered</span></div></div>
+  <div class="eodnums"><div><b>${x.had}</b><span>had</span></div>${x.sc.size?`<div><b>${x.sc.size}</b><span>they scanned</span></div>`:''}<div><b>${x.und.size}</b><span>not delivered</span></div><div><b>${x.dl}</b><span>delivered</span></div></div>
   ${x.short?`<div class="eodmiss"><p>${x.had-x.und.size} should be delivered, but only ${x.dl} ${x.dl===1?'is':'are'} logged.${x.suspect.length?(x.notScanned.length?' Check these first (assigned, never scanned by the driver):':' Packages to ask about:'):''}</p>${x.suspect.length?`<div class="eodtrk">${x.suspect.map(t=>`<span>${E(t)}</span>`).join('')}</div>`:''}${sms?`<a class="btn sm eodsms" href="${E(sms)}" data-eodsms="${E(x.id)}">Text ${E(nameOf(x.id).split(' ')[0])}</a>`:''}</div>`:''}</div>`}).join('');
  return h}
 function renderEod(view){const S=D().S;let host=null,before=null;const pk=document.querySelector('section[data-view="packages"]');

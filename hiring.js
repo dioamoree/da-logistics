@@ -36,6 +36,7 @@ const css=`
 `;
 function addCss(){if(document.getElementById('hiCss'))return;const s=document.createElement('style');s.id='hiCss';s.textContent=css;document.head.appendChild(s)}
 function startWatch(){if(watching)return;const d=D();if(!d||!d.watch)return;watching=true;
+ try{d.watch('hiring',()=>setTimeout(refresh,120))}catch(e){} // Hailey texted someone: show it here right away
  try{d.watch('w9status',L=>{Object.keys(W9).forEach(k=>delete W9[k]);(L||[]).forEach(x=>{if(x&&x.id)W9[x.id]=x});refresh()})}catch(e){console.error('hiring watch',e)}}
 function refresh(){try{const d=D();if(d.view==='apps')paintCard();d.alertsRefresh&&d.alertsRefresh()}catch(e){}}
 
@@ -87,6 +88,12 @@ function msgFor(dr,p){const f=first(dr.name),L=ITEMS.filter(i=>!p.st[i[0]]).map(
  if(p.all)return`Hi ${f}, you're all set! We'll text you shortly.`;
  if(!p.n)return`Hi ${f}, it's Konnor from D.A. Logistics. Thanks for applying! Your next step is your sign-up page. You can stop and come back anytime: ${pageOf(dr)}`;
  return`Hi ${f}, it's Konnor from D.A. Logistics. You're ${p.n} of 6 steps done! Still needed: ${list}. Pick up where you left off: ${pageOf(dr)}`}
+// The same list for Hailey's Hiring page (hrapps.js). HR can't read uploads, training or driver pages, so the steps are published here.
+let hrT=0,hrLast='',hrAt=0;
+function pubHR(){if(hrT)return;hrT=setTimeout(async()=>{hrT=0;const d=D();if(!d||!d.S||!d.S.loaded||!d.owner||!d.user)return;
+ const js=JSON.stringify({v:1,list:applicants().map(dr=>{const p=prog(dr);return{id:dr.appId,name:dr.name,phone:dr.phone||'',p:dr.portal,n:p.n,st:p.st,last:p.last,need:ITEMS.filter(i=>!p.st[i[0]]).map(i=>NEED[i[0]])}})});
+ if(js===hrLast)return;if(Date.now()-hrAt<60000){hrT=setTimeout(pubHR,60000-(Date.now()-hrAt));return}
+ hrAt=Date.now();try{await d.setDoc('hrstats/applicants',{json:js,at:Date.now()});hrLast=js}catch(e){console.warn('hiring hrstats',e)}},4000)}
 const smsFor=(dr,p)=>'sms:'+dig(dr.phone)+'?&body='+encodeURIComponent(msgFor(dr,p));
 const hireBtn=(dr,p,tap)=>`<button type="button" class="btn sm${p.all?'':' ghost'}" data-hihire="${esc(dr.id)}">${tap?(p.all?'Tap again to hire':'Not finished · tap again to hire anyway'):p.all?'Approve & hire':'Hire anyway'}</button>`;
 // Opening the text logs it (so nobody gets texted twice), with Undo if it wasn't sent.
@@ -134,7 +141,7 @@ function alertsFn(){try{const d=D(),S=d.S,out=[];if(!S||!S.loaded)return out;
   else if(p.stalled)out.push({cat:'Drivers',html:`<strong>${esc(dr.name)}</strong> stalled 3+ days at ${p.n} of 6 steps. <a href="#apps">Nudge them</a>`})});
  return out}catch(e){console.error('hiring',e);return[]}}
 
-function render(view){try{const d=D();if(!d||!d.S||!d.S.loaded)return;addCss();startWatch();autoCreate();if(view==='apps')paintCard()}catch(e){console.error('hiring render',e)}}
+function render(view){try{const d=D();if(!d||!d.S||!d.S.loaded)return;addCss();startWatch();autoCreate();pubHR();if(view==='apps')paintCard()}catch(e){console.error('hiring render',e)}}
 (window.DA_RENDER=window.DA_RENDER||[]).push(render);(window.DA_ALERTS=window.DA_ALERTS||[]).push(alertsFn);
 window.DA_HIRING={prog,autoCreate,paintCard};
 })();

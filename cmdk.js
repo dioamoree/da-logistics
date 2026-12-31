@@ -6,7 +6,7 @@ const A=()=>window.DA,S=()=>window.DA.S,$=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const PAGES=[['home','Home','briefing, tiles'],['packages','Packages','receive, assign, not delivered'],['assign','Assign packages','split, tap, scan to driver'],['log','Deliveries','log today\'s routes'],['drivers','Drivers','everyone on the team'],['payroll','Payroll','what drivers are owed'],['profit','Profit','this month'],['today',"Today's plan",'alerts to check'],['apps','Hiring','applications'],['money','Money','revenue, expenses'],['team','Team & HR','recruiters, HR, hours'],['more','More','every tool'],['me','My account','appearance, sign out']];
-const ACTIONS=[{l:'Scan packages',s:'warehouse scanner',kw:'scan receive barcode warehouse',run:()=>window.DA_WH?DA_WH.open('in'):location.hash='#packages'},
+const ACTIONS=[{l:'Scan packages',s:'hand out packages to a driver',kw:'scan receive barcode warehouse',run:()=>window.DA_WH?DA_WH.open('as'):location.hash='#packages'},
  {l:'Not delivered scan',s:'scan a package that came back',kw:'not delivered return came back',run:()=>window.DA_WH?DA_WH.open('nd'):location.hash='#packages'},
  {l:'Settings',s:'text size, Sunlight mode',kw:'settings appearance text size bigger sunlight',run:()=>window.DA_UX&&DA_UX.openSettings?DA_UX.openSettings():location.hash='#me'},
  {l:'Customize Home tiles',s:'reorder or hide',kw:'customize home tiles order hide',run:()=>{location.hash='#home';setTimeout(()=>window.DAHOME&&DAHOME.open(),200)}},

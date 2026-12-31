@@ -51,7 +51,7 @@ function extra(k,D,dt){if(st.open!==k)return'';
   const L=Object.entries(m).sort((a,b)=>b[1].left-a[1].left);return`<div class="flx">${L.map(([d,o])=>`<button type="button" data-fldrv="${E(d)}"><span>${E(first(d))}</span><b>${o.n-o.left}/${o.n} loaded</b></button>`).join('')||'<p>No one assigned yet.</p>'}</div>`}
  return''}
 function render(force){if(A().view!=='packages')return;const el=box();if(!el)return;css();const dt=A().today();
- if(pkDay()!==dt){el.hidden=true;return}el.hidden=false;
+ const F=data(dt);if(pkDay()!==dt||!F.rec||(!F.un.length&&F.nonum.length===F.rec)){el.hidden=true;return}el.hidden=false; // only when packages were counted in first or have numbers
  const {X,cur,D}=steps(dt),col=ls.get('flow:col',false),sig=JSON.stringify([X.map(x=>[x.n,x.done,x.skip,x.left]),cur&&cur.k,col,st.open]);if(!force&&sig===st.sig&&el.firstChild)return;st.sig=sig;
  el.classList.toggle('col',!!col);const done=!cur&&D.rec>0;
  el.innerHTML=`<button type="button" class="flh" data-flcol aria-expanded="${!col}"><b>Morning flow</b><span>${done?'✓ All loaded':cur?'Now: '+E(cur.l):''}</span><i aria-hidden="true">▾</i></button>
