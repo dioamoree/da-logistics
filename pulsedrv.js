@@ -45,10 +45,10 @@ export function mountPulse(ctx){
   if(b.dataset.dpl){state.pick=+b.dataset.dpl;paint();const t=document.getElementById('dplText');if(t)t.focus({preventScroll:true});try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}return}
   if(b.dataset.dplskip){state.hide=true;paint();return}
   if(b.dataset.dplsend&&state.pick&&!state.busy){state.busy=true;paint();const v={driverId:P.driverId,portal:key,date:day(),score:state.pick,text:String(state.text||'').trim().slice(0,300),at:fb.serverTimestamp()};
-   try{await fb.setDoc(fb.doc(fs,'drvpulse/'+id()),v);state.doc={...v,at:Date.now()};state.busy=false;paint();try{window.DX&&DX.toast&&DX.toast('Thanks! 🙏')}catch(x){}}
+   try{await fb.setDoc(fb.doc(fs,'drvpulse/'+id()),v);state.doc={...v,at:Date.now()};state.busy=false;paint();ctx.onDone&&ctx.onDone();try{window.DX&&DX.toast&&DX.toast('Thanks! 🙏')}catch(x){}}
    catch(x){state.busy=false;paint();try{window.DX&&DX.toast&&DX.toast(navigator.onLine===false?"You're offline — try again soon":"Couldn't send. Try again.")}catch(y){}}}});
  // Tapping "Done" on the route status asks right away.
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dx="live"][data-v="done"],[data-eodsend]');if(b&&!ctx.readOnly){state.done=true;state.worked=true;setTimeout(paint,300)}},true);
  const tm=setInterval(()=>{if(box.isConnected)paint();else clearInterval(tm)},5*60*1000);
  load();
- return{refresh(p){if(p)P=p;if(workedFromP(P))state.worked=true;paint()},el:box}}
+ return{ask(){state.done=state.worked=true;state.hide=false;paint()},get answered(){return!!(state.doc&&state.doc.date===day())},get due(){return state.loaded&&!state.hide&&!(state.doc&&state.doc.date===day())&&due()},refresh(p){if(p)P=p;if(workedFromP(P))state.worked=true;paint()},el:box}}

@@ -31,7 +31,7 @@ const css=`
 .dskg #dxGoal h3{margin:0 0 4px;font:700 18px 'Space Grotesk',sans-serif}
 .dskg #dxGoal .dxbig{font-size:22px}
 .dsk .fine{font-size:12px;color:var(--soft,#a8a29a);margin:10px 0 0}
-.dskcel{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dskcel{font-family:Inter,sans-serif;position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.72);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 html.uxT2 .dskcel{zoom:1.22}
 .dskcel .cc{position:relative;max-width:340px;width:100%;text-align:center;padding:26px 20px 20px;border-radius:24px;border:1px solid #d4af37;background:radial-gradient(circle at 50% 0,rgba(212,175,55,.28),#141210 65%);color:#f5f1e6;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:dskPop .5s cubic-bezier(.2,1.4,.4,1) both}
 .dskcel .md{width:86px;height:86px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;font-size:42px;background:linear-gradient(135deg,#f4dc8a,#d4af37 55%,#b8902a);box-shadow:0 0 0 6px rgba(212,175,55,.18),0 0 40px rgba(212,175,55,.45);animation:dskGlow 1.6s ease-in-out infinite alternate}

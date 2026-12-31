@@ -188,7 +188,7 @@ export function mountApplicant(el,ctx){
   // Adding the plate photo also saves the number and car they typed, so nothing is lost when the step closes
   const typed={};if(kind==='plate'){const pl=((el.querySelector('#apxPlate')||{}).value||'').trim().toUpperCase().replace(/[^A-Z0-9 -]/g,''),car=((el.querySelector('#apxCar')||{}).value||'').trim().slice(0,80);if(pl.length>1)typed.plateNo=pl;if(car)typed.car=car}
   st.busy=kind;render();let err='';
-  try{const img=await shrink(f);await addDoc(collection(fs,'uploads'),{driverId:P.driverId,portal:key,kind,img,exp,at:serverTimestamp(),by:'driver'});mem.sent={...(mem.sent||{}),[kind]:1};remember();
+  try{const img=await shrink(f);await addDoc(collection(fs,'uploads'),{driverId:P.driverId,portal:key,kind,img,exp,at:serverTimestamp(),by:'driver'});mem.sent={...(mem.sent||{}),[kind]:1};remember();document.dispatchEvent(new CustomEvent('photo-sent',{detail:kind}));
    if(kind!=='insurance'){try{await saveInfo(kind==='license'?{licPhoto:true}:{platePhoto:true,...typed})}catch(x){}}}
   catch(x){err=x.message==='too big'?'That photo is too large. Try a closer, simpler photo.':'It didn\'t send. Check your connection and try again.'}
   st.busy='';render();

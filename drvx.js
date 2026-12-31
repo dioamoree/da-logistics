@@ -6,7 +6,6 @@
 export const IRS_RATE=0.70; // per mile, shown as an estimate. Check the current IRS rate each year.
 const LIVE=[['loaded','📦','Loaded'],['out','🚚','On route'],['half','⏱️','Halfway'],['last','🏁','Last stops'],['done','✅','Done'],['issue','⚠️','Need help']];
 const INC=[['accident','Car accident'],['injury','Injury'],['dog','Dog / animal'],['vehicle','Car trouble'],['property','Property damage'],['customer','Customer problem'],['other','Something else']];
-const CHECK=['Phone charged + car charger','Scanner app opens','Vest / badge','Water + snacks','Gas for the full route','Car seats folded, trunk clear'];
 const BADGES=[[3,'Clean 3','3 days in a row, nothing returned'],[7,'Clean week','7 clean days in a row'],[14,'Two clean weeks','14 clean days in a row'],[30,'Spotless 30','30 clean days in a row']];
 const css=`
 .dx{margin-top:14px}.dx h3{margin:0 0 4px;font-size:16px}.dx .sub{color:var(--soft,#9aa);font-size:12.5px;margin:0 0 10px}
@@ -72,7 +71,7 @@ export function mountDriverExtras(ctx){
   top.style.display=top.innerHTML?'':'none'}
 
  // ---------- Home: live route status ----------
- const live=mk(ctx.home,'dxLive');
+ const live=mk(ctx.tools||ctx.home,'dxLive');
  function rLive(){if(!live)return;const L=st.live&&st.live.date===today()?st.live:null;
   live.innerHTML=`<div class="card"><h3>Route status</h3><p class="sub">Tap where you are. The office sees it right away — no calls needed.</p>${roNote}
   <div class="dxchips">${LIVE.map(([k,i,l])=>`<button type="button" class="dxchip${L&&L.status===k?' on':''}" data-dx="live" data-v="${k}"${RO?' disabled':''}>${i} ${l}</button>`).join('')}</div>
@@ -82,27 +81,21 @@ export function mountDriverExtras(ctx){
   try{await fb.setDoc(fb.doc(fs,'live/'+key),v);st.live={date:v.date,status:v.status,left:v.left,ms:Date.now()};ls.set('dxLive:'+key,st.live);rLive();msg(document.getElementById('dxLiveMsg'),'Sent ✓','good')}
   catch(e){msg(document.getElementById('dxLiveMsg'),'Couldn\'t send — check your signal and try again.','bad')}}
 
- // ---------- Home: route checklist (this phone only, resets each day) ----------
- const chk=mk(ctx.home,'dxChk');
- function rChk(){if(!chk)return;const s=ls.get('dxChk:'+key,{});const on=s.date===today()?s.on||[]:[];const n=on.length;
-  chk.innerHTML=`<div class="card dxcheck"><h3>Before you roll</h3><p class="sub">${n===CHECK.length?'All set — have a great route! 🚀':n+' of '+CHECK.length+' done'}</p><div class="dxbar"><i style="width:${Math.round(n/CHECK.length*100)}%"></i></div>
-  ${CHECK.map((t,i)=>`<label><input type="checkbox" data-dx="chk" data-i="${i}"${on.includes(i)?' checked':''}> ${t}</label>`).join('')}</div>`}
-
  // ---------- Home: earnings goal ----------
- const goal=mk(ctx.home,'dxGoal');
+ const goal=mk(ctx.fun||ctx.home,'dxGoal');
  function rGoal(){if(!goal)return;{const gb=document.getElementById('dskGoals');if(gb&&!gb.hidden&&goal.parentNode!==gb)gb.appendChild(goal)}const g=+ls.get('dxGoal:'+key,0)||0,have=weekPay(P),rate=P.wk&&+P.wk.rate||0,left=Math.max(0,g-have),pct=g?Math.min(100,Math.round(have/g*100)):0;
   goal.innerHTML=`<div class="card"><h3>Pay goal this week</h3>${g?`<div class="dxbig">${usd(have)} <span class="sub" style="font-size:14px">of ${usd(g)}</span></div><div class="dxbar"><i style="width:${pct}%"></i></div>
   <p class="sub" id="dxGoalTxt">${left<=0?'Goal hit! Everything from here is extra.':usd(left)+' to go'+(rate?' — about '+Math.ceil(left/rate)+' more packages.':'.')}</p>`:'<p class="sub">Set a target and watch it fill up as your days are approved.</p>'}
   <div class="grid2"><input type="number" id="dxGoalIn" inputmode="decimal" min="0" placeholder="Weekly goal, e.g. 900" value="${g||''}"><button type="button" class="btn sm ghost" data-dx="goal">${g?'Change goal':'Set goal'}</button></div></div>`}
 
  // ---------- Home: clean-streak badges ----------
- const bdg=mk(ctx.home,'dxBadges');
+ const bdg=mk(ctx.fun||ctx.home,'dxBadges');
  function rBadges(){if(!bdg)return;if(P&&!P.gone&&P.strk&&P.strk.v===1){bdg.hidden=true;bdg.innerHTML='';return}bdg.hidden=false;const n=cleanStreak(P),nx=BADGES.find(b=>n<b[0]);
   bdg.innerHTML=`<div class="card"><h3>Clean streak: ${n} day${n===1?'':'s'}</h3><p class="sub">${nx?(nx[0]-n)+' more clean day'+(nx[0]-n===1?'':'s')+' for “'+nx[1]+'”':'You\'ve earned every streak badge. Legendary.'}</p>
   <div class="dxbadges">${BADGES.map(([k,l,d])=>`<div class="dxbadge${n>=k?' got':''}" title="${d}"><b>${k>=30?'💎':k>=14?'🏆':k>=7?'⭐':'✨'}</b>${l}</div>`).join('')}</div></div>`}
 
  // ---------- Home: availability (next 14 days) ----------
- const av=mk(ctx.home,'dxAvail');
+ const av=mk(ctx.tools||ctx.home,'dxAvail');
  function rAvail(){if(!av)return;const t=today(),days=Array.from({length:14},(_,i)=>addD(t,i+1));
   av.innerHTML=`<div class="card"><h3>When can you work?</h3><p class="sub">Tap a day: ✓ available, tap again ✗ off, again to clear. It helps us plan routes.</p>${roNote}
   <div class="dxcal">${days.map(d=>{const v=st.avail[d]||'';return `<button type="button" class="dxday ${v}" data-dx="day" data-d="${d}"${RO?' disabled':''}><small>${dname(d)}</small>${+d.slice(8)}</button>`}).join('')}</div>
@@ -111,7 +104,7 @@ export function mountDriverExtras(ctx){
   try{await fb.setDoc(fb.doc(fs,'avail/'+key),{...base(),days,at:fb.serverTimestamp()});msg(document.getElementById('dxAvMsg'),'Saved ✓','good')}catch(e){msg(document.getElementById('dxAvMsg'),'Couldn\'t save — try again.','bad')}},500)}
 
  // ---------- Home: route tips ----------
- const tips=mk(ctx.home,'dxTips');
+ const tips=mk(ctx.tools||ctx.home,'dxTips');
  function rTips(){if(!tips)return;const acc=(P.plan||[]).find(x=>x.date===today())?.account||'';const T=st.tips.slice().sort((a,b)=>(b.area===acc)-(a.area===acc)).slice(0,6);
   tips.innerHTML=`<div class="card"><h3>Route tips</h3><p class="sub">Gate codes stay off here. Share what helps — parking, tricky complexes, best order.</p>
   ${T.length?T.map(x=>`<div class="dxtip">${esc(x.text)}<small>${x.area?esc(x.area)+' · ':''}from ${esc(x.by||'a driver')}</small></div>`).join(''):'<p class="sub">No tips yet. Be the first!</p>'}
@@ -171,10 +164,9 @@ export function mountDriverExtras(ctx){
     try{const img=ctx.shrink?await ctx.shrink(f):await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});if(t.id==='dxIncPh')incImg=img;else undImg=img;s.textContent='Photo ready ✓'}catch(e){s.textContent='That photo couldn\'t be read.'}try{t.value=''}catch(e){}}},
   async click(b,ev){const a=b.dataset.dx;
    if(a==='hide'){const h=ls.get('dxHid',[]);h.push(b.dataset.id);ls.set('dxHid',h.slice(-50));rTop();return}
-   if(RO&&!['stub','year','print','closeprint','chk'].includes(a))return;
+   if(RO&&!['stub','year','print','closeprint'].includes(a))return;
    if(a==='live')return sendLive(b.dataset.v,null);
    if(a==='left'){const n=parseInt(document.getElementById('dxLeft').value,10);if(!(n>=0&&n<=400))return msg(document.getElementById('dxLiveMsg'),'Enter 0–400.','bad');return sendLive(null,n)}
-   if(a==='chk'){const s=ls.get('dxChk:'+key,{}),on=s.date===today()?s.on||[]:[],i=+b.dataset.i,n=b.checked?[...new Set([...on,i])]:on.filter(x=>x!==i);ls.set('dxChk:'+key,{date:today(),on:n});setTimeout(rChk,0);return}
    if(a==='goal'){const g=Math.max(0,Math.min(20000,Math.round(+document.getElementById('dxGoalIn').value||0)));ls.set('dxGoal:'+key,g);rGoal();return}
    if(a==='day'){const d=b.dataset.d,v=st.avail[d]||'',n=v===''?'y':v==='y'?'n':'';if(n)st.avail[d]=n;else delete st.avail[d];b.className='dxday '+n;saveAvail();return}
    if(a==='tip'){const tx=document.getElementById('dxTipText').value.trim(),ar=document.getElementById('dxTipArea').value.trim().slice(0,40),m=document.getElementById('dxTipMsg');
@@ -198,7 +190,7 @@ export function mountDriverExtras(ctx){
   }};
 
  // ---------- load ----------
- function renderAll(){rTop();rLive();rChk();rGoal();rBadges();rAvail();rTips();rPay();rHelp()}
+ function renderAll(){rTop();rLive();rGoal();rBadges();rAvail();rTips();rPay();rHelp()}
  renderAll();
  const get=async p=>{try{const s=await fb.getDoc(fb.doc(fs,p));return s.exists()?s.data():null}catch(e){return null}};
  (async()=>{const [an,tp,avd,mi]=await Promise.all([get('announcements/current'),get('public/tips'),get('avail/'+key),get('miles/'+key)]);
