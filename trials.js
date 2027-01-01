@@ -27,7 +27,7 @@ function left(x){const R=RULE,o=[];if(x.n<R.activeDays)o.push(pl(R.activeDays-x.
 // The same progress for the driver's own page (portal JSON "trial"). No pay in here.
 const inTrial=d=>d.status==='Trial'||(d.status==='Active'&&!d.gradAt);
 function page(d){if(!d||!inTrial(d)||D().isBL(d))return null;const p=papers(d);if(!p){try{const q=D().S.portal.find(y=>y.id===d.portal);return JSON.parse(q.json).trial||null}catch(e){return null}}
- const x=facts(d);return{d:x.n,dn:RULE.activeDays,p:x.pk,pn:RULE.activePk,f:x.f,fm:RULE.fail,ms:missed(x).length,md:RULE.missDays,need:p,gr:+D().ratesOn(T()).gradRate||0}}
+ const x=facts(d);return{d:x.n,dn:RULE.activeDays,p:x.pk,pn:RULE.activePk,f:x.f,fm:RULE.fail,ms:missed(x).length,md:RULE.missDays,need:p,gr:D().gradOn(d.name,T())?0:+D().ratesOn(T()).gradRate||0}}
 const nextCap=x=>{const now=x.cap==null?RULE.steps[0]:x.cap;if(now===0)return null;const up=RULE.steps.find(s=>s>now);return up||0};
 function verdict(x){const R=RULE,pc=Math.round(x.fr*10)/10+'%',w=[];
  if(x.ns.length>=2)w.push(`Said yes but no packages logged ${x.ns.length} times (${x.ns.slice(-3).map(nice).join(', ')})`);

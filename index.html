@@ -129,7 +129,7 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="closeday.js?v=2" defer></script>
 <script src="approve.js?v=1" defer></script>
 <script src="photos.js?v=2" defer></script>
-<script src="trials.js?v=1" defer></script>
+<script src="trials.js?v=20261231r" defer></script>
 <script src="hirex.js?v=20261231a" defer></script>
 <script src="pkgs.js?v=20261231b" defer></script>
 <script src="mgrlink.js?v=1" defer></script>
@@ -1191,7 +1191,8 @@ const fineN=d=>{const i=invDoc(d);return i&&i.late&&i.late.includes(d.id)?0:cbN(
 // the client pays sameClientRate and the driver gets sameDriverRate for those N (owner rows: no driver pay, as always). Failed/chargebacks unchanged.
 const sameN=d=>{const pk=+d.packages||0,n=Math.floor(+d.same||0);return n>0?Math.min(pk,n):0};
 // Finished the trial by that date? gradAt = first day at the after-trial rate, so earlier days never change. A row's own gr:1 mark survives deleting the driver.
-const gradOn=(name,dt)=>{const x=S.drivers.find(y=>y.name===name);return!!(x&&x.gradAt&&x.gradAt<=dt)};
+// raiseAt = Konnor started the after-trial rate early (profile, "How they're paid"); the trial itself keeps going until its goals are met.
+const gradOn=(name,dt)=>{const x=S.drivers.find(y=>y.name===name);return!!(x&&(x.gradAt&&x.gradAt<=dt||x.raiseAt&&x.raiseAt<=dt))};
 const isGrad=d=>!!d.gr||gradOn(d.driver,d.date);
 const drvRateFor=(name,dt)=>{const r=ratesOn(dt);return gradOn(name,dt)?r.gradRate:r.driverRate};
 const drvRateOf=d=>(d.dRate!=null&&d.dRate!=='')?+d.dRate:isGrad(d)?ratesOn(d.date).gradRate:ratesOn(d.date).driverRate;
@@ -1497,7 +1498,7 @@ function renderProfile(){const d=S.drivers.find(x=>x.id===profId),el=$('#profile
   ${pc(sc.yes>=3?sc.showRate>=SCORE.show:null,sc.yes?`Showed up ${sc.yes-sc.ns} of ${sc.yes} days they said Yes <span class="note">(goal ${SCORE.show}%${sc.yes<3?', counts after 3':''})</span>`:'No crew replies yet')}</div>
   ${ns.length?`<h3 style="font-size:16px;margin-top:12px">No-shows</h3>${ns.slice().reverse().map(dt=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span>${esc(niceDay(dt))}</span>${S.owner?`<button type="button" class="btn ghost sm" data-excuse="${esc(dt+'_'+d.id)}">Excuse</button>`:''}</div>`).join('')}`:''}
   <p class="note" style="margin:10px 0 0">A = all goals met. Each missed goal drops one grade. New = fewer than 3 days worked.</p></div>
-  <div class="card"><h3>How they're paid</h3><div class="row" style="margin-top:8px"><label style="flex:1 1 140px">Method<select data-dfield="${esc(d.id)}|payMethod">${['','Zelle','Direct deposit','Check','Cash'].map(m=>`<option value="${m}" ${m===(d.payMethod||'')?'selected':''}>${m||'Not set'}</option>`).join('')}</select></label><label style="flex:1 1 160px">Send to<input data-dfield="${esc(d.id)}|payTo" value="${esc(d.payTo||'')}" placeholder="Zelle phone or email, bank note"></label></div></div>`})()}
+  <div class="card"><h3>How they're paid</h3><div class="row" style="margin-top:8px"><label style="flex:1 1 140px">Method<select data-dfield="${esc(d.id)}|payMethod">${['','Zelle','Direct deposit','Check','Cash'].map(m=>`<option value="${m}" ${m===(d.payMethod||'')?'selected':''}>${m||'Not set'}</option>`).join('')}</select></label><label style="flex:1 1 160px">Send to<input data-dfield="${esc(d.id)}|payTo" value="${esc(d.payTo||'')}" placeholder="Zelle phone or email, bank note"></label></div>${raiseBox(d)}</div>`})()}
  <div class="card"><h3>Weekly earnings</h3><p class="note" style="margin:2px 0 0">Last ${chartW.length} ${chartW.length===1?'week':'weeks'} · color shows pay status</p>${bars}</div>
  <div class="card"><h3>Bonuses &amp; adjustments</h3><div class="mixleg" style="margin-top:10px;grid-template-columns:1fr">
   <div>Show-up bonuses<b>${money(show)}</b></div><div>Weekly volume &amp; clean bonuses<b>${money(wkb)}</b></div><div>Extra pay<b>${money(exPos)}</b></div><div>Deductions<b>${money(exNeg)}</b></div><div>Failed-package fines<b>${money(-fines)}</b></div></div>
@@ -1839,7 +1840,7 @@ async function deleteDriver(d){const id=d.id,P=d.portal,col=(c,f)=>S[c].filter(f
  // Driver page and replies go first, so nothing re-creates their crew days while this runs
  const paths=[...(P?['portal/'+P]:[]),...col('replies',x=>x.driverId===id),...col('drvinfo',x=>x.driverId===id||x.id===P),...col('training',x=>x.driverId===id||x.id===P),...col('uploads',x=>x.driverId===id),...col('contracts',x=>x.driverId===id&&x.status!=='signed'),...col('schedule',x=>x.driverId===id)];
  // Their deliveries stay, so keep the after-trial pay on them
- if(d.gradAt)for(const x of S.deliveries.filter(x=>x.driver===d.name&&x.date>=d.gradAt&&!x.gr))await save('deliveries/'+x.id,{...x,dRate:drvRateOf(x),gr:1});
+ if(d.gradAt||d.raiseAt)for(const x of S.deliveries.filter(x=>x.driver===d.name&&gradOn(d.name,x.date)&&!x.gr))await save('deliveries/'+x.id,{...x,dRate:drvRateOf(x),gr:1});
  let bad=0;for(const p of paths)if(!await del(p))bad++;
  if(!await del('drivers/'+id)){deleting.delete(id);toast('That didn\'t delete. Try again.');return}
  for(const x of S.schedule.filter(x=>x.driverId===id))await del('schedule/'+x.id);deleting.delete(id);
@@ -2008,7 +2009,7 @@ function portalJson(d){const trl=(d.status==='Trial'||d.status==='Active'&&!d.gr
  const doc=k=>{const u=upsOf(d,k)[0],exp=d[k+'Exp']||'';return{onFile:!!d[k],exp,expDays:daysTo(exp),pending:!!(u&&!u.status),rejected:!!(u&&u.status==='rejected')}};
  const c=contractOf(d);
  const rec=current(d)?dayRecap(d,dl):null;
- return{...(rec?{rec}:{}),...(trl?{trial:trl}:{}),...(d.gradAt&&d.status==='Active'&&d.gradAt>addDays(today(),-45)?{grad:{at:d.gradAt,r:ratesOn(d.gradAt).gradRate,o:ratesOn(d.gradAt).driverRate}}:{}),...(d.appId?{applicant:d.status==='Applicant',appId:d.appId,hired:(d.status==='Trial'||d.status==='Active')&&!dl.length}:{}),first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
+ return{...(rec?{rec}:{}),...(trl?{trial:trl}:{}),...(d.gradAt&&d.status==='Active'&&d.gradAt>addDays(today(),-45)?{grad:{at:d.gradAt,r:ratesOn(d.gradAt).gradRate,o:d.raiseAt&&d.raiseAt<d.gradAt?ratesOn(d.gradAt).gradRate:ratesOn(d.gradAt).driverRate}}:{}),...(d.appId?{applicant:d.status==='Applicant',appId:d.appId,hired:(d.status==='Trial'||d.status==='Active')&&!dl.length}:{}),first:d.name.split(' ')[0],name:d.name,totals:{owed:cents(unpaid.reduce((a,x)=>a+x.owed,0)),nextPayday:unpaid.map(paydayOf).sort()[0]||'',paid:cents(paid.reduce((a,x)=>a+x.owed,0)),paidWeeks:paid.length,
   pk:dl.reduce((a,x)=>a+(+x.packages||0),0),f:dl.reduce((a,x)=>a+(+x.failed||0),0),days:new Set(dl.map(x=>x.date)).size},weeks,docs:{license:doc('license'),insurance:doc('insurance'),plate:{...doc('plate'),onFile:!!d.platePhoto}},plateNo:typeof d.plate==='string'?d.plate:'',phone:d.phone||'',accounts:recentAccounts(),onFile:{contract:!!d.contract,license:!!d.license,plate:!!d.platePhoto},badges:(window.badgesOf?badgesOf(d.name):[]).map(b=>({k:b.k,l:b.l,d:b.d})),next:window.nextBadge?nextBadge(d.name):null,refBonus:S.refBonus,refs:S.drivers.filter(x=>x.referredBy===d.id).map(x=>({n:shortName(x.name),st:x.status,paid:!!x.refBonusAt,first:trialStart(x),pk:S.deliveries.filter(y=>y.driver===x.name).reduce((a,y)=>a+(+y.packages||0),0)})),refApps:S.applications.filter(a=>a.ref===d.id).length,refEarned:cents(S.extras.filter(x=>x.kind==='referral'&&x.driver===d.name).reduce((a,x)=>a+(+x.amount||0),0)),contract:c?{id:c.id,status:c.status}:null,crew:working(d),gone:isBL(d),sched:S.schedule.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-1)).map(x=>({date:x.date,reply:x.reply||'',pickup:x.pickup||'',slot:x.slot||''})),pkgs:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np).map(([t])=>t).slice(0,800),pkg:Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&v.g).map(([t])=>t).slice(0,800),pkn:Object.fromEntries(Object.entries(intakeOf(today())).filter(([t,v])=>v.d===d.id&&!v.np&&/^[0-9]{1,6}$/.test(String(v.num||''))).slice(0,800).map(([t,v])=>[t,String(v.num)])),undeliv:S.undeliv.filter(x=>x.driverId===d.id&&x.date>=addDays(today(),-13)).map(x=>({tracking:x.tracking,date:x.date,reason:x.reason,status:x.status||'open'})),...portalExtra(d,dl),...(window.DAPAYSTMT?{stm:DAPAYSTMT.portalPart(d)}:{}),...(window.DA_ONB?{onb:DA_ONB.portalPart(d)}:{}),...(window.DA_STREAK?{strk:DA_STREAK.portalPart(d)}:{}),...(window.DA_BATON?{bt:DA_BATON.portalPart(d)}:{}),...(window.DA_CHAL?{chal:DA_CHAL.portalPart(d)}:{}),...(window.DA_WIF?{wif:DA_WIF.portalPart(d)}:{}),...(window.DADLV?{dlv:DADLV.forDriver(d.id,today())}:{})}}
 // Extra driver-page data: this week's goal math, routes from the route plan, and their rank this month (rank only, no other names).
 function portalExtra(d,dl){const t=today(),w=monday(t),r=ratesOn(t),m=t.slice(0,7);
@@ -2141,6 +2142,16 @@ async function shrinkImg(file){const img=await new Promise((ok,no)=>{const u=URL
   const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',q);if(u.length<700000)return u}throw new Error('too big')}
 async function acceptUpload(u,d){const k=u.kind,patch={};if(k==='license'||k==='insurance'){patch[k]=true;if(u.exp)patch[k+'Exp']=u.exp}else if(k==='declaration')patch.declaration=true;else if(k==='plate')patch.platePhoto=true;
  if(Object.keys(patch).length&&!await saveDrv(d.id,patch))return false;return true}
+// Start the after-trial rate early for one driver. From now on: anything already logged today keeps the rate it had.
+function raiseBox(d){if(!S.owner||isBL(d))return'';const t=today(),r=ratesOn(t),m=money(r.gradRate);
+ if(d.gradAt&&d.gradAt<=t)return`<p class="note" style="margin:12px 0 0"><b>${m} a package</b> since they finished their trial on ${esc(nice(d.gradAt))}.</p>`;
+ if(d.raiseAt)return`<p class="note" style="margin:12px 0 0"><b>${m} a package</b> since ${esc(nice(d.raiseAt))}. You started it before their trial ended.</p><button type="button" class="btn ghost sm" style="margin-top:8px" data-raiseoff="${esc(d.id)}">${tapSure.k==='raiseoff:'+d.id&&Date.now()<tapSure.until?'Tap again to go back':'Back to '+money(r.driverRate)}</button>`;
+ return`<p class="note" style="margin:12px 0 0"><b>${money(r.driverRate)} a package</b> until their trial ends, then ${m}.</p><button type="button" class="btn ghost sm" style="margin-top:8px" data-raise="${esc(d.id)}">${tapSure.k==='raise:'+d.id&&Date.now()<tapSure.until?'Tap again to confirm':'Pay '+m+' from now on'}</button>${+r.gradBonus?'':`<p class="note" style="margin:6px 0 0">Like drivers past trial, the ${m} replaces the show-up and clean-week bonuses.</p>`}`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-raise],[data-raiseoff]');if(!b||!S.owner)return;const on=b.dataset.raise!=null,id=on?b.dataset.raise:b.dataset.raiseoff,d=S.drivers.find(x=>x.id===id);if(!d)return;
+ if(!sure2((on?'raise:':'raiseoff:')+id)){b.textContent=on?'Tap again to confirm':'Tap again to go back';return}b.disabled=true;const t=today();
+ // Keep what each logged delivery already pays before the rate changes
+ for(const x of S.deliveries.filter(x=>x.driver===d.name&&(x.dRate==null||x.dRate==='')&&(on?x.date===t:gradOn(d.name,x.date))))if(!await save('deliveries/'+x.id,{...x,dRate:drvRateOf(x)})){b.disabled=false;return}
+ if(await saveDrv(id,{raiseAt:on?t:''}))toast(on?d.name.split(' ')[0]+' now earns '+money(ratesOn(t).gradRate)+' a package':d.name.split(' ')[0]+' is back to '+money(ratesOn(t).driverRate)+' a package');else b.disabled=false});
 // Two-tap confirms that survive a redraw in between (a background save can repaint the profile).
 let tapSure={k:'',until:0};const sure2=k=>{if(tapSure.k===k&&Date.now()<tapSure.until){tapSure={k:'',until:0};return true}tapSure={k,until:Date.now()+6000};return false};
 document.addEventListener('click',async e=>{const t=e.target.closest('[data-pmake],[data-ptext],[data-pcopy],[data-preset],[data-uview],[data-uok],[data-unot]');if(!t)return;
