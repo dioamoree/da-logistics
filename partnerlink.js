@@ -12,11 +12,13 @@ const GONE=['Fired','Quit','Inactive','Former','Blacklisted'],cents=n=>Math.roun
 let LOG=[],sure='',watching=false;
 function parse(t){const o={};String(t||'').split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*([^:]+):\s*(.*)$/);if(m){const k=m[1].trim().toLowerCase();if(o[k]==null)o[k]=m[2].trim()}});return{phone:o.phone||'',zip:o.zip||o['zip code']||'',days:/^not given$/i.test(o['days available']||'')?'':o['days available']||'',can:o['can start']||'',exp:/^none given$/i.test(o.experience||'')?'':o.experience||'',heard:o['heard about us']||''}}
 const src=(a,x)=>{const r=a.ref&&(S().roles||[]).find(z=>z.role==='recruiter'&&z.code===a.ref);return r?'Recruiter: '+first(r.name):x.heard&&!/^(none|not)/i.test(x.heard)?x.heard.slice(0,40):'Apply link'};
+const appAt=(d,by)=>{const a=by[d.appId];return a?ms(a.a.at):d.app&&d.app.received?Date.parse(d.app.received+'T19:00:00Z'):0};
+const drvSrc=(d,by)=>{const a=by[d.appId];if(a)return src(a.a,a.x);const r=d.recruitedBy&&(S().roles||[]).find(z=>z.id===d.recruitedBy),h=String(d.app&&d.app.heard||'').trim();return r?'Recruiter: '+first(r.name):h&&!/^(none|not)/i.test(h)?h.slice(0,40):'Apply link'};
 const day=t=>t?new Date(t).toLocaleDateString('en-CA',{timeZone:'America/Phoenix'}):'';
 function build(){const s=S(),t=D().today(),add=(d,n)=>D().addDays(d,n),H=(window.DA_HIREX&&DA_HIREX._X&&DA_HIREX._X.hiring)||{},by={};(s.applications||[]).forEach(a=>{by[a.id]={a,x:parse(a.text)}});
  const isDrv=d=>d&&d.name&&!GONE.includes(d.status||'')&&!D().isBL(d),drv=s.drivers.filter(isDrv),linked=new Set(s.drivers.map(d=>d.appId).filter(Boolean)),no=id=>(H[id]||{}).stage==='rejected';
  const facts=(a,x)=>({at:ms(a&&a.at),zip:x.zip,days:x.days,can:x.can,exp:x.exp.slice(0,200),src:a?src(a,x):''}),blank=parse('');
- const apps=[...drv.filter(d=>d.status==='Applicant'&&!no(d.appId)).map(d=>{const z=by[d.appId]||{x:blank};let p=null;try{p=DA_HIRING.prog(d)}catch(e){}return{id:d.id,app:d.appId||'',name:d.name,phone:d.phone||z.x.phone,n:p?p.n:0,st:p?p.st:{},last:p?p.last:0,...facts(z.a,z.x),c:ms((H[d.appId]||{}).contactedAt)}}),
+ const apps=[...drv.filter(d=>d.status==='Applicant'&&!no(d.appId)).map(d=>{const z=by[d.appId]||{x:blank};let p=null;try{p=DA_HIRING.prog(d)}catch(e){}return{id:d.id,app:d.appId||'',name:d.name,phone:d.phone||z.x.phone,n:p?p.n:0,st:p?p.st:{},last:p?p.last:0,...(z.a?facts(z.a,z.x):{at:appAt(d,by),zip:String(d.app&&d.app.zip||''),days:String(d.app&&d.app.days||''),can:String(d.app&&d.app.canStart||''),exp:/^none given$/i.test(d.app&&d.app.exp||'')?'':String(d.app&&d.app.exp||'').slice(0,200),src:drvSrc(d,by)}),c:ms((H[d.appId]||{}).contactedAt)}}),
   ...(s.applications||[]).filter(a=>!linked.has(a.id)&&!no(a.id)&&!s.drivers.some(d=>String(d.phone||'').replace(/\D/g,'').slice(-10)===by[a.id].x.phone.replace(/\D/g,'').slice(-10)&&by[a.id].x.phone)).map(a=>({id:'',app:a.id,name:String(a.name||'Applicant').slice(0,80),phone:by[a.id].x.phone,n:0,st:{},last:0,isNew:1,...facts(a,by[a.id].x),c:ms((H[a.id]||{}).contactedAt)}))];
  const dels=(s.deliveries||[]).filter(x=>x.date&&x.date<=t),sch=(s.schedule||[]).filter(x=>x.reply==='yes'&&x.driverId),R=window.DA_TRIALS&&DA_TRIALS.RULE;
  const crew=drv.filter(d=>d.status==='Trial'||d.status==='Active').map(d=>{const L=dels.filter(x=>x.driver===d.name),L30=L.filter(x=>x.date>add(t,-30)),sum=(A,k)=>A.reduce((n,x)=>n+(+x[k]||0),0),dates=[...new Set(L.map(x=>x.date))].sort(),d30=new Set(L30.map(x=>x.date)).size,pk=sum(L,'packages'),f=sum(L,'failed');let ns=[];try{ns=D().noShows(d,add(t,-14))}catch(e){}
@@ -27,12 +29,17 @@ function build(){const s=S(),t=D().today(),add=(d,n)=>D().addDays(d,n),H=(window
  const day0=(s.intake||[]).find(x=>x.id===t),out=Object.values(day0&&day0.pk||{}).filter(v=>v&&v.d&&!v.np).length;
  const wk=D().parse(t),back=(wk.getDay()+6)%7,mon=add(t,-back),nm=Object.fromEntries(s.drivers.map(d=>[d.id,d.name])),did=new Set(dels.map(x=>x.driver+'|'+x.date));
  const weeks=Array.from({length:8},(_,i)=>{const w=add(mon,-7*(7-i)),e=add(w,6),L=dels.filter(x=>x.date>=w&&x.date<=e),y=sch.filter(x=>x.date>=w&&x.date<=e&&x.date<t),pk=L.reduce((n,x)=>n+(+x.packages||0),0);return{w,pk,f:L.reduce((n,x)=>n+(+x.failed||0),0),yes:y.length,came:y.filter(x=>did.has(nm[x.driverId]+'|'+x.date)).length}});
- // How many recent applicants went on to deliver (for the growth calculator). The newest week is left out: they haven't had time.
- const ca=(s.applications||[]).filter(a=>{const q=ms(a.at);return q>Date.now()-60*864e5&&q<Date.now()-7*864e5}),conv={a:ca.length,h:ca.filter(a=>s.drivers.some(d=>d.appId===a.id&&dels.some(x=>x.driver===d.name))).length};
- const sc={};(s.applications||[]).filter(a=>ms(a.at)>Date.now()-60*864e5).forEach(a=>{const k=src(a,by[a.id].x);sc[k]=(sc[k]||0)+1});
+ // Everyone who applied. The application itself is deleted once it becomes a driver record, so the record's own copy (d.app) counts too.
+ const all=[...s.drivers.filter(d=>d.appId||d.app&&d.app.received).map(d=>({d,at:appAt(d,by)||0,src:drvSrc(d,by)})),...(s.applications||[]).filter(a=>!linked.has(a.id)).map(a=>({d:null,at:ms(a.at),src:src(a,by[a.id].x)}))].filter(x=>x.at>Date.now()-60*864e5),sc={};
+ all.forEach(x=>{sc[x.src]=(sc[x.src]||0)+1});
+ // How many went on to deliver (growth calculator). The newest week is left out: they haven't had time.
+ const ca=all.filter(x=>x.at<Date.now()-7*864e5),conv={a:ca.length,h:ca.filter(x=>x.d&&dels.some(y=>y.driver===x.d.name)).length};
+ // How the last 30 days really ran: everyone who delivered, Konnor and past drivers included.
+ const L30=dels.filter(x=>x.date>add(t,-30)&&+x.packages>0),f0=dels.reduce((m,x)=>x.date<m?x.date:m,t),span=Math.max(7,Math.min(30,Math.round((D().parse(t)-D().parse(f0))/864e5)+1)),ppl=new Set(L30.map(x=>x.driver)).size,dd=new Set(L30.map(x=>x.driver+'|'+x.date)).size,bpk=L30.reduce((n,x)=>n+(+x.packages||0),0);
+ const base=ppl?{d:ppl,p:Math.round(bpk/dd),w:Math.max(1,Math.min(7,Math.round(dd/ppl/span*7))),pk:bpk,s:span}:null;
  const M=t.slice(0,7),pm=add(M+'-01',-1).slice(0,7),pf=live().some(r=>r.showProfit===true),tot=m=>{const q=D().periodStats(m+'-01',m+'-31');return{m,rev:cents(q.rev),pk:pkOf(m+'-01',m+'-31'),...(pf?{costs:cents(q.costs),profit:cents(q.profit)}:{})}};
  let totals=null;try{totals=[tot(M),tot(pm)]}catch(e){}
- return{v:1,t,apps,crew,today:{on:on(t),out,pk:pkOf(t,t)},tomorrow:on(add(t,1)),weeks,src:Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,8),conv,totals,rule:R?{d:R.activeDays,p:R.activePk,f:R.fail}:null}}
+ return{v:1,t,apps,crew,today:{on:on(t),out,pk:pkOf(t,t)},tomorrow:on(add(t,1)),weeks,src:Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,8),conv,base,totals,rule:R?{d:R.activeDays,p:R.activePk,f:R.fail}:null}}
 let pT=0,pLast='',pAt=0;
 function publish(){if(pT)return;pT=setTimeout(async()=>{pT=0;const d=D();if(!d||!d.S||!d.S.loaded||!d.owner||!live().length)return;const w=60000-(Date.now()-pAt);if(w>0&&pAt){pT=setTimeout(()=>{pT=0;publish()},w);return}
  let js;try{js=JSON.stringify(build())}catch(e){console.error('partner publish',e);return}if(js===pLast)return;pAt=Date.now();try{await d.setDoc('partnerstats/main',{json:js,at:Date.now()});pLast=js}catch(e){console.warn('partnerstats',e)}},3000)}
