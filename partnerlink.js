@@ -27,10 +27,12 @@ function build(){const s=S(),t=D().today(),add=(d,n)=>D().addDays(d,n),H=(window
  const day0=(s.intake||[]).find(x=>x.id===t),out=Object.values(day0&&day0.pk||{}).filter(v=>v&&v.d&&!v.np).length;
  const wk=D().parse(t),back=(wk.getDay()+6)%7,mon=add(t,-back),nm=Object.fromEntries(s.drivers.map(d=>[d.id,d.name])),did=new Set(dels.map(x=>x.driver+'|'+x.date));
  const weeks=Array.from({length:8},(_,i)=>{const w=add(mon,-7*(7-i)),e=add(w,6),L=dels.filter(x=>x.date>=w&&x.date<=e),y=sch.filter(x=>x.date>=w&&x.date<=e&&x.date<t),pk=L.reduce((n,x)=>n+(+x.packages||0),0);return{w,pk,f:L.reduce((n,x)=>n+(+x.failed||0),0),yes:y.length,came:y.filter(x=>did.has(nm[x.driverId]+'|'+x.date)).length}});
+ // How many recent applicants went on to deliver (for the growth calculator). The newest week is left out: they haven't had time.
+ const ca=(s.applications||[]).filter(a=>{const q=ms(a.at);return q>Date.now()-60*864e5&&q<Date.now()-7*864e5}),conv={a:ca.length,h:ca.filter(a=>s.drivers.some(d=>d.appId===a.id&&dels.some(x=>x.driver===d.name))).length};
  const sc={};(s.applications||[]).filter(a=>ms(a.at)>Date.now()-60*864e5).forEach(a=>{const k=src(a,by[a.id].x);sc[k]=(sc[k]||0)+1});
  const M=t.slice(0,7),pm=add(M+'-01',-1).slice(0,7),pf=live().some(r=>r.showProfit===true),tot=m=>{const q=D().periodStats(m+'-01',m+'-31');return{m,rev:cents(q.rev),pk:pkOf(m+'-01',m+'-31'),...(pf?{costs:cents(q.costs),profit:cents(q.profit)}:{})}};
  let totals=null;try{totals=[tot(M),tot(pm)]}catch(e){}
- return{v:1,t,apps,crew,today:{on:on(t),out,pk:pkOf(t,t)},tomorrow:on(add(t,1)),weeks,src:Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,8),totals,rule:R?{d:R.activeDays,p:R.activePk,f:R.fail}:null}}
+ return{v:1,t,apps,crew,today:{on:on(t),out,pk:pkOf(t,t)},tomorrow:on(add(t,1)),weeks,src:Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,8),conv,totals,rule:R?{d:R.activeDays,p:R.activePk,f:R.fail}:null}}
 let pT=0,pLast='',pAt=0;
 function publish(){if(pT)return;pT=setTimeout(async()=>{pT=0;const d=D();if(!d||!d.S||!d.S.loaded||!d.owner||!live().length)return;const w=60000-(Date.now()-pAt);if(w>0&&pAt){pT=setTimeout(()=>{pT=0;publish()},w);return}
  let js;try{js=JSON.stringify(build())}catch(e){console.error('partner publish',e);return}if(js===pLast)return;pAt=Date.now();try{await d.setDoc('partnerstats/main',{json:js,at:Date.now()});pLast=js}catch(e){console.warn('partnerstats',e)}},3000)}
