@@ -84,5 +84,5 @@ function alertsFn(){try{const d=D();if(!d||!d.S||!d.S.loaded||!d.owner)return[];
  return out}catch(e){console.error('crew',e);return[]}}
 (window.DA_RENDER=window.DA_RENDER||[]).push(v=>{if(v==='hub')paint()});(window.DA_ALERTS=window.DA_ALERTS||[]).push(alertsFn);
 setInterval(()=>{try{if(D()&&D().view==='hub')paint()}catch(e){}},60000);
-window.DA_CREW={wait,notStarted,check};
+window.DA_CREW={saveSch,wait,notStarted,check};
 })();

@@ -125,10 +125,11 @@ body.scanning{overflow:hidden}.scui{position:fixed;inset:0;z-index:200;backgroun
 <script src="pulse.js?v=20261231c" defer></script>
 <script src="w9.js?v=20261222a" defer></script>
 <script src="hiring.js?v=20261231d" defer></script>
-<script src="crew.js?v=20261231b" defer></script>
+<script src="crew.js?v=20270102a" defer></script>
 <script src="closeday.js?v=2" defer></script>
 <script src="approve.js?v=1" defer></script>
 <script src="photos.js?v=2" defer></script>
+<script src="partnerlink.js?v=1" defer></script>
 <script src="trials.js?v=20261231r" defer></script>
 <script src="hirex.js?v=20261231a" defer></script>
 <script src="pkgs.js?v=20261231b" defer></script>
@@ -199,7 +200,7 @@ onAuthStateChanged(auth,async u=>{
  const em=(u.email||'').toLowerCase();
  try{await setDoc(doc(fs,'users/'+u.uid),{email:em,name:NAMES[em]||em},{merge:true})}catch(e){
   // Recruiters have their own side of the app
-  try{const r=await getDoc(doc(fs,'roles/'+em));if(r.exists()&&r.data().role==='recruiter'){location.replace('recruiter.html');return}if(r.exists()&&r.data().role==='hr'){location.replace('hrdash.html');return}if(r.exists()&&r.data().role==='manager'){location.replace('manager.html');return}}catch(x){}
+  try{const r=await getDoc(doc(fs,'roles/'+em));if(r.exists()&&r.data().role==='recruiter'){location.replace('recruiter.html');return}if(r.exists()&&r.data().role==='hr'){location.replace('hrdash.html');return}if(r.exists()&&r.data().role==='manager'){location.replace('manager.html');return}if(r.exists()&&r.data().role==='partner'){location.replace('partner.html');return}}catch(x){}
   show(true);L('lErr').textContent='This account doesn\'t have access yet. Ask Konnor to add '+em+'.';L('lErr').hidden=false;await signOut(auth);return}
  show(false);if(started)return;started=true;
  import('./secrec.js?v=1').then(m=>{window.DASEC=m.bind({fs,fb:{doc,getDoc,setDoc,collection,query,where,onSnapshot},uid:u.uid,email:em,signOut:()=>signOut(auth)});DASEC.record();window.DASECW&&DASECW.render()}).catch(x=>console.warn('secrec',x));

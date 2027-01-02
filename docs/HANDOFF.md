@@ -19,6 +19,7 @@ For a new Claude chat picking up this project. Owner: Konnor Cleveland (CEO, sol
 | client.html?c=TOKEN | client portal |
 | hrdash.html | Hailey Gibbs (HR role) |
 | recruiter.html | recruiters |
+| partner.html | Alonzo (partner role): safe published copy only, suggestions in `partnerlog`; Konnor's side is partnerlink.js. Needs the partner rules published |
 | manager.html | Jessica (manager role, $18/hr clock in/out) |
 | mentor.html?k=KEY | Sensen (mentor, view-only, no money) |
 | leaderboard.html, stats.html | public |
